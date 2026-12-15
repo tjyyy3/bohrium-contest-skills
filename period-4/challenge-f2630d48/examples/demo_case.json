@@ -1,0 +1,44 @@
+{
+  "case_id": "SYNTHETIC-DEMO-G04",
+  "note": "ILLUSTRATIVE SYNTHETIC EXAMPLE ONLY. This is not one of the platform's public G04 cases and contains no measured result. It exists to show the input shape and to exercise scripts/plan_layout.py and scripts/verify_labels.py offline.",
+  "source_image": "input/figure.png",
+  "image_size": [1200, 800],
+  "output_language": "bilingual",
+  "labels": [
+    {
+      "id": "panel-a-xaxis",
+      "box": [120, 640, 300, 90],
+      "parts": {
+        "zh": "时间 (s)",
+        "en": "Time (s)"
+      },
+      "font_min": 8,
+      "font_max": 14,
+      "align": "center"
+    },
+    {
+      "id": "panel-b-legend",
+      "box": [760, 120, 340, 80],
+      "parts": {
+        "zh": "退火温度 T = 300 K",
+        "en": "Annealing temperature T = 300 K"
+      },
+      "font_min": 7,
+      "font_max": 12,
+      "align": "left"
+    },
+    {
+      "id": "panel-c-note",
+      "box": [120, 120, 260, 60],
+      "text": "n = 24, \u00b1 0.5 nm",
+      "font_min": 7,
+      "font_max": 12,
+      "align": "left"
+    }
+  ],
+  "protected_non_target": [
+    {"id": "arrow-a-to-b", "kind": "arrow", "note": "direction and endpoints unchanged"},
+    {"id": "curve-a", "kind": "data-curve", "note": "colour and shape unchanged"},
+    {"id": "panel-borders", "kind": "layout", "note": "panel geometry unchanged"}
+  ]
+}
