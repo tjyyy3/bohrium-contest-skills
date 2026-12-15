@@ -1,0 +1,83 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "g04-layout-plan/v1",
+  "title": "G04 layout plan",
+  "description": "Deterministic pixel geometry for the requested labels. Produced by scripts/plan_layout.py, consumed by verify_labels.py, make_result.py and the image-model prompt.",
+  "type": "object",
+  "required": ["schema", "canvas", "output_language", "labels"],
+  "properties": {
+    "schema": {"const": "g04-layout-plan/v1"},
+    "planner": {"type": "string"},
+    "case_id": {"type": ["string", "null"]},
+    "source_image": {"type": ["string", "null"]},
+    "canvas": {
+      "type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"},
+      "description": "[width, height] in pixels."
+    },
+    "output_language": {"type": "string", "enum": ["zh", "en", "bilingual"]},
+    "defaults": {
+      "type": "object",
+      "properties": {
+        "font_min": {"type": "number"},
+        "font_max": {"type": "number"},
+        "line_spacing": {"type": "number"},
+        "padding": {"type": "number"},
+        "align": {"type": "string"},
+        "margin": {"type": "number"},
+        "font_step": {"type": "number"}
+      }
+    },
+    "labels": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "box", "full_text", "lines", "font_size_px", "fits"],
+        "properties": {
+          "id": {"type": "string"},
+          "box": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"type": "number"}},
+          "box_derived": {"type": "boolean", "description": "True when the case gave no box and one was estimated."},
+          "language_parts_used": {"type": "array", "items": {"type": "string"}},
+          "dropped_parts": {
+            "type": "array", "items": {"type": "string"},
+            "description": "Parts the required output language did not ask for. Kept out of the render, never silently translated."
+          },
+          "full_text": {"type": "string", "description": "Exactly what must appear in the edited image, newline separated."},
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["index", "text", "x", "y"],
+              "properties": {
+                "index": {"type": "integer"},
+                "text": {"type": "string"},
+                "x": {"type": "number"},
+                "y": {"type": "number"},
+                "line_height_px": {"type": "number"},
+                "est_width_px": {"type": "number"}
+              }
+            }
+          },
+          "font_size_px": {"type": "number"},
+          "line_spacing": {"type": "number"},
+          "align": {"type": "string"},
+          "anchor": {"type": "string"},
+          "est_total_height_px": {"type": "number"},
+          "fits": {"type": "boolean"},
+          "overflow_x_px": {"type": "number"},
+          "overflow_y_px": {"type": "number"},
+          "suggested_box": {
+            "type": ["array", "null"],
+            "description": "When fits is false: the smallest box that would hold the text at font_min. Enlarge the box instead of shrinking or shortening the text."
+          },
+          "protected_qualifiers": {
+            "type": "array", "items": {"type": "string"},
+            "description": "Units, conditions, signs, sample sizes and symbols that must survive verbatim."
+          },
+          "notes": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "protected_non_target": {"type": "array", "items": {"type": "object"}},
+    "warnings": {"type": "array", "items": {"type": "string"}}
+  }
+}
