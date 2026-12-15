@@ -1,0 +1,41 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "g04-result/v1",
+  "title": "G04 result.json",
+  "description": "Written to /app/output/result.json. The authoritative field list comes from the case's own output_contract; this schema documents the fields this Skill populates. Extra contract fields are preserved as null rather than invented.",
+  "type": "object",
+  "required": ["case_id", "status"],
+  "properties": {
+    "case_id": {"type": "string", "description": "Copied verbatim from case.json."},
+    "status": {
+      "type": "string",
+      "description": "Honest completion state. Use 'completed' only when the edited image exists and label verification passed; otherwise say what is incomplete."
+    },
+    "output_language": {"type": "string", "enum": ["zh", "en", "bilingual"]},
+    "image": {"type": "string", "description": "Path of the edited image consumed by grading."},
+    "output_image": {"type": "string"},
+    "edited_image": {"type": "string"},
+    "artifacts": {"type": ["array", "object", "null"]},
+    "labels": {
+      "type": ["array", "object", "null"],
+      "description": "Per-label record: id, final text, font size, box, language parts."
+    },
+    "label_check": {"type": ["object", "null"]},
+    "label_verification": {
+      "type": ["object", "null"],
+      "description": "Embedded copy of the g04-verification/v1 record."
+    },
+    "text_checks": {"type": ["array", "object", "null"]},
+    "change_log": {"type": ["array", "object", "null"]},
+    "changes": {"type": ["array", "object", "null"]},
+    "protected_elements": {"type": ["array", "null"]},
+    "uncertainty": {
+      "type": ["array", "null"], "items": {"type": "string"},
+      "description": "What was NOT verified. Never leave this empty when something is genuinely unknown."
+    },
+    "limitations": {"type": ["array", "string", "null"]},
+    "model": {"type": ["string", "null"], "description": "Image model actually used, or NOT-RUN when none was called."},
+    "tool": {"type": ["string", "null"]},
+    "notes": {"type": ["string", "null"]}
+  }
+}
