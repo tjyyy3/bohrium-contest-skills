@@ -1,0 +1,52 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "g04-verification/v1",
+  "title": "G04 label verification record",
+  "description": "Produced by scripts/verify_labels.py. Every graded integrity rule is expressed here as an explicit, individually named check, so a reviewer can see WHICH rule passed or failed instead of trusting a single boolean.",
+  "type": "object",
+  "required": ["schema", "case_id", "checks", "failed", "passed"],
+  "properties": {
+    "schema": {"const": "g04-verification/v1"},
+    "verifier": {"type": "string"},
+    "case_id": {"type": ["string", "null"]},
+    "output_language": {"type": "string", "enum": ["zh", "en", "bilingual"]},
+    "text_source": {
+      "type": "string",
+      "enum": ["planned", "rendered"],
+      "description": "'planned' when the record judges the plan before rendering; 'rendered' when --rendered supplied the text transcribed from the produced image."
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "passed", "detail", "mandatory"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "C1..C6, optionally suffixed with :<label-id> for per-label checks."
+          },
+          "name": {
+            "type": "string",
+            "enum": [
+              "verbatim",
+              "qualifiers-kept",
+              "language-version",
+              "no-abbreviation",
+              "targets-only",
+              "non-target-preserved",
+              "rendered-text-present"
+            ]
+          },
+          "passed": {"type": "boolean"},
+          "detail": {"type": "string"},
+          "mandatory": {"type": "boolean"}
+        }
+      }
+    },
+    "failed": {
+      "type": "array", "items": {"type": "string"},
+      "description": "Ids of the mandatory checks that failed. Empty means the render plan is admissible."
+    },
+    "passed": {"type": "boolean"}
+  }
+}
