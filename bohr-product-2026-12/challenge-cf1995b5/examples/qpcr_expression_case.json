@@ -1,0 +1,187 @@
+{
+  "case_id": "EXAMPLE_QPCR_REVISION_02",
+  "title": "Illustrative Dose-Response qPCR Validation With Primary Reagent Stockout & Tightened Budget",
+  "objective": "Test whether compound X induces >= 2-fold change in target mRNA expression across 3 concentration levels relative to DMSO vehicle control.",
+  "n_conditions": 3,
+  "base_n_replicates": 5,
+  "hypotheses": [
+    {
+      "id": "H1_DOSE_RESPONSE",
+      "statement": "Compound X increases normalized target mRNA expression (2^-ddCt) across doses [1, 10, 50] uM.",
+      "null_hypothesis": "Mean ddCt does not differ across Compound X dose groups.",
+      "decision_rule": "One-way ANOVA p < 0.05 with monotonic dose trend and positive control induction >= 4-fold.",
+      "target_metric": "ddCt (normalized to GAPDH)"
+    }
+  ],
+  "variables": [
+    {
+      "name": "compound_x_dose",
+      "role": "independent",
+      "operational_definition": "Final working concentration of Compound X in 0.1% DMSO vehicle for 24 h exposure",
+      "measurement_method": "Serial gravimetric/volumetric dilution verified by plate map",
+      "unit": "uM",
+      "levels_or_range": [1, 10, 50]
+    },
+    {
+      "name": "target_mrna_ddct",
+      "role": "dependent",
+      "operational_definition": "Delta-delta Ct normalized to GAPDH reference gene and vehicle control",
+      "measurement_method": "SYBR Green RT-qPCR on 96-well optical plate (triplicate technical wells averaged per biological replicate)",
+      "unit": "Ct_units",
+      "levels_or_range": [-8, 8]
+    },
+    {
+      "name": "plate_batch_and_rna_integrity",
+      "role": "confounder",
+      "operational_definition": "RNA degradation (RIN < 7) or inter-plate amplification efficiency drift",
+      "measurement_method": "Nanodrop A260/280 + gel/Bioanalyzer RIN check + inter-plate calibrator",
+      "unit": "RIN_score",
+      "confounder_mitigation": "Block treatments evenly across plate rows and include no-RT & NTC controls."
+    }
+  ],
+  "controls": [
+    {
+      "control_id": "C_NTC",
+      "control_type": "blank",
+      "description": "No-template water control for qPCR master mix",
+      "confounder_ruled_out": "Primer-dimer or amplicon contamination in reagents",
+      "expected_readout": "Ct > 35 or undetermined",
+      "n_runs": 1
+    },
+    {
+      "control_id": "C_VEHICLE_DMSO",
+      "control_type": "vehicle",
+      "description": "0.1% DMSO solvent-only treated biological replicates",
+      "confounder_ruled_out": "Solvent cytotoxicity or baseline handling drift",
+      "expected_readout": "Baseline reference (fold change = 1.0)",
+      "n_runs": 3
+    },
+    {
+      "control_id": "C_POS_INDUCER",
+      "control_type": "positive",
+      "description": "Known reference pathway agonist at 10 uM",
+      "confounder_ruled_out": "Failed reverse transcription, inactive primer pair, or cell unresponsiveness",
+      "expected_readout": ">= 4-fold target mRNA induction",
+      "n_runs": 2
+    }
+  ],
+  "parameters": [
+    {
+      "name": "annealing_temperature",
+      "value": 60,
+      "unit": "degC",
+      "domain_type": "continuous_interval",
+      "allowed_range_or_values": [58, 62],
+      "equipment_limit": [4, 99],
+      "safety_limit": [4, 99],
+      "out_of_range_action": "Check melt curve for off-target peaks; repeat gradient optimization",
+      "source_basis": "preliminary_experiment:primer_efficiency_check"
+    },
+    {
+      "name": "dmso_final_percent",
+      "value": 0.1,
+      "unit": "percent_v_v",
+      "domain_type": "continuous_interval",
+      "allowed_range_or_values": [0.05, 0.2],
+      "equipment_limit": [0, 100],
+      "safety_limit": [0, 0.5],
+      "out_of_range_action": "Re-prepare working stock if DMSO exceeds 0.2% to avoid cell toxicity",
+      "source_basis": "literature:cell_assay_dmso_tolerance"
+    }
+  ],
+  "equipment": [
+    {
+      "equipment_id": "EQ_QPCR_96",
+      "model": "96-Well Real-Time PCR Thermal Cycler (planning contract)",
+      "operating_range": "4-99 degC, FAM/SYBR channel",
+      "exclusive": true,
+      "replaceable": false,
+      "non_replaceable_reason": "Validated optical filter calibration for target amplicon",
+      "hourly_rate": 35.0,
+      "setup_overhead_hours": 0.25,
+      "min_booking_block_hours": 0.5,
+      "available_hours": 4.0,
+      "available": true
+    }
+  ],
+  "materials": [
+    {
+      "material_id": "MAT_SYBR_MASTER_A",
+      "name": "SYBR Master Mix Brand A (OUT OF STOCK)",
+      "pricing_model": "per_run",
+      "quantity_per_unit": 1.0,
+      "unit_price": 18.0,
+      "in_stock": false,
+      "replaceable": true,
+      "approved_substitutes": [
+        {
+          "material_id": "MAT_SYBR_MASTER_B",
+          "name": "SYBR Master Mix Brand B (validated ROX-compatible)",
+          "pricing_model": "per_run",
+          "quantity_per_unit": 1.0,
+          "unit_price": 12.0,
+          "in_stock": true
+        }
+      ]
+    },
+    {
+      "material_id": "MAT_RNA_KIT",
+      "name": "Spin-column total RNA extraction kit",
+      "pricing_model": "per_run",
+      "quantity_per_unit": 1.0,
+      "unit_price": 9.0,
+      "in_stock": true,
+      "replaceable": false,
+      "non_replaceable_reason": "Consistent DNase on-column digestion"
+    }
+  ],
+  "steps": [
+    {
+      "step_id": "S01_RNA_EXTRACT",
+      "name": "RNA extraction and Nanodrop QC",
+      "action": "Extract total RNA with on-column DNase treatment; verify A260/280 in [1.9, 2.1].",
+      "duration_min": 90,
+      "depends_on": [],
+      "equipment_ids": [],
+      "material_ids": ["MAT_RNA_KIT"],
+      "scale_with_runs": false
+    },
+    {
+      "step_id": "S02_RT_QPCR",
+      "name": "cDNA synthesis and 96-well qPCR amplification",
+      "action": "Reverse transcribe 500 ng RNA and run 40-cycle SYBR qPCR with melt curve.",
+      "duration_min": 110,
+      "depends_on": ["S01_RNA_EXTRACT"],
+      "equipment_ids": ["EQ_QPCR_96"],
+      "material_ids": ["MAT_SYBR_MASTER_A"],
+      "scale_with_runs": false
+    }
+  ],
+  "constraints": {
+    "budget_cap": 460.0,
+    "time_window_hours": 5.0,
+    "currency": "USD",
+    "qc_runs": 1,
+    "min_n_conditions": 2,
+    "min_replicates": 3,
+    "max_replicates": 5,
+    "fixed_costs": [
+      {"name": "Optical plates & sealing films", "amount": 25.0}
+    ]
+  },
+  "statistical_goal": {
+    "design_type": "one_way_anova",
+    "alpha": 0.05,
+    "target_power": 0.80,
+    "target_effect_size": 0.90,
+    "two_sided": true,
+    "randomization": "Randomized plate well layout balancing dose groups across columns"
+  },
+  "sources": [
+    {
+      "source_id": "SRC_QPCR_CONTRACT",
+      "location": "examples/qpcr_expression_case.json (illustrative stockout revision scenario)",
+      "claim_supported": "Primary master mix stockout, approved Brand B substitute pricing, and 96-well cycler rate."
+    }
+  ]
+}

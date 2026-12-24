@@ -1,0 +1,30 @@
+{
+  "case_id": "DEMO-EN",
+  "genre": "qualitative_interaction",
+  "language": "en",
+  "global_instructions": [
+    "Edit only E01-E02 in academic English; preserve constructed example vs. empirical transcript distinction, citation placement, and extrapolation limits."
+  ],
+  "readonly_context": [
+    {
+      "location": "body.p[1]",
+      "text": "Context: This study examines code-switching in an undergraduate engineering seminar (N = 18)."
+    }
+  ],
+  "targets": [
+    {
+      "target_id": "E01",
+      "original_text": "In recent years, with the rapid development of English-medium instruction (EMI), code-switching has played a pivotal role in classroom discourse. It is worth noting that students self-reported using L1 terminology during group problem-solving to clarify conceptual bottlenecks (Li, 2022), whereas observed turn-taking sequences suggested more frequent L1 shifts during procedural repairs.",
+      "highlights": ["In recent years, with the rapid development of", "played a pivotal role", "It is worth noting that"],
+      "comments": ["Strip boilerplate and hype; preserve self-reported vs. observed turn-taking distinction and Li (2022) placement."],
+      "edit_instruction": "Remove AI boilerplate while distinguishing student self-reports from observed interaction sequences and keeping Li (2022) on the self-report clause."
+    },
+    {
+      "target_id": "E02",
+      "original_text": "Needless to say, the constructed example below serves as a testament to how an instructor might scaffold technical definitions across languages, though these illustrative turns do not establish universal pedagogical effectiveness across all STEM disciplines.",
+      "highlights": ["Needless to say,", "serves as a testament to"],
+      "comments": ["Keep constructed example status and non-universal boundary."],
+      "edit_instruction": "Remove filler; keep constructed/illustrative status and scope limitation."
+    }
+  ]
+}

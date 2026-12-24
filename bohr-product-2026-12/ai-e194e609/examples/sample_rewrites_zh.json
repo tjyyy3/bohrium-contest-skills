@@ -1,0 +1,23 @@
+{
+  "case_id": "DEMO-ZH",
+  "rewrites": {
+    "E01": {
+      "action": "preserved_verbatim",
+      "replacement_text": "第一阶段拟通过静载标定确定叶片根部应变片灵敏度系数，待标定误差低于2.5%后再冻结现场验收阈值。",
+      "edit_rationale": "原句已明确交代第一阶段拟开展的标定方案、2.5%误差条件及待冻结验收状态，无AI套话，原样保留可避免语义漂移。",
+      "ai_features_addressed": ["none_clear_as_written"]
+    },
+    "E02": {
+      "action": "rewritten",
+      "replacement_text": "随海拔升高，比叶面积上升而叶片干物质含量下降，符合环境胁迫下的资源权衡策略；但种子质量未遵循该变化趋势（存在例外）（Zhang et al., 2023）。",
+      "edit_rationale": "删去“值得注意的是”“不可否认的是”及“上升与下降的协同变化趋势”等重复套话，保留两项性状方向、资源权衡解释、种子质量例外及 Zhang et al., 2023 引文落点。",
+      "ai_features_addressed": ["boilerplate_openers", "vague_abstract_fillers", "redundant_trend_restatement"]
+    },
+    "E03": {
+      "action": "rewritten",
+      "replacement_text": "零模型比较初步表明，林线过渡带的群落功能多样性可能受环境过滤约束（p < 0.05），但这一关联尚不能解释为单一气候因子的因果驱动。",
+      "edit_rationale": "精简冗余定语并保留零模型比较、p < 0.05、“初步表明/可能”弱化模态以及非因果边界。",
+      "ai_features_addressed": ["syntax_tightening"]
+    }
+  }
+}

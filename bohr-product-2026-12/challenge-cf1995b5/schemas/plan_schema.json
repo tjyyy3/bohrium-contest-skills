@@ -1,0 +1,213 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ExperimentalPlanSkillResult",
+  "description": "Canonical output schema for challenge-cf1995b5 experimental plan generation and optimization. When running inside Harbor, all case-specific output_contract fields from /input/case.json must also be preserved at the top level.",
+  "type": "object",
+  "required": [
+    "case_id",
+    "status",
+    "epistemic_notice",
+    "experimental_plan",
+    "candidate_plans",
+    "basis_and_risks",
+    "confirmations_required",
+    "sources",
+    "uncertainty",
+    "change_records",
+    "validation_summary"
+  ],
+  "properties": {
+    "case_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Exact input case identifier copied from input specification."
+    },
+    "status": {
+      "type": "string",
+      "enum": ["complete", "partial", "infeasible", "blocked"],
+      "description": "Honest execution status. Never mark 'complete' if required constraints are violated or essential inputs are missing without fallback."
+    },
+    "epistemic_notice": {
+      "type": "string",
+      "description": "Explicit notice distinguishing prospective planning estimates from executed lab measurements, vendor quotes, or EHS/ethics approvals."
+    },
+    "experimental_plan": {
+      "type": "object",
+      "description": "Primary selected/recommended candidate plan containing all 6 required elements.",
+      "required": [
+        "selected_version_id",
+        "hypotheses",
+        "variables",
+        "controls",
+        "steps",
+        "parameters",
+        "resources",
+        "statistical_design",
+        "interpretation_criteria"
+      ],
+      "properties": {
+        "selected_version_id": { "type": "string" },
+        "hypotheses": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["id", "statement", "null_hypothesis", "decision_rule", "target_metric"],
+            "properties": {
+              "id": { "type": "string" },
+              "statement": { "type": "string" },
+              "null_hypothesis": { "type": "string" },
+              "decision_rule": { "type": "string" },
+              "target_metric": { "type": "string" }
+            }
+          }
+        },
+        "variables": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "required": ["name", "role", "operational_definition", "measurement_method", "unit"],
+            "properties": {
+              "name": { "type": "string" },
+              "role": { "type": "string", "enum": ["independent", "dependent", "controlled", "confounder"] },
+              "operational_definition": { "type": "string" },
+              "measurement_method": { "type": "string" },
+              "unit": { "type": "string" },
+              "levels_or_range": {},
+              "confounder_mitigation": { "type": "string" }
+            }
+          }
+        },
+        "controls": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["control_id", "control_type", "description", "confounder_ruled_out", "expected_readout", "n_runs"],
+            "properties": {
+              "control_id": { "type": "string" },
+              "control_type": { "type": "string", "enum": ["blank", "vehicle", "negative", "positive", "reference_benchmark", "gradient", "sham"] },
+              "description": { "type": "string" },
+              "confounder_ruled_out": { "type": "string" },
+              "expected_readout": { "type": "string" },
+              "n_runs": { "type": "integer", "minimum": 1 }
+            }
+          }
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["step_id", "name", "action", "duration_min", "depends_on", "equipment_ids", "material_ids"],
+            "properties": {
+              "step_id": { "type": "string" },
+              "name": { "type": "string" },
+              "action": { "type": "string" },
+              "duration_min": { "type": "number", "exclusiveMinimum": 0 },
+              "depends_on": { "type": "array", "items": { "type": "string" } },
+              "parallel_group": { "type": ["string", "null"] },
+              "equipment_ids": { "type": "array", "items": { "type": "string" } },
+              "material_ids": { "type": "array", "items": { "type": "string" } },
+              "qc_gate": { "type": "string" }
+            }
+          }
+        },
+        "parameters": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["name", "value", "unit", "domain_type", "allowed_range_or_values", "out_of_range_action", "source_basis"],
+            "properties": {
+              "name": { "type": "string" },
+              "value": { "type": ["number", "string"] },
+              "unit": { "type": "string" },
+              "domain_type": { "type": "string", "enum": ["discrete", "continuous_interval"] },
+              "allowed_range_or_values": {},
+              "equipment_limit": {},
+              "safety_limit": {},
+              "out_of_range_action": { "type": "string" },
+              "source_basis": { "type": "string" }
+            }
+          }
+        },
+        "resources": {
+          "type": "object",
+          "required": ["equipment", "materials", "schedule_summary", "budget_summary"],
+          "properties": {
+            "equipment": { "type": "array" },
+            "materials": { "type": "array" },
+            "schedule_summary": {
+              "type": "object",
+              "required": ["total_sequential_hours", "critical_path_hours", "total_machine_hours", "within_time_window"]
+            },
+            "budget_summary": {
+              "type": "object",
+              "required": ["equipment_cost", "material_cost", "fixed_setup_cost", "total_estimated_cost", "currency", "within_budget"]
+            }
+          }
+        },
+        "statistical_design": {
+          "type": "object",
+          "required": ["design_type", "n_conditions", "replicates_per_condition", "total_runs", "randomization", "alpha", "achieved_power", "is_power_adequate"]
+        },
+        "interpretation_criteria": {
+          "type": "object",
+          "required": ["primary_pass_criteria", "inconclusive_criteria", "fail_criteria"]
+        }
+      }
+    },
+    "candidate_plans": {
+      "type": "array",
+      "minItems": 3,
+      "description": "Three versioned candidate plans (e.g., v1_full_reference, v2_constrained_balanced, v3_minimal_contingency) enabling transparent trade-off comparison.",
+      "items": {
+        "type": "object",
+        "required": ["version_id", "label", "feasible", "budget_summary", "schedule_summary", "statistical_design", "conclusion_scope", "tradeoff_summary"]
+      }
+    },
+    "basis_and_risks": {
+      "type": "object",
+      "required": ["design_basis", "failure_modes"],
+      "properties": {
+        "design_basis": { "type": "array" },
+        "failure_modes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["risk_id", "failure_mode", "severity", "observable_trigger", "stop_loss_threshold", "fallback_path"]
+          }
+        }
+      }
+    },
+    "confirmations_required": {
+      "type": "object",
+      "required": ["safety_ehs", "ethics_compliance", "equipment_and_stock", "expert_scientific_review"]
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["source_id", "location", "claim_supported"]
+      }
+    },
+    "uncertainty": {
+      "type": "object",
+      "required": ["missing_parameters", "unverified_assumptions", "conclusion_scope_limits"]
+    },
+    "change_records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["from_version", "to_version", "trigger", "changes", "rationale", "impact_on_conclusion_scope"]
+      }
+    },
+    "validation_summary": {
+      "type": "object",
+      "required": ["arithmetic_verified", "constraints_checked", "schema_valid", "errors", "warnings"]
+    }
+  }
+}

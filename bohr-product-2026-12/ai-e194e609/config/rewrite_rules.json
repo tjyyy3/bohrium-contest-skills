@@ -1,0 +1,265 @@
+{
+  "schema_version": "faithful-rewrite-rules/v1.0",
+  "description": "Configurable rules for AI-feature detection, protection anchor extraction, and fidelity auditing in bilingual (zh/en) scientific manuscript rewriting.",
+  "supported_languages": ["zh", "en", "auto"],
+  "genres": {
+    "feasibility_report": {
+      "label": "工程/科研可行性报告",
+      "tone": "客观、审慎、阶段清晰、指标与验收口径明确",
+      "protected_status_emphasis": ["概念方案", "拟验证事项", "待冻结指标", "阶段顺序", "验收条件"]
+    },
+    "empirical_research": {
+      "label": "实证研究论文",
+      "tone": "克制、精确、区分观测结果与机制解释、保留例外与统计边界",
+      "protected_status_emphasis": ["方向性比较", "例外条件", "零模型/基准对照", "样本与统计范围", "机制推断强度"]
+    },
+    "qualitative_interaction": {
+      "label": "质性/课堂互动与话语分析论文",
+      "tone": "严谨区分参与者自述、真实互动序列、构造示例与研究方案，恪守引文与外推边界",
+      "protected_status_emphasis": ["自述 vs 互动实录", "构造示例/研究设计 vs 实证发现", "引文归属", "语境与样本外推边界"]
+    },
+    "general_academic": {
+      "label": "通用科研写作",
+      "tone": "清晰、具体、紧凑、证据与论断成比例",
+      "protected_status_emphasis": ["研究状态", "数值与单位", "引文落点", "条件与否定范围", "结论力度"]
+    }
+  },
+  "ai_patterns": {
+    "zh": {
+      "boilerplate_openers": [
+        "近年来，随着.*?的快速发展",
+        "在.*?的大背景下",
+        "不可否认的是",
+        "综上所述，?",
+        "总而言之，?",
+        "值得一提的是，?",
+        "值得注意的是，?",
+        "需要指出的是，?",
+        "在此基础上，?",
+        "显而易见，?",
+        "毋庸置疑，?"
+      ],
+      "empty_elevation": [
+        "发挥着至关重要的作用",
+        "具有重要的理论意义和实践价值",
+        "奠定了坚实的基础",
+        "开辟了全新的路径",
+        "提供了有力支撑",
+        "实现了质的飞跃",
+        "具有里程碑式意义",
+        "全方位",
+        "多维度",
+        "深层次",
+        "精准赋能",
+        "高效赋能",
+        "核心抓手",
+        "显著提升了整体水平"
+      ],
+      "mechanical_connectors": [
+        "一方面.*?另一方面",
+        "不仅.*?而且.*?更",
+        "首先.*?其次.*?最后",
+        "从.*?角度来看.*?从.*?维度而言"
+      ],
+      "vague_abstract_fillers": [
+        "进一步强化了",
+        "有效促进了",
+        "充分体现了",
+        "全面揭示了",
+        "深入探讨了",
+        "系统性地开展了",
+        "在很大程度上推动了"
+      ]
+    },
+    "en": {
+      "boilerplate_openers": [
+        "\\bin recent years,? with the rapid development of\\b",
+        "\\bin today's rapidly evolving\\b",
+        "\\bit is worth noting that\\b",
+        "\\bit should be noted that\\b",
+        "\\bneedless to say,?\\b",
+        "\\bin summary,?\\b",
+        "\\bin conclusion,?\\b",
+        "\\boverall,? it can be seen that\\b",
+        "\\bundoubtedly,?\\b",
+        "\\binterestingly,?\\b"
+      ],
+      "empty_elevation": [
+        "\\bpivotal role\\b",
+        "\\bcrucial role\\b",
+        "\\bparamount importance\\b",
+        "\\bgroundbreaking\\b",
+        "\\bparadigm shift\\b",
+        "\\brevolutionary\\b",
+        "\\bunprecedented\\b",
+        "\\bdelve(?:s|d)? into\\b",
+        "\\btapestry\\b",
+        "\\bholistic(?:ally)?\\b",
+        "\\bmultifaceted\\b",
+        "\\bseamless(?:ly)?\\b",
+        "\\brobust framework\\b",
+        "\\bpave(?:s|d)? the way for\\b",
+        "\\bshed(?:s)? light on\\b",
+        "\\bbridge(?:s|d)? the gap\\b",
+        "\\bunderscore(?:s|d)? the importance\\b"
+      ],
+      "mechanical_connectors": [
+        "\\bnot only\\b.*?\\bbut also\\b",
+        "\\bon the one hand\\b.*?\\bon the other hand\\b",
+        "\\bfirstly,?\\b.*?\\bsecondly,?\\b.*?\\bfinally,?\\b",
+        "\\bmoreover,?\\b.*?\\bfurthermore,?\\b"
+      ],
+      "vague_abstract_fillers": [
+        "\\bserves as a testament to\\b",
+        "\\ba wide array of\\b",
+        "\\bplays a vital role in\\b",
+        "\\bhighlights the significance of\\b",
+        "\\bprovides valuable insights into\\b"
+      ]
+    }
+  },
+  "protection_anchors": {
+    "zh": {
+      "planned_or_hypothetical": [
+        "拟",
+        "计划",
+        "预期",
+        "预计",
+        "建议",
+        "设想",
+        "概念方案",
+        "待冻结",
+        "待验证",
+        "尚未",
+        "未开展",
+        "假设",
+        "假定",
+        "示例",
+        "构造示例",
+        "示意"
+      ],
+      "completed_or_empirical": [
+        "已验证",
+        "已完成",
+        "实验表明",
+        "实测显示",
+        "证实了",
+        "证明了",
+        "已冻结",
+        "已实现",
+        "取得了"
+      ],
+      "hedged_modality": [
+        "可能",
+        "或许",
+        "倾向于",
+        "初步表明",
+        "在一定程度上",
+        "提示",
+        "暗示",
+        "未必",
+        "尚不能"
+      ],
+      "strong_causal_or_universal": [
+        "必然导致",
+        "直接决定",
+        "因果",
+        "证明",
+        "证实",
+        "普遍适用",
+        "所有情况下",
+        "完全消除",
+        "彻底解决"
+      ],
+      "negation_and_conditions": [
+        "不",
+        "未",
+        "非",
+        "无",
+        "仅在",
+        "除非",
+        "除.*?外",
+        "例外",
+        "前提",
+        "受限于",
+        "条件下",
+        "然而",
+        "但"
+      ],
+      "direction_up": ["上升", "增加", "升高", "提高", "增强", "正相关", "高于", "大于", "促进"],
+      "direction_down": ["下降", "减少", "降低", "减弱", "负相关", "低于", "小于", "抑制"]
+    },
+    "en": {
+      "planned_or_hypothetical": [
+        "\\bpropose(?:s|d)?\\b",
+        "\\bplan(?:s|ned)?\\b",
+        "\\bwill be\\b",
+        "\\bto be verified\\b",
+        "\\bpending\\b",
+        "\\bconceptual\\b",
+        "\\bconstructed example\\b",
+        "\\billustrative example\\b",
+        "\\bhypothetical\\b",
+        "\\bintended to\\b",
+        "\\bnot yet\\b"
+      ],
+      "completed_or_empirical": [
+        "\\bdemonstrated\\b",
+        "\\bverified\\b",
+        "\\bconfirmed\\b",
+        "\\bproved\\b",
+        "\\bcompleted\\b",
+        "\\bobserved in practice\\b",
+        "\\bempirically established\\b"
+      ],
+      "hedged_modality": [
+        "\\bmay\\b",
+        "\\bmight\\b",
+        "\\bcould\\b",
+        "\\bsuggest(?:s|ed)?\\b",
+        "\\bindicate(?:s|d)?\\b",
+        "\\bappear(?:s|ed)? to\\b",
+        "\\bis consistent with\\b",
+        "\\btend(?:s|ed)? to\\b",
+        "\\bself-reported\\b",
+        "\\breported by participants\\b"
+      ],
+      "strong_causal_or_universal": [
+        "\\bproves?\\b",
+        "\\bdefinitely\\b",
+        "\\bcauses?\\b",
+        "\\balways\\b",
+        "\\buniversally\\b",
+        "\\bin all cases\\b",
+        "\\bguarantees?\\b",
+        "\\bestablishes causality\\b"
+      ],
+      "negation_and_conditions": [
+        "\\bnot\\b",
+        "\\bno\\b",
+        "\\bnever\\b",
+        "\\bexcept\\b",
+        "\\bunless\\b",
+        "\\bonly when\\b",
+        "\\bonly if\\b",
+        "\\bunder\\b",
+        "\\bprovided that\\b",
+        "\\bhowever\\b",
+        "\\bwhereas\\b",
+        "\\bcontrary to\\b"
+      ],
+      "direction_up": ["\\bincrease(?:s|d)?\\b", "\\bhigher\\b", "\\bpositively correlated\\b", "\\bpositively associated\\b", "\\belevated\\b", "\\bgreater than\\b"],
+      "direction_down": ["\\bdecrease(?:s|d)?\\b", "\\blower\\b", "\\bnegatively correlated\\b", "\\bnegatively associated\\b", "\\breduced\\b", "\\bless than\\b"]
+    }
+  },
+  "placeholder_patterns": [
+    "\\[TODO\\]",
+    "\\bTODO\\b",
+    "\\bTBD\\b",
+    "待补充",
+    "请填写",
+    "【改写】",
+    "\\[Revised\\]",
+    "\\[Placeholder\\]"
+  ]
+}

@@ -1,0 +1,250 @@
+{
+  "case_id": "EXAMPLE_OER_SCREEN_01",
+  "title": "Illustrative OER Catalyst Annealing-Temperature Screening Under Potentiostat Slot & Budget Constraints",
+  "objective": "Determine whether calcination temperature (300, 400, 500, 600 degC) significantly reduces OER overpotential at 10 mA/cm2 in 1.0 M KOH relative to bare substrate and commercial IrO2 benchmark.",
+  "n_conditions": 4,
+  "base_n_replicates": 6,
+  "hypotheses": [
+    {
+      "id": "H1_TEMP_OVERPOTENTIAL",
+      "statement": "Calcination temperature among [300, 400, 500, 600] degC alters OER overpotential eta_10 (mV vs RHE) by at least 0.85 SD (Cohen's f >= 0.85 / large effect).",
+      "null_hypothesis": "Mean eta_10 is equal across all four calcination temperature levels.",
+      "decision_rule": "Reject H0 if one-way ANOVA F-test p < 0.05 AND post-hoc difference between optimal level and baseline >= 25 mV with positive IrO2 control within 290-330 mV.",
+      "target_metric": "eta_10 (mV at 10 mA/cm2, iR-corrected)"
+    }
+  ],
+  "variables": [
+    {
+      "name": "calcination_temperature",
+      "role": "independent",
+      "operational_definition": "Tube-furnace setpoint temperature held for 2.0 h under Ar flow after 5 degC/min ramp",
+      "measurement_method": "Calibrated K-type thermocouple inside furnace hot zone",
+      "unit": "degC",
+      "levels_or_range": [300, 400, 500, 600]
+    },
+    {
+      "name": "overpotential_eta10",
+      "role": "dependent",
+      "operational_definition": "Potential (E_RHE - 1.23 V) required to reach 10 mA/cm2 geometric current density during 85% iR-compensated anodic LSV sweep",
+      "measurement_method": "Three-electrode RDE LSV at 5 mV/s and 1600 rpm in O2-saturated 1.0 M KOH",
+      "unit": "mV",
+      "levels_or_range": [200, 600]
+    },
+    {
+      "name": "electrolyte_concentration",
+      "role": "controlled",
+      "operational_definition": "Freshly prepared aqueous KOH solution purged with O2 for 30 min prior to measurement",
+      "measurement_method": "Volumetric preparation from carbonate-free KOH pellets and pH/conductivity check",
+      "unit": "M",
+      "levels_or_range": 1.0
+    },
+    {
+      "name": "reference_electrode_drift_and_fe_impurity",
+      "role": "confounder",
+      "operational_definition": "Trace Fe uptake from glassware/KOH or Hg/HgO potential drift across run order",
+      "measurement_method": "Pre/post RHE calibration against Pt in H2-saturated electrolyte and ICP-OES check if drift > 5 mV",
+      "unit": "mV",
+      "confounder_mitigation": "Use polypropylene cells, randomized complete block run order, and bracketed IrO2 benchmark checks."
+    }
+  ],
+  "controls": [
+    {
+      "control_id": "C_BLANK_KOH",
+      "control_type": "blank",
+      "description": "Clean 1.0 M KOH electrolyte with polished bare glassy carbon RDE",
+      "confounder_ruled_out": "Background electrolyte oxidation, trace Fe activation on bare carbon, and electrical noise",
+      "expected_readout": "< 0.2 mA/cm2 at 1.65 V vs RHE",
+      "n_runs": 2
+    },
+    {
+      "control_id": "C_NEG_UNANNEALED",
+      "control_type": "negative",
+      "description": "As-deposited precursor film without thermal calcination",
+      "confounder_ruled_out": "Intrinsic binder/precursor activity unrelated to calcination temperature",
+      "expected_readout": "eta_10 > 420 mV",
+      "n_runs": 2
+    },
+    {
+      "control_id": "C_POS_IRO2",
+      "control_type": "positive",
+      "description": "Commercial IrO2 benchmark ink at identical 0.25 mg/cm2 loading",
+      "confounder_ruled_out": "Potentiostat miscalibration, RHE offset error, or RDE mass-transport blockage",
+      "expected_readout": "eta_10 between 290 and 330 mV",
+      "n_runs": 2
+    }
+  ],
+  "parameters": [
+    {
+      "name": "calcination_temperature_setpoint",
+      "value": 500,
+      "unit": "degC",
+      "domain_type": "discrete",
+      "allowed_range_or_values": [300, 400, 500, 600],
+      "equipment_limit": [25, 1100],
+      "safety_limit": [20, 650],
+      "out_of_range_action": "Abort furnace program; cool under Ar purge to < 50 degC and re-verify thermocouple",
+      "source_basis": "literature:illustrative_oxide_oer_protocol"
+    },
+    {
+      "name": "lsv_scan_rate",
+      "value": 5,
+      "unit": "mV/s",
+      "domain_type": "discrete",
+      "allowed_range_or_values": [1, 5, 10, 20],
+      "equipment_limit": [0.1, 1000],
+      "safety_limit": [0.1, 100],
+      "out_of_range_action": "Reject sweep, re-condition electrode with 10 CV cycles, repeat at 5 mV/s",
+      "source_basis": "equipment_manual:potentiostat_rde_guide"
+    },
+    {
+      "name": "rde_rotation_speed",
+      "value": 1600,
+      "unit": "rpm",
+      "domain_type": "continuous_interval",
+      "allowed_range_or_values": [900, 2500],
+      "equipment_limit": [100, 4000],
+      "safety_limit": [0, 3000],
+      "out_of_range_action": "Pause rotation; inspect shaft wobble and reseat RDE tip before restarting",
+      "source_basis": "literature:rde_bubble_removal_standard"
+    }
+  ],
+  "equipment": [
+    {
+      "equipment_id": "EQ_FURNACE_01",
+      "model": "Split-Tube Furnace TF-1100 (planning contract)",
+      "operating_range": "25-1100 degC, Ar/N2 purge",
+      "exclusive": true,
+      "replaceable": false,
+      "non_replaceable_reason": "Requires sealed quartz tube with calibrated Ar mass-flow controller",
+      "hourly_rate": 25.0,
+      "setup_overhead_hours": 0.5,
+      "min_booking_block_hours": 1.0,
+      "available_hours": 6.0,
+      "available": true
+    },
+    {
+      "equipment_id": "EQ_POTENTIOSTAT_01",
+      "model": "Single-Channel Potentiostat + RDE Rotator (planning contract)",
+      "operating_range": "+/- 10 V, +/- 400 mA, EIS up to 1 MHz",
+      "exclusive": true,
+      "replaceable": true,
+      "hourly_rate": 45.0,
+      "setup_overhead_hours": 0.5,
+      "min_booking_block_hours": 1.0,
+      "available_hours": 8.0,
+      "available": true,
+      "approved_substitutes": [
+        {
+          "equipment_id": "EQ_POTENTIOSTAT_BENCH_B",
+          "model": "Shared Bench Potentiostat B (lower hourly rate)",
+          "hourly_rate": 30.0,
+          "setup_overhead_hours": 0.5,
+          "min_booking_block_hours": 0.5,
+          "available_hours": 10.0,
+          "available": true
+        }
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "material_id": "MAT_KOH_ELECTROLYTE",
+      "name": "Semiconductor-grade KOH electrolyte aliquots",
+      "pricing_model": "per_run",
+      "quantity_per_unit": 1.0,
+      "unit_price": 4.0,
+      "in_stock": true,
+      "replaceable": false,
+      "non_replaceable_reason": "High-purity grade needed to avoid Fe impurity bias"
+    },
+    {
+      "material_id": "MAT_GCE_TIPS",
+      "name": "Polished glassy carbon RDE tips / ink aliquots",
+      "pricing_model": "per_condition",
+      "quantity_per_unit": 2.0,
+      "unit_price": 12.0,
+      "in_stock": true,
+      "replaceable": true
+    },
+    {
+      "material_id": "MAT_IRO2_BENCHMARK",
+      "name": "Commercial IrO2 benchmark catalyst aliquot",
+      "pricing_model": "fixed",
+      "quantity_per_unit": 1.0,
+      "unit_price": 35.0,
+      "in_stock": true,
+      "replaceable": false,
+      "non_replaceable_reason": "Anchor positive control for inter-day comparison"
+    }
+  ],
+  "steps": [
+    {
+      "step_id": "S01_PREP",
+      "name": "Precursor ink preparation and electrode drop-casting",
+      "action": "Ultrasonicate catalyst inks for 30 min and drop-cast 0.25 mg/cm2 onto GCE tips; dry under IR lamp.",
+      "duration_min": 60,
+      "depends_on": [],
+      "equipment_ids": [],
+      "material_ids": ["MAT_GCE_TIPS", "MAT_IRO2_BENCHMARK"],
+      "scale_with_runs": false
+    },
+    {
+      "step_id": "S02_CALCINE",
+      "name": "Tube furnace calcination batch",
+      "action": "Anneal coated substrates at target temperature under 100 sccm Ar for 2 h.",
+      "duration_min": 150,
+      "depends_on": ["S01_PREP"],
+      "equipment_ids": ["EQ_FURNACE_01"],
+      "material_ids": [],
+      "scale_with_runs": false
+    },
+    {
+      "step_id": "S03_EC_MEASURE",
+      "name": "Randomized three-electrode RDE LSV + EIS testing",
+      "action": "Perform O2 purge, EIS R_u measurement, 10 activation CVs, and 3 LSV sweeps per run at 5 mV/s.",
+      "duration_min": 18,
+      "depends_on": ["S02_CALCINE"],
+      "equipment_ids": ["EQ_POTENTIOSTAT_01"],
+      "material_ids": ["MAT_KOH_ELECTROLYTE"],
+      "scale_with_runs": true,
+      "batch_size": 1
+    },
+    {
+      "step_id": "S04_QC_CAL",
+      "name": "Post-run RHE calibration & data verification",
+      "action": "Verify RHE reference drift <= 5 mV and compute iR-corrected eta_10.",
+      "duration_min": 30,
+      "depends_on": ["S03_EC_MEASURE"],
+      "equipment_ids": [],
+      "material_ids": [],
+      "scale_with_runs": false
+    }
+  ],
+  "constraints": {
+    "budget_cap": 680.0,
+    "time_window_hours": 11.0,
+    "currency": "USD",
+    "qc_runs": 1,
+    "min_n_conditions": 3,
+    "min_replicates": 3,
+    "max_replicates": 6,
+    "fixed_costs": [
+      {"name": "Ar purge gas & glassware cleaning allocation", "amount": 40.0}
+    ]
+  },
+  "statistical_goal": {
+    "design_type": "one_way_anova",
+    "alpha": 0.05,
+    "target_power": 0.80,
+    "target_effect_size": 0.85,
+    "two_sided": true,
+    "randomization": "Randomized complete block order across calcination temperatures with bracketed IrO2 QC"
+  },
+  "sources": [
+    {
+      "source_id": "SRC_OER_BENCHMARK_DOC",
+      "location": "examples/electrocatalysis_oer_case.json (illustrative prospective contract)",
+      "claim_supported": "Equipment rates, booking block sizes, discrete parameter grid, and control structure."
+    }
+  ]
+}
