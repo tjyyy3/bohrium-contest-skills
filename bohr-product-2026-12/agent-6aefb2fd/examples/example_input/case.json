@@ -1,0 +1,35 @@
+{
+  "case_id": "example-agent",
+  "title": "合成示例：温度、分组与产量",
+  "note": "本目录数据为教学用合成示例，不是正式比赛案例或参考答案。",
+  "primary_table": "data.csv",
+  "target": "yield",
+  "questions": [
+    "temperature 增加 10% 时 yield 的预测变化是多少？",
+    "temperature 与 yield 的相关性如何？",
+    "请预测明年的市场行情。"
+  ],
+  "scenario": {
+    "variable": "temperature",
+    "change_type": "percent",
+    "value": 10,
+    "outcome": "yield"
+  },
+  "output_contract": {
+    "output_dir": "/app/output",
+    "result_json": "result.json",
+    "result_json_fields": [
+      "summary",
+      "dataset",
+      "data_profile",
+      "cleaning",
+      "statistics",
+      "inference",
+      "figures",
+      "scenario",
+      "questions",
+      "trace",
+      "validation"
+    ]
+  }
+}
