@@ -13,7 +13,7 @@
 | `references/method.md` | 口径与分类规则说明 |
 | `examples/minimal_config.json` | 合成示例输入（4 条参考项、3 条查询、4 条记录） |
 | `examples/case.json`、`examples/expected_result.json` | 示例 case 与预期输出 |
-| `tests/run_self_tests.py` | 28 项自测（示例 + 对抗夹具） |
+| `tests/run_self_tests.py` | 43 项自测（示例 + 对抗夹具） |
 
 ## 快速开始
 
@@ -38,10 +38,10 @@ python -B tests\run_self_tests.py
 ## 诚实边界
 
 - 缺参考集时 `coverage` 为 `null`、`status=unable_to_determine`，不编造分母或数字。
-- 有参考集但没有检索记录时 `coverage=0.0`，并在 `limits` 标注证据缺失；这只说明当前没有检索证据，不代表文献不存在。
+- 仅有参考集、未提供检索记录（`records` 缺失或无查询无记录）时：计算参考集统计，`coverage` 标为 `null`（`status=unable_to_determine`），不填 0 或 100；若已提供查询且检索返回 0 条记录（`queries` 非空且 `records=[]`），则 `coverage=0.0`（`status=partial`）并在 `limits` 标注零命中待复核，不代表文献不存在。
 - 未命中仅说明"当前检索未覆盖"，不代表文献不相关。
-- 漏检原因无完整记录时归 `inconclusive`，并进入 `uncertainties`。
+- 漏检原因无完整记录或存在近似标题作者/年份冲突（`ambiguous`）时归 `inconclusive`，并进入 `uncertainties`。
 - 补检收益按新增覆盖数/分母计算；新增覆盖只统计此前各轮查询都未返回的条目，与记录列表顺序无关；空转查询如实给 0。
-- 匹配支持 DOI、PMID（`pmid` 或 `identifiers.pmid`）精确匹配；年份取前四位数字（如 `2018a` 视为 2018）。
+- 匹配支持 DOI、PMID（`pmid` 或 `identifiers.pmid`）精确匹配；作者支持 `Smith, J.`、`John Smith` 与 Crossref `{"family","given"}` 结构；年份取前四位数字（如 `2018a` 视为 2018）。
 - 撤稿/不可用条目从分母剔除并写明原因，不计作命中。
 - 示例数据为合成数据，非真实文献结论。

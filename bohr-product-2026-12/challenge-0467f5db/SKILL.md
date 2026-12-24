@@ -33,15 +33,15 @@ description: 以可核对的参考集为分母，核对检索结果命中、计�
 - 按查询/来源给出覆盖（同一参考条目可能被多个查询命中：归因到轮次最早的查询，同轮按 DOI/PMID、标题精确、标题近似的顺序取强证据，并在 `all_matches` 保留全部命中记录）。
 
 ### 4. 漏检分类（逐条）
-对每条 unmatched eligible 条目给出**一个主分类 + 证据**，可选次分类：
-- `query_term_gap`：查询式未覆盖同义/缩写/拼写变体（证据：查询式 token vs 标题/摘要 token 差集）；
-- `field_restriction`：字段限制过窄（如只检索 title 而条目仅在 abstract/keywords 出现）；
-- `time_window_cut`：时间窗截断（证据：条目年份 vs 查询时间窗）；
-- `source_not_indexed`：来源库未收录/未查询（证据：已查来源 vs 条目来源索引信息）；
-- `identifier_anomaly`：参考条目标识异常（DOI 缺失/冲突/格式错误）；
-- `inconclusive`：信息不足，需复核（写明缺什么）。
-证据必须落到该条目的查询 id、查询式、字段、时间窗、来源或年份，不得只写泛泛原因。
-- 判定顺序：来源未索引 → 时间窗截断 → 字段限制 → 查询词项缺口 → 标识异常 → `inconclusive`；只要任一查询的词项与条目标题相交，就不判 `query_term_gap`。
+对每条 unmatched/ambiguous eligible 条目给出**一个主分类 + 证据**，可选 `secondary_classifications`：
+- `query_term_gap`：查询式未覆盖同义/缩写/拼写变体（忽略布尔运算符 `AND/OR/NOT` 与常见虚词后，比较查询式 token 与标题 token 交集）；
+- `field_restriction`：字段限制过窄（全部查询仅检索 `title`，而条目标记 `venue_field` 为 `abstract`/`keywords` 或查询词元实际命中条目 `abstract`/`keywords` 而未出现在 `title`）；
+- `time_window_cut`：时间窗截断（证据：条目年份 vs 全部查询时间窗）；
+- `source_not_indexed`：来源库未收录/未查询（大小写归一化比较 `indexed_by`/`sources` 与已查来源）；
+- `identifier_anomaly`：参考条目标识异常（DOI 缺失/格式非法/冲突）；
+- `inconclusive`：信息不足或存在待裁决 `ambiguous` 候选冲突，需复核（写明缺什么或冲突记录）。
+证据必须落到该条目的查询 id、查询式、字段、时间窗、来源、年份或冲突记录，不得只写泛泛原因。
+- 判定顺序：候选歧义冲突（直接入 `inconclusive`） → 来源未索引 → 时间窗截断 → 字段限制 → 查询词项缺口 → 标识异常 → `inconclusive`；只要任一查询的内容词项与条目标题相交，就不判 `query_term_gap`。
 
 ### 5. 补充检索（可选，按预算）
 - 针对主要漏检类别设计新查询/新来源；记录新增查询式、新增记录数、新覆盖的参考条目、`marginal_gain = newly_covered / denominator`。
@@ -67,5 +67,5 @@ description: 以可核对的参考集为分母，核对检索结果命中、计�
 ## 失败与限制
 - 查询记录缺少字段/时间窗/来源：标 `partial`，漏检分类最多到 `inconclusive` 并说明需要什么元数据。
 - 参考集与检索结果 ID 体系不一致（如只有标题）：按近似匹配并标 ambiguous，人工裁决。
-- 没有检索记录但只有参考集：可算参考集统计，但覆盖率标为缺失，不得填 0 或 100。
+- 没有检索记录但只有参考集（`records` 缺失或无查询无记录）：可算参考集统计，但覆盖率标为 `null`（缺失），不得填 0 或 100；若已提供查询但返回 0 条记录（`queries` 非空且 `records=[]`），记 `coverage=0.0` 并在 `limits` 标明零命中与导出缺失待区分（`status=partial`）。
 - 不替代数据库接入、全文阅读或正式纳排；不输出不存在的新文献。

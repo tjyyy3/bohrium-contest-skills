@@ -21,16 +21,17 @@
 
 ## 未命中归因
 
-对每条未命中的 eligible 条目依次检查（命中即止，顺序按对"为何漏检"的解释力排列）：
+对每条未命中的 eligible 条目（含 `ambiguous`）依次检查，给出主分类及可选 `secondary_classifications`：
 
-- `source_not_indexed`：参考条目的 `indexed_by` / `sources` 与任何查询的 `source` 都没有交集。
-- `time_window_cut`：条目年份落在**全部**查询的时间窗之外。
-- `field_restriction`：条目只出现在 `abstract` / `keywords` 字段，而全部查询只检索 `title`。
-- `query_term_gap`：**没有任何一条**查询的表达式或关键词与条目标题有共同词元。只要有查询词项与标题相交，就不能归为词项缺口，应继续看下面的类别。
-- `identifier_anomaly`：参考条目有 `doi` 字段但 DOI 与标题都为空或格式异常，或输入标注了 `identifier_conflict`（可能是匹配失败而非漏检）。
+- 存在高度相似候选记录（标题 Jaccard ≥ 阈值）但作者/年份冲突（`ambiguous`）→ 直接记 `inconclusive` 并指认候选记录 ID 与冲突字段，不静默计入 confirmed `residual_omissions`。
+- `source_not_indexed`：参考条目的 `indexed_by` / `sources` 与任何查询的 `source` 都没有交集（大小写归一化比较）。
+- `time_window_cut`：全部查询均提供时间窗且条目年份落在所有查询时间窗之外（支持 `YYYY-YYYY`、`>= YYYY`、`<= YYYY`、单年）。
+- `field_restriction`：全部查询只检索 `title`（或 `ti`），而条目 `venue_field` 为 `abstract`/`keywords` 或查询词元实际命中条目 `abstract`/`keywords` 却未出现在标题中。
+- `query_term_gap`：**没有任何一条**查询的表达式或关键词与条目标题有共同内容词元（忽略布尔运算符 `AND/OR/NOT` 与常见虚词）。只要有内容词元与标题相交，就不归为词项缺口。
+- `identifier_anomaly`：参考条目有 `doi` 字段但 DOI 与标题都为空、DOI 不符合 `10.xxxx/...` 格式，或输入标注了 `identifier_conflict`。
 - 以上证据不足时 → `inconclusive`，并写入 `uncertainties`；不得强行归因。
 
-每条证据写到该条目相关的查询 id、查询式、字段、时间窗、来源或年份。
+每条证据写到该条目相关的查询 id、查询式、字段、时间窗、来源、年份或冲突记录。
 
 ## 覆盖率与遗漏率
 

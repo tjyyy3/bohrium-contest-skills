@@ -61,11 +61,16 @@ def main(argv=None):
     inconclusive = [m for m in missed if isinstance(m, dict) and m.get("classification") == "inconclusive"]
     unresolved_amb = [h for h in (analysis.get("hit_matrix") or []) if isinstance(h, dict) and h.get("status") == "ambiguous"]
     limits = [str(x) for x in (analysis.get("limits") or [])]
+    partial_markers = ("missing", "no search records", "unattributed", "fallback", "只出现在记录中", "empty")
     if cov.get("coverage") is None:
-        status = {"code": "unable_to_determine", "reason": "coverage denominator/numerator unavailable (missing reference set or records)"}
+        if any("retrieval records missing" in x.lower() for x in limits):
+            reason = "retrieval records missing (reference-set statistics computed; coverage marked missing)"
+        else:
+            reason = "coverage denominator/numerator unavailable (missing reference set or eligible items)"
+        status = {"code": "unable_to_determine", "reason": reason}
     elif inconclusive or unresolved_amb:
         status = {"code": "partial", "reason": "some omissions inconclusive or matches ambiguous; see uncertainties"}
-    elif any("missing" in x.lower() or "no search records" in x.lower() for x in limits):
+    elif any(any(m in x.lower() for m in partial_markers) for x in limits):
         status = {"code": "partial", "reason": "; ".join(limits)}
     else:
         status = {"code": "success", "reason": ""}
@@ -77,6 +82,8 @@ def main(argv=None):
     if analysis.get("limits"):
         for x in analysis["limits"]:
             uncertainties.append("limit: %s" % x)
+    if not analysis.get("case_id"):
+        analysis = dict(analysis, case_id=case_id)
     result = {"case_id": case_id, "result": analysis, "evidence": evidence,
               "status": status, "uncertainties": uncertainties}
     with open(args.out, "w", encoding="utf-8") as f:

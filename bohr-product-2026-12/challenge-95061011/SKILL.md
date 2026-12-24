@@ -40,9 +40,13 @@ python -B scripts/run_compare.py --input /input --output /app/output
 - `workorder`, `documents`, `field_definitions`, `comparison_matrix` (per-document
   cells with value/paragraph_id/locator/quote/status/source_document_id),
   `comparison_table`, `comparability_pairs`, `comparability_summary`,
-  `conflicts`, `noncomparable_conditions`, `unreported_conditions`,
-  `synthesis` (explicitly `performed: false` unless conditions are alignable),
-  `evidence`, `sources`, `warnings`, `errors`, `uncertainty`, `changes`, `files`.
+  `conclusion_comparisons` (consistent vs divergent_or_conflicting with
+  condition/method attribution or unattributed contradiction flag),
+  `conflicts`, `noncomparable_conditions`, `unreported_conditions` (both matrix
+  fields and comparability dimensions), `synthesis` (explicitly
+  `performed: false` when pooling is blocked, listing `comparable_subgroups`
+  and `blocked_pairs`), `evidence`, `sources`, `warnings`, `errors`,
+  `uncertainty`, `changes`, `files`.
 - Files: `result.json`, `comparison.md`, `comparison_matrix.csv`,
   `evidence.json`.
 
@@ -55,11 +59,15 @@ python -B scripts/run_compare.py --input /input --output /app/output
 3. Extract values only from structured fields or explicit `Label: value` lines;
    quote the line and record paragraph id. Unreported cells stay null with
    status `unreported`.
-4. Compare requested dimensions pairwise. A conflict makes the pair
-   `noncomparable`; matching only a subset without task alignment is
-   `insufficient_information`; only a full sufficient alignment is
-   `comparable_conditions_observed`. Never average or pool across groups.
-5. Write honest limits and unreported conditions into result.json.
+4. Compare requested dimensions pairwise with NFKC/unit-synonym normalization.
+   A conflict makes the pair `noncomparable`; missing `task` alignment, missing
+   `metric`/`units`, or fewer than three matching dimensions makes it
+   `insufficient_information`; only full sufficient alignment is
+   `comparable_conditions_observed`. Assess `conclusion` consistency and
+   attribute divergences to observed condition/method/dataset differences (or
+   flag unattributed contradictions). Never average or pool across groups.
+5. Detect duplicate or multi-version documents and write honest limits and
+   unreported conditions into `result.json`.
 
 ## Limits and failure handling
 

@@ -210,12 +210,113 @@ def main():
         rc, so, se = run([COVERAGE, p])
         check("coverage_non_object_exit1", rc == 1 and "ERROR" in se)
 
-        # 7. no records: coverage 0 but limits warn
+        # 7. zero retrieval (queries present, records=[]) vs missing retrieval records
         cfg = base_config()
         cfg["case_id"] = "NOREC-1"
         cfg["records"] = []
         rc, data, so, se = cov(cfg, td, "norec")
-        check("no_records_honest_zero", rc == 0 and data["coverage"]["numerator"] == 0 and any("no search records" in x for x in data["limits"]))
+        check("no_records_honest_zero", rc == 0 and data["coverage"]["numerator"] == 0
+              and data["coverage"]["coverage"] == 0.0 and any("no search records" in x for x in data["limits"]))
+        write(os.path.join(td, "norec_case.json"), {"case_id": "NOREC-1"})
+        rc, so, se = run([ASSEMBLE, "--case", os.path.join(td, "norec_case.json"), "--analysis", os.path.join(td, "norec_out.json"), "--out", os.path.join(td, "norec_res.json")])
+        norec_res = json.load(open(os.path.join(td, "norec_res.json"), encoding="utf-8"))
+        check("zero_retrieval_partial_status", rc == 0 and norec_res["status"]["code"] == "partial")
+        rc, so, se = run([VALID, os.path.join(td, "norec_res.json"), "--case", os.path.join(td, "norec_case.json")])
+        check("zero_retrieval_validates", rc == 0 and "VALID" in so)
+
+        # 8. missing retrieval records (reference set only, no records key) -> coverage null, ref stats preserved
+        cfg = {"case_id": "REFONLY-1", "reference_set": base_config()["reference_set"], "queries": []}
+        rc, data, so, se = cov(cfg, td, "refonly")
+        check("missing_records_coverage_null", rc == 0 and data["reference_set"]["n_eligible"] == 3
+              and data["coverage"]["coverage"] is None and data["coverage"]["omission_rate"] is None
+              and data["missed_classification"] == [], str(data.get("coverage")))
+        write(os.path.join(td, "refonly_case.json"), {"case_id": "REFONLY-1"})
+        rc, so, se = run([ASSEMBLE, "--case", os.path.join(td, "refonly_case.json"), "--analysis", os.path.join(td, "refonly_out.json"), "--out", os.path.join(td, "refonly_res.json")])
+        refonly_res = json.load(open(os.path.join(td, "refonly_res.json"), encoding="utf-8"))
+        check("missing_records_unable_status", rc == 0 and refonly_res["status"]["code"] == "unable_to_determine", str(refonly_res.get("status")))
+        rc, so, se = run([VALID, os.path.join(td, "refonly_res.json"), "--case", os.path.join(td, "refonly_case.json")])
+        check("missing_records_validates", rc == 0 and "VALID" in so, so.strip())
+
+        # 9. author formats ("Smith, J." vs "John Smith" and Crossref [{"family": "Chen"}]) + fuzzy match
+        cfg = {
+            "case_id": "AUTH-1",
+            "reference_set": {"items": [
+                {"id": "R1", "title": "Deep Learning for Molecular Property Prediction in Chemistry", "authors": ["Smith, J."], "year": 2021},
+                {"id": "R2", "title": "Graph Neural Networks in Modern Computational Drug Discovery", "authors": [{"family": "Chen", "given": "Wei"}], "year": 2020},
+                {"id": "R3", "title": "Quantum Chemistry Basis Sets Benchmark Review Study", "authors": ["Brown, A."], "year": 2019}
+            ]},
+            "queries": [{"id": "Q1", "expression": "molecular drug", "field": "title", "time_window": "2018-2023", "source": "Crossref", "round": 1}],
+            "records": [
+                {"id": "REC1", "title": ["Deep Learning for Molecular Property Prediction in Chemistry Analysis"], "authors": ["John Smith"], "pubYear": 2021, "source": "crossref", "query_id": "Q1"},
+                {"id": "REC2", "title": "Graph Neural Networks in Modern Computational Drug Discovery Survey", "authors": ["Wei Chen"], "issued": {"date-parts": [[2020]]}, "source": "crossref", "query_id": "Q1"},
+                {"id": "REC3", "title": "Quantum Chemistry Basis Sets Benchmark Review", "authors": ["Alice White"], "year": 2015, "source": "crossref", "query_id": "Q1"}
+            ]
+        }
+        rc, data, so, se = cov(cfg, td, "auth")
+        check("author_formats_fuzzy_matched", rc == 0 and row_of(data, "R1")["status"] == "matched"
+              and row_of(data, "R2")["status"] == "matched", str(data["hit_matrix"][:2]))
+        check("ambiguous_conflict_marked_inconclusive", row_of(data, "R3")["status"] == "ambiguous"
+              and any(m["reference_id"] == "R3" and m["classification"] == "inconclusive" and "REC3" in m["evidence"] for m in data["missed_classification"])
+              and not any(m["reference_id"] == "R3" for m in data["residual_omissions"]))
+
+        # 10. content-based field_restriction, boolean/stopword filtering in query_term_gap, case-insensitive source_not_indexed
+        cfg = {
+            "case_id": "CLASS-2",
+            "reference_set": {"items": [
+                {"id": "R_FLD", "title": "Novel Catalyst Synthesis", "abstract": "Evaluated with transformer attention mechanisms.", "year": 2021},
+                {"id": "R_GAP", "title": "Structure and Function of Proteins", "year": 2021},
+                {"id": "R_SRC", "title": "Transformer Survey", "year": 2021, "indexed_by": ["PubMed"]},
+                {"id": "R_DOI", "title": "Transformer Malformed DOI Paper", "doi": "not-a-valid-doi", "year": 2021}
+            ]},
+            "queries": [{"id": "Q1", "expression": "transformer AND catalyst", "field": "title", "time_window": "2019-2023", "source": "crossref", "round": 1}],
+            "records": []
+        }
+        rc, data, so, se = cov(cfg, td, "class2")
+        mc = {m["reference_id"]: m for m in data["missed_classification"]}
+        check("class_content_field_restriction", mc["R_FLD"]["classification"] == "field_restriction", str(mc["R_FLD"]))
+        check("class_bool_stopword_query_term_gap", mc["R_GAP"]["classification"] == "query_term_gap", str(mc["R_GAP"]))
+        check("class_case_insensitive_source_not_indexed", mc["R_SRC"]["classification"] == "source_not_indexed", str(mc["R_SRC"]))
+        check("class_malformed_doi_anomaly", mc["R_DOI"]["classification"] == "identifier_anomaly", str(mc["R_DOI"]))
+
+        # 11. candidates includes all matched records (not just earliest round) + missing_metadata + sorted + missing item IDs not dropped
+        cfg = base_config()
+        cfg["case_id"] = "CAND-1"
+        cfg["records"] = [dict(r) for r in cfg["records"]]
+        cfg["records"].insert(0, {"id": "REC1-S", "doi": "10.1000/alpha-2020", "title": "Alpha Beta Gamma Study", "query_id": "Q3"})
+        cfg["reference_set"]["items"] = list(cfg["reference_set"]["items"]) + [
+            {"title": "Missing ID One", "year": 2020},
+            {"title": "Missing ID Two", "year": 2020}
+        ]
+        rc, data, so, se = cov(cfg, td, "cand")
+        cand_by_id = {c["record_id"]: c for c in data["candidates"]}
+        check("candidates_all_matched_records_marked", cand_by_id["REC1"]["in_reference_set"] and cand_by_id["REC1-S"]["in_reference_set"]
+              and not cand_by_id["REC4"]["in_reference_set"] and "authors" in cand_by_id["REC1-S"]["missing_metadata"])
+        check("candidates_sorted_ref_first", data["candidates"][-1]["record_id"] == "REC4")
+        check("missing_ref_ids_not_dropped_as_dup", data["reference_set"]["n_items"] == 6 and not data["reference_set"]["duplicates"])
+
+        # 12. extra adversarial validator checks (success with null coverage / ambiguous, duplicate hit_matrix, missing missed_classification, bad supp total)
+        bad_succ_amb = copy.deepcopy(res)
+        bad_succ_amb["result"]["hit_matrix"][0] = {"reference_id": "R1", "status": "ambiguous", "matched_record_id": None, "match_method": "title_fuzzy(0.90)", "evidence": "x"}
+        bad_succ_amb["result"]["coverage"] = {"denominator": 3, "numerator": 2, "coverage": 2 / 3, "omission_rate": 1 / 3}
+        bad_succ_amb["result"]["coverage_after_supplementary"] = {"numerator": 2, "coverage": 2 / 3, "omission_rate": 1 / 3}
+        bad_dup_hm = copy.deepcopy(res)
+        bad_dup_hm["result"]["hit_matrix"].append(copy.deepcopy(bad_dup_hm["result"]["hit_matrix"][0]))
+        bad_missing_mc = copy.deepcopy(res)
+        bad_missing_mc["result"]["hit_matrix"][0] = {"reference_id": "R1", "status": "unmatched", "matched_record_id": None, "match_method": None, "evidence": "x"}
+        bad_missing_mc["result"]["coverage"] = {"denominator": 3, "numerator": 2, "coverage": 2 / 3, "omission_rate": 1 / 3}
+        bad_missing_mc["result"]["coverage_after_supplementary"] = {"numerator": 2, "coverage": 2 / 3, "omission_rate": 1 / 3}
+        bad_supp_after = copy.deepcopy(res)
+        bad_supp_after["result"]["coverage_before_supplementary"] = {"numerator": 1, "coverage": 1 / 3}
+        all_bad2 = True
+        for name, obj in [("succ_with_ambiguous", bad_succ_amb), ("dup_hit_matrix", bad_dup_hm),
+                          ("unmatched_without_mc", bad_missing_mc), ("supp_after_mismatch", bad_supp_after)]:
+            p = os.path.join(td, "bad2_" + name + ".json")
+            write(p, obj)
+            rc, so, se = run([VALID, p, "--case", casep])
+            if rc != 1:
+                all_bad2 = False
+                print("  expected INVALID for", name, "got", rc, so.strip()[:200])
+        check("validate_rejects_extra_adversarial", all_bad2)
 
     total = len(PASS) + len(FAIL)
     print("\nSELF-TESTS: %d/%d passed" % (len(PASS), total))

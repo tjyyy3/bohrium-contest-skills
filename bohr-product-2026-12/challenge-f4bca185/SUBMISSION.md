@@ -9,4 +9,4 @@
 脚本依赖 numpy/pandas（`scripts/sci_core.py` 与 `scripts/run_cleaning.py` 顶层导入，见 `requirements.txt`；评测环境 scientific-python 已提供），openpyxl 为可选 xlsx 读取器。
 
 ## 好效果
-合成夹具（含 °F→°C 换算、mg/L 单位文本去除、缺失/低于检出限、重复键、MAD 越界标记）验证：清洗后 6 行（原 7 行）、1 条重复移除、`tables/field_issues.csv` 记录 6 条字段问题（temp_F 越界标记与单位换算、yield_g_m2 缺失、concentration_mg_L 低于检出限与格式归一、sample_id 重复），单位换算逐值回算 7/7 通过且原始快照可复核；空/坏输入以 `failed` 结束并给出原因，不产生伪数据。示例为合成示例，不是正式案例；正式质量增益以平台固定案例对照为准。
+合成夹具（含 °F→°C 换算、mg/L 单位文本去除、缺失/低于检出限、重复键、MAD 离群标记）验证：清洗后 6 行（原 7 行）、1 条重复移除、`tables/field_issues.csv` 记录 6 条字段问题（temp_F 离群标记与单位换算、yield_g_m2 缺失、concentration_mg_L 低于检出限与格式归一、sample_id 重复），单位换算逐值回算 7/7 通过且原始快照可复核；空/坏输入以 `failed` 结束并给出原因，不产生伪数据。示例为合成示例，不是正式案例；正式质量增益以平台固定案例对照为准。

@@ -50,14 +50,15 @@ DATE_PATTERNS = (
 )
 QTY_RE = re.compile(
     r"^\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)\s*"
-    r"([A-Za-z\u00b5\u03bc\u00b0\u2103\u2126\u00c5%.\u00b7/^()\-\u2013]+)\s*$"
+    r"([A-Za-z0-9_\u00b5\u03bc\u00b0\u2103\u2126\u00c5%.\u00b7/^()\-\u2013]*[A-Za-z\u00b5\u03bc\u00b0\u2103\u2126\u00c5%][A-Za-z0-9_\u00b5\u03bc\u00b0\u2103\u2126\u00c5%.\u00b7/^()\-\u2013]*)\s*$"
 )
 
 # Built-in unit conversions. factor/offset map value_in_unit -> value_in_base.
 _UNIT_BASE = {
     "mass": {"g": 1.0, "kg": 1000.0, "mg": 1e-3, "ug": 1e-6, "ng": 1e-9, "pg": 1e-12, "t": 1e6, "lb": 453.59237},
-    "volume": {"l": 1.0, "ml": 1e-3, "ul": 1e-6, "nl": 1e-9, "dl": 0.1},
+    "volume": {"l": 1.0, "ml": 1e-3, "ul": 1e-6, "nl": 1e-9, "dl": 0.1, "m3": 1000.0, "m^3": 1000.0, "cm3": 1e-3, "cm^3": 1e-3, "cc": 1e-3},
     "length": {"m": 1.0, "km": 1000.0, "cm": 0.01, "mm": 1e-3, "um": 1e-6, "nm": 1e-9, "dm": 0.1},
+    "area": {"m2": 1.0, "m^2": 1.0, "cm2": 1e-4, "cm^2": 1e-4, "mm2": 1e-6, "mm^2": 1e-6, "km2": 1e6, "km^2": 1e6, "ha": 1e4},
     "time": {"s": 1.0, "sec": 1.0, "min": 60.0, "h": 3600.0, "hr": 3600.0, "d": 86400.0, "day": 86400.0},
     "pressure": {"pa": 1.0, "kpa": 1000.0, "mpa": 1e6, "gpa": 1e9, "bar": 1e5, "atm": 101325.0, "mmhg": 133.322387415},
     "energy": {"j": 1.0, "kj": 1000.0, "mj": 1e6, "ev": 1.602176634e-19, "cal": 4.184, "kcal": 4184.0},
@@ -69,6 +70,7 @@ _TEMP = {"c": (1.0, 0.0), "\u2103": (1.0, 0.0), "f": (5.0 / 9.0, -32.0 * 5.0 / 9
 _UNIT_ALIAS = {
     "\u00b5": "u", "\u03bc": "u", "\u00b0c": "c", "\u2103": "c", "\u00b0f": "f", "\u2126": "ohm",
     "\u00c5": "angstrom", "sec": "s", "hr": "h", "hrs": "h", "mins": "min", "litre": "l", "liter": "l",
+    "kelvin": "k", "degc": "c", "degf": "f", "celsius": "c", "fahrenheit": "f",
     "ml": "ml", "l": "l", "mg": "mg", "kg": "kg", "g": "g", "ug": "ug", "ng": "ng",
 }
 
@@ -658,6 +660,9 @@ def discover_tables(input_dir):
             except Exception as exc:
                 tables.append({"source": rel, "table": None, "df": None, "kind": "json", "error": str(exc)})
         elif suffix in (".csv", ".tsv", ".dat") or (suffix == ".txt" and not docish):
+            rule_table_name = bool(re.search(r"^(?:data_?dictionary|codebook|qc_?rules|field_?rules|cleaning_?rules|schema)\.(?:csv|tsv)$", low))
+            if suffix in (".csv", ".tsv") and rule_table_name:
+                continue
             try:
                 df = read_csv_table(p)
                 if len(df.columns) > 0:
@@ -747,6 +752,15 @@ def _norm_spec(entry):
             break
     if "conversion" in lower and isinstance(lower["conversion"], dict):
         spec["conversions"] = lower["conversion"]
+    for k in ("aliases", "synonyms", "column_aliases", "alt_names", "同义词", "别名"):
+        if k in lower and isinstance(lower[k], (list, tuple, str)):
+            vals = [lower[k]] if isinstance(lower[k], str) else list(lower[k])
+            spec["aliases"] = [norm_cell_text(x) for x in vals if norm_cell_text(x)]
+            break
+    for k in ("rule_id", "rule", "id", "规则编号"):
+        if k in lower and isinstance(lower[k], str) and lower[k].strip():
+            spec["rule_id"] = lower[k].strip()
+            break
     # nested qc object
     if isinstance(lower.get("qc"), dict):
         qc = lower["qc"]
@@ -865,7 +879,8 @@ def load_rules(case, input_dir):
                         break
                 if name_col is not None:
                     entries = df.to_dict(orient="records")
-                    rules.update(_entries_to_rules(entries))
+                    for rk, rv in _entries_to_rules(entries).items():
+                        rules.setdefault(rk, {}).update(rv)
                 else:
                     warnings.append(f"{p.name}: no field/name column, ignored")
         except Exception as exc:
@@ -898,11 +913,13 @@ def load_rules(case, input_dir):
 
 def _unit_norm(u: str) -> str:
     u = unicodedata.normalize("NFKC", str(u)).strip()
-    s = u.replace(" ", "").replace("\u00b7", "/").replace("*", "/")
+    s = u.replace(" ", "")
+    # Convert negative-exponent dot/star products (e.g. mg·L-1, g·m^-2) to slash division
+    s = re.sub(r"[\u00b7*]([A-Za-z\u00b5\u03bc]+)\^?-1\b", r"/\1", s)
+    s = re.sub(r"[\u00b7*]([A-Za-z\u00b5\u03bc]+)\^?-([23])\b", r"/\1\2", s)
     s = s.replace("\u00b5", "u").replace("\u03bc", "u").lower()
     s = s.replace("\u2103", "c").replace("\u00b0c", "c").replace("\u00b0f", "f").replace("\u2126", "ohm")
     s = _UNIT_ALIAS.get(s, s)
-    s = re.sub(r"(?<=\d)(?=[a-z])", "", s)
     return s
 
 
@@ -953,14 +970,24 @@ def _convert_units(value, from_u, to_u, custom=None):
     pf, pt = _parse_unit(fu), _parse_unit(tu)
     if pf and pt and pf[0] == pt[0]:
         base = value * pf[1] + pf[2]
-        return (base - pt[2]) / pt[1], pf[1] / pt[1], pf[2] - pt[2] / pt[1]
+        return (base - pt[2]) / pt[1], pf[1] / pt[1], (pf[2] - pt[2]) / pt[1]
     raise ValueError(f"incompatible units {from_u} -> {to_u}")
+
+
+_INTERVAL_RE = re.compile(
+    r"^\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)\s*"
+    r"(?:to|~|\u2013|\u2014|-)\s*"
+    r"([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)\s*"
+    r"([A-Za-z0-9_\u00b5\u03bc\u00b0\u2103\u2126\u00c5%.\u00b7/^()\-\u2013]*)\s*$"
+)
 
 
 def split_quantity(s):
     if not isinstance(s, str):
         return None
-    m = QTY_RE.match(s)
+    t = norm_cell_text(s).replace("\u2212", "-").replace("\u2013", "-")
+    t = re.sub(r"(?<=\d),(?=\d{3}(\D|$))", "", t)
+    m = QTY_RE.match(t)
     if not m:
         return None
     try:
@@ -968,6 +995,27 @@ def split_quantity(s):
     except ValueError:
         return None
     return num, m.group(2)
+
+
+def parse_interval(s):
+    """Parse numeric range 'lo-hi [unit]' (avoiding ISO dates). Return (lo, hi, unit_or_None)."""
+    if not isinstance(s, str):
+        return None
+    t = norm_cell_text(s)
+    if _is_date_like(t):
+        return None
+    t_num = re.sub(r"(?<=\d),(?=\d{3}(\D|$))", "", t)
+    m = _INTERVAL_RE.match(t_num)
+    if not m:
+        return None
+    try:
+        lo, hi = float(m.group(1)), float(m.group(2))
+    except ValueError:
+        return None
+    if not (math.isfinite(lo) and math.isfinite(hi)):
+        return None
+    unit = m.group(3).strip() if m.group(3) and m.group(3).strip() else None
+    return lo, hi, unit
 
 
 def parse_number(s):
@@ -1031,12 +1079,30 @@ def clean_table(raw: pd.DataFrame, field_rules=None, primary_key_cols=None, opti
     row_offset = int(options.get("row_offset", 2))
     n_in = len(df)
 
-    # normalise column-name based rules (case/space tolerant)
+    # normalise column-name based rules (case/space tolerant, with alias fallback)
     rule_by_norm = {re.sub(r"\s+", "", str(k)).casefold(): (k, v) for k, v in field_rules.items()}
+    alias_by_norm = {}
+    for k, v in field_rules.items():
+        if isinstance(v, dict):
+            for al in v.get("aliases") or []:
+                ak = re.sub(r"\s+", "", str(al)).casefold()
+                if ak and ak not in rule_by_norm and ak not in alias_by_norm:
+                    alias_by_norm[ak] = (k, v)
     col_specs = {}
     for c in df.columns:
         key = re.sub(r"\s+", "", str(c)).casefold()
-        spec = dict(rule_by_norm.get(key, (None, {}))[1])
+        if key in rule_by_norm:
+            rk, rv = rule_by_norm[key]
+            spec = dict(rv)
+            spec["rule_key"] = rk
+            spec["matched_via"] = "exact"
+        elif key in alias_by_norm:
+            rk, rv = alias_by_norm[key]
+            spec = dict(rv)
+            spec["rule_key"] = rk
+            spec["matched_via"] = "alias"
+        else:
+            spec = {}
         col_specs[c] = spec
 
     def cell_missing(s, spec):
@@ -1072,7 +1138,7 @@ def clean_table(raw: pd.DataFrame, field_rules=None, primary_key_cols=None, opti
         if typ is None:
             num_ok = 0
             for _, s in non_missing:
-                if parse_number(s) is not None or split_quantity(s) is not None:
+                if parse_number(s) is not None or split_quantity(s) is not None or parse_interval(s) is not None:
                     num_ok += 1
             date_ok = sum(1 for _, s in non_missing if _is_date_like(s))
             frac = num_ok / len(non_missing) if non_missing else 0.0
@@ -1118,61 +1184,119 @@ def clean_table(raw: pd.DataFrame, field_rules=None, primary_key_cols=None, opti
         except (TypeError, ValueError):
             qmax = None
 
+        def _rid(default_id):
+            return spec.get("rule_id") or default_id
+
         cleaned = []
         for i, s in enumerate(norm_vals):
             src_row = i + row_offset
             miss = cell_missing(s, spec)
             if miss is not None:
+                miss_rid = {"empty": "R-MISS-EMPTY", "not_tested": "R-MISS-NT",
+                            "below_detection_limit": "R-MISS-LOD"}.get(miss, "R-MISS-TOKEN")
                 cleaned.append(None)
                 audit.append({"source": source, "source_row": src_row, "column": col, "action": "missing_set_null",
-                              "original": s, "cleaned": None, "reason": miss})
+                              "rule_id": _rid(miss_rid), "original": s, "cleaned": None, "reason": miss})
                 continue
             if typ == "numeric":
                 q = split_quantity(s)
                 val, from_unit = (q if q else (parse_number(s), None))
+                if val is None:
+                    iv = parse_interval(s)
+                    if iv is not None:
+                        lo, hi, iv_unit = iv
+                        iv_from = iv_unit or (str(spec.get("unit")).strip() if spec.get("unit") else None)
+                        if iv_from is not None and target_unit is not None:
+                            try:
+                                lo2, fac, off = _convert_units(lo, iv_from, target_unit, custom_conv)
+                                hi2, _, _ = _convert_units(hi, iv_from, target_unit, custom_conv)
+                                if lo2 > hi2:
+                                    lo2, hi2 = hi2, lo2
+                                if _unit_norm(iv_from) != _unit_norm(target_unit) or fac != 1.0 or off != 0.0:
+                                    audit.append({
+                                        "source": source, "source_row": src_row, "column": col,
+                                        "action": "interval_unit_converted", "rule_id": _rid("R-UNIT-INTERVAL"),
+                                        "original": s, "cleaned": f"[{lo2:.10g}, {hi2:.10g}]",
+                                        "factor": fac, "offset": off,
+                                        "reason": f"interval {iv_from}->{target_unit} factor={fac:.10g} offset={off:.10g}; kept null in scalar numeric column",
+                                    })
+                                else:
+                                    audit.append({
+                                        "source": source, "source_row": src_row, "column": col,
+                                        "action": "interval_preserved", "rule_id": _rid("R-FMT-INTERVAL"),
+                                        "original": s, "cleaned": f"[{lo2:.10g}, {hi2:.10g}]",
+                                        "reason": "interval range preserved in audit; kept null in scalar numeric column",
+                                    })
+                            except ValueError as exc:
+                                audit.append({
+                                    "source": source, "source_row": src_row, "column": col,
+                                    "action": "invalid_to_null", "rule_id": _rid("R-UNIT-UNKNOWN"),
+                                    "original": s, "cleaned": None, "reason": str(exc),
+                                })
+                        elif iv_from is not None and target_unit is None and _parse_unit(iv_from) is None:
+                            audit.append({
+                                "source": source, "source_row": src_row, "column": col,
+                                "action": "invalid_to_null", "rule_id": _rid("R-UNIT-UNKNOWN"),
+                                "original": s, "cleaned": None, "reason": f"unknown unit {iv_from}",
+                            })
+                        else:
+                            lo2, hi2 = (lo, hi) if lo <= hi else (hi, lo)
+                            audit.append({
+                                "source": source, "source_row": src_row, "column": col,
+                                "action": "interval_preserved", "rule_id": _rid("R-FMT-INTERVAL"),
+                                "original": s, "cleaned": f"[{lo2:.10g}, {hi2:.10g}]",
+                                "reason": "interval range preserved in audit; kept null in scalar numeric column",
+                            })
+                        cleaned.append(None)
+                        continue
                 if from_unit is None and spec.get("unit"):
                     # Bare numbers inherit the source unit declared in the field spec.
                     from_unit = str(spec.get("unit")).strip()
                 if val is None:
                     cleaned.append(None)
                     audit.append({"source": source, "source_row": src_row, "column": col, "action": "invalid_to_null",
-                                  "original": s, "cleaned": None, "reason": "not_a_number"})
+                                  "rule_id": _rid("R-PARSE-NUM"), "original": s, "cleaned": None, "reason": "not_a_number"})
                     continue
                 if from_unit is not None and target_unit is not None:
                     try:
                         val2, fac, off = _convert_units(val, from_unit, target_unit, custom_conv)
                         if _unit_norm(from_unit) != _unit_norm(target_unit) or fac != 1.0 or off != 0.0:
                             audit.append({"source": source, "source_row": src_row, "column": col, "action": "unit_converted",
-                                          "original": s, "cleaned": val2, "factor": fac, "offset": off,
+                                          "rule_id": _rid("R-UNIT-CONV"), "original": s, "cleaned": val2,
+                                          "factor": fac, "offset": off,
                                           "reason": f"{from_unit}->{target_unit} factor={fac:.10g} offset={off:.10g}"})
                         elif s.strip() != str(val):
                             audit.append({"source": source, "source_row": src_row, "column": col, "action": "format_normalized",
-                                          "original": s, "cleaned": val2, "reason": "unit suffix stripped / numeric parsed"})
+                                          "rule_id": _rid("R-FMT-NUM"), "original": s, "cleaned": val2,
+                                          "reason": "unit suffix stripped / numeric parsed"})
                         val = val2
                     except ValueError as exc:
                         cleaned.append(None)
                         audit.append({"source": source, "source_row": src_row, "column": col, "action": "invalid_to_null",
-                                      "original": s, "cleaned": None, "reason": str(exc)})
+                                      "rule_id": _rid("R-UNIT-UNKNOWN"), "original": s, "cleaned": None, "reason": str(exc)})
                         continue
                 elif from_unit is not None and target_unit is None:
                     # single cell unit without column target: keep number but flag unit
                     if _parse_unit(from_unit) is None:
                         cleaned.append(None)
                         audit.append({"source": source, "source_row": src_row, "column": col, "action": "invalid_to_null",
-                                      "original": s, "cleaned": None, "reason": f"unknown unit {from_unit}"})
+                                      "rule_id": _rid("R-UNIT-UNKNOWN"), "original": s, "cleaned": None,
+                                      "reason": f"unknown unit {from_unit}"})
                         continue
                 elif s.strip() != str(val):
                     audit.append({"source": source, "source_row": src_row, "column": col, "action": "format_normalized",
-                                  "original": s, "cleaned": val, "reason": "numeric parsed"})
+                                  "rule_id": _rid("R-FMT-NUM"), "original": s, "cleaned": val, "reason": "numeric parsed"})
                 if qmin is not None and val < qmin:
                     cleaned.append(None)
                     audit.append({"source": source, "source_row": src_row, "column": col, "action": "invalid_to_null",
-                                  "original": s, "cleaned": None, "reason": f"below hard lower bound {qmin}"})
+                                  "rule_id": _rid("R-QC-MIN"), "original": s, "cleaned": None,
+                                  "reason": f"below hard lower bound {qmin}"})
                     continue
                 if qmax is not None and val > qmax:
                     cleaned.append(None)
                     audit.append({"source": source, "source_row": src_row, "column": col, "action": "invalid_to_null",
-                                  "original": s, "cleaned": None, "reason": f"above hard upper bound {qmax}"})
+                                  "rule_id": _rid("R-QC-MAX"), "original": s, "cleaned": None,
+                                  "reason": f"above hard upper bound {qmax}"})
                     continue
                 cleaned.append(val)
             elif typ == "date":
@@ -1183,13 +1307,14 @@ def clean_table(raw: pd.DataFrame, field_rules=None, primary_key_cols=None, opti
                 if pd.isna(ts):
                     cleaned.append(None)
                     audit.append({"source": source, "source_row": src_row, "column": col, "action": "invalid_to_null",
-                                  "original": s, "cleaned": None, "reason": "unparseable date"})
+                                  "rule_id": _rid("R-PARSE-DATE"), "original": s, "cleaned": None, "reason": "unparseable date"})
                     continue
                 has_time = any(ch in s for ch in (":",)) or (hasattr(ts, "hour") and (ts.hour or ts.minute or ts.second))
                 val = ts.strftime("%Y-%m-%dT%H:%M:%S") if has_time else ts.strftime("%Y-%m-%d")
                 if s != val:
                     audit.append({"source": source, "source_row": src_row, "column": col, "action": "format_normalized",
-                                  "original": s, "cleaned": val, "reason": "date normalised to ISO 8601"})
+                                  "rule_id": _rid("R-FMT-DATE"), "original": s, "cleaned": val,
+                                  "reason": "date normalised to ISO 8601"})
                 cleaned.append(val)
             else:
                 val = s
@@ -1198,17 +1323,19 @@ def clean_table(raw: pd.DataFrame, field_rules=None, primary_key_cols=None, opti
                     if val.casefold() not in allowed_map:
                         cleaned.append(None)
                         audit.append({"source": source, "source_row": src_row, "column": col, "action": "invalid_to_null",
-                                      "original": raw_text, "cleaned": None, "reason": "value not in allowed set"})
+                                      "rule_id": _rid("R-QC-ENUM"), "original": raw_text, "cleaned": None,
+                                      "reason": "value not in allowed set"})
                         continue
                     canonical = allowed_map[val.casefold()]
                     if canonical != val:
                         audit.append({"source": source, "source_row": src_row, "column": col, "action": "format_normalized",
-                                      "original": raw_text, "cleaned": canonical,
+                                      "rule_id": _rid("R-FMT-CAT"), "original": raw_text, "cleaned": canonical,
                                       "reason": "category canonicalized to allowed value (case/whitespace)"})
                     val = canonical
                 elif raw_text != val:
                     audit.append({"source": source, "source_row": src_row, "column": col, "action": "format_normalized",
-                                  "original": raw_text, "cleaned": val, "reason": "whitespace/unicode normalised"})
+                                  "rule_id": _rid("R-FMT-TEXT"), "original": raw_text, "cleaned": val,
+                                  "reason": "whitespace/unicode normalised"})
                 cleaned.append(val)
         out[col] = cleaned
     cleaned_df = pd.DataFrame(out, columns=list(df.columns), dtype=object)
@@ -1235,13 +1362,18 @@ def clean_table(raw: pd.DataFrame, field_rules=None, primary_key_cols=None, opti
     if not key_cols:
         id_like = [c for c in cleaned_df.columns if re.search(r"(^|_)(id|no|code|sample|subject|patient|record|index|sn)(_|$)", c.lower()) or any(t in c for t in ("编号", "样本", "样品", "受试", "记录", "主键"))]
         if id_like:
-            key_cols = id_like
+            ctx_like = [c for c in cleaned_df.columns if c not in id_like and (
+                re.search(r"(^|_)(doi|paper|study|source|experiment|condition|treatment|material|species|site|batch|replicate|group|method)(_|$)", c.lower())
+                or any(t in c for t in ("文献", "论文", "来源", "条件", "实验", "材料", "处理", "批次"))
+            )]
+            key_cols = id_like + ctx_like
             auto_key = True
     dedupe_enabled = options.get("dedupe", True)
     duplicates = {"enabled": bool(dedupe_enabled), "key_columns": key_cols or [], "key_source": "rules" if (key_cols and not auto_key) else ("auto" if auto_key else "all_columns"),
-                  "keep_rule": "first occurrence in original row order is kept",
+                  "keep_rule": "first occurrence in original row order is kept (auto-key conflicts rejected for review)",
                   "normalization": "NFKC + casefold + whitespace/underscore/hyphen normalized; leading zeros preserved",
-                  "groups": [], "n_duplicate_rows_removed": 0, "conflicts": [], "incomplete_key_rows": 0}
+                  "groups": [], "rejected_merges": [], "n_duplicate_rows_removed": 0, "n_rejected_merges": 0,
+                  "conflicts": [], "incomplete_key_rows": 0}
     keep_mask = [True] * len(cleaned_df)
     if dedupe_enabled and len(cleaned_df) > 0:
         use_key = key_cols if key_cols else list(cleaned_df.columns)
@@ -1270,12 +1402,15 @@ def clean_table(raw: pd.DataFrame, field_rules=None, primary_key_cols=None, opti
                 continue
             groups.setdefault(k, []).append(idx)
         dup_groups = []
+        rejected_groups = []
         for k, idxs in groups.items():
             if len(idxs) <= 1:
                 continue
             first = idxs[0]
             other_cols = [c for c in cleaned_df.columns if c not in use_key]
             conflicts = []
+            removed_rows = []
+            kept_candidate_rows = []
             for j in idxs[1:]:
                 diffs = []
                 for c in other_cols:
@@ -1286,20 +1421,38 @@ def clean_table(raw: pd.DataFrame, field_rules=None, primary_key_cols=None, opti
                         diffs.append(c)
                 if diffs:
                     conflicts.append({"kept_source_row": int(first + row_offset), "removed_source_row": int(j + row_offset), "columns": diffs})
-                keep_mask[j] = False
-                audit.append({"source": source, "source_row": int(j + row_offset), "column": "__row__", "action": "duplicate_removed",
-                              "original": "row", "cleaned": None,
-                              "reason": "duplicate key " + ",".join(use_key) + " normalized=" + k})
-            entry = {"key": k, "kept_source_row": int(first + row_offset),
-                     "removed_source_rows": [int(j + row_offset) for j in idxs[1:]],
-                     "n_rows": len(idxs), "conflict": bool(conflicts)}
-            dup_groups.append(entry)
-            duplicates["n_duplicate_rows_removed"] += len(idxs) - 1
+                if auto_key and diffs:
+                    # Without an explicit declared primary key, do not silently drop rows with conflicting measurements/conditions.
+                    kept_candidate_rows.append(int(j + row_offset))
+                    audit.append({"source": source, "source_row": int(j + row_offset), "column": "__row__",
+                                  "action": "merge_rejected_conflict", "rule_id": "R-DUP-CONFLICT",
+                                  "original": "row", "cleaned": "kept",
+                                  "reason": f"auto-key {','.join(use_key)} normalized={k} has differing columns {diffs}; kept for human review"})
+                else:
+                    keep_mask[j] = False
+                    removed_rows.append(int(j + row_offset))
+                    audit.append({"source": source, "source_row": int(j + row_offset), "column": "__row__",
+                                  "action": "duplicate_removed", "rule_id": "R-DUP-KEY",
+                                  "original": "row", "cleaned": None,
+                                  "reason": "duplicate key " + ",".join(use_key) + " normalized=" + k})
+            if removed_rows:
+                entry = {"key": k, "kept_source_row": int(first + row_offset),
+                         "removed_source_rows": removed_rows,
+                         "n_rows": len(removed_rows) + 1, "conflict": bool(conflicts)}
+                dup_groups.append(entry)
+                duplicates["n_duplicate_rows_removed"] += len(removed_rows)
+                if len(dup_groups) <= 50:
+                    duplicates["groups"].append(entry)
+            if kept_candidate_rows:
+                rentry = {"key": k, "first_source_row": int(first + row_offset),
+                          "candidate_source_rows": kept_candidate_rows, "conflict": True}
+                rejected_groups.append(rentry)
+                duplicates["n_rejected_merges"] += len(kept_candidate_rows)
+                if len(duplicates["rejected_merges"]) < 50:
+                    duplicates["rejected_merges"].append(rentry)
             duplicates["conflicts"].extend(conflicts)
-            if len(dup_groups) <= 50:
-                duplicates["groups"].append(entry)
         duplicates["n_duplicate_groups"] = len(dup_groups)
-        duplicates["n_conflict_groups"] = len({g["kept_source_row"] for g in dup_groups if g["conflict"]})
+        duplicates["n_conflict_groups"] = len({g["kept_source_row"] for g in dup_groups if g["conflict"]}) + len(rejected_groups)
         cleaned_df = cleaned_df.loc[keep_mask].reset_index(drop=True)
         # source_normalized keeps all original rows for reversibility
     kept_source_rows = [int(i + row_offset) for i, keep in enumerate(keep_mask) if keep]
@@ -1313,7 +1466,8 @@ def clean_table(raw: pd.DataFrame, field_rules=None, primary_key_cols=None, opti
             continue
         s = pd.to_numeric(cleaned_df[c], errors="coerce").dropna()
         if len(s) < 4:
-            outliers["columns"][c] = {"n": int(len(s)), "n_outliers_iqr": 0, "n_outliers_mad": 0, "thresholds": None, "rows": []}
+            outliers["columns"][c] = {"n": int(len(s)), "n_outliers_iqr": 0, "n_outliers_mad": 0,
+                                      "thresholds": None, "rows": [], "iqr_rows": [], "mad_rows": []}
             continue
         q1, q3 = np.percentile(s, [25, 75])
         iqr = q3 - q1
@@ -1321,10 +1475,17 @@ def clean_table(raw: pd.DataFrame, field_rules=None, primary_key_cols=None, opti
         mad = np.median(np.abs(s - np.median(s)))
         mask_iqr = (s < lo) | (s > hi)
         mask_mad = (np.abs(s - np.median(s)) / (0.6745 * mad) > 3.5) if mad > 0 else pd.Series(False, index=s.index)
+        idx_iqr = mask_iqr.reindex(cleaned_df.index, fill_value=False)
+        idx_mad = mask_mad.reindex(cleaned_df.index, fill_value=False)
+        idx_any = idx_iqr | idx_mad
+        iqr_rows = [int(kept_source_rows[int(i)]) for i in cleaned_df.index[idx_iqr].tolist()][:50]
+        mad_rows = [int(kept_source_rows[int(i)]) for i in cleaned_df.index[idx_mad].tolist()][:50]
+        any_rows = [int(kept_source_rows[int(i)]) for i in cleaned_df.index[idx_any].tolist()][:50]
         outliers["columns"][c] = {
             "n": int(len(s)), "n_outliers_iqr": int(mask_iqr.sum()), "n_outliers_mad": int(mask_mad.sum()),
-            "thresholds": {"q1": float(q1), "q3": float(q3), "iqr": float(iqr), "lower": float(lo), "upper": float(hi)},
-            "rows": [int(kept_source_rows[int(i)]) for i in cleaned_df.index[mask_iqr.reindex(cleaned_df.index, fill_value=False)].tolist()][:50],
+            "thresholds": {"q1": float(q1), "q3": float(q3), "iqr": float(iqr), "lower": float(lo), "upper": float(hi),
+                           "median": float(np.median(s)), "mad": float(mad)},
+            "rows": any_rows, "iqr_rows": iqr_rows, "mad_rows": mad_rows,
         }
     # missing / invalid summary consistent with cleaned_df
     n_out = len(cleaned_df)

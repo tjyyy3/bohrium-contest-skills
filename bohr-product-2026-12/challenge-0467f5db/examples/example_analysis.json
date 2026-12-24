@@ -20,7 +20,8 @@
     "title": "normalized exact; fuzzy jaccard>=0.85 with year(<=1) and author last-name overlap",
     "ambiguous": "near title with author/year conflict requires adjudication",
     "attribution": "earliest round, then doi > pmid > exact title > fuzzy title; all matching records kept in hit_matrix[].all_matches",
-    "supplemental_gain": "items returned by the query that no earlier-round query returned (independent of record order)"
+    "supplemental_gain": "items returned by the query that no earlier-round query returned (independent of record order)",
+    "candidate_sorting": "in_reference_set first, then round, then input order"
   },
   "coverage": {
     "denominator": 3,
@@ -167,7 +168,11 @@
       "source": "crossref",
       "query_id": "Q1",
       "in_reference_set": true,
-      "relevance_basis": "matched reference set"
+      "matched_reference_ids": [
+        "R1"
+      ],
+      "missing_metadata": [],
+      "relevance_basis": "matched reference set (R1)"
     },
     {
       "record_id": "REC2",
@@ -177,7 +182,13 @@
       "source": "crossref",
       "query_id": "Q2",
       "in_reference_set": true,
-      "relevance_basis": "matched reference set"
+      "matched_reference_ids": [
+        "R2"
+      ],
+      "missing_metadata": [
+        "doi"
+      ],
+      "relevance_basis": "matched reference set (R2)"
     },
     {
       "record_id": "REC3",
@@ -187,7 +198,13 @@
       "source": "crossref",
       "query_id": "Q3",
       "in_reference_set": true,
-      "relevance_basis": "matched reference set"
+      "matched_reference_ids": [
+        "R3"
+      ],
+      "missing_metadata": [
+        "doi"
+      ],
+      "relevance_basis": "matched reference set (R3)"
     },
     {
       "record_id": "REC4",
@@ -197,6 +214,10 @@
       "source": "crossref",
       "query_id": "Q1",
       "in_reference_set": false,
+      "matched_reference_ids": [],
+      "missing_metadata": [
+        "doi"
+      ],
       "relevance_basis": "returned by query; not matched to frozen reference set"
     }
   ],

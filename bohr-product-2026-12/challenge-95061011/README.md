@@ -25,12 +25,15 @@ workorder with common fields. It is not an official case.
 
 ## Method
 
-Values are only taken from structured fields or explicit `Label: value` lines,
-with a quote and paragraph locator. Unreported fields stay null. Pairwise
-comparability is reported for task, metric, units, material, pollutant and
-budget. Conflicting dimensions make a pair noncomparable; missing task alignment
-or fewer than three matching dimensions makes it `insufficient_information`.
-No pooling of unlike datasets/dyes is performed.
+Values are only taken from structured fields or explicit `Label: value` lines
+(including Markdown bold labels and tables), with a quote and page/paragraph
+locator. Unreported fields and missing tokens (`NA`, `N/A`, `未报告`, etc.) stay
+null. Pairwise comparability is reported for task, metric, units, material,
+pollutant and budget. Conflicting dimensions make a pair `noncomparable`; missing
+task alignment, missing metric/units, or fewer than three matching dimensions
+makes it `insufficient_information`. Conclusion divergences are attributed to
+observed condition/method/dataset differences or flagged as unattributed
+contradictions. No pooling of unlike datasets/dyes is performed.
 
 ## Limitations
 

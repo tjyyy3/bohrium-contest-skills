@@ -83,12 +83,21 @@ def main(argv=None):
     if not isinstance(res, dict):
         errors.append("result must be an object")
         res = {}
-    den = num = None
+    st = result.get("status")
+    status_code = st.get("code") if isinstance(st, dict) else None
+    status_reason = str(st.get("reason", "")).lower() if isinstance(st, dict) else ""
+    limits_text = " ".join(str(x) for x in (res.get("limits") or []) if x).lower()
+    retrieval_missing = (
+        status_code in {"unable_to_determine", "partial"}
+        and ("retrieval records missing" in limits_text or "retrieval records missing" in status_reason)
+    )
+    den = num = cov_val = None
     cov = res.get("coverage")
     if not isinstance(cov, dict):
         errors.append("result.coverage must be an object")
     else:
         den, num, c, om = cov.get("denominator"), cov.get("numerator"), cov.get("coverage"), cov.get("omission_rate")
+        cov_val = c
         if not _count(den):
             errors.append("result.coverage.denominator must be a non-negative integer")
             den = None
@@ -101,11 +110,14 @@ def main(argv=None):
             if c is not None or om is not None:
                 errors.append("coverage must be null when denominator is 0, not invented")
         elif den and num is not None:
-            expect = num / den
-            if not isinstance(c, (int, float)) or abs(float(c) - expect) > 1e-6:
-                errors.append("coverage value %r inconsistent with numerator/denominator (%s/%s)" % (c, num, den))
-            if not isinstance(om, (int, float)) or abs(float(om) - (1 - expect)) > 1e-6:
-                errors.append("omission_rate %r inconsistent with coverage %r" % (om, c))
+            if c is None and om is None and retrieval_missing and num == 0:
+                pass
+            else:
+                expect = num / den
+                if not isinstance(c, (int, float)) or abs(float(c) - expect) > 1e-6:
+                    errors.append("coverage value %r inconsistent with numerator/denominator (%s/%s)" % (c, num, den))
+                if not isinstance(om, (int, float)) or abs(float(om) - (1 - expect)) > 1e-6:
+                    errors.append("omission_rate %r inconsistent with coverage %r" % (om, c))
 
     def check_block(label):
         """Validate an optional {numerator, coverage} block; return its numerator or None."""
@@ -125,7 +137,9 @@ def main(argv=None):
         if den == 0 and c is not None:
             errors.append("result.%s.coverage must be null when denominator is 0" % label)
         elif den and n is not None:
-            if not isinstance(c, (int, float)) or abs(float(c) - n / den) > 1e-6:
+            if c is None and cov_val is None and retrieval_missing and n == 0:
+                pass
+            elif not isinstance(c, (int, float)) or abs(float(c) - n / den) > 1e-6:
                 errors.append("result.%s.coverage %r inconsistent with numerator/denominator (%s/%s)" % (label, c, n, den))
         return n
 
@@ -133,19 +147,30 @@ def main(argv=None):
     after_n = check_block("coverage_after_supplementary")
     if base_n is not None and after_n is not None and after_n < base_n:
         errors.append("coverage_after_supplementary (%s) is below the baseline (%s)" % (after_n, base_n))
+    ref_blk = res.get("reference_set")
+    if isinstance(ref_blk, dict) and den is not None and _count(ref_blk.get("n_eligible")) and ref_blk["n_eligible"] != den:
+        errors.append("reference_set.n_eligible (%s) does not match coverage.denominator (%s)" % (ref_blk["n_eligible"], den))
     hm = res.get("hit_matrix")
     if not isinstance(hm, list) or not hm:
         errors.append("result.hit_matrix must be a non-empty list (one row per reference item)")
         hm = hm if isinstance(hm, list) else []
     matched_rows = 0
     statuses = {}
+    has_ambiguous = False
     for i, h in enumerate(hm):
         if not isinstance(h, dict):
             errors.append("hit_matrix[%d] must be an object" % i)
             continue
-        statuses[str(h.get("reference_id"))] = h.get("status")
+        rid = str(h.get("reference_id") or "").strip()
+        if not rid:
+            errors.append("hit_matrix[%d].reference_id required" % i)
+        elif rid in statuses:
+            errors.append("hit_matrix[%d] duplicates reference_id %r" % (i, rid))
+        statuses[rid] = h.get("status")
         if h.get("status") not in HIT_STATUS:
             errors.append("hit_matrix[%d].status %r not allowed" % (i, h.get("status")))
+        if h.get("status") == "ambiguous":
+            has_ambiguous = True
         if h.get("status") == "matched":
             matched_rows += 1
             if not str(h.get("matched_record_id") or "").strip() or not str(h.get("match_method") or "").strip():
@@ -158,6 +183,8 @@ def main(argv=None):
     if not isinstance(mc, list):
         errors.append("result.missed_classification must be a list")
         mc = []
+    seen_mc = set()
+    has_inconclusive = False
     for i, m in enumerate(mc):
         if not isinstance(m, dict):
             errors.append("missed_classification[%d] must be an object" % i)
@@ -165,17 +192,29 @@ def main(argv=None):
         rid = str(m.get("reference_id") or "").strip()
         if not rid:
             errors.append("missed_classification[%d].reference_id required" % i)
+        elif rid in seen_mc:
+            errors.append("missed_classification[%d] duplicates reference_id %r" % (i, rid))
+        seen_mc.add(rid)
         if m.get("classification") not in ALLOWED_CLASS:
             errors.append("missed_classification[%d].classification %r not allowed" % (i, m.get("classification")))
+        if m.get("classification") == "inconclusive":
+            has_inconclusive = True
         if not isinstance(m.get("evidence"), str) or not m["evidence"].strip():
             errors.append("missed_classification[%d].evidence must be a non-empty string naming query/field/window/source" % i)
         if statuses.get(rid) == "matched":
             errors.append("missed_classification lists %s but hit_matrix marks it matched" % rid)
+        elif statuses.get(rid) == "unavailable":
+            errors.append("missed_classification lists %s but hit_matrix marks it unavailable" % rid)
+    if cov_val is not None:
+        for rid, hst in statuses.items():
+            if hst in {"unmatched", "ambiguous"} and rid not in seen_mc:
+                errors.append("hit_matrix marks %s as %s but missed_classification has no entry for it" % (rid, hst))
     supp = res.get("supplementary")
     if not isinstance(supp, list):
         errors.append("result.supplementary must be a list (may be empty if no supplementary search)")
         supp = []
     total_new = 0
+    running_n = base_n
     for i, s in enumerate(supp):
         if not isinstance(s, dict) or not str(s.get("query_id") or "").strip():
             errors.append("supplementary[%d] must be an object with query_id" % i)
@@ -185,14 +224,26 @@ def main(argv=None):
             errors.append("supplementary[%d].newly_covered must be a non-negative integer" % i)
             continue
         total_new += k
+        new_ids = s.get("newly_covered_ids")
+        if isinstance(new_ids, list) and len(new_ids) != k:
+            errors.append("supplementary[%d].newly_covered_ids length (%d) != newly_covered (%d)" % (i, len(new_ids), k))
         gain = s.get("marginal_gain")
         if gain is not None and (not isinstance(gain, (int, float)) or not den or abs(float(gain) - k / den) > 1e-6):
             errors.append("supplementary[%d].marginal_gain %r inconsistent with newly_covered/denominator (%s/%s)" % (i, gain, k, den))
         got = s.get("covered_reference_items")
         if _count(got) and k > got:
             errors.append("supplementary[%d].newly_covered (%s) exceeds covered_reference_items (%s)" % (i, k, got))
+        if running_n is not None and den:
+            running_n += k
+            ca = s.get("coverage_after")
+            if ca is not None and (not isinstance(ca, (int, float)) or abs(float(ca) - running_n / den) > 1e-6):
+                errors.append("supplementary[%d].coverage_after %r inconsistent with cumulative numerator %s/%s" % (i, ca, running_n, den))
     if total_new and base_n is not None and den is not None and base_n + total_new > den:
         errors.append("supplementary newly_covered total (%s) exceeds the omissions left after the baseline (%s)" % (total_new, den - base_n))
+    if supp and base_n is not None and after_n is not None and base_n + total_new != after_n:
+        errors.append("coverage_after_supplementary.numerator (%s) != baseline (%s) + newly_covered (%s)" % (after_n, base_n, total_new))
+    if after_n is not None and num is not None and after_n != num:
+        errors.append("coverage_after_supplementary.numerator (%s) != coverage.numerator (%s)" % (after_n, num))
     ev = result.get("evidence")
     if not isinstance(ev, list) or not ev:
         errors.append("evidence must be a non-empty list (sources/locators everyone can re-check)")
@@ -200,16 +251,20 @@ def main(argv=None):
         for i, item in enumerate(ev):
             if not isinstance(item, dict) or not str(item.get("material_id") or "").strip() or not str(item.get("supports") or "").strip():
                 errors.append("evidence[%d] needs non-empty material_id and supports" % i)
-    st = result.get("status")
     if not isinstance(st, dict):
         errors.append("status must be an object with code and reason")
     else:
-        if st.get("code") not in STATUS_CODES:
+        if status_code not in STATUS_CODES:
             errors.append("status.code must be one of %s" % sorted(STATUS_CODES))
         if not isinstance(st.get("reason"), str):
             errors.append("status.reason must be a string")
-        if st.get("code") not in (None, "success") and not str(st.get("reason", "")).strip():
+        if status_code not in (None, "success") and not str(st.get("reason", "")).strip():
             errors.append("non-success status needs a non-empty reason")
+        if status_code == "success":
+            if cov_val is None:
+                errors.append("status.code cannot be 'success' when coverage is null")
+            if has_ambiguous or has_inconclusive:
+                errors.append("status.code cannot be 'success' when ambiguous hits or inconclusive omissions remain")
     if not isinstance(result.get("uncertainties"), list):
         errors.append("uncertainties must be a list")
     if case is not None:

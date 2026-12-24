@@ -71,13 +71,14 @@ def main(argv=None):
     input_dir = Path(args.input)
     out_dir = Path(args.output)
     out_dir.mkdir(parents=True, exist_ok=True)
-    case, warnings = load_case(input_dir)
+    case, _task_md = load_case(input_dir)
     input_broken = (input_dir / "case.json").exists() and not case
     if not case:
         case = {"case_id": _case_id({}, input_dir)}
+    warnings = []
     if not input_dir.is_dir() or input_broken:
         result = build_result(case, {"workorder": {}, "documents": [], "comparison_matrix": [], "comparability_pairs": [], "evidence": []},
-                              status="input_error", warnings=list(warnings or []),
+                              status="input_error", warnings=warnings,
                               errors=["Input directory is missing or case.json is not a valid JSON object."])
         _attach_validation(result, case, out_dir / "result.json", input_dir)
         print(f"wrote {out_dir / 'result.json'} status=input_error")
@@ -85,9 +86,13 @@ def main(argv=None):
     workorder, wo_path = load_workorder(input_dir)
     if not workorder and isinstance(case.get("workorder"), dict):
         workorder = case["workorder"]
-    warnings = list(warnings or [])
+    elif not workorder and any(k in case for k in ("documents", "corpus", "papers", "fields", "comparability_dimensions")):
+        workorder = case
     if not workorder:
-        warnings.append("comparison-workorder.json not found or invalid; using the case and default field schema")
+        if (input_dir / "comparison-workorder.json").exists():
+            warnings.append("comparison-workorder.json exists but could not be parsed as a valid JSON object; using defaults")
+        else:
+            warnings.append("comparison-workorder.json not found; using the case and default field schema")
     docs = discover_documents(input_dir, workorder)
     for d in docs:
         for w in d.get("warnings", []):
@@ -95,14 +100,18 @@ def main(argv=None):
     specs = field_specs(workorder)
     dims = dimension_specs(workorder)
     report = build_report(workorder, docs, specs, dims)
+    readable_docs = [d for d in docs if not d.get("unreadable") and (d.get("paragraphs") or d.get("fields"))]
     status = "success"
     errors = []
-    if not docs:
+    if not docs or not readable_docs:
         status = "unable_to_determine"
         errors.append("No readable documents found under the input directory.")
-    elif len(docs) == 1:
+    elif len(readable_docs) == 1:
         status = "partial"
-        warnings.append("Only one document found; a single-paper summary is not a multi-document comparison.")
+        warnings.append("Only one readable document found; a single-paper summary is not a multi-document comparison.")
+    elif len(readable_docs) < len(docs):
+        status = "partial"
+        warnings.append("One or more documents could not be read; comparison covers only readable documents.")
     elif not report["comparison_matrix"]:
         status = "partial"
     report["titles"] = report.get("documents", [])
@@ -112,7 +121,8 @@ def main(argv=None):
     files["result.json"] = str(result_path)
     md_lines = ["# Multi-document comparison", "", "## Documents", ""]
     for d in report["documents"]:
-        md_lines.append(f"- `{d['document_id']}` — {d.get('title') or ''} ({d['n_paragraphs']} paragraphs)")
+        flag = " [UNREADABLE]" if d.get("unreadable") else ""
+        md_lines.append(f"- `{d['document_id']}` — {d.get('title') or ''} ({d['n_paragraphs']} paragraphs){flag}")
     md_lines += ["", "## Comparison matrix", ""]
     fields = [s["name"] for s in specs]
     md_lines.append("| document_id | " + " | ".join(fields) + " |")
@@ -122,12 +132,33 @@ def main(argv=None):
         for f in fields:
             c = row["cells"].get(f, {})
             v = c.get("value")
-            v = "" if v is None else str(v).replace("|", "/").replace("\n", " ")
-            vals.append(v)
+            if v is None or c.get("status") != "reported":
+                vals.append("UNREPORTED")
+            else:
+                loc = c.get("paragraph_id") or c.get("locator")
+                txt = str(v).replace("|", "/").replace("\n", " ")
+                vals.append(f"{txt} [{loc}]" if loc else txt)
         md_lines.append(f"| {row['document_id']} | " + " | ".join(vals) + " |")
     md_lines += ["", "## Comparability", ""]
     for p in report["comparability_pairs"]:
-        md_lines.append(f"- {p['documents']}: **{p['relation']}**; conflicts={[d['dimension'] for d in p['conflicting_dimensions']]}; missing={[d['dimension'] for d in p['unreported_dimensions']]}")
+        cc = p.get("conclusion_consistency", {})
+        md_lines.append(
+            f"- {p['documents']}: **{p['relation']}**; "
+            f"conflicts={[d['dimension'] for d in p['conflicting_dimensions']]}; "
+            f"missing={[d['dimension'] for d in p['unreported_dimensions']]}; "
+            f"conclusion={cc.get('status')} ({cc.get('attribution_status')})"
+        )
+    if report["conflicts"]:
+        md_lines += ["", "## Conflicts", ""]
+        for c in report["conflicts"]:
+            md_lines.append(
+                f"- {c['documents']} `{c['dimension']}`: {c['values'][0]} [{c['paragraph_ids'][0]}] vs "
+                f"{c['values'][1]} [{c['paragraph_ids'][1]}]"
+            )
+    if report["unreported_conditions"]:
+        md_lines += ["", "## Unreported conditions", ""]
+        for u in report["unreported_conditions"]:
+            md_lines.append(f"- `{u['document_id']}` `{u['field']}` ({u['kind']}): unreported")
     md_lines += ["", "## Synthesis", "", report["synthesis"]["reason"], ""]
     md_path = out_dir / "comparison.md"
     write_text(md_path, "\n".join(md_lines))

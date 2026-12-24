@@ -143,16 +143,50 @@ def field_rows(label, res):
         }
         rows.append(row)
         impact_bits = []
-        if row["n_missing"] > 0:
+        miss_true = row["n_missing_token"] + row["n_not_tested"] + row["n_below_detection_limit"]
+        inv_reasons = miss.get("invalid_reasons", {})
+        n_unknown_unit = sum(v for k, v in inv_reasons.items()
+                             if str(k).startswith("unknown unit") or str(k).startswith("incompatible units"))
+        n_out_of_range = sum(v for k, v in inv_reasons.items()
+                             if str(k).startswith("below hard lower bound") or str(k).startswith("above hard upper bound"))
+        n_other_invalid = max(0, row["n_invalid_to_null"] - n_unknown_unit - n_out_of_range)
+        if miss_true > 0 or (row["n_missing"] > 0 and row["n_invalid_to_null"] == 0):
             issues.append({
                 "table": label, "column": c, "category": "missing",
-                "n_affected": row["n_missing"],
+                "n_affected": miss_true if miss_true > 0 else row["n_missing"],
                 "action": "set null; no imputation",
                 "detail": (f"missing_rate={row['missing_rate']}; missing_token={row['n_missing_token']}; "
                            f"not_tested={row['n_not_tested']}; below_detection_limit={row['n_below_detection_limit']}; "
                            f"invalid_to_null={row['n_invalid_to_null']}"),
                 "impact": "这些单元格为空，但仍保留在清洗表中；下游分析需按缺失处理。",
-                "evidence": "row-level audit CSV (action=missing_set_null/invalid_to_null)",
+                "evidence": "row-level audit CSV (action=missing_set_null)",
+            })
+        if n_unknown_unit > 0:
+            issues.append({
+                "table": label, "column": c, "category": "unknown_unit",
+                "n_affected": n_unknown_unit,
+                "action": "set null; unknown/incompatible unit not guessed",
+                "detail": f"invalid_reasons={ {k: v for k, v in inv_reasons.items() if 'unit' in str(k)} }",
+                "impact": "未知或不兼容单位未猜测换算系数，原值保留在 source_snapshot 与审计日志中待人工确认。",
+                "evidence": "row-level audit CSV (rule_id=R-UNIT-UNKNOWN)",
+            })
+        if n_out_of_range > 0:
+            issues.append({
+                "table": label, "column": c, "category": "out_of_range",
+                "n_affected": n_out_of_range,
+                "action": "set null; physical bound violation",
+                "detail": f"invalid_reasons={ {k: v for k, v in inv_reasons.items() if 'bound' in str(k)} }",
+                "impact": "违反声明物理上下限的值已置空，原值保留在 source_snapshot 与审计日志。",
+                "evidence": "row-level audit CSV (rule_id=R-QC-MIN/R-QC-MAX)",
+            })
+        if n_other_invalid > 0:
+            issues.append({
+                "table": label, "column": c, "category": "invalid_value",
+                "n_affected": n_other_invalid,
+                "action": "set null; unparseable or disallowed value",
+                "detail": f"invalid_reasons={ {k: v for k, v in inv_reasons.items() if 'unit' not in str(k) and 'bound' not in str(k)} }",
+                "impact": "无法解析或不在允许集合内的值已置空并保留原因，未进行插补。",
+                "evidence": "row-level audit CSV (action=invalid_to_null)",
             })
         if row["n_outliers_iqr"] > 0 or row["n_outliers_mad"] > 0:
             th = outl.get("thresholds") or {}
@@ -163,42 +197,52 @@ def field_rows(label, res):
                 "detail": (f"IQR outliers={row['n_outliers_iqr']} (thresholds {th}); "
                            f"MAD outliers={row['n_outliers_mad']}; method={sm['outliers']['method']}"),
                 "impact": "清洗表未删除这些行；下游分析如需稳健统计请自行复核或加权。",
-                "evidence": f"outlier source rows (first 50): {outl.get('rows', [])[:50]}",
+                "evidence": (f"outlier source rows (first 50): {outl.get('rows', [])[:50]}; "
+                             f"iqr_rows={outl.get('iqr_rows', [])[:50]}; mad_rows={outl.get('mad_rows', [])[:50]}"),
             })
-        if row["n_unit_converted"] > 0:
+        n_iv_conv = acts.get("interval_unit_converted", 0)
+        if row["n_unit_converted"] + n_iv_conv > 0:
             issues.append({
                 "table": label, "column": c, "category": "unit_conversion",
-                "n_affected": row["n_unit_converted"],
+                "n_affected": row["n_unit_converted"] + n_iv_conv,
                 "action": f"convert to {conv.get('to_unit')} with recorded factor/offset",
-                "detail": f"from_units={conv.get('from_units')}; examples={conv.get('examples')}",
-                "impact": "数值按线性换算写入清洗表；原值与因子保留在审计日志，可反算。",
-                "evidence": "audit CSV (action=unit_converted; factor/offset columns)",
+                "detail": f"from_units={conv.get('from_units')}; interval_converted={n_iv_conv}; examples={conv.get('examples')}",
+                "impact": "数值按线性换算写入清洗表（区间值两端点换算并记于审计）；原值与因子保留在审计日志，可反算。",
+                "evidence": "audit CSV (action=unit_converted/interval_unit_converted; factor/offset columns)",
             })
-        if row["n_format_normalized"] > 0:
+        n_iv_pres = acts.get("interval_preserved", 0)
+        if row["n_format_normalized"] + n_iv_pres > 0:
             issues.append({
                 "table": label, "column": c, "category": "format",
-                "n_affected": row["n_format_normalized"],
+                "n_affected": row["n_format_normalized"] + n_iv_pres,
                 "action": "normalize numeric/date/text representation; keep rules in audit",
-                "detail": "numeric parsing, ISO date normalization, whitespace/Unicode normalization",
+                "detail": f"numeric parsing, ISO date normalization, whitespace/Unicode normalization; interval_preserved={n_iv_pres}",
                 "impact": "清洗表值语义不变；原始字符串保留在 source_snapshot 与审计日志。",
-                "evidence": "audit CSV (action=format_normalized)",
+                "evidence": "audit CSV (action=format_normalized/interval_preserved)",
             })
-        if row["n_invalid_to_null"] > 0:
-            impact_bits.append("部分源值违反硬边界/允许集/解析规则，置空并保留原因")
-        if impact_bits:
-            issues[-1]["impact"] = issues[-1]["impact"] + " " + "；".join(impact_bits)
     dup = sm["duplicates"]
-    if dup.get("n_duplicate_rows_removed", 0) > 0 or dup.get("n_conflict_groups", 0) > 0:
+    if dup.get("n_duplicate_rows_removed", 0) > 0 or dup.get("n_rejected_merges", 0) > 0:
         issues.append({
             "table": label, "column": ",".join(dup.get("key_columns", [])),
             "category": "duplicate",
-            "n_affected": dup.get("n_duplicate_rows_removed", 0),
-            "action": "remove duplicate-key rows; keep first in original order",
+            "n_affected": dup.get("n_duplicate_rows_removed", 0) + dup.get("n_rejected_merges", 0),
+            "action": "remove duplicate-key rows (rules) or retain conflicting auto-key candidates",
             "detail": (f"key_columns={dup.get('key_columns')}; key_source={dup.get('key_source')}; "
                        f"normalization={dup.get('normalization')}; groups={dup.get('n_duplicate_groups')}; "
-                       f"conflicts={dup.get('n_conflict_groups')}; incomplete_key_rows={dup.get('incomplete_key_rows')}"),
-            "impact": "删除行及其源行号记录在 duplicate_groups CSV 与审计日志；冲突字段需人工复核。",
-            "evidence": "audit CSV (action=duplicate_removed); tables/duplicates_*.csv",
+                       f"rejected_merges={dup.get('n_rejected_merges', 0)}; conflicts={dup.get('n_conflict_groups')}; "
+                       f"incomplete_key_rows={dup.get('incomplete_key_rows')}"),
+            "impact": "删除行/保留候选及其源行号记录在 duplicates CSV 与审计日志；冲突字段需人工复核。",
+            "evidence": "audit CSV (action=duplicate_removed/merge_rejected_conflict); tables/duplicates_*.csv",
+        })
+    if dup.get("n_conflict_groups", 0) > 0:
+        issues.append({
+            "table": label, "column": ",".join(dup.get("key_columns", [])),
+            "category": "unresolved_conflict",
+            "n_affected": dup.get("n_conflict_groups", 0),
+            "action": "flag conflicting duplicate/candidate groups for manual adjudication",
+            "detail": f"conflicts={dup.get('conflicts', [])[:10]}; rejected_merges={dup.get('rejected_merges', [])[:10]}",
+            "impact": "同键行存在非键字段数值或条件冲突，工具不替代科学裁决，已列出供人工确认。",
+            "evidence": "audit CSV / tables/duplicates_*.csv / data_quality_report.json",
         })
     return rows, issues
 
@@ -207,9 +251,43 @@ def roundtrip_checks(res):
     ok = fail = 0
     failures, checked = [], []
     for a in res.get("audit", []):
-        if a.get("action") != "unit_converted":
+        act = a.get("action")
+        if act not in ("unit_converted", "interval_unit_converted"):
             continue
         if "factor" not in a or "offset" not in a:
+            continue
+        fac, off = float(a["factor"]), float(a["offset"])
+        if fac == 0:
+            fail += 1
+            failures.append({"source_row": a.get("source_row"), "column": a.get("column"), "reason": "zero factor"})
+            continue
+        if act == "interval_unit_converted":
+            iv = sc.parse_interval(str(a.get("original", "")))
+            m = re.match(r"^\[\s*([^,\]]+)\s*,\s*([^\]]+)\s*\]$", str(a.get("cleaned", "")))
+            if not iv or not m:
+                fail += 1
+                failures.append({"source_row": a.get("source_row"), "column": a.get("column"),
+                                 "reason": "interval could not be parsed for roundtrip", "original": a.get("original")})
+                continue
+            orig_lo, orig_hi = (iv[0], iv[1]) if iv[0] <= iv[1] else (iv[1], iv[0])
+            c_lo, c_hi = float(m.group(1)), float(m.group(2))
+            b_lo, b_hi = (c_lo - off) / fac, (c_hi - off) / fac
+            if b_lo > b_hi:
+                b_lo, b_hi = b_hi, b_lo
+            tol = 1e-6 * max(1.0, abs(orig_lo), abs(orig_hi))
+            err = max(abs(b_lo - orig_lo), abs(b_hi - orig_hi))
+            passed = err <= tol
+            ok += int(passed)
+            fail += int(not passed)
+            if len(checked) < 100:
+                checked.append({"source_row": a.get("source_row"), "column": a.get("column"),
+                                "original": a.get("original"), "cleaned": a.get("cleaned"),
+                                "factor": fac, "offset": off, "back_converted": [b_lo, b_hi],
+                                "abs_error": err, "passed": passed})
+            if not passed and len(failures) < 50:
+                failures.append({"source_row": a.get("source_row"), "column": a.get("column"),
+                                 "original": a.get("original"), "cleaned": a.get("cleaned"),
+                                 "back_converted": [b_lo, b_hi], "abs_error": err})
             continue
         q = sc.split_quantity(str(a.get("original", "")))
         orig_num = q[0] if q else sc.parse_number(a.get("original"))
@@ -217,11 +295,6 @@ def roundtrip_checks(res):
             fail += 1
             failures.append({"source_row": a.get("source_row"), "column": a.get("column"),
                              "reason": "original or cleaned value could not be parsed", "original": a.get("original")})
-            continue
-        fac, off = float(a["factor"]), float(a["offset"])
-        if fac == 0:
-            fail += 1
-            failures.append({"source_row": a.get("source_row"), "column": a.get("column"), "reason": "zero factor"})
             continue
         back = (float(a["cleaned"]) - off) / fac
         tol = 1e-6 * max(1.0, abs(orig_num))
@@ -240,6 +313,59 @@ def roundtrip_checks(res):
     return {"method": "orig = (cleaned - offset) / factor from the audit record",
             "n_checked": ok + fail, "n_passed": ok, "n_failed": fail,
             "passed": fail == 0, "examples": checked, "failures": failures}
+
+
+def verify_audit_references_raw(cleaned_records, output_dir: Path, manifest: list, row_offset: int = 2):
+    """Verify every audit source_row references an in-bounds raw row, cell value, and snapshot."""
+    if not cleaned_records:
+        return False, "no cleaned tables to verify"
+    snap_by_path = {m["path"]: m for m in manifest}
+    n_audit_rows = 0
+    mismatches = []
+    for rec in cleaned_records:
+        label = rec["label"]
+        source_rel = rec["source_rel"]
+        raw_df = rec["raw_df"]
+        res = rec["res"]
+        audit_path = rec["audit_path"]
+        snap_entry = snap_by_path.get(source_rel)
+        if not snap_entry:
+            mismatches.append({"table": label, "problem": f"missing snapshot manifest entry for {source_rel}"})
+        elif snap_entry.get("copied") and not (output_dir / snap_entry["snapshot"]).exists():
+            mismatches.append({"table": label, "problem": f"missing snapshot file {snap_entry['snapshot']}"})
+        audit_list = res.get("audit", [])
+        try:
+            adf = sc.read_csv_table(audit_path) if audit_path.exists() else pd.DataFrame()
+            if len(adf) != len(audit_list):
+                mismatches.append({"table": label, "problem": f"audit CSV rows={len(adf)} != memory={len(audit_list)}"})
+        except Exception as exc:
+            mismatches.append({"table": label, "problem": f"audit CSV unreadable: {exc}"})
+        used = set()
+        col_map = {sc._norm_column_name(c, used): idx for idx, c in enumerate(raw_df.columns)}
+        n_in = len(raw_df)
+        for a in audit_list:
+            n_audit_rows += 1
+            sr = a.get("source_row")
+            if not isinstance(sr, int) or sr < row_offset or sr >= row_offset + n_in:
+                mismatches.append({"table": label, "source_row": sr, "problem": f"out-of-bounds source_row (n_in={n_in})"})
+                continue
+            col = a.get("column")
+            if col == "__row__":
+                continue
+            if col not in col_map:
+                mismatches.append({"table": label, "source_row": sr, "column": col, "problem": "column missing from raw table"})
+                continue
+            raw_val = raw_df.iloc[sr - row_offset, col_map[col]]
+            if sc.norm_cell_text(raw_val) != sc.norm_cell_text(a.get("original")):
+                mismatches.append({
+                    "table": label, "source_row": sr, "column": col,
+                    "raw": sc.norm_cell_text(raw_val), "audit_original": sc.norm_cell_text(a.get("original")),
+                    "problem": "audit original differs from raw table cell",
+                })
+    passed = len(mismatches) == 0
+    detail = (f"verified {n_audit_rows} audit rows across {len(cleaned_records)} table(s) against raw cells and snapshot"
+              if passed else f"{len(mismatches)} mismatch(es): {mismatches[:10]}")
+    return passed, detail
 
 
 def check_written_consistency(res, cleaned_path: Path):
@@ -320,7 +446,7 @@ def main(argv=None):
         limitations.append("输入目录中没有可读数据表。")
         errors.append("no readable table found")
     all_rows, all_issues, tables_meta = [], [], []
-    cleaned_summaries, consistency, roundtrips, duplicate_evidence = [], [], [], []
+    cleaned_summaries, cleaned_records, consistency, roundtrips, duplicate_evidence = [], [], [], [], []
     unmatched_rules = []
     used_columns = set()
 
@@ -375,6 +501,8 @@ def main(argv=None):
                             "sha256_audit": sc.sha256_file(audit_path)})
         cleaned_summaries.append({"label": label, "summary": res["summary"],
                                   "field_rules": res["field_rules"]})
+        cleaned_records.append({"label": label, "source_rel": t["source"], "raw_df": df,
+                                "res": res, "audit_path": audit_path})
         trace.add("clean", "按规则清洗并写出行级审计（不插补）", "sci_core.clean_table",
                   {"table": label, "n_rows_in": len(df), "n_columns": len(df.columns)},
                   (f"{label}: {res['summary']['n_rows_in']} -> {res['summary']['n_rows_out']} 行；"
@@ -386,13 +514,36 @@ def main(argv=None):
                   output="data_quality_report.json", status="ok" if cons["passed"] else "warning")
 
     if rules:
-        rule_keys_norm = {re.sub(r"\s+", "", str(k)).casefold(): k for k in rules}
+        used_norm = {re.sub(r"\s+", "", str(c)).casefold() for c in used_columns}
+        matched_rule_keys = {spec.get("rule_key") for s in cleaned_summaries
+                             for spec in s["field_rules"].values() if spec.get("rule_key")}
         for k in rules:
-            if re.sub(r"\s+", "", str(k)).casefold() not in {re.sub(r"\s+", "", str(c)).casefold() for c in used_columns}:
+            if k not in matched_rule_keys and re.sub(r"\s+", "", str(k)).casefold() not in used_norm:
                 unmatched_rules.append(k)
         if unmatched_rules:
             warnings.append("rules for columns not present in any cleaned table: " + ", ".join(map(str, unmatched_rules[:20])))
-    effective_rules = {"globals": sc._json_safe(globals_), "fields": sc._json_safe(rules)}
+    rule_catalog = {
+        "R-MISS-EMPTY": "Empty cell -> null (no imputation)",
+        "R-MISS-TOKEN": "Declared/standard missing token (NA/-999/etc.) -> null (no imputation)",
+        "R-MISS-NT": "Not-tested token (未检测/未测) -> null, distinct from 0 and <LOD",
+        "R-MISS-LOD": "Below-detection-limit token (<LOD/BDL/未检出) -> null, distinct from 0",
+        "R-PARSE-NUM": "Unparseable numeric string -> null + audit",
+        "R-PARSE-DATE": "Unparseable date string -> null + audit",
+        "R-UNIT-CONV": "Linear unit conversion (y = factor * x + offset) with reversible audit",
+        "R-UNIT-INTERVAL": "Interval range endpoints converted via linear unit conversion; scalar cell kept null",
+        "R-UNIT-UNKNOWN": "Unknown or incompatible unit -> null without guessing conversion factor",
+        "R-FMT-NUM": "Numeric representation normalized / unit suffix stripped",
+        "R-FMT-INTERVAL": "Interval range preserved in audit; scalar numeric cell kept null",
+        "R-FMT-DATE": "Date normalized to ISO 8601",
+        "R-FMT-CAT": "Category canonicalized to declared allowed value",
+        "R-FMT-TEXT": "Whitespace/Unicode NFKC normalization",
+        "R-QC-MIN": "Value below declared physical hard lower bound -> null",
+        "R-QC-MAX": "Value above declared physical hard upper bound -> null",
+        "R-QC-ENUM": "Value outside declared allowed value set -> null",
+        "R-DUP-KEY": "Duplicate key row removed (first in original order retained)",
+        "R-DUP-CONFLICT": "Auto-key duplicate candidate with differing values retained for human confirmation",
+    }
+    effective_rules = {"globals": sc._json_safe(globals_), "fields": sc._json_safe(rules), "rule_catalog": rule_catalog}
     sc.write_json(output_dir / "rules_effective.json", effective_rules)
     dict_rows = []
     for s in cleaned_summaries:
@@ -555,8 +706,8 @@ def main(argv=None):
     add_check("cleaned_csv_consistency", passed_consistency, f"{sum(c['passed'] for c in consistency)}/{len(consistency)}")
     add_check("unit_roundtrip", passed_roundtrip,
               f"{sum(r['n_passed'] for r in roundtrips)} passed / {sum(r['n_failed'] for r in roundtrips)} failed")
-    add_check("audit_source_rows_reference_raw", True,
-              "audit source_row = raw data row index + 2 (header + 1); raw snapshot retained")
+    audit_ref_ok, audit_ref_detail = verify_audit_references_raw(cleaned_records, output_dir, manifest)
+    add_check("audit_source_rows_reference_raw", audit_ref_ok, audit_ref_detail)
     validation["passed"] = all(c["passed"] for c in validation["checks"])
     validation["n_pass"] = sum(1 for c in validation["checks"] if c["passed"])
     validation["n_fail"] = sum(1 for c in validation["checks"] if not c["passed"]) + len(errors)
@@ -565,15 +716,19 @@ def main(argv=None):
     files["result.json"] = {"description": "结构化清洗结果（output_contract 绑定）"}
     files["report.md"] = {"description": "数据质量与清洗报告"}
     for rel in ("data_quality_report.json", "data_quality_report.md", "rules_effective.json", "config.json",
-                "snapshot_manifest.json", "trace.jsonl", "trace.md", "tables/field_issues.csv",
-                "tables/dq_field_summary.csv", "tables/internal_note"):
+                "snapshot_manifest.json", "trace.jsonl", "trace.md", "tables/inventory.csv",
+                "tables/data_dictionary_effective.csv", "tables/field_issues.csv",
+                "tables/dq_field_summary.csv"):
         if (output_dir / rel).exists():
             files[rel] = {"description": "清洗证据/规则/报告", "bytes": (output_dir / rel).stat().st_size}
+    for d in duplicate_evidence:
+        p = d.get("path")
+        if p and (output_dir / p).exists():
+            files[p] = {"description": "重复组与冲突证据", "bytes": (output_dir / p).stat().st_size}
     for m in tables_meta:
         for k, desc in (("cleaned_path", "清洗后数据"), ("audit_path", "行级审计日志")):
             if (output_dir / m[k]).exists():
                 files[m[k]] = {"description": desc, "bytes": (output_dir / m[k]).stat().st_size}
-    files.pop("tables/internal_note", None)
     try:
         code_dir = output_dir / "code"
         code_dir.mkdir(parents=True, exist_ok=True)
@@ -623,9 +778,20 @@ def main(argv=None):
                                "audit", "field_issues", "consistency_check", "roundtrip_check",
                                "dq_report", "self_validation"],
                      "command": report["reproduce"], "deterministic": True},
-        "field_mapping": {r["table"] + "::" + r["column"]: {"type": r["declared_type"], "unit": r["unit"],
-                                                            "target_unit": r["target_unit"]}
-                          for r in all_rows},
+        "field_mapping": {
+            "columns": {
+                r["table"] + "::" + r["column"]: {
+                    "mapped": not r["inferred_type"],
+                    "declared_type": r["declared_type"],
+                    "resolved_type": r["resolved_type"],
+                    "unit": r["unit"],
+                    "target_unit": r["target_unit"],
+                }
+                for r in all_rows
+            },
+            "unmapped_columns": [r["table"] + "::" + r["column"] for r in all_rows if r["inferred_type"]],
+            "unmatched_rules": unmatched_rules,
+        },
         "validation": validation,
         "limitations": report["limitations"],
         "uncertainty": report["limitations"] + ([f"规则未匹配到列: {unmatched_rules}"] if unmatched_rules else []),
@@ -647,7 +813,8 @@ def main(argv=None):
         issues = sc.check_contract_fields(result, fields, allow_empty=sc.contract_allow_empty(case))
         validation["checks"].append({"check": "output_contract_fields", "passed": not issues, "detail": issues})
         validation["passed"] = validation["passed"] and not issues
-        validation["n_fail"] = validation["n_fail"] + len(issues)
+        validation["n_pass"] = sum(1 for c in validation["checks"] if c["passed"])
+        validation["n_fail"] = sum(1 for c in validation["checks"] if not c["passed"]) + len(errors)
         result["validation"] = validation
     sc.write_json(output_dir / "result.json", result)
     post = sc.validate_result_basic(output_dir / "result.json",
@@ -660,7 +827,8 @@ def main(argv=None):
               f"写后校验 passed={post.get('passed')}；文件已落盘。",
               output="result.json", passed=validation["passed"] and post.get("passed"))
     trace.close()
-    return 0 if not errors else 0
+    # Always exit 0 after writing an honest result.json (status='failed' on input errors).
+    return 0
 
 
 if __name__ == "__main__":
