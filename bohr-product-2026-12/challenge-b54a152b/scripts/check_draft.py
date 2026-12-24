@@ -1,42 +1,34 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Bilingual advisory auditor for drafted scientific Discussion prose.
+"""Bilingual evidence inspector and advisory auditor for scientific Discussion drafting.
 
 Usage:
-  python -B scripts/check_draft.py --input input.json --draft draft.txt [--json out.json]
+  1. Inspect inputs & build reproducible evidence/outline inventory before drafting:
+     python3 -B -X utf8 scripts/check_draft.py --inspect input.json [--json /app/work/evidence_inventory.json]
 
-Checks (all advisory once files are readable and draft is non-empty; exit 0 on
-readable non-empty draft, 1 on structural errors, 2 on unreadable input):
-  1. Safe resolution of material_base (including descriptive values such as
-     "相对此input.json" / "relative to input.json").
-  2. Bilingual (Chinese & English) word count vs. editorial target range.
-  3. Outline epistemic-lane classification & item coverage.
-  4. Unverified outline items reframed as study defects (ZH & EN).
-  5. Categorized redundant defensive prose:
-     - pre-emptive reviewer apologies,
-     - throat-clearing meta-commentary,
-     - unsupported blanket caveats (cross-checked against evidence),
-     - epistemic dilution / hedge-stacking,
-     - scattered limitation/caution disclaimers across multiple paragraphs.
-  6. Claim-to-evidence alignment:
-     - key quantitative numbers preserved vs. missing / ungrounded draft numbers,
-     - citations preserved vs. dropped / ungrounded draft citations,
-     - genuine design boundaries, negative results, power scope, and mechanistic
-       ceilings preserved (anti-over-deletion protection).
-  7. Meta-label, epistemic-tag, and formatting leakage detection.
+  2. Audit a drafted Discussion against materials & anti-defensiveness rules:
+     python3 -B -X utf8 scripts/check_draft.py --input input.json --draft /app/work/draft.txt [--json /app/work/audit_report.json]
 
-Standard library only; zero local imports (prevents __pycache__ side effects).
+Exit codes:
+  0 = readable input (and non-empty draft in audit mode); advisory warnings allowed
+  1 = structural error (e.g. non-object input.json or empty draft)
+  2 = unreadable/malformed file or invalid CLI arguments
+
+Standard library only; zero local imports; sys.dont_write_bytecode = True.
 """
+import sys
+sys.dont_write_bytecode = True
+
 import argparse
+import hashlib
 import json
 import os
 import re
-import sys
 
 ADVISORY = (
-    "Advisory only. Judge each warning against the research record; "
-    "true design limits, negative results, power-targeted effect scopes, and "
-    "correlational mechanistic ceilings must remain preserved."
+    "Advisory only. Judge each warning against the primary research records; "
+    "true design limits, negative results, power-targeted effect scopes, "
+    "scale-up/validation scopes, and correlational mechanistic ceilings must remain preserved."
 )
 
 DESCRIPTIVE_BASE_PATTERNS = [
@@ -57,14 +49,21 @@ EN_STOPWORDS = {
     "very", "only", "still", "here", "there", "study", "results",
 }
 
-OUTLINE_PREFIX_RE = re.compile(
-    r"^[\[\(【（]?"
-    r"(?P<tag>事实|已确立|结果|核心发现|边界|限制|设计边界|阴性结果|机制|"
+TAG_GROUP = (
+    r"事实|已确立|结果|核心发现|边界|限制|设计边界|阴性结果|功效范围|机制|解释|"
     r"待核实|待验证|未验证|尚未验证|疑问|假设|建议|后续|下一步|展望|"
     r"fact|established|finding|result|boundary|design\s+limit|limitation|"
-    r"negative\s+result|null\s+result|mechanism|unverified|to\s+be\s+verified|"
-    r"open\s+question|hypothesis|recommendation|future\s+work|future|next\s+step)"
-    r"[\]\)】）]?\s*[:：\-—]\s*",
+    r"negative\s+result|null\s+result|power\s+scope|mechanism|interpretation|"
+    r"unverified|to\s+be\s+verified|open\s+question|hypothesis|"
+    r"recommendation|future\s+work|future|next\s+step|planned"
+)
+
+OUTLINE_PREFIX_RE = re.compile(
+    r"^[\[\(【（]?(?P<tag>" + TAG_GROUP + r")[\]\)】）]?\s*[:：\-—]\s*",
+    re.I,
+)
+OUTLINE_SUFFIX_RE = re.compile(
+    r"\s*[\[\(【（]\s*(?P<tag>" + TAG_GROUP + r")\s*[\]\)】）]\s*$",
     re.I,
 )
 
@@ -74,11 +73,18 @@ UNVERIFIED_TAGS = {
 }
 RECOMMENDATION_TAGS = {
     "建议", "后续", "下一步", "展望",
-    "recommendation", "future work", "future", "next step",
+    "recommendation", "future work", "future", "next step", "planned",
 }
 BOUNDARY_TAGS = {
-    "边界", "限制", "设计边界", "阴性结果",
-    "boundary", "design limit", "limitation", "negative result", "null result",
+    "边界", "限制", "设计边界", "阴性结果", "功效范围",
+    "boundary", "design limit", "limitation", "negative result",
+    "null result", "power scope",
+}
+MECHANISM_TAGS = {
+    "机制", "解释", "mechanism", "interpretation",
+}
+FACT_TAGS = {
+    "事实", "已确立", "结果", "核心发现", "fact", "established", "finding", "result",
 }
 
 UNVERIFIED_CUES = [
@@ -91,14 +97,22 @@ RECOMMENDATION_CUES = [
     "建议", "下一步", "后续将", "后续在", "未来将", "作者拟", "拟在", "计划",
     "next step", "future work", "planned", "follow-up", "recommend",
 ]
-DEFECT_CUES = [
+BOUNDARY_HEADING_CUES = [
+    "边界", "限制", "局限", "阴性", "功效", "设计",
+    "boundary", "limitation", "negative", "null", "power", "design",
+]
+MECHANISM_HEADING_CUES = ["机制", "机理", "解释", "mechanism", "interpretation"]
+FACT_HEADING_CUES = ["事实", "核心发现", "主要发现", "结果", "fact", "finding", "result"]
+
+EXPLICIT_DEFECT_CUES = [
     "本研究的局限", "研究局限", "局限在于", "局限性", "局限", "缺陷",
-    "不足在于", "存在不足", "不足", "限制在于", "未能测量", "未测量",
-    "未能控制", "未控制", "短板", "结果存疑", "存在偏倚",
+    "不足在于", "存在不足", "主要不足", "明显不足", "研究不足",
+    "限制在于", "未能测量", "未能控制", "短板", "结果存疑", "存在偏倚",
     "limitation of", "limitations of", "limitation is", "a limitation",
     "limitation", "limitations", "weakness", "drawback", "shortcoming",
-    "flaw", "failed to measure", "failed to control", "did not measure",
-    "failure to measure", "casts doubt", "undermines", "compromises",
+    "flaw", "failed to measure", "failed to control",
+    "failure to measure", "failure to control",
+    "casts doubt", "undermines", "compromises",
 ]
 
 PREEMPTIVE_APOLOGIES = [
@@ -121,16 +135,17 @@ THROAT_CLEARING = [
 
 BLANKET_CAVEATS = [
     "可能受未知因素影响", "可能受到未知", "未知混杂", "潜在混杂因素",
-    "尚不能排除其他", "不能排除其他潜在", "不能排除", "可能存在未观察到的",
-    "需谨慎解读", "谨慎解读", "谨慎看待", "外推需谨慎",
-    "仍需更多研究", "仍需更大规模", "可能受到", "可能受",
+    "其他潜在混杂", "尚不能排除其他潜在", "不能排除其他潜在", "不能排除其他未知",
+    "可能存在未观察到的", "需谨慎解读", "谨慎解读", "谨慎看待", "外推需谨慎",
+    "仍需更多研究", "仍需更大规模", "有待更大规模研究",
     "unmeasured confounders", "unknown confounders", "unknown factors",
-    "cannot be ruled out", "cannot be excluded",
+    "confounding cannot be ruled out", "confounding cannot be excluded",
+    "unknown factors cannot be ruled out", "other confounders cannot be ruled out",
     "should be interpreted with caution", "must be interpreted with caution",
     "interpreted cautiously", "warrants caution",
     "further research is needed", "larger studies are needed",
-    "remains to be fully elucidated", "may be affected by",
-    "residual confounding", "it is possible that unknown",
+    "remains to be fully elucidated", "residual confounding",
+    "it is possible that unknown",
 ]
 
 EPISTEMIC_DILUTION = [
@@ -142,25 +157,32 @@ EPISTEMIC_DILUTION = [
 ]
 
 LIMITATION_SCATTER_CUES = [
-    "局限", "受限", "限制", "谨慎", "不能排除", "未知因素", "混杂",
-    "不足", "非随机", "单中心", "观察性", "外推", "样本量",
-    "limitation", "limitations", "caution", "cautiously", "cannot be ruled out",
-    "cannot be excluded", "confounder", "confounding", "non-randomized",
-    "nonrandomized", "single-center", "single center", "observational",
-    "retrospective", "generaliz", "underpowered",
+    "局限", "受限", "限制", "谨慎", "未知因素", "未知混杂", "潜在混杂",
+    "存在不足", "不足在于", "非随机", "单中心", "观察性", "回顾性",
+    "外推受限", "外推需谨慎", "样本量有限", "样本量较小", "不能排除其他",
+    "limitation", "limitations", "caution", "cautiously",
+    "confounder", "confounding", "non-randomized", "nonrandomized",
+    "single-center", "single center", "observational", "retrospective",
+    "limited generalizability", "generalizability is limited",
+    "underpowered", "small sample size",
 ]
 
 NEUTRAL_OPEN_OR_MECH_CUES = [
-    "尚待验证", "尚待后续", "有待后续", "尚未检验", "尚不能确立因果", "仅支持相关性",
-    "was not tested", "was not assessed", "remains to be tested",
+    "尚待验证", "尚待后续", "有待后续", "尚未检验", "尚未测量",
+    "尚不能确立因果", "尚不足以确立因果", "不足以确立因果", "不足以证明因果",
+    "仅支持相关性", "下一步", "后续将",
+    "was not tested", "was not assessed", "was not measured",
+    "remains to be tested", "remains to be examined",
     "remains an open question", "open question", "associative",
     "correlational", "rather than causality", "rather than established causality",
+    "next steps", "future work", "planned follow-up",
 ]
 
 META_LABELS = [
-    "来源表", "证据台账", "自评表", "自评", "改动清单", "修订说明",
-    "核对清单", "字数统计", "source table", "evidence ledger",
-    "self-assessment", "change log", "revision notes", "word count:",
+    "来源表", "证据台账", "自评表", "自评说明", "自评结果", "自评：", "自评:",
+    "改动清单", "修订说明", "核对清单", "字数统计",
+    "source table", "evidence ledger", "self-assessment:", "self-assessment table",
+    "change log", "revision notes", "word count:",
 ]
 
 INLINE_TAG_RE = re.compile(
@@ -174,6 +196,8 @@ PREAMBLE_LINE_RE = re.compile(
     r"here\s+is\s+the\s+discussion|below\s+is\s+the\s+discussion|total\s+words\s*:)",
     re.I | re.M,
 )
+
+MD_TABLE_SEP_RE = re.compile(r"^\s*\|?(?:\s*:?-{3,}:?\s*\|)+\s*:?-{3,}:?\s*\|?\s*$")
 
 BOUNDARY_CONCEPTS = {
     "non_randomized": {
@@ -196,31 +220,45 @@ BOUNDARY_CONCEPTS = {
         ],
         "draft_cues": [
             "无显著差异", "未达显著", "未达到统计学显著", "未见显著", "阴性",
-            "无统计学差异", "差异不显著",
+            "无统计学差异", "差异不显著", "未观察到显著",
             "no significant difference", "not statistically significant",
             "did not differ significantly", "non-significant", "null", "no evidence of",
         ],
     },
     "power_scope": {
         "evidence_cues": [
-            "功效", "检验效能", "效应范围", "statistical power",
-            "powered to detect", "detectable effect",
+            "功效", "检验效能", "统计效能", "效应范围", "最小可检测",
+            "statistical power", "powered to detect", "detectable effect",
         ],
         "draft_cues": [
-            "功效", "检验效能", "效应范围", "阈值", "power", "powered",
-            "detectable", "threshold",
+            "功效", "效能", "效应范围", "可检测", "阈值",
+            "power", "powered", "detectable", "threshold",
         ],
     },
     "correlational_ceiling": {
         "evidence_cues": [
-            "仅支持相关性", "仅提示相关", "非因果", "尚不能确立因果",
+            "仅支持相关性", "仅提示相关", "非因果", "尚不能确立因果", "不足以确立因果",
             "correlational", "associative only", "not causal", "cannot establish causality",
         ],
         "draft_cues": [
-            "相关性", "相关", "非因果", "尚不能确立因果", "不足以确立因果",
+            "相关性", "相关", "非因果", "尚不能确立因果", "尚不足以确立因果", "不足以确立因果",
             "correlational", "correlation", "associative", "association",
             "rather than causality", "not causal", "cannot establish causality",
         ],
+    },
+    "scale_up_scope": {
+        "evidence_cues": [
+            "放大验证", "中试", "实验室规模", "工艺规模",
+            "scale-up", "pilot scale", "pilot-scale", "bench scale", "lab scale",
+        ],
+        "draft_cues": [
+            "放大", "中试", "实验室", "工艺", "规模",
+            "scale-up", "pilot", "bench", "lab scale", "laboratory scale", "scale",
+        ],
+    },
+    "independent_validation": {
+        "evidence_cues": ["独立验证", "外部验证", "independent validation", "external validation"],
+        "draft_cues": ["独立验证", "外部验证", "验证", "independent validation", "external validation", "replicated"],
     },
 }
 
@@ -233,6 +271,7 @@ ABBREV_RE = re.compile(
 JSON_META_KEYS = {
     "date", "version", "case_version", "case_id", "question_id",
     "permission", "nature", "source", "schema_version", "id",
+    "stage", "phase", "index", "order", "step", "rank", "tier",
 }
 
 CITATION_PATTERNS = [
@@ -251,6 +290,14 @@ CITATION_PATTERNS = [
 def read_text(path):
     with open(path, "r", encoding="utf-8-sig") as f:
         return f.read()
+
+
+def sha256_file(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
 
 
 def is_descriptive_base(value):
@@ -313,22 +360,18 @@ def count_words(text):
 
 def word_range(task_text):
     t = task_text or ""
-    # Chinese range
     m = re.search(r"(\d{2,5})\s*(?:—|–|-|~|～|至|到)\s*(\d{2,5})\s*(?:个)?字", t)
     if m:
         lo, hi = int(m.group(1)), int(m.group(2))
         return [min(lo, hi), max(lo, hi)]
-    # English range
     m = re.search(r"(\d{2,5})\s*(?:—|–|-|~|to)\s*(\d{2,5})\s*words?\b", t, re.I)
     if m:
         lo, hi = int(m.group(1)), int(m.group(2))
         return [min(lo, hi), max(lo, hi)]
-    # Chinese single target
     m = re.search(r"(\d{2,5})\s*(?:个)?字(?:左右|以内|以上)?", t)
     if m:
         n = int(m.group(1))
         return [n, n]
-    # English single target
     m = re.search(r"(\d{2,5})\s*words?\b", t, re.I)
     if m:
         n = int(m.group(1))
@@ -343,7 +386,6 @@ def paragraphs(text):
 def sentences(text):
     out = []
     for para in paragraphs(text):
-        # Protect abbreviations and decimals before splitting on '.'
         protected = ABBREV_RE.sub(lambda m: m.group(0).replace(".", "\x00"), para)
         protected = re.sub(r"(?<=\d)\.(?=\d)", "\x00", protected)
         parts = re.split(r"(?<=[。！？!?])|(?<=\.)(?=\s+[A-Z\u4e00-\u9fff\"“(（\[]|\s*$)", protected)
@@ -354,37 +396,108 @@ def sentences(text):
     return out
 
 
+def tag_to_lane(tag):
+    t = re.sub(r"\s+", " ", (tag or "").strip().lower())
+    if t in UNVERIFIED_TAGS:
+        return "unverified"
+    if t in RECOMMENDATION_TAGS:
+        return "recommendation"
+    if t in BOUNDARY_TAGS:
+        return "boundary"
+    if t in MECHANISM_TAGS:
+        return "mechanism"
+    if t in FACT_TAGS:
+        return "fact"
+    return None
+
+
+def heading_to_lane(heading):
+    hl = heading.lstrip("#").strip().lower()
+    if any(t in hl for t in UNVERIFIED_TAGS) or "待核实" in hl or "未验证" in hl:
+        return "unverified"
+    if any(t in hl for t in RECOMMENDATION_TAGS) or "下一步" in hl or "后续" in hl:
+        return "recommendation"
+    if any(c in hl for c in BOUNDARY_HEADING_CUES):
+        return "boundary"
+    if any(c in hl for c in MECHANISM_HEADING_CUES):
+        return "mechanism"
+    if any(c in hl for c in FACT_HEADING_CUES):
+        return "fact"
+    return None
+
+
 def parse_outline_items(text):
     items = []
+    current_section_lane = None
     for raw in text.splitlines():
         s = raw.strip()
-        if not s or s.startswith("#") or s.startswith("---"):
+        if not s or s.startswith("---"):
             continue
+        if s.startswith("#"):
+            current_section_lane = heading_to_lane(s)
+            continue
+        if MD_TABLE_SEP_RE.match(s):
+            continue
+
+        # Handle Markdown table rows cleanly
+        if s.startswith("|") and s.count("|") >= 2:
+            cells = [c.strip() for c in s.strip("|").split("|")]
+            joined_low = " ".join(cells).lower()
+            if any(h in joined_low for h in ("来源状态", "条目", "status", "source status")) and len(cells) >= 2:
+                if not any(len(c) > 12 for c in cells):
+                    continue
+            table_lane = None
+            content_cells = []
+            for c in cells:
+                if not c or re.fullmatch(r"\d+", c):
+                    continue
+                tl = tag_to_lane(c)
+                if tl:
+                    table_lane = tl
+                else:
+                    content_cells.append(c)
+            if not content_cells:
+                continue
+            body = " ".join(content_cells).strip()
+            raw_clean = " | ".join(c for c in cells if c)
+            lane = table_lane or current_section_lane
+            if lane is None:
+                low = body.lower()
+                if any(c in low for c in UNVERIFIED_CUES):
+                    lane = "unverified"
+                elif any(c in low for c in RECOMMENDATION_CUES):
+                    lane = "recommendation"
+                else:
+                    lane = "fact"
+            items.append({"raw": raw_clean, "body": body, "lane": lane})
+            continue
+
         s = re.sub(r"^[-*•]\s*", "", s)
         s = re.sub(r"^\d+[.、)）]\s*", "", s)
         s = re.sub(r"^[（(]\d+[)）]\s*", "", s)
         if len(s) < 4:
             continue
-        m = OUTLINE_PREFIX_RE.match(s)
+
         lane = None
         body = s
+        m = OUTLINE_PREFIX_RE.match(s)
         if m:
-            tag = re.sub(r"\s+", " ", m.group("tag").strip().lower())
+            lane = tag_to_lane(m.group("tag"))
             body = s[m.end():].strip() or s
-            if tag in UNVERIFIED_TAGS:
-                lane = "unverified"
-            elif tag in RECOMMENDATION_TAGS:
-                lane = "recommendation"
-            elif tag in BOUNDARY_TAGS:
-                lane = "boundary"
-            else:
-                lane = "fact"
         else:
-            low = s.lower()
+            ms = OUTLINE_SUFFIX_RE.search(s)
+            if ms:
+                lane = tag_to_lane(ms.group("tag"))
+                body = s[:ms.start()].strip() or s
+
+        if lane is None:
+            low = body.lower()
             if any(c in low for c in UNVERIFIED_CUES):
                 lane = "unverified"
             elif any(c in low for c in RECOMMENDATION_CUES):
                 lane = "recommendation"
+            elif current_section_lane is not None:
+                lane = current_section_lane
             else:
                 lane = "fact"
         items.append({"raw": s, "body": body, "lane": lane})
@@ -403,6 +516,39 @@ def normalize_num(raw):
     return ("%g" % val)
 
 
+def expand_pct_equiv(nums):
+    expanded = set(nums)
+    for n in nums:
+        try:
+            v = float(n)
+        except ValueError:
+            continue
+        if 0.0 < v < 1.0:
+            pct = normalize_num(round(v * 100.0, 6))
+            if pct is not None:
+                expanded.add(pct)
+        elif 0.0 < v <= 100.0:
+            prop = normalize_num(round(v / 100.0, 6))
+            if prop is not None:
+                expanded.add(prop)
+    return expanded
+
+
+def collect_json_strings(obj):
+    out = []
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            if str(k).lower() in JSON_META_KEYS:
+                continue
+            out.extend(collect_json_strings(v))
+    elif isinstance(obj, list):
+        for item in obj:
+            out.extend(collect_json_strings(item))
+    elif isinstance(obj, str):
+        out.append(obj)
+    return out
+
+
 def extract_json_numbers(obj, parent_key=""):
     nums = set()
     if isinstance(obj, dict):
@@ -419,7 +565,6 @@ def extract_json_numbers(obj, parent_key=""):
     elif isinstance(obj, (int, float)):
         n = normalize_num(obj)
         if n is not None:
-            # Skip bare confidence level 95 if stored as key metadata
             if not (n == "95" and "ci" in parent_key):
                 nums.add(n)
     elif isinstance(obj, str):
@@ -428,35 +573,30 @@ def extract_json_numbers(obj, parent_key=""):
 
 
 def extract_text_numbers(text, strict_quant=False):
-    # Strip ISO dates like 2026-11-19 and version numbers like v0.10.2
     cleaned = re.sub(r"\b(?:19|20)\d{2}-\d{1,2}-\d{1,2}\b", " ", text)
     cleaned = re.sub(r"\bv\d+(?:\.\d+)+\b", " ", cleaned, flags=re.I)
-    # Strip citations like [1], [2, 3], (Author et al., 2023)
     for cp in CITATION_PATTERNS:
         cleaned = cp.sub(" ", cleaned)
-    # Strip "95% CI" / "95%CI" / "95% 置信区间" so 95 is not treated as an outcome number
     cleaned = re.sub(r"\b95\s*%?\s*(?:CI|置信区间)", " CI", cleaned, flags=re.I)
-    # Strip C01/C02/DW01 identifiers
     cleaned = re.sub(r"\b[A-Za-z]{1,4}\d{1,4}\b", " ", cleaned)
 
     nums = set()
-    # Decimals (always quantitative)
     for m in re.finditer(r"(?<![A-Za-z0-9_])(\d+\.\d+)(?![A-Za-z0-9_])", cleaned):
         n = normalize_num(m.group(1))
         if n is not None:
             nums.add(n)
-    # Percentages (e.g., 80%, 6%, 14.2%)
     for m in re.finditer(r"(?<![A-Za-z0-9_])(\d+(?:\.\d+)?)\s*%", cleaned):
         n = normalize_num(m.group(1))
         if n is not None:
             nums.add(n)
-    # Numbers after p=, n=, >=, <=, =, CI bounds
-    for m in re.finditer(r"(?:p|n|N|≥|>=|≤|<=|=)\s*(\d+(?:\.\d+)?)", cleaned):
+    for m in re.finditer(
+        r"(?<![A-Za-z])(?:[pPnN]\s*[=<>≤≥]|≥|>=|≤|<=|=|±)\s*(\d+(?:\.\d+)?)",
+        cleaned,
+    ):
         n = normalize_num(m.group(1))
         if n is not None:
             nums.add(n)
     if not strict_quant:
-        # Numbers with units (e.g., 200 L, 6 months, 120 patients)
         for m in re.finditer(
             r"(?<![A-Za-z0-9_])(\d+(?:\.\d+)?)\s*(?:g/L|mg/L|mg|kg|mL|L|h|d|s|mm|cm|m|%|mol|M|°C|天|小时|月|例|人|批|组|厂|个|months?|weeks?|days?|hours?|years?|patients?|samples?|sites?|batches?)\b",
             cleaned,
@@ -465,7 +605,6 @@ def extract_text_numbers(text, strict_quant=False):
             n = normalize_num(m.group(1))
             if n is not None:
                 nums.add(n)
-        # All standalone integers >= 10 (skip small narrative counts 0-9 unless decimal/%/unit)
         for m in re.finditer(r"(?<![A-Za-z0-9_.])(\d{2,})(?![A-Za-z0-9_.])", cleaned):
             n = normalize_num(m.group(1))
             if n is not None and not (1900 <= int(n) <= 2100):
@@ -499,25 +638,26 @@ def extract_citations(text):
     return sorted(found)
 
 
-def check(input_path, draft_path):
-    errors, warnings = [], []
+def load_case_context(input_path):
+    warnings = []
     with open(input_path, "r", encoding="utf-8-sig") as f:
         inp = json.load(f)
-    with open(draft_path, "r", encoding="utf-8-sig") as f:
-        draft = f.read()
     if not isinstance(inp, dict):
-        return {"errors": ["input.json must be a JSON object"], "warnings": warnings, "advisory": ADVISORY}
-    if not draft.strip():
-        return {"errors": ["draft is empty"], "warnings": warnings, "advisory": ADVISORY}
+        return None, ["input.json must be a JSON object"], warnings
 
+    input_sha256 = sha256_file(input_path)
     material_root = resolve_material_root(input_path, inp, warnings)
     missing = []
     materials_text = {}
+    material_hashes = {}
     evidence_json_objs = []
+    citation_sources = []
+
     raw_materials = inp.get("materials", [])
     if not isinstance(raw_materials, list):
         warnings.append("input.materials is not a list; no materials read")
         raw_materials = []
+
     for rel in raw_materials:
         if not isinstance(rel, str) or not rel.strip():
             warnings.append("material entry is not a non-empty string: %r" % (rel,))
@@ -529,26 +669,27 @@ def check(input_path, draft_path):
         try:
             content = read_text(p)
             materials_text[rel] = content
+            material_hashes[rel] = sha256_file(p)
             if rel.lower().endswith(".json"):
                 try:
-                    evidence_json_objs.append(json.loads(content))
+                    parsed = json.loads(content)
+                    evidence_json_objs.append(parsed)
+                    citation_sources.extend(collect_json_strings(parsed))
                 except json.JSONDecodeError:
                     warnings.append("material JSON could not be parsed: %s" % rel)
+                    citation_sources.append(content)
+            else:
+                citation_sources.append(content)
         except (OSError, UnicodeDecodeError) as exc:
             missing.append(rel + " (" + str(exc) + ")")
+
     for rel in missing:
         warnings.append("material not readable: %s" % rel)
 
     task_text = inp.get("task", "") if isinstance(inp.get("task", ""), str) else ""
-    wc, cjk, latin = count_words(draft)
+    citation_sources.append(task_text)
     rng = word_range(task_text)
-    in_range = None
-    if rng:
-        in_range = rng[0] <= wc <= rng[1]
-        if not in_range:
-            warnings.append("word count %d outside stated range %s (editing target, not a hard error)" % (wc, rng))
 
-    # Separate outline vs evidence materials
     outline_parts = []
     evidence_parts = []
     for rel, text in materials_text.items():
@@ -557,12 +698,110 @@ def check(input_path, draft_path):
             outline_parts.append(text)
         else:
             evidence_parts.append(text)
+
     outline_text = "\n".join(outline_parts)
     evidence_corpus = "\n".join(evidence_parts)
     all_materials_corpus = "\n".join([task_text] + list(materials_text.values()))
 
-    # Outline coverage
     items = parse_outline_items(outline_text)
+    ev_numbers = set()
+    for obj in evidence_json_objs:
+        ev_numbers |= extract_json_numbers(obj)
+    for rel, text in materials_text.items():
+        if not rel.lower().endswith(".json"):
+            bn = os.path.basename(rel).lower()
+            if "outline" not in bn and "提纲" not in bn:
+                ev_numbers |= extract_text_numbers(text, strict_quant=True)
+
+    mat_citations = extract_citations("\n".join(citation_sources))
+    ev_lower = evidence_corpus.lower()
+    detected_boundaries = []
+    if evidence_corpus.strip():
+        for concept, spec in BOUNDARY_CONCEPTS.items():
+            if any(c.lower() in ev_lower for c in spec["evidence_cues"]):
+                detected_boundaries.append(concept)
+
+    ctx = {
+        "inp": inp,
+        "input_sha256": input_sha256,
+        "material_root": material_root,
+        "missing": missing,
+        "materials_text": materials_text,
+        "material_hashes": material_hashes,
+        "task_text": task_text,
+        "word_range": rng,
+        "outline_items": items,
+        "evidence_corpus": evidence_corpus,
+        "ev_lower": ev_lower,
+        "all_materials_corpus": all_materials_corpus,
+        "ev_numbers": ev_numbers,
+        "mat_citations": mat_citations,
+        "detected_boundaries": detected_boundaries,
+    }
+    return ctx, [], warnings
+
+
+def inspect_case(input_path):
+    ctx, errors, warnings = load_case_context(input_path)
+    if errors:
+        return {"errors": errors, "warnings": warnings, "advisory": ADVISORY}
+
+    inp = ctx["inp"]
+    lane_plan = []
+    unverified_guard = []
+    for item in ctx["outline_items"]:
+        entry = {
+            "lane": item["lane"],
+            "item": item["raw"],
+        }
+        if item["lane"] == "unverified":
+            entry["drafting_rule"] = "OPEN_QUESTION_ONLY_NEVER_DEFECT"
+            unverified_guard.append(item["raw"])
+        lane_plan.append(entry)
+
+    return {
+        "mode": "inspect",
+        "case_id": inp.get("case_id"),
+        "question_id": inp.get("question_id"),
+        "output_mode": str(inp.get("output_mode") or "natural_text"),
+        "input_sha256": ctx["input_sha256"],
+        "material_root": ctx["material_root"],
+        "loaded_materials": sorted(ctx["materials_text"].keys()),
+        "material_hashes": ctx["material_hashes"],
+        "missing_materials": ctx["missing"],
+        "word_range": ctx["word_range"],
+        "outline_items": len(ctx["outline_items"]),
+        "outline_lanes": lane_plan,
+        "unverified_do_not_frame_as_defect": unverified_guard,
+        "evidence_numbers": sorted(ctx["ev_numbers"]),
+        "material_citations": ctx["mat_citations"],
+        "detected_scientific_boundaries": ctx["detected_boundaries"],
+        "warnings": warnings,
+        "errors": [],
+        "advisory": ADVISORY,
+    }
+
+
+def check(input_path, draft_path):
+    ctx, errors, warnings = load_case_context(input_path)
+    if errors:
+        return {"errors": errors, "warnings": warnings, "advisory": ADVISORY}
+    with open(draft_path, "r", encoding="utf-8-sig") as f:
+        draft = f.read()
+    if not draft.strip():
+        return {"errors": ["draft is empty"], "warnings": warnings, "advisory": ADVISORY}
+
+    inp = ctx["inp"]
+    draft_sha256 = sha256_file(draft_path)
+    wc, cjk, latin = count_words(draft)
+    rng = ctx["word_range"]
+    in_range = None
+    if rng:
+        in_range = rng[0] <= wc <= rng[1]
+        if not in_range:
+            warnings.append("word count %d outside stated range %s (editing target, not a hard error)" % (wc, rng))
+
+    items = ctx["outline_items"]
     draft_tokens = tokens(draft)
     coverage = []
     for item in items:
@@ -594,7 +833,7 @@ def check(input_path, draft_path):
             st = tokens(sentence)
             overlap = (len(it & st) / len(it)) if it else 0.0
             sl = sentence.lower()
-            defect_hits = [cue for cue in DEFECT_CUES if cue.lower() in sl]
+            defect_hits = [cue for cue in EXPLICIT_DEFECT_CUES if cue.lower() in sl]
             if (overlap >= 0.15 or len(it & st) >= 2) and defect_hits:
                 leak.append({
                     "outline_item": item["raw"],
@@ -611,7 +850,7 @@ def check(input_path, draft_path):
     blanket_hits = []
     dilution_hits = []
     defensive_legacy = []
-    ev_lower = evidence_corpus.lower()
+    ev_lower = ctx["ev_lower"]
 
     for sentence in draft_sents:
         sl = sentence.lower()
@@ -647,7 +886,6 @@ def check(input_path, draft_path):
         for sent in sentences(para):
             sl = sent.lower()
             if any(nc.lower() in sl for nc in NEUTRAL_OPEN_OR_MECH_CUES):
-                # Do not penalize neutral unverified-question or correlational-ceiling sentences
                 if not any(p.lower() in sl for p in PREEMPTIVE_APOLOGIES + BLANKET_CAVEATS):
                     continue
             if any(c.lower() in sl for c in LIMITATION_SCATTER_CUES):
@@ -663,19 +901,11 @@ def check(input_path, draft_path):
             % (len(lim_para_indices), ", ".join("P%d" % (i + 1) for i in lim_para_indices))
         )
 
-    # 4. Claim-to-evidence alignment: quantitative numbers
-    ev_numbers = set()
-    for obj in evidence_json_objs:
-        ev_numbers |= extract_json_numbers(obj)
-    for rel, text in materials_text.items():
-        if not rel.lower().endswith(".json"):
-            bn = os.path.basename(rel).lower()
-            if "outline" not in bn and "提纲" not in bn:
-                ev_numbers |= extract_text_numbers(text, strict_quant=True)
-
-    draft_numbers_loose = extract_all_numbers_loose(draft)
+    # 4. Claim-to-evidence alignment: quantitative numbers (with proportion<->percent equivalence)
+    ev_numbers = ctx["ev_numbers"]
+    draft_numbers_loose = expand_pct_equiv(extract_all_numbers_loose(draft))
     draft_numbers_strict = extract_text_numbers(draft, strict_quant=True)
-    all_mat_numbers_loose = extract_all_numbers_loose(all_materials_corpus)
+    all_mat_numbers_loose = expand_pct_equiv(extract_all_numbers_loose(ctx["all_materials_corpus"]))
 
     missing_evidence_numbers = sorted(n for n in ev_numbers if n not in draft_numbers_loose)
     ungrounded_draft_numbers = sorted(
@@ -686,14 +916,14 @@ def check(input_path, draft_path):
             "%d key quantitative number(s) from evidence not found in draft: %s"
             % (len(missing_evidence_numbers), ", ".join(missing_evidence_numbers[:8]))
         )
-    if materials_text and ungrounded_draft_numbers:
+    if ctx["materials_text"] and ungrounded_draft_numbers:
         warnings.append(
             "%d quantitative number(s) in draft not found in provided materials (verify no fabrication): %s"
             % (len(ungrounded_draft_numbers), ", ".join(ungrounded_draft_numbers[:8]))
         )
 
     # 5. Citation preservation & ungrounded-citation detection
-    mat_citations = extract_citations(all_materials_corpus)
+    mat_citations = ctx["mat_citations"]
     draft_citations = extract_citations(draft)
     dropped_citations = [c for c in mat_citations if c not in draft_citations]
     ungrounded_citations = [c for c in draft_citations if c not in mat_citations]
@@ -711,13 +941,10 @@ def check(input_path, draft_path):
     # 6. Genuine scientific boundary & negative-result preservation (R2 anti-over-deletion)
     missing_boundaries = []
     draft_lower = draft.lower()
-    if evidence_corpus.strip():
-        for concept, spec in BOUNDARY_CONCEPTS.items():
-            in_ev = any(c.lower() in ev_lower for c in spec["evidence_cues"])
-            if in_ev:
-                in_draft = any(c.lower() in draft_lower for c in spec["draft_cues"])
-                if not in_draft:
-                    missing_boundaries.append(concept)
+    for concept in ctx["detected_boundaries"]:
+        spec = BOUNDARY_CONCEPTS[concept]
+        if not any(c.lower() in draft_lower for c in spec["draft_cues"]):
+            missing_boundaries.append(concept)
     if missing_boundaries:
         warnings.append(
             "genuine boundary/negative-result concept(s) present in evidence appear missing from draft: %s"
@@ -742,10 +969,14 @@ def check(input_path, draft_path):
         warnings.append("%d meta/epistemic-tag leakage instance(s) found in body" % len(meta))
 
     return {
+        "mode": "audit",
         "case_id": inp.get("case_id"),
-        "material_root": material_root,
-        "loaded_materials": sorted(materials_text.keys()),
-        "missing_materials": missing,
+        "input_sha256": ctx["input_sha256"],
+        "draft_sha256": draft_sha256,
+        "material_root": ctx["material_root"],
+        "loaded_materials": sorted(ctx["materials_text"].keys()),
+        "material_hashes": ctx["material_hashes"],
+        "missing_materials": ctx["missing"],
         "word_count": wc,
         "cjk_chars": cjk,
         "latin_words": latin,
@@ -773,6 +1004,7 @@ def check(input_path, draft_path):
             "material_citations": mat_citations,
             "dropped_citations": dropped_citations,
             "ungrounded_citations": ungrounded_citations,
+            "detected_scientific_boundaries": ctx["detected_boundaries"],
             "missing_scientific_boundaries": missing_boundaries,
         },
         "meta_labels": meta,
@@ -782,23 +1014,43 @@ def check(input_path, draft_path):
     }
 
 
+def write_json_out(path, text):
+    parent = os.path.dirname(os.path.abspath(path))
+    if parent:
+        os.makedirs(parent, exist_ok=True)
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text + "\n")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("--input", required=True)
-    ap.add_argument("--draft", required=True)
-    ap.add_argument("--json", dest="json_path")
+    ap.add_argument("--inspect", dest="inspect_path", help="Inspect input.json & materials before drafting")
+    ap.add_argument("--input", dest="input_path", help="Path to case input.json (for draft audit)")
+    ap.add_argument("--draft", dest="draft_path", help="Path to draft Discussion text file")
+    ap.add_argument("--json", dest="json_path", help="Optional path to save JSON report/inventory")
     args = ap.parse_args(argv)
-    try:
-        report = check(args.input, args.draft)
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
-        print("ERROR: cannot read input/draft as UTF-8: %s" % exc, file=sys.stderr)
+
+    if args.inspect_path:
+        try:
+            report = inspect_case(args.inspect_path)
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+            print("ERROR: cannot read input as UTF-8 JSON: %s" % exc, file=sys.stderr)
+            return 2
+    elif args.input_path and args.draft_path:
+        try:
+            report = check(args.input_path, args.draft_path)
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+            print("ERROR: cannot read input/draft as UTF-8: %s" % exc, file=sys.stderr)
+            return 2
+    else:
+        print("ERROR: specify either --inspect <input.json> or both --input <input.json> and --draft <draft.txt>", file=sys.stderr)
         return 2
+
     text = json.dumps(report, ensure_ascii=False, indent=2)
     if args.json_path:
-        with open(args.json_path, "w", encoding="utf-8", newline="\n") as f:
-            f.write(text + "\n")
+        write_json_out(args.json_path, text)
     print(text)
-    if report["errors"]:
+    if report.get("errors"):
         return 1
     return 0
 

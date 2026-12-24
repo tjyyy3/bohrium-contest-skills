@@ -4,7 +4,7 @@ Use this guide to classify every item from research records (`evidence.json`, `e
 
 ## 1. Identifying Source Status in an Outline
 
-Inspect both **explicit status tags** and **linguistic cues**, then cross-check every item against the primary research records:
+Inspect **explicit status tags** (prefix tags like `待核实：`, suffix tags like `（待核实）`, section headings like `## 待核实问题`, or status columns in Markdown tables) and **linguistic cues**, then cross-check every item against the primary research records:
 
 | Lane | Explicit Outline Tags (ZH / EN) | Linguistic Cues | Cross-Check Against Research Record |
 |---|---|---|---|

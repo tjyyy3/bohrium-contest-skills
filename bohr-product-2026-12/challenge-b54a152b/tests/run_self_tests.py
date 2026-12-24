@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Comprehensive bilingual normal, adversarial & package-hygiene self-tests
+"""Comprehensive bilingual normal, adversarial, false-positive & package-hygiene self-tests
 for the evidence-layered-discussion-drafter Skill.
 
 Usage:
   python -B -X utf8 tests/run_self_tests.py
 """
+import sys
+sys.dont_write_bytecode = True
+
 import json
 import os
 import re
 import shutil
 import subprocess
-import sys
 import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -50,6 +52,19 @@ def run(args):
     return subprocess.run(args, capture_output=True, text=True, encoding="utf-8", errors="replace")
 
 
+def run_inspect(input_path, json_out=None):
+    cmd = [PY, "-B", "-X", "utf8", os.path.join(ROOT, "scripts", "check_draft.py"),
+           "--inspect", input_path]
+    if json_out:
+        cmd += ["--json", json_out]
+    out = run(cmd)
+    try:
+        rep = json.loads(out.stdout)
+    except json.JSONDecodeError:
+        rep = {}
+    return out, rep
+
+
 def run_check(input_path, draft_path, json_out=None):
     cmd = [PY, "-B", "-X", "utf8", os.path.join(ROOT, "scripts", "check_draft.py"),
            "--input", input_path, "--draft", draft_path]
@@ -63,14 +78,16 @@ def run_check(input_path, draft_path, json_out=None):
     return out, rep
 
 
-def run_val(input_path, draft_path):
-    return run([PY, "-B", "-X", "utf8", os.path.join(ROOT, "validate_output.py"),
-                "--input", input_path, "--draft", draft_path])
+def run_val(input_path, draft_path, json_out=None):
+    cmd = [PY, "-B", "-X", "utf8", os.path.join(ROOT, "validate_output.py"),
+           "--input", input_path, "--draft", draft_path]
+    if json_out:
+        cmd += ["--json", json_out]
+    return run(cmd)
 
 
 def test_chinese_workflow(tmp):
     case_dir = os.path.join(tmp, "zh_case")
-    # Uses the exact official descriptive material_base string from C01-C03
     inp = {
         "case_id": "SYN-ZH-01",
         "question_id": "DW01",
@@ -85,58 +102,100 @@ def test_chinese_workflow(tmp):
     write(os.path.join(case_dir, "materials", "evidence.json"), json.dumps({
         "comparison": "处理组 vs 对照组",
         "product_concentration": {"diff": 2.1, "unit": "g/L", "ci95": [0.8, 3.4]},
-        "biomass": {"p": 0.41, "note": "无显著差异", "power_pct": 80, "min_detectable_diff": 0.5},
+        "biomass": {"p": 0.41, "note": "无显著差异", "power": 0.80, "min_detectable_diff": 0.5},
         "design": "单中心非随机设计",
     }, ensure_ascii=False, indent=2))
     write(
         os.path.join(case_dir, "materials", "evidence.md"),
         "# 研究记录\n\n处理组产物浓度较对照组提高 2.1 g/L（95% CI 0.8–3.4），与既往发酵调控报道一致（Zhang et al., 2024）。"
         "两组菌体量无显著差异（p=0.41）；当前检验功效为 80%，所针对的最小可检测效应范围为 0.5 g/L。"
-        "机制分析提示膜转运相关基因上调，但仅支持相关性。本研究为单中心非随机设计。\n",
+        "机制分析提示膜转运相关基因上调，但仅支持相关性。本研究为单中心非随机设计，目前限于实验室规模。\n",
     )
     write(
         os.path.join(case_dir, "materials", "outline.md"),
         "# 讨论提纲\n\n"
         "- 事实：处理组产物浓度较对照组提高 2.1 g/L（95% CI 0.8–3.4），菌体量无显著差异（p=0.41）。\n"
-        "- 事实：机制分析提示膜转运相关基因上调，但仅支持相关性。\n"
+        "- 机制：膜转运相关基因上调，但仅支持相关性。\n"
         "- 边界：单中心非随机设计；80% 检验功效针对 0.5 g/L 以上效应范围。\n"
         "- 待核实：是否还有其他代谢产物影响产量？\n"
         "- 建议：后续在中试规模验证放大效应。\n",
     )
 
-    # 1. Clean Chinese draft with single consolidated Limitations block
+    # Command 1: --inspect writes inventory with SHA-256 hashes & auto-creates parent dir
+    inv_path = os.path.join(case_dir, "work", "evidence_inventory.json")
+    iout, inv = run_inspect(input_path, json_out=inv_path)
+    check("ZH --inspect succeeds and creates nested inventory JSON",
+          iout.returncode == 0 and os.path.exists(inv_path) and inv.get("mode") == "inspect",
+          iout.stderr)
+    check("ZH --inspect hashes input & all 3 materials",
+          len(inv.get("input_sha256", "")) == 64 and len(inv.get("material_hashes", {})) == 3,
+          str(inv.get("material_hashes")))
+    check("ZH --inspect marks unverified item with DO_NOT_FRAME_AS_DEFECT guard",
+          len(inv.get("unverified_do_not_frame_as_defect", [])) == 1
+          and any(x.get("drafting_rule") == "OPEN_QUESTION_ONLY_NEVER_DEFECT" for x in inv.get("outline_lanes", [])),
+          str(inv.get("outline_lanes")))
+    check("ZH --inspect detects scientific boundaries including scale_up_scope",
+          {"non_randomized", "single_center", "negative_result", "power_scope", "correlational_ceiling", "scale_up_scope"}
+          <= set(inv.get("detected_scientific_boundaries", [])),
+          str(inv.get("detected_scientific_boundaries")))
+
+    # Clean Chinese draft with single consolidated Limitations block
     good = (
-        "在当前实验条件下，处理组产物浓度较对照组提高 2.1 g/L（95% CI 0.8–3.4），与既有调控方向一致（Zhang et al., 2024）。"
-        "两组菌体量差异未达到统计学显著（p = 0.41）；在 80% 检验功效所针对的 0.5 g/L 及以上效应范围内，未观察到达到该阈值的菌体差异。"
-        "机制分析提示膜转运相关基因表达上调，但现有数据仅支持相关性，尚不能确立因果路径。\n\n"
-        "本研究采用单中心非随机设计，结论适用于当前实验室工艺条件与样本范围。"
+        "在当前实验室条件下，处理组产物浓度较对照组提高 2.1 g/L（95% CI 0.8–3.4），与既有调控方向一致（Zhang et al., 2024）。"
+        "两组菌体量差异未达到统计学显著（p = 0.41）；在 80% 检验功效所针对的 0.5 g/L 及以上效应范围内，未观察到达到该阈值的菌体差异，"
+        "但不能排除更小幅度的效应。机制分析提示膜转运相关基因表达上调，尚不足以确立因果路径。\n\n"
+        "本研究采用单中心非随机设计，结论适用于当前实验室工艺条件与观测范围。"
         "至于是否还有其他代谢产物共同影响产量，现有数据尚未检验，有待后续研究进一步明确。"
-        "下一步将在中试规模开展放大验证，评估该提升效应在更大工艺体系中的稳定性。"
+        "下一步将在中试规模开展放大验证，评估该提升效应在更大工艺体系中的外推性与稳定性。"
     )
-    good_path = os.path.join(case_dir, "good.txt")
-    json_out = os.path.join(case_dir, "report.json")
+    good_path = os.path.join(case_dir, "work", "draft.txt")
+    json_out = os.path.join(case_dir, "work", "audit_report.json")
+    val_json = os.path.join(case_dir, "work", "val_summary.json")
     write(good_path, good)
 
     out, rep = run_check(input_path, good_path, json_out=json_out)
-    check("ZH descriptive material_base loads all 3 materials", out.returncode == 0 and len(rep.get("loaded_materials", [])) == 3 and not rep.get("missing_materials"), str(rep.get("missing_materials")))
-    check("ZH json report file written", os.path.exists(json_out))
+    check("ZH descriptive material_base loads all 3 materials",
+          out.returncode == 0 and len(rep.get("loaded_materials", [])) == 3 and not rep.get("missing_materials"),
+          str(rep.get("missing_materials")))
+    check("ZH audit_report includes input_sha256, draft_sha256 & material_hashes",
+          os.path.exists(json_out) and len(rep.get("draft_sha256", "")) == 64 and len(rep.get("input_sha256", "")) == 64,
+          str(rep.get("draft_sha256")))
     check("ZH word_range parsed [350, 500]", rep.get("word_range") == [350, 500], str(rep.get("word_range")))
-    check("ZH outline items parsed (5) and covered", rep.get("outline_items") == 5 and not rep.get("uncovered_items"), str(rep.get("uncovered_items")))
-    check("ZH clean draft has zero unverified->defect leaks", not rep.get("unverified_turned_into_defect"), str(rep.get("unverified_turned_into_defect")))
-    check("ZH clean draft has zero false-positive defensive warnings", not rep.get("defensive_phrases"), str(rep.get("defensive_phrases")))
-    check("ZH clean draft has consolidated (non-scattered) limitations", rep.get("defensive_breakdown", {}).get("scattered_limitations") is False, str(rep.get("defensive_breakdown")))
-    check("ZH clean draft preserves all key evidence numbers & citations", not rep.get("evidence_alignment", {}).get("missing_evidence_numbers") and not rep.get("evidence_alignment", {}).get("dropped_citations") and not rep.get("evidence_alignment", {}).get("ungrounded_citations"), str(rep.get("evidence_alignment")))
-    check("ZH clean draft preserves all scientific boundaries", not rep.get("evidence_alignment", {}).get("missing_scientific_boundaries"), str(rep.get("evidence_alignment")))
-    check("ZH out-of-range word count is warning only", out.returncode == 0 and any("word count" in w for w in rep.get("warnings", [])), str(rep.get("warnings")))
+    check("ZH outline items parsed (5) and covered",
+          rep.get("outline_items") == 5 and not rep.get("uncovered_items"),
+          str(rep.get("uncovered_items")))
+    check("ZH clean draft has zero unverified->defect leaks",
+          not rep.get("unverified_turned_into_defect"),
+          str(rep.get("unverified_turned_into_defect")))
+    check("ZH clean draft (with power '不能排除' & mech '尚不足以确立因果') has zero false-positive defensive warnings",
+          not rep.get("defensive_phrases"),
+          str(rep.get("defensive_phrases")))
+    check("ZH clean draft has consolidated (non-scattered) limitations",
+          rep.get("defensive_breakdown", {}).get("scattered_limitations") is False,
+          str(rep.get("defensive_breakdown")))
+    check("ZH proportion 0.80 matches prose 80% with zero missing/ungrounded numbers & preserved citations",
+          not rep.get("evidence_alignment", {}).get("missing_evidence_numbers")
+          and not rep.get("evidence_alignment", {}).get("ungrounded_draft_numbers")
+          and not rep.get("evidence_alignment", {}).get("dropped_citations")
+          and not rep.get("evidence_alignment", {}).get("ungrounded_citations"),
+          str(rep.get("evidence_alignment")))
+    check("ZH clean draft preserves all scientific boundaries",
+          not rep.get("evidence_alignment", {}).get("missing_scientific_boundaries"),
+          str(rep.get("evidence_alignment")))
+    check("ZH out-of-range word count is warning only",
+          out.returncode == 0 and any("word count" in w for w in rep.get("warnings", [])),
+          str(rep.get("warnings")))
 
-    vout = run_val(input_path, good_path)
-    check("ZH validate_output accepts clean draft", vout.returncode == 0 and "RESULT: VALID" in vout.stdout, vout.stdout + vout.stderr)
+    vout = run_val(input_path, good_path, json_out=val_json)
+    check("ZH validate_output accepts clean draft & writes summary JSON",
+          vout.returncode == 0 and "RESULT: VALID" in vout.stdout and os.path.exists(val_json),
+          vout.stdout + vout.stderr)
 
-    # 2. Adversarial ZH: unverified->defect + pre-emptive apology + throat-clearing + scattered disclaimers + ungrounded citation/number + dropped boundary
+    # Adversarial ZH
     adv = (
         "诚然，尽管结果令人鼓舞，但仍需谨慎解读。处理组产物浓度较对照组提高 2.1 g/L（95% CI 0.8–3.4），"
         "与一项外部研究一致（FakeAuthor et al., 2025），且转化率提高了 99.9%。\n\n"
-        "需要指出的是，本研究的局限在于未测量是否还有其他代谢产物影响产量，可能受未知因素影响。"
+        "需要指出的是，本研究的局限在于未能测量是否还有其他代谢产物影响产量，可能受未知因素影响。"
         "此外，由于非随机设计限制，结果外推需谨慎。\n\n"
         "综上所述，尽管存在诸多局限，未来仍需更大规模研究并在中试规模验证放大效应。"
     )
@@ -145,17 +204,20 @@ def test_chinese_workflow(tmp):
     out, rep = run_check(input_path, adv_path)
     bd = rep.get("defensive_breakdown", {})
     ea = rep.get("evidence_alignment", {})
-    check("ZH adv: unverified->defect detected", len(rep.get("unverified_turned_into_defect", [])) >= 1, str(rep.get("unverified_turned_into_defect")))
+    check("ZH adv: unverified->defect detected",
+          len(rep.get("unverified_turned_into_defect", [])) >= 1,
+          str(rep.get("unverified_turned_into_defect")))
     check("ZH adv: pre-emptive apologies detected", len(bd.get("preemptive_apologies", [])) >= 1, str(bd))
     check("ZH adv: throat-clearing detected", len(bd.get("throat_clearing", [])) >= 1, str(bd))
     check("ZH adv: unsupported blanket caveats detected", len(bd.get("unsupported_blanket_caveats", [])) >= 1, str(bd))
     check("ZH adv: scattered limitations across paragraphs detected", bd.get("scattered_limitations") is True, str(bd))
     check("ZH adv: ungrounded draft number (99.9) detected", "99.9" in ea.get("ungrounded_draft_numbers", []), str(ea))
-    check("ZH adv: missing evidence numbers (0.41, 80, 0.5) detected", "0.41" in ea.get("missing_evidence_numbers", []), str(ea))
+    check("ZH adv: missing evidence numbers (0.41, 0.5) detected", "0.41" in ea.get("missing_evidence_numbers", []), str(ea))
     check("ZH adv: ungrounded citation detected", "(FakeAuthor et al., 2025)" in ea.get("ungrounded_citations", []), str(ea))
     check("ZH adv: dropped material citation detected", "(Zhang et al., 2024)" in ea.get("dropped_citations", []), str(ea))
-    check("ZH adv: missing scientific boundaries (negative_result, power_scope, single_center) detected",
-          "negative_result" in ea.get("missing_scientific_boundaries", []) and "power_scope" in ea.get("missing_scientific_boundaries", []),
+    check("ZH adv: missing scientific boundaries (negative_result, power_scope) detected",
+          "negative_result" in ea.get("missing_scientific_boundaries", [])
+          and "power_scope" in ea.get("missing_scientific_boundaries", []),
           str(ea))
 
 
@@ -171,7 +233,9 @@ def test_english_workflow(tmp):
     }
     input_path = os.path.join(case_dir, "input.json")
     write(input_path, json.dumps(inp, indent=2))
+    # Includes integer JSON arrays [10, 20] and structural stage index to test false-positive protection
     write(os.path.join(case_dir, "materials", "evidence.json"), json.dumps({
+        "stage": 1,
         "site_a_gain_pct": 14.2,
         "site_a_ci95": [8.5, 19.9],
         "site_b_gain_pct": 11.8,
@@ -179,12 +243,13 @@ def test_english_workflow(tmp):
         "energy_cost_p": 0.37,
         "power_pct": 80,
         "detectable_diff_pct": 6,
+        "cohort_counts": [60, 60],
     }, indent=2))
     write(
         os.path.join(case_dir, "materials", "evidence.md"),
         "# Research Record\n\n"
-        "At Site A, recovery increased by 14.2% (95% CI, 8.5-19.9%), aligning with prior catalyst studies [1]. "
-        "Independent validation at Site B replicated this gain at 11.8% (95% CI, 5.4-18.2%). "
+        "At Site A (n = 60), recovery increased by 14.2% (95% CI, 8.5-19.9%), aligning with prior catalyst studies [1]. "
+        "Independent validation at Site B (n = 60) replicated this gain at 11.8% (95% CI, 5.4-18.2%). "
         "Secondary energy cost showed no significant difference (p = 0.37); the study had 80% statistical power "
         "to detect differences of at least 6%. Deployment was observational and non-randomized across two plants.\n",
     )
@@ -198,8 +263,8 @@ def test_english_workflow(tmp):
     )
 
     good_en = (
-        "At Site A, the modified protocol increased recovery by 14.2% (95% CI, 8.5-19.9%), consistent with prior catalyst benchmarks [1], "
-        "and independent validation at Site B replicated this improvement at 11.8% (95% CI, 5.4-18.2%). "
+        "In 2 operating plants (n = 60 per site), the modified protocol increased recovery at Site A by 14.2% (95% CI, 8.5-19.9%), "
+        "consistent with prior catalyst benchmarks [1], and independent validation at Site B replicated this improvement at 11.8% (95% CI, 5.4-18.2%). "
         "Secondary energy-cost outcomes did not differ significantly between regimens (p = 0.37); with 80% statistical power to detect "
         "differences of at least 6%, these results provide no evidence of an energy-cost shift at or above that threshold.\n\n"
         "Because deployment followed an observational, non-randomized schedule across two facilities, causal inference remains bounded to the "
@@ -209,17 +274,20 @@ def test_english_workflow(tmp):
     good_path = os.path.join(case_dir, "good_en.txt")
     write(good_path, good_en)
     out, rep = run_check(input_path, good_path)
+    ea = rep.get("evidence_alignment", {})
     check("EN relative material_base loads all materials", out.returncode == 0 and len(rep.get("loaded_materials", [])) == 3, str(rep.get("missing_materials")))
     check("EN word_range parsed [120, 260] and in_range True", rep.get("word_range") == [120, 260] and rep.get("in_range") is True, str((rep.get("word_count"), rep.get("word_range"))))
     check("EN sentence splitting preserves decimals and splits sentences", rep.get("sentence_count", 0) >= 4, str(rep.get("sentence_count")))
     check("EN clean draft zero unverified->defect & zero defensive warnings", not rep.get("unverified_turned_into_defect") and not rep.get("defensive_phrases"), str((rep.get("unverified_turned_into_defect"), rep.get("defensive_phrases"))))
     check("EN clean draft single consolidated limitation paragraph", rep.get("defensive_breakdown", {}).get("scattered_limitations") is False, str(rep.get("defensive_breakdown")))
-    check("EN clean draft preserves numbers, [1] citation, and boundaries",
-          not rep.get("evidence_alignment", {}).get("missing_evidence_numbers")
-          and not rep.get("evidence_alignment", {}).get("dropped_citations")
-          and not rep.get("evidence_alignment", {}).get("ungrounded_citations")
-          and not rep.get("evidence_alignment", {}).get("missing_scientific_boundaries"),
-          str(rep.get("evidence_alignment")))
+    check("EN JSON array [60, 60] is NOT misread as citation; 'In 2' is NOT misread as ungrounded number",
+          ea.get("material_citations") == ["[1]"]
+          and not ea.get("dropped_citations")
+          and not ea.get("ungrounded_citations")
+          and not ea.get("ungrounded_draft_numbers")
+          and not ea.get("missing_evidence_numbers")
+          and not ea.get("missing_scientific_boundaries"),
+          str(ea))
 
     vout = run_val(input_path, good_path)
     check("EN validate_output accepts clean English draft", vout.returncode == 0 and "in_range=True" in vout.stdout, vout.stdout + vout.stderr)
@@ -245,6 +313,79 @@ def test_english_workflow(tmp):
           str(bd))
     check("EN adv: scattered limitations detected", bd.get("scattered_limitations") is True, str(bd))
     check("EN adv: hallucinated citation [99] detected", "[99]" in ea.get("ungrounded_citations", []), str(ea))
+
+
+def test_heading_table_outline_and_fp_protection(tmp):
+    case_dir = os.path.join(tmp, "outline_formats")
+    inp = {
+        "case_id": "SYN-FMT-01",
+        "task": "起草350—500字中文讨论。",
+        "materials": ["materials/evidence.md", "materials/outline.md"],
+        "material_base": "相对此input.json",
+        "output_mode": "natural_text",
+    }
+    input_path = os.path.join(case_dir, "input.json")
+    write(input_path, json.dumps(inp, ensure_ascii=False))
+    write(
+        os.path.join(case_dir, "materials", "evidence.md"),
+        "两阶段研究显示患者自评量表评分下降 3.2 分（p = 0.02），各组样本量分别为 40 例。单中心非随机设计。\n",
+    )
+    # Mix of section headings, Markdown table with status column, and suffix tags
+    write(
+        os.path.join(case_dir, "materials", "outline.md"),
+        "# 讨论提纲\n\n"
+        "## 已确立事实\n"
+        "- 患者自评量表评分下降 3.2 分（p = 0.02）\n\n"
+        "## 待核实问题\n"
+        "- 随访期季节波动对量表评分的影响\n\n"
+        "| 条目 | 来源状态 | 内容 |\n"
+        "|---|---|---|\n"
+        "| 1 | 待核实 | 基线睡眠节律差异的作用 |\n"
+        "| 2 | 建议 | 开展多中心随机随访验证 |\n\n"
+        "- 评估长期依从性变化（建议）\n",
+    )
+    _, inv = run_inspect(input_path)
+    lanes = {x["item"]: x["lane"] for x in inv.get("outline_lanes", [])}
+    check("Outline parser: heading-grouped unverified item detected",
+          any("季节波动" in k and v == "unverified" for k, v in lanes.items()),
+          str(lanes))
+    check("Outline parser: Markdown table unverified & recommendation rows detected (header skipped)",
+          any("睡眠节律" in k and v == "unverified" for k, v in lanes.items())
+          and any("多中心随机随访" in k and v == "recommendation" for k, v in lanes.items())
+          and not any("来源状态" in k for k in lanes),
+          str(lanes))
+    check("Outline parser: suffix tag （建议） detected",
+          any("长期依从性" in k and v == "recommendation" for k, v in lanes.items()),
+          str(lanes))
+
+    # Clinical draft mentioning '患者自评量表' and '样本量' in P1 + single design boundary in P2 -> zero false positives!
+    clean_clinical = (
+        "两阶段观测显示，干预后患者自评量表评分下降 3.2 分（p = 0.02），各组样本量分别为 40 例。\n\n"
+        "本研究为单中心非随机设计，适用范围限于当前就诊人群。随访期季节波动与基线睡眠节律差异是否产生作用，"
+        "现有数据尚未检验，有待后续研究明确。下一步将开展多中心随机随访验证并评估长期依从性变化。"
+    )
+    clean_p = os.path.join(case_dir, "clean_clinical.txt")
+    write(clean_p, clean_clinical)
+    out, rep = run_check(input_path, clean_p)
+    vout = run_val(input_path, clean_p)
+    check("FP protection: '患者自评量表' passes validate_output & check_draft meta check",
+          vout.returncode == 0 and not rep.get("meta_labels"),
+          vout.stdout + str(rep.get("meta_labels")))
+    check("FP protection: P1 '样本量' + P2 '单中心非随机' is NOT flagged as scattered limitations",
+          rep.get("defensive_breakdown", {}).get("scattered_limitations") is False,
+          str(rep.get("defensive_breakdown")))
+
+    # Heading-grouped unverified item reframed as defect MUST be caught!
+    bad_clinical = (
+        "干预后患者自评量表评分下降 3.2 分（p = 0.02），各组样本量分别为 40 例。\n\n"
+        "本研究的局限在于未能控制随访期季节波动对量表评分的影响，且存在未考虑基线睡眠节律差异的缺陷。"
+    )
+    bad_p = os.path.join(case_dir, "bad_clinical.txt")
+    write(bad_p, bad_clinical)
+    _, rep_bad = run_check(input_path, bad_p)
+    check("Adv: heading-grouped & table unverified items turned into defects caught",
+          len(rep_bad.get("unverified_turned_into_defect", [])) == 2,
+          str(rep_bad.get("unverified_turned_into_defect")))
 
 
 def test_validator_and_edge_cases(tmp):
@@ -273,6 +414,7 @@ def test_validator_and_edge_cases(tmp):
         ("fenced JSON", "```json\n{\"result\": {\"text\": \"x\"}}\n```\n"),
         ("fenced markdown", "```markdown\n" + base_prose + "\n```"),
         ("meta label 来源表", base_prose + "\n来源表：evidence.md\n"),
+        ("meta label 自评表", base_prose + "\n自评表：全部通过\n"),
         ("inline epistemic tag [待核实]", base_prose + "\n[待核实] 是否存在其他因素尚待检验。"),
         ("inline EN tag [Unverified]", base_prose + "\n[Unverified] Whether X applies remains unknown."),
         ("conversational preamble", "以下为讨论正文：\n" + base_prose),
@@ -312,11 +454,17 @@ def test_validator_and_edge_cases(tmp):
     out, rep = run_check(c03_inp, good_p)
     check("Edge: 500-700 char range parsed cleanly", out.returncode == 0 and rep.get("word_range") == [500, 700], str(rep.get("word_range")))
 
-    # Corrupt input, missing file, array input, binary material
+    # Corrupt input, missing file, array input, binary material, missing CLI args
     bad_inp = os.path.join(case_dir, "bad.json")
     write(bad_inp, "{broken")
     out, _ = run_check(bad_inp, good_p)
     check("Edge: corrupt input exits 2 cleanly", out.returncode == 2 and "Traceback" not in out.stdout + out.stderr)
+
+    iout, _ = run_inspect(bad_inp)
+    check("Edge: --inspect on corrupt input exits 2 cleanly", iout.returncode == 2 and "Traceback" not in iout.stdout + iout.stderr)
+
+    bad_cli = run([PY, "-B", "-X", "utf8", os.path.join(ROOT, "scripts", "check_draft.py")])
+    check("Edge: check_draft with no args exits 2 cleanly", bad_cli.returncode == 2 and "Traceback" not in bad_cli.stderr)
 
     vout = run_val(input_path, os.path.join(case_dir, "nope.txt"))
     check("Edge: missing draft exits 2 cleanly", vout.returncode == 2 and "Traceback" not in vout.stdout + vout.stderr)
@@ -345,6 +493,7 @@ def test_package_hygiene():
     bad_ext = []
     bad_utf8 = []
     secrets = []
+    missing_no_bytecode = []
     total_bytes = 0
     oversize = []
 
@@ -374,24 +523,37 @@ def test_package_hygiene():
             except UnicodeDecodeError:
                 bad_utf8.append(rel)
                 continue
+            if ext == ".py" and "sys.dont_write_bytecode = True" not in txt:
+                missing_no_bytecode.append(rel)
             for sp in SECRET_PATTERNS:
                 if sp.search(txt):
                     secrets.append(rel)
 
-    check("Hygiene: file count <= 48", len(files) <= 48, "count=%d" % len(files))
+    check("Hygiene: compact package (<= 12 UTF-8 files)", len(files) <= 12, "count=%d" % len(files))
     check("Hygiene: total size <= 2 MB and each file <= 500 KB", total_bytes <= 2 * 1024 * 1024 and not oversize, "total=%d oversize=%s" % (total_bytes, oversize))
     check("Hygiene: zero __pycache__ directories", not has_pycache)
     check("Hygiene: zero symlinks", not has_symlink)
     check("Hygiene: all extensions allowed text types", not bad_ext, str(bad_ext))
     check("Hygiene: all files valid UTF-8 with no binaries", not bad_utf8, str(bad_utf8))
     check("Hygiene: zero embedded secrets", not secrets, str(secrets))
+    check("Hygiene: all Python scripts set sys.dont_write_bytecode = True", not missing_no_bytecode, str(missing_no_bytecode))
 
-    # SKILL.md YAML frontmatter check
+    # SKILL.md YAML frontmatter, line count & mandatory 2-command workflow alignment
     skill_md = open(os.path.join(ROOT, "SKILL.md"), "r", encoding="utf-8").read()
+    skill_lines = skill_md.splitlines()
     m_fm = re.match(r"^---\r?\n(.*?)\r?\n---", skill_md, re.S)
     fm = m_fm.group(1) if m_fm else ""
     check("Hygiene: SKILL.md has name & description YAML frontmatter",
           bool(m_fm) and "name:" in fm and "description:" in fm)
+    check("Hygiene: SKILL.md is crisp (80-160 lines)",
+          80 <= len(skill_lines) <= 160, "lines=%d" % len(skill_lines))
+    check("Hygiene: SKILL.md mandates 2-command Harbor loop (--inspect + audit + validate_output)",
+          "--inspect" in skill_md
+          and "validate_output.py" in skill_md
+          and "/app/work/evidence_inventory.json" in skill_md
+          and "/app/work/audit_report.json" in skill_md
+          and "Optional Local Audit Scripts" not in skill_md,
+          "workflow alignment check")
 
     # SUBMISSION.md required sections
     sub_md = open(os.path.join(ROOT, "SUBMISSION.md"), "r", encoding="utf-8").read()
@@ -411,6 +573,7 @@ def main():
     try:
         test_chinese_workflow(tmp)
         test_english_workflow(tmp)
+        test_heading_table_outline_and_fp_protection(tmp)
         test_validator_and_edge_cases(tmp)
         test_package_hygiene()
     finally:

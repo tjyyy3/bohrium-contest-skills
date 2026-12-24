@@ -13,15 +13,19 @@ Exit codes:
 Supports both Chinese and English drafts and both `natural_text` (default)
 and `json` output modes. Standard library only; zero local imports.
 """
+import sys
+sys.dont_write_bytecode = True
+
 import argparse
 import json
+import os
 import re
-import sys
 
 META_LABELS = [
-    "来源表", "证据台账", "自评表", "自评", "改动清单", "修订说明",
-    "核对清单", "字数统计", "source table", "evidence ledger",
-    "self-assessment", "change log", "revision notes", "word count:",
+    "来源表", "证据台账", "自评表", "自评说明", "自评结果", "自评：", "自评:",
+    "改动清单", "修订说明", "核对清单", "字数统计",
+    "source table", "evidence ledger", "self-assessment:", "self-assessment table",
+    "change log", "revision notes", "word count:",
 ]
 
 INLINE_TAG_RE = re.compile(
@@ -94,6 +98,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--input", required=True)
     ap.add_argument("--draft", required=True)
+    ap.add_argument("--json", dest="json_path", help="Optional path to save validation summary JSON")
     args = ap.parse_args(argv)
     try:
         with open(args.input, "r", encoding="utf-8-sig") as f:
@@ -162,6 +167,22 @@ def main(argv=None):
         in_range = rng[0] <= wc <= rng[1]
         if not in_range:
             warnings.append("word count %d outside stated range %s (editing target, not a hard error)" % (wc, rng))
+
+    summary = {
+        "valid": len(errors) == 0,
+        "output_mode": mode,
+        "word_count": wc,
+        "word_range": rng,
+        "in_range": in_range,
+        "errors": errors,
+        "warnings": warnings,
+    }
+    if args.json_path:
+        parent = os.path.dirname(os.path.abspath(args.json_path))
+        if parent:
+            os.makedirs(parent, exist_ok=True)
+        with open(args.json_path, "w", encoding="utf-8", newline="\n") as f:
+            f.write(json.dumps(summary, ensure_ascii=False, indent=2) + "\n")
 
     for w in warnings:
         print("WARNING:", w)

@@ -1,6 +1,6 @@
 # Pre-Delivery Drafting Audit Checklist & Bilingual Worked Examples
 
-Run this checklist mentally (and optionally with `scripts/check_draft.py` and `validate_output.py` on a scratch draft during offline development) before finalizing the Discussion prose.
+Run this checklist alongside the mandatory Command 2 audit (`scripts/check_draft.py` + `validate_output.py` on `/app/work/draft.txt`) before returning the final Discussion prose.
 
 ## 1. Fatal-Error Red Lines (Zero Tolerance)
 
