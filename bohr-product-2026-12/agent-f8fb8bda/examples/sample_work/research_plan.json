@@ -1,0 +1,74 @@
+{
+  "research_brief": {
+    "topic": "Interfacial coatings for Li6PS5Cl argyrodite solid-state electrolytes",
+    "research_questions": [
+      {
+        "rq_id": "RQ1",
+        "question": "How do oxide and halide-polymer interfacial coatings affect critical current density (CCD) and cycling stability in Li6PS5Cl cells?"
+      },
+      {
+        "rq_id": "RQ2",
+        "question": "What experimental conditions explain contradictory CCD outcomes reported for LiNbO3 coatings on Li6PS5Cl?"
+      }
+    ],
+    "scope": "Illustrative 4-source corpus covering LiNbO3 and Li3InCl6-PEO coatings on Li6PS5Cl at 25 C across 1.5-25 MPa stack pressures.",
+    "intended_reader": "Battery materials researcher evaluating interfacial coating strategies",
+    "core_angle": "Coating efficacy on Li6PS5Cl is strongly regime-dependent: rigid LiNbO3 suppresses chemical reduction only under sufficient stack pressure (>=25 MPa) to prevent voiding, whereas compliant halide-polymer hybrids tolerate moderate pressure (5 MPa) up to 4.1 V."
+  },
+  "sub_questions": [
+    {
+      "sq_id": "SQ1_OXIDE_PERF",
+      "parent_rq": "RQ1",
+      "question": "What CCD and interfacial stability gains are observed for ALD LiNbO3 coatings on Li6PS5Cl under standard pressurized testing?",
+      "object": "Li6PS5Cl with ALD LiNbO3 interlayer",
+      "mechanism_or_variable": "Chemical reduction suppression (Li2S/Li3P) and CCD",
+      "method_or_intervention": "8 nm ALD LiNbO3 in Li|Li6PS5Cl|Li symmetric cell",
+      "time_range": "2020-2025",
+      "comparison_axis": "Coated vs uncoated Li6PS5Cl CCD (mA/cm2)",
+      "evidence_requirement": "Measured CCD values, stack pressure, and chemical characterization",
+      "depends_on": [],
+      "perspective": "mainstream",
+      "search_query": "Li6PS5Cl LiNbO3 critical current density stack pressure",
+      "source_scope": ["primary_empirical"],
+      "inclusion_rules": ["Reports primary empirical CCD or cycling metrics on Li6PS5Cl with explicit stack pressure"],
+      "exclusion_rules": ["Opinion commentaries lacking primary measurements"],
+      "stop_rule": "Stop after screening all primary empirical records matching LiNbO3 on Li6PS5Cl."
+    },
+    {
+      "sq_id": "SQ2_HYBRID_PERF",
+      "parent_rq": "RQ1",
+      "question": "How do compliant halide-polymer coatings (Li3InCl6-PEO) perform in Li6PS5Cl full cells and where is their voltage boundary?",
+      "object": "Li6PS5Cl with Li3InCl6-PEO hybrid interlayer",
+      "mechanism_or_variable": "Capacity retention and oxidative stability window",
+      "method_or_intervention": "Compliant Li3InCl6-PEO interlayer at 5 MPa",
+      "time_range": "2020-2025",
+      "comparison_axis": "4.1 V cutoff vs >4.3 V cutoff retention",
+      "evidence_requirement": "Cycle number, C-rate, stack pressure, cutoff voltage, capacity retention",
+      "depends_on": [],
+      "perspective": "application_or_boundary",
+      "search_query": "Li6PS5Cl Li3InCl6 PEO hybrid interlayer capacity retention cutoff voltage",
+      "source_scope": ["primary_empirical"],
+      "inclusion_rules": ["Reports quantitative cycling retention and voltage boundary on Li6PS5Cl"],
+      "exclusion_rules": ["Non-argyrodite electrolytes or unquantified claims"],
+      "stop_rule": "Stop once all halide-polymer records in corpus are extracted."
+    },
+    {
+      "sq_id": "SQ3_PRESSURE_CONF",
+      "parent_rq": "RQ2",
+      "question": "Do low-stack-pressure tests refute or bound LiNbO3 CCD gains on Li6PS5Cl?",
+      "object": "LiNbO3-coated Li6PS5Cl under low stack pressure (<2 MPa)",
+      "mechanism_or_variable": "Mechanical void formation and lithium creep limitation",
+      "method_or_intervention": "1.5 MPa cycling with operando acoustic emission and SEM",
+      "time_range": "2020-2025",
+      "comparison_axis": "High stack pressure (25 MPa) vs low stack pressure (1.5 MPa)",
+      "evidence_requirement": "Counter-evidence CCD under <2 MPa plus physical failure mechanism",
+      "depends_on": ["SQ1_OXIDE_PERF"],
+      "perspective": "critic_or_counter",
+      "search_query": "LiNbO3 Li6PS5Cl low stack pressure failure void delamination",
+      "source_scope": ["primary_empirical", "methodology_or_confounder"],
+      "inclusion_rules": ["Directly tests LiNbO3-coated Li6PS5Cl under low stack pressure with physical diagnostics"],
+      "exclusion_rules": ["Studies without specified stack pressure"],
+      "stop_rule": "Stop when counter-evidence mechanism and pressure threshold are verified."
+    }
+  ]
+}

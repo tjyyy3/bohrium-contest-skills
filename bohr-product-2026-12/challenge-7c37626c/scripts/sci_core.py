@@ -1408,6 +1408,11 @@ _FIELD_ALIASES = {
     "error_handling": "error_handling", "failures": "error_handling", "issues": "error_handling",
     "shape": "data_profile", "data_profile": "data_profile", "profile": "data_profile",
     "manifest": "files", "outputs": "files",
+    "equations": "formulas", "variables": "variable_table", "symbols": "variable_table",
+    "derivation": "derivation_steps", "derivations": "derivation_steps",
+    "dimensional_analysis": "dimensional_checks", "unit_checks": "dimensional_checks",
+    "numeric_verification": "numeric_checks", "metrics": "explicit_metrics_and_conditions",
+    "conditions": "explicit_metrics_and_conditions",
 }
 
 
@@ -1582,7 +1587,8 @@ def validate_result_basic(result_path, case_path=None):
     else:
         checks.append({"check": "case_id_present", "passed": True, "detail": result["case_id"]})
     if result.get("status") not in ("ok", "partial", "failed", "completed",
-                                    "success", "input_error", "unable_to_determine", "refused"):
+                                    "success", "input_error", "unable_to_determine",
+                                    "insufficient_evidence", "refused"):
         checks.append({"check": "status_valid", "passed": False, "detail": str(result.get("status"))})
         issues.append("invalid status")
     else:

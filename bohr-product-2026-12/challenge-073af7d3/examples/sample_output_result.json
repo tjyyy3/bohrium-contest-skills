@@ -1,0 +1,3439 @@
+{
+  "case_id": "EXAMPLE-SYNTHETIC-MLIP-TREND-01",
+  "status": "partial_with_warnings",
+  "executive_summary": "Analyzed 11 included records (temporal_adequacy=adequate). Tracked 6 canonical topics, 8 methods, 10 multi-role representative works, 5 conflict signal(s), and 11 evidence-anchored research gap(s).",
+  "sources": [
+    {
+      "record_id": "EX-2018-01",
+      "title": "Deep Potential Molecular Dynamics for Condensed Phase Silicon",
+      "source_file": "sample_case.json",
+      "locator": "sample_case.json#EX-2018-01",
+      "year_basis": "published_year",
+      "extraction_note": "ok_structured",
+      "screening_status": "included",
+      "year": 2018
+    },
+    {
+      "record_id": "EX-2019-01",
+      "title": "High-Dimensional NNP Training Protocols for Binary Alloys",
+      "source_file": "sample_case.json",
+      "locator": "sample_case.json#EX-2019-01",
+      "year_basis": "published_year",
+      "extraction_note": "ok_structured",
+      "screening_status": "included",
+      "year": 2019
+    },
+    {
+      "record_id": "EX-2021-01",
+      "title": "Equivariant Message Passing for Atomistic Force Fields",
+      "source_file": "sample_case.json",
+      "locator": "sample_case.json#EX-2021-01",
+      "year_basis": "published_year",
+      "extraction_note": "ok_structured",
+      "screening_status": "included",
+      "year": 2021
+    },
+    {
+      "record_id": "EX-2022-01",
+      "title": "Active Learning Workflows for MLIP Stability in Reactive Catalysis",
+      "source_file": "sample_case.json",
+      "locator": "sample_case.json#EX-2022-01",
+      "year_basis": "published_year",
+      "extraction_note": "ok_structured",
+      "screening_status": "included",
+      "year": 2022
+    },
+    {
+      "record_id": "EX-2022-02",
+      "title": "Failure Modes of Short-Range MLIPs in Charged Interfaces",
+      "source_file": "sample_case.json",
+      "locator": "sample_case.json#EX-2022-02",
+      "year_basis": "published_year",
+      "extraction_note": "ok_structured",
+      "screening_status": "included",
+      "year": 2022
+    },
+    {
+      "record_id": "EX-2023-01",
+      "title": "Universal Foundation MLIP Pretraining Across 89 Elements",
+      "source_file": "sample_case.json",
+      "locator": "sample_case.json#EX-2023-01",
+      "year_basis": "preprint_year",
+      "extraction_note": "ok_structured",
+      "screening_status": "included",
+      "year": 2023
+    },
+    {
+      "record_id": "EX-2023-02",
+      "title": "Benchmarks Show Equivariant MLIPs Struggle Under High-Temperature Melting",
+      "source_file": "sample_case.json",
+      "locator": "sample_case.json#EX-2023-02",
+      "year_basis": "published_year",
+      "extraction_note": "ok_structured",
+      "screening_status": "included",
+      "year": 2023
+    },
+    {
+      "record_id": "EX-2024-01",
+      "title": "Charge-Equilibrated Equivariant MLIPs for Electrochemical Interfaces",
+      "source_file": "sample_case.json",
+      "locator": "sample_case.json#EX-2024-01",
+      "year_basis": "published_year",
+      "extraction_note": "ok_structured",
+      "screening_status": "included",
+      "year": 2024
+    },
+    {
+      "record_id": "EX-2024-02",
+      "title": "Fine-Tuning Universal MLIPs vs Training From Scratch on Catalysis",
+      "source_file": "sample_case.json",
+      "locator": "sample_case.json#EX-2024-02",
+      "year_basis": "published_year",
+      "extraction_note": "ok_structured",
+      "screening_status": "included",
+      "year": 2024
+    },
+    {
+      "record_id": "EX-2025-01",
+      "title": "Early 2025 Survey on Scalable Long-Range Atomistic Potentials",
+      "source_file": "sample_case.json",
+      "locator": "sample_case.json#EX-2025-01",
+      "year_basis": "preprint_year",
+      "extraction_note": "ok_structured",
+      "screening_status": "included",
+      "year": 2025
+    },
+    {
+      "record_id": "EX-UNDATED-01",
+      "title": "Technical Note on Force-Matching Regularization",
+      "source_file": "sample_case.json",
+      "locator": "sample_case.json#EX-UNDATED-01",
+      "year_basis": "missing",
+      "extraction_note": "ok_structured",
+      "screening_status": "included"
+    },
+    {
+      "record_id": "EX-EXCL-01",
+      "title": "Classical Lennard-Jones Parameter Fit for Noble Gases",
+      "source_file": "sample_case.json",
+      "locator": "sample_case.json#EX-EXCL-01",
+      "year_basis": "published_year",
+      "extraction_note": "ok_structured",
+      "screening_status": "excluded",
+      "year": 2019
+    }
+  ],
+  "uncertainty": {
+    "temporal_adequacy": "adequate",
+    "warnings": [
+      "date_basis_spread:EX-2021-01:{'published_year': 2021, 'preprint_year': 2020}",
+      "date_basis_spread_detected:1_records_have_multiple_date_bases",
+      "missing_year:sample_case.json:Technical Note on Force-Matching Regular",
+      "missing_years:1_of_11_records_excluded_from_annual_series",
+      "mixed_date_basis:2_records_dated_by_preprint_year_which_may_lead_journal_publication_by_1_to_2_years",
+      "partial_final_year_warning:year_2025_count_may_reflect_indexing_cutoff_rather_than_field_decline"
+    ],
+    "indeterminate_items": [
+      {
+        "category": "temporal_or_date_basis",
+        "detail": "missing_years:1_of_11_records_excluded_from_annual_series"
+      },
+      {
+        "category": "temporal_or_date_basis",
+        "detail": "mixed_date_basis:2_records_dated_by_preprint_year_which_may_lead_journal_publication_by_1_to_2_years"
+      },
+      {
+        "category": "temporal_or_date_basis",
+        "detail": "date_basis_spread_detected:1_records_have_multiple_date_bases"
+      },
+      {
+        "category": "temporal_or_date_basis",
+        "detail": "partial_final_year_warning:year_2025_count_may_reflect_indexing_cutoff_rather_than_field_decline"
+      },
+      {
+        "category": "ingestion_or_parsing",
+        "detail": "date_basis_spread:EX-2021-01:{'published_year': 2021, 'preprint_year': 2020}"
+      },
+      {
+        "category": "ingestion_or_parsing",
+        "detail": "missing_year:sample_case.json:Technical Note on Force-Matching Regular"
+      },
+      {
+        "category": "potential_homonym_or_polysemy",
+        "detail": "Topic 'machine learning interatomic potential' appears in disjoint context clusters across records ['EX-2018-01', 'EX-2019-01', 'EX-2021-01', 'EX-2022-02']."
+      },
+      {
+        "category": "potential_homonym_or_polysemy",
+        "detail": "Topic 'molecular dynamics' appears in disjoint context clusters across records ['EX-2018-01', 'EX-2019-01', 'EX-2023-02']."
+      },
+      {
+        "category": "unresolved_conflict",
+        "detail": "Within topic 'machine learning interatomic potential', 6 record(s) report positive/supporting evidence while 4 record(s) report negative, mixed, or failing evidence."
+      },
+      {
+        "category": "unresolved_conflict",
+        "detail": "Within topic 'long-range electrostatics', 2 record(s) report positive/supporting evidence while 2 record(s) report negative, mixed, or failing evidence."
+      },
+      {
+        "category": "unresolved_conflict",
+        "detail": "Within topic 'molecular dynamics', 3 record(s) report positive/supporting evidence while 1 record(s) report negative, mixed, or failing evidence."
+      },
+      {
+        "category": "unresolved_conflict",
+        "detail": "Within topic 'large language model', 1 record(s) report positive/supporting evidence while 2 record(s) report negative, mixed, or failing evidence."
+      },
+      {
+        "category": "unresolved_conflict",
+        "detail": "2 record(s) contain explicit contradiction or mixed-evidence language."
+      }
+    ],
+    "forecasting_boundaries": [
+      "Do not extrapolate annual growth rates or burst scores beyond the observed corpus cutoff without accounting for partial-year indexing lag.",
+      "Do not equate zero coverage in bounded_matrix_unexplored_cell with global research absence outside the declared search_scope.",
+      "Preprint-dated records may lead peer-reviewed journal counts by 1-2 years; separate date bases before claiming publication acceleration."
+    ]
+  },
+  "change_records": [
+    {
+      "timestamp_utc": "2026-12-24T18:40:38Z",
+      "stage": "ingest_and_deduplicate",
+      "detail": "Scanned 1 file(s); included=11, excluded=1, duplicates_merged=0, skipped_malformed=0."
+    },
+    {
+      "timestamp_utc": "2026-12-24T18:40:38Z",
+      "stage": "analyze_trends_and_frontiers",
+      "detail": "analysis_status=partial_with_warnings; temporal_adequacy=adequate."
+    }
+  ],
+  "research_product": {
+    "research_question": "How have Machine Learning Interatomic Potentials evolved from 2018 to 2025 in methodology, stability under extreme conditions, and unresolved modeling gaps?",
+    "search_scope": {
+      "databases": [
+        "synthetic_illustrative_corpus"
+      ],
+      "date_window": "2018-01 to 2025-03",
+      "query": "(\"neural network potential\" OR \"MLIP\" OR \"machine learning force field\") AND (\"molecular dynamics\" OR \"stability\")"
+    },
+    "inclusion_rules": [
+      "Methodological or benchmark study on learned atomistic potentials",
+      "Reports validation regime or empirical limitation"
+    ],
+    "exclusion_rules": [
+      "Purely classical empirical force-field parameterization without learned components"
+    ],
+    "executive_summary": "Analyzed 11 included records (temporal_adequacy=adequate). Tracked 6 canonical topics, 8 methods, 10 multi-role representative works, 5 conflict signal(s), and 11 evidence-anchored research gap(s).",
+    "temporal_trends": {
+      "temporal_adequacy": "adequate",
+      "total_records": 11,
+      "records_with_year": 10,
+      "records_missing_year": 1,
+      "min_year": 2018,
+      "max_year": 2025,
+      "distinct_years_count": 7,
+      "year_basis_breakdown": {
+        "published_year": 8,
+        "preprint_year": 2,
+        "missing": 1
+      },
+      "date_conflicts_count": 1,
+      "partial_final_year_flagged": true,
+      "annual_series": [
+        {
+          "year": 2018,
+          "count": 1,
+          "cumulative_count": 1,
+          "share_of_dated_corpus": 0.1,
+          "yoy_status": "undefined_first_year",
+          "burst_z_score": -0.377964
+        },
+        {
+          "year": 2019,
+          "count": 1,
+          "cumulative_count": 2,
+          "share_of_dated_corpus": 0.1,
+          "yoy_status": "defined",
+          "yoy_growth_rate": 0.0,
+          "burst_z_score": -0.377964
+        },
+        {
+          "year": 2020,
+          "count": 0,
+          "cumulative_count": 2,
+          "share_of_dated_corpus": 0.0,
+          "yoy_status": "defined",
+          "yoy_growth_rate": -1.0,
+          "burst_z_score": -1.889822
+        },
+        {
+          "year": 2021,
+          "count": 1,
+          "cumulative_count": 3,
+          "share_of_dated_corpus": 0.1,
+          "yoy_status": "undefined_zero_baseline",
+          "burst_z_score": -0.377964
+        },
+        {
+          "year": 2022,
+          "count": 2,
+          "cumulative_count": 5,
+          "share_of_dated_corpus": 0.2,
+          "yoy_status": "defined",
+          "yoy_growth_rate": 1.0,
+          "burst_z_score": 1.133893
+        },
+        {
+          "year": 2023,
+          "count": 2,
+          "cumulative_count": 7,
+          "share_of_dated_corpus": 0.2,
+          "yoy_status": "defined",
+          "yoy_growth_rate": 0.0,
+          "burst_z_score": 1.133893
+        },
+        {
+          "year": 2024,
+          "count": 2,
+          "cumulative_count": 9,
+          "share_of_dated_corpus": 0.2,
+          "yoy_status": "defined",
+          "yoy_growth_rate": 0.0,
+          "burst_z_score": 1.133893
+        },
+        {
+          "year": 2025,
+          "count": 1,
+          "cumulative_count": 10,
+          "share_of_dated_corpus": 0.1,
+          "yoy_status": "defined",
+          "yoy_growth_rate": -0.5,
+          "burst_z_score": -0.377964
+        }
+      ],
+      "burst_years": [],
+      "turning_points": [],
+      "warnings": [
+        "missing_years:1_of_11_records_excluded_from_annual_series",
+        "mixed_date_basis:2_records_dated_by_preprint_year_which_may_lead_journal_publication_by_1_to_2_years",
+        "date_basis_spread_detected:1_records_have_multiple_date_bases",
+        "partial_final_year_warning:year_2025_count_may_reflect_indexing_cutoff_rather_than_field_decline"
+      ],
+      "cagr_window": {
+        "start_year": 2018,
+        "end_year": 2024,
+        "cagr": 0.122462,
+        "excluded_partial_final_year": true
+      }
+    },
+    "topic_evolution": {
+      "phases": [
+        {
+          "phase_id": "P1",
+          "label": "Emergence (2018-2020)",
+          "start_year": 2018,
+          "end_year": 2020,
+          "record_count": 2,
+          "share_of_corpus": 0.181818,
+          "top_topics": [
+            {
+              "topic": "machine learning interatomic potential",
+              "count": 2
+            },
+            {
+              "topic": "molecular dynamics",
+              "count": 2
+            }
+          ],
+          "top_methods": [
+            {
+              "method": "descriptor regression",
+              "count": 2
+            },
+            {
+              "method": "molecular dynamics",
+              "count": 2
+            },
+            {
+              "method": "density functional theory",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "phase_id": "P2",
+          "label": "Expansion (2021-2022)",
+          "start_year": 2021,
+          "end_year": 2022,
+          "record_count": 3,
+          "share_of_corpus": 0.272727,
+          "top_topics": [
+            {
+              "topic": "machine learning interatomic potential",
+              "count": 3
+            },
+            {
+              "topic": "equivariant message passing",
+              "count": 1
+            },
+            {
+              "topic": "active learning",
+              "count": 1
+            },
+            {
+              "topic": "molecular dynamics",
+              "count": 1
+            },
+            {
+              "topic": "long-range electrostatics",
+              "count": 1
+            }
+          ],
+          "top_methods": [
+            {
+              "method": "equivariant message passing",
+              "count": 3
+            },
+            {
+              "method": "molecular dynamics",
+              "count": 2
+            },
+            {
+              "method": "active learning",
+              "count": 1
+            },
+            {
+              "method": "benchmarking",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "phase_id": "P3",
+          "label": "Frontier (2023-2025)",
+          "start_year": 2023,
+          "end_year": 2025,
+          "record_count": 5,
+          "share_of_corpus": 0.454545,
+          "top_topics": [
+            {
+              "topic": "machine learning interatomic potential",
+              "count": 5
+            },
+            {
+              "topic": "large language model",
+              "count": 3
+            },
+            {
+              "topic": "long-range electrostatics",
+              "count": 3
+            },
+            {
+              "topic": "molecular dynamics",
+              "count": 1
+            },
+            {
+              "topic": "active learning",
+              "count": 1
+            }
+          ],
+          "top_methods": [
+            {
+              "method": "fine-tuning",
+              "count": 4
+            },
+            {
+              "method": "equivariant message passing",
+              "count": 3
+            },
+            {
+              "method": "benchmarking",
+              "count": 2
+            },
+            {
+              "method": "prompting",
+              "count": 1
+            },
+            {
+              "method": "molecular dynamics",
+              "count": 1
+            }
+          ]
+        }
+      ],
+      "topic_trajectories": [
+        {
+          "topic": "machine learning interatomic potential",
+          "total_records": 11,
+          "phase_counts": {
+            "P1": 2,
+            "P2": 3,
+            "P3": 5
+          },
+          "phase_shares": {
+            "P1": 1.0,
+            "P2": 1.0,
+            "P3": 1.0
+          },
+          "lifecycle": "stable",
+          "observed_surface_variants": [
+            "deep potential",
+            "machine learning force field",
+            "machine learning interatomic potential",
+            "mlip",
+            "mlips",
+            "neural network potential",
+            "nnp"
+          ],
+          "evidence_record_ids": [
+            "EX-2018-01",
+            "EX-2019-01",
+            "EX-2021-01",
+            "EX-2022-01",
+            "EX-2022-02",
+            "EX-2023-01",
+            "EX-2023-02",
+            "EX-2024-01",
+            "EX-2024-02",
+            "EX-2025-01",
+            "EX-UNDATED-01"
+          ],
+          "first_year": 2018,
+          "last_year": 2025
+        },
+        {
+          "topic": "long-range electrostatics",
+          "total_records": 4,
+          "phase_counts": {
+            "P1": 0,
+            "P2": 1,
+            "P3": 3
+          },
+          "phase_shares": {
+            "P1": 0.0,
+            "P2": 0.333333,
+            "P3": 0.6
+          },
+          "lifecycle": "emerging",
+          "observed_surface_variants": [
+            "charge equilibration",
+            "long-range electrostatics"
+          ],
+          "evidence_record_ids": [
+            "EX-2022-02",
+            "EX-2023-01",
+            "EX-2024-01",
+            "EX-2025-01"
+          ],
+          "first_year": 2022,
+          "last_year": 2025
+        },
+        {
+          "topic": "molecular dynamics",
+          "total_records": 4,
+          "phase_counts": {
+            "P1": 2,
+            "P2": 1,
+            "P3": 1
+          },
+          "phase_shares": {
+            "P1": 1.0,
+            "P2": 0.333333,
+            "P3": 0.2
+          },
+          "lifecycle": "declining",
+          "observed_surface_variants": [],
+          "evidence_record_ids": [
+            "EX-2018-01",
+            "EX-2019-01",
+            "EX-2022-01",
+            "EX-2023-02"
+          ],
+          "first_year": 2018,
+          "last_year": 2023
+        },
+        {
+          "topic": "large language model",
+          "total_records": 3,
+          "phase_counts": {
+            "P1": 0,
+            "P2": 0,
+            "P3": 3
+          },
+          "phase_shares": {
+            "P1": 0.0,
+            "P2": 0.0,
+            "P3": 0.6
+          },
+          "lifecycle": "emerging",
+          "observed_surface_variants": [
+            "foundation model"
+          ],
+          "evidence_record_ids": [
+            "EX-2023-01",
+            "EX-2024-02",
+            "EX-2025-01"
+          ],
+          "first_year": 2023,
+          "last_year": 2025
+        },
+        {
+          "topic": "active learning",
+          "total_records": 2,
+          "phase_counts": {
+            "P1": 0,
+            "P2": 1,
+            "P3": 1
+          },
+          "phase_shares": {
+            "P1": 0.0,
+            "P2": 0.333333,
+            "P3": 0.2
+          },
+          "lifecycle": "emerging",
+          "observed_surface_variants": [],
+          "evidence_record_ids": [
+            "EX-2022-01",
+            "EX-2024-01"
+          ],
+          "first_year": 2022,
+          "last_year": 2024
+        },
+        {
+          "topic": "equivariant message passing",
+          "total_records": 1,
+          "phase_counts": {
+            "P1": 0,
+            "P2": 1,
+            "P3": 0
+          },
+          "phase_shares": {
+            "P1": 0.0,
+            "P2": 0.333333,
+            "P3": 0.0
+          },
+          "lifecycle": "plateauing",
+          "observed_surface_variants": [],
+          "evidence_record_ids": [
+            "EX-2021-01"
+          ],
+          "first_year": 2021,
+          "last_year": 2021
+        }
+      ],
+      "terminology_drift": [
+        {
+          "drift_type": "canonical_alias_consolidation",
+          "canonical_topic": "long-range electrostatics",
+          "surface_variants": [
+            "charge equilibration",
+            "long-range electrostatics"
+          ],
+          "evidence_record_ids": [
+            "EX-2022-02",
+            "EX-2023-01",
+            "EX-2024-01",
+            "EX-2025-01"
+          ],
+          "note": "Multiple surface terms mapped to one canonical concept to prevent false novelty inflation."
+        },
+        {
+          "drift_type": "canonical_alias_consolidation",
+          "canonical_topic": "machine learning interatomic potential",
+          "surface_variants": [
+            "deep potential",
+            "machine learning force field",
+            "machine learning interatomic potential",
+            "mlip",
+            "mlips",
+            "neural network potential",
+            "nnp"
+          ],
+          "evidence_record_ids": [
+            "EX-2018-01",
+            "EX-2019-01",
+            "EX-2021-01",
+            "EX-2022-01",
+            "EX-2022-02",
+            "EX-2023-01",
+            "EX-2023-02",
+            "EX-2024-01",
+            "EX-2024-02",
+            "EX-2025-01",
+            "EX-UNDATED-01"
+          ],
+          "note": "Multiple surface terms mapped to one canonical concept to prevent false novelty inflation."
+        }
+      ],
+      "homonym_warnings": [
+        {
+          "topic": "machine learning interatomic potential",
+          "record_count": 11,
+          "disjoint_context_count": 9,
+          "sample_record_ids": [
+            "EX-2018-01",
+            "EX-2019-01",
+            "EX-2021-01",
+            "EX-2022-02"
+          ],
+          "note": "Term co-occurs with nearly disjoint vocabularies across papers; check for polysemy or cross-domain homonymy."
+        },
+        {
+          "topic": "molecular dynamics",
+          "record_count": 4,
+          "disjoint_context_count": 2,
+          "sample_record_ids": [
+            "EX-2018-01",
+            "EX-2019-01",
+            "EX-2023-02"
+          ],
+          "note": "Term co-occurs with nearly disjoint vocabularies across papers; check for polysemy or cross-domain homonymy."
+        }
+      ],
+      "merge_split_events": [
+        {
+          "event_type": "topic_branching_or_split",
+          "from_phase": "P1",
+          "to_phase": "P2",
+          "parent_topic": "machine learning interatomic potential",
+          "emerging_subtopics": [
+            "equivariant message passing",
+            "active learning",
+            "long-range electrostatics"
+          ],
+          "evidence_record_ids": [
+            "EX-2021-01",
+            "EX-2022-01",
+            "EX-2022-02"
+          ]
+        }
+      ],
+      "method_evolution": [
+        {
+          "method": "equivariant message passing",
+          "total_records": 6,
+          "phase_counts": {
+            "P1": 0,
+            "P2": 3,
+            "P3": 3
+          },
+          "phase_shares": {
+            "P1": 0.0,
+            "P2": 1.0,
+            "P3": 0.6
+          },
+          "share_change_first_to_last": 0.6,
+          "shift_direction": "rising_paradigm",
+          "evidence_record_ids": [
+            "EX-2021-01",
+            "EX-2022-01",
+            "EX-2022-02",
+            "EX-2023-01",
+            "EX-2024-01",
+            "EX-2025-01"
+          ]
+        },
+        {
+          "method": "molecular dynamics",
+          "total_records": 5,
+          "phase_counts": {
+            "P1": 2,
+            "P2": 2,
+            "P3": 1
+          },
+          "phase_shares": {
+            "P1": 1.0,
+            "P2": 0.666667,
+            "P3": 0.2
+          },
+          "share_change_first_to_last": -0.8,
+          "shift_direction": "declining_paradigm",
+          "evidence_record_ids": [
+            "EX-2018-01",
+            "EX-2019-01",
+            "EX-2021-01",
+            "EX-2022-01",
+            "EX-2023-02"
+          ]
+        },
+        {
+          "method": "benchmarking",
+          "total_records": 4,
+          "phase_counts": {
+            "P1": 0,
+            "P2": 1,
+            "P3": 2
+          },
+          "phase_shares": {
+            "P1": 0.0,
+            "P2": 0.333333,
+            "P3": 0.4
+          },
+          "share_change_first_to_last": 0.4,
+          "shift_direction": "rising_paradigm",
+          "evidence_record_ids": [
+            "EX-2022-02",
+            "EX-2023-02",
+            "EX-2024-02",
+            "EX-UNDATED-01"
+          ]
+        },
+        {
+          "method": "fine-tuning",
+          "total_records": 4,
+          "phase_counts": {
+            "P1": 0,
+            "P2": 0,
+            "P3": 4
+          },
+          "phase_shares": {
+            "P1": 0.0,
+            "P2": 0.0,
+            "P3": 0.8
+          },
+          "share_change_first_to_last": 0.8,
+          "shift_direction": "rising_paradigm",
+          "evidence_record_ids": [
+            "EX-2023-01",
+            "EX-2024-01",
+            "EX-2024-02",
+            "EX-2025-01"
+          ]
+        },
+        {
+          "method": "active learning",
+          "total_records": 2,
+          "phase_counts": {
+            "P1": 0,
+            "P2": 1,
+            "P3": 1
+          },
+          "phase_shares": {
+            "P1": 0.0,
+            "P2": 0.333333,
+            "P3": 0.2
+          },
+          "share_change_first_to_last": 0.2,
+          "shift_direction": "rising_paradigm",
+          "evidence_record_ids": [
+            "EX-2022-01",
+            "EX-2024-01"
+          ]
+        },
+        {
+          "method": "descriptor regression",
+          "total_records": 2,
+          "phase_counts": {
+            "P1": 2,
+            "P2": 0,
+            "P3": 0
+          },
+          "phase_shares": {
+            "P1": 1.0,
+            "P2": 0.0,
+            "P3": 0.0
+          },
+          "share_change_first_to_last": -1.0,
+          "shift_direction": "declining_paradigm",
+          "evidence_record_ids": [
+            "EX-2018-01",
+            "EX-2019-01"
+          ]
+        },
+        {
+          "method": "density functional theory",
+          "total_records": 1,
+          "phase_counts": {
+            "P1": 1,
+            "P2": 0,
+            "P3": 0
+          },
+          "phase_shares": {
+            "P1": 0.5,
+            "P2": 0.0,
+            "P3": 0.0
+          },
+          "share_change_first_to_last": -0.5,
+          "shift_direction": "declining_paradigm",
+          "evidence_record_ids": [
+            "EX-2018-01"
+          ]
+        },
+        {
+          "method": "prompting",
+          "total_records": 1,
+          "phase_counts": {
+            "P1": 0,
+            "P2": 0,
+            "P3": 1
+          },
+          "phase_shares": {
+            "P1": 0.0,
+            "P2": 0.0,
+            "P3": 0.2
+          },
+          "share_change_first_to_last": 0.2,
+          "shift_direction": "rising_paradigm",
+          "evidence_record_ids": [
+            "EX-2023-01"
+          ]
+        }
+      ]
+    },
+    "representative_works": {
+      "selection_methodology": "Multi-criteria selection combining foundational/topic originators, age-normalized citation velocity, and cross-topic bridging per phase; avoids raw total-citation sorting bias.",
+      "works": [
+        {
+          "record_id": "EX-2018-01",
+          "title": "Deep Potential Molecular Dynamics for Condensed Phase Silicon",
+          "year_basis": "published_year",
+          "phase_id": "P1",
+          "role": "foundational_pioneer",
+          "citations": 420,
+          "citations_known": true,
+          "topics": [
+            "machine learning interatomic potential",
+            "molecular dynamics"
+          ],
+          "methods": [
+            "descriptor regression",
+            "molecular dynamics",
+            "density functional theory"
+          ],
+          "selection_basis": "Marked or verified as seminal/method-originator in corpus; retained regardless of raw citation rank.",
+          "coverage_scope": "Topics: machine learning interatomic potential, molecular dynamics",
+          "source_file": "sample_case.json",
+          "locator": "sample_case.json#EX-2018-01",
+          "year": 2018
+        },
+        {
+          "record_id": "EX-2021-01",
+          "title": "Equivariant Message Passing for Atomistic Force Fields",
+          "year_basis": "published_year",
+          "phase_id": "P2",
+          "role": "foundational_pioneer",
+          "citations": 360,
+          "citations_known": true,
+          "topics": [
+            "machine learning interatomic potential",
+            "equivariant message passing"
+          ],
+          "methods": [
+            "equivariant message passing",
+            "molecular dynamics"
+          ],
+          "selection_basis": "Marked or verified as seminal/method-originator in corpus; retained regardless of raw citation rank.",
+          "coverage_scope": "Topics: machine learning interatomic potential, equivariant message passing",
+          "source_file": "sample_case.json",
+          "locator": "sample_case.json#EX-2021-01",
+          "year": 2021
+        },
+        {
+          "record_id": "EX-2018-01",
+          "title": "Deep Potential Molecular Dynamics for Condensed Phase Silicon",
+          "year_basis": "published_year",
+          "phase_id": "P1",
+          "role": "topic_originator",
+          "citations": 420,
+          "citations_known": true,
+          "topics": [
+            "machine learning interatomic potential",
+            "molecular dynamics"
+          ],
+          "methods": [
+            "descriptor regression",
+            "molecular dynamics",
+            "density functional theory"
+          ],
+          "selection_basis": "Earliest observed corpus record introducing/anchoring canonical topic 'machine learning interatomic potential' (long-tail protection).",
+          "coverage_scope": "Topic anchor for 'machine learning interatomic potential'",
+          "source_file": "sample_case.json",
+          "locator": "sample_case.json#EX-2018-01",
+          "year": 2018
+        },
+        {
+          "record_id": "EX-2022-02",
+          "title": "Failure Modes of Short-Range MLIPs in Charged Interfaces",
+          "year_basis": "published_year",
+          "phase_id": "P2",
+          "role": "topic_originator",
+          "citations": 115,
+          "citations_known": true,
+          "topics": [
+            "machine learning interatomic potential",
+            "long-range electrostatics"
+          ],
+          "methods": [
+            "equivariant message passing",
+            "benchmarking"
+          ],
+          "selection_basis": "Earliest observed corpus record introducing/anchoring canonical topic 'long-range electrostatics' (long-tail protection).",
+          "coverage_scope": "Topic anchor for 'long-range electrostatics'",
+          "source_file": "sample_case.json",
+          "locator": "sample_case.json#EX-2022-02",
+          "year": 2022
+        },
+        {
+          "record_id": "EX-2018-01",
+          "title": "Deep Potential Molecular Dynamics for Condensed Phase Silicon",
+          "year_basis": "published_year",
+          "phase_id": "P1",
+          "role": "high_velocity_impact",
+          "citations": 420,
+          "citations_known": true,
+          "topics": [
+            "machine learning interatomic potential",
+            "molecular dynamics"
+          ],
+          "methods": [
+            "descriptor regression",
+            "molecular dynamics",
+            "density functional theory"
+          ],
+          "selection_basis": "Highest age-normalized citation velocity in P1 (52.5 cites/yr relative to 2025), mitigating citation-lag bias.",
+          "coverage_scope": "Phase P1 (2018-2020)",
+          "source_file": "sample_case.json",
+          "locator": "sample_case.json#EX-2018-01",
+          "year": 2018
+        },
+        {
+          "record_id": "EX-2018-01",
+          "title": "Deep Potential Molecular Dynamics for Condensed Phase Silicon",
+          "year_basis": "published_year",
+          "phase_id": "P1",
+          "role": "cross_topic_bridge",
+          "citations": 420,
+          "citations_known": true,
+          "topics": [
+            "machine learning interatomic potential",
+            "molecular dynamics"
+          ],
+          "methods": [
+            "descriptor regression",
+            "molecular dynamics",
+            "density functional theory"
+          ],
+          "selection_basis": "Bridges 2 canonical topics and 3 methods within P1.",
+          "coverage_scope": "Phase P1 cross-cutting synthesis",
+          "source_file": "sample_case.json",
+          "locator": "sample_case.json#EX-2018-01",
+          "year": 2018
+        },
+        {
+          "record_id": "EX-2021-01",
+          "title": "Equivariant Message Passing for Atomistic Force Fields",
+          "year_basis": "published_year",
+          "phase_id": "P2",
+          "role": "high_velocity_impact",
+          "citations": 360,
+          "citations_known": true,
+          "topics": [
+            "machine learning interatomic potential",
+            "equivariant message passing"
+          ],
+          "methods": [
+            "equivariant message passing",
+            "molecular dynamics"
+          ],
+          "selection_basis": "Highest age-normalized citation velocity in P2 (72.0 cites/yr relative to 2025), mitigating citation-lag bias.",
+          "coverage_scope": "Phase P2 (2021-2022)",
+          "source_file": "sample_case.json",
+          "locator": "sample_case.json#EX-2021-01",
+          "year": 2021
+        },
+        {
+          "record_id": "EX-2022-01",
+          "title": "Active Learning Workflows for MLIP Stability in Reactive Catalysis",
+          "year_basis": "published_year",
+          "phase_id": "P2",
+          "role": "cross_topic_bridge",
+          "citations": 145,
+          "citations_known": true,
+          "topics": [
+            "machine learning interatomic potential",
+            "active learning",
+            "molecular dynamics"
+          ],
+          "methods": [
+            "equivariant message passing",
+            "active learning",
+            "molecular dynamics"
+          ],
+          "selection_basis": "Bridges 3 canonical topics and 3 methods within P2.",
+          "coverage_scope": "Phase P2 cross-cutting synthesis",
+          "source_file": "sample_case.json",
+          "locator": "sample_case.json#EX-2022-01",
+          "year": 2022
+        },
+        {
+          "record_id": "EX-2023-01",
+          "title": "Universal Foundation MLIP Pretraining Across 89 Elements",
+          "year_basis": "preprint_year",
+          "phase_id": "P3",
+          "role": "high_velocity_impact",
+          "citations": 190,
+          "citations_known": true,
+          "topics": [
+            "machine learning interatomic potential",
+            "large language model",
+            "long-range electrostatics"
+          ],
+          "methods": [
+            "equivariant message passing",
+            "fine-tuning",
+            "prompting"
+          ],
+          "selection_basis": "Highest age-normalized citation velocity in P3 (63.3333 cites/yr relative to 2025), mitigating citation-lag bias.",
+          "coverage_scope": "Phase P3 (2023-2025)",
+          "source_file": "sample_case.json",
+          "locator": "sample_case.json#EX-2023-01",
+          "year": 2023
+        },
+        {
+          "record_id": "EX-2023-01",
+          "title": "Universal Foundation MLIP Pretraining Across 89 Elements",
+          "year_basis": "preprint_year",
+          "phase_id": "P3",
+          "role": "cross_topic_bridge",
+          "citations": 190,
+          "citations_known": true,
+          "topics": [
+            "machine learning interatomic potential",
+            "large language model",
+            "long-range electrostatics"
+          ],
+          "methods": [
+            "equivariant message passing",
+            "fine-tuning",
+            "prompting"
+          ],
+          "selection_basis": "Bridges 3 canonical topics and 3 methods within P3.",
+          "coverage_scope": "Phase P3 cross-cutting synthesis",
+          "source_file": "sample_case.json",
+          "locator": "sample_case.json#EX-2023-01",
+          "year": 2023
+        }
+      ]
+    },
+    "conflicting_evidence": [
+      {
+        "conflict_type": "opposing_findings_within_topic",
+        "topic": "machine learning interatomic potential",
+        "supporting_record_ids": [
+          "EX-2018-01",
+          "EX-2019-01",
+          "EX-2021-01",
+          "EX-2022-01",
+          "EX-2023-01",
+          "EX-2024-01"
+        ],
+        "contradicting_or_limiting_record_ids": [
+          "EX-2022-02",
+          "EX-2023-02",
+          "EX-2024-02",
+          "EX-2025-01"
+        ],
+        "summary": "Within topic 'machine learning interatomic potential', 6 record(s) report positive/supporting evidence while 4 record(s) report negative, mixed, or failing evidence."
+      },
+      {
+        "conflict_type": "opposing_findings_within_topic",
+        "topic": "long-range electrostatics",
+        "supporting_record_ids": [
+          "EX-2023-01",
+          "EX-2024-01"
+        ],
+        "contradicting_or_limiting_record_ids": [
+          "EX-2022-02",
+          "EX-2025-01"
+        ],
+        "summary": "Within topic 'long-range electrostatics', 2 record(s) report positive/supporting evidence while 2 record(s) report negative, mixed, or failing evidence."
+      },
+      {
+        "conflict_type": "opposing_findings_within_topic",
+        "topic": "molecular dynamics",
+        "supporting_record_ids": [
+          "EX-2018-01",
+          "EX-2019-01",
+          "EX-2022-01"
+        ],
+        "contradicting_or_limiting_record_ids": [
+          "EX-2023-02"
+        ],
+        "summary": "Within topic 'molecular dynamics', 3 record(s) report positive/supporting evidence while 1 record(s) report negative, mixed, or failing evidence."
+      },
+      {
+        "conflict_type": "opposing_findings_within_topic",
+        "topic": "large language model",
+        "supporting_record_ids": [
+          "EX-2023-01"
+        ],
+        "contradicting_or_limiting_record_ids": [
+          "EX-2024-02",
+          "EX-2025-01"
+        ],
+        "summary": "Within topic 'large language model', 1 record(s) report positive/supporting evidence while 2 record(s) report negative, mixed, or failing evidence."
+      },
+      {
+        "conflict_type": "explicit_literature_conflict_markers",
+        "record_ids": [
+          "EX-2022-02",
+          "EX-2024-02"
+        ],
+        "evidence_excerpts": [
+          {
+            "record_id": "EX-2022-02",
+            "cue": "however",
+            "excerpt": "However, short-range MLIPs fail on interfacial capacitance and exhibit energy drift under electric fields.",
+            "locator": "sample_case.json#EX-2022-02"
+          },
+          {
+            "record_id": "EX-2024-02",
+            "cue": "contrary to",
+            "excerpt": "Contrary to prior claims, fine-tuning degrades barrier accuracy on rare transition states unless active learning is used.",
+            "locator": "sample_case.json#EX-2024-02"
+          }
+        ],
+        "summary": "2 record(s) contain explicit contradiction or mixed-evidence language."
+      }
+    ],
+    "research_gaps": [
+      {
+        "gap_id": "GAP-01",
+        "gap_type": "recurring_unsolved_problem",
+        "topic": "machine learning interatomic potential",
+        "claim": "Documented unresolved limitation/failure around 'machine learning interatomic potential' across 11 source record(s).",
+        "evidence_record_ids": [
+          "EX-2018-01",
+          "EX-2019-01",
+          "EX-2021-01",
+          "EX-2022-01",
+          "EX-2022-02",
+          "EX-2023-01",
+          "EX-2023-02",
+          "EX-2024-01",
+          "EX-2024-02",
+          "EX-2025-01",
+          "EX-UNDATED-01"
+        ],
+        "evidence_refs": [
+          {
+            "record_id": "EX-2018-01",
+            "source_file": "sample_case.json",
+            "locator": "sample_case.json#EX-2018-01",
+            "snippet": "Short-range 6 A cutoff neglects long-range electrostatics; training data coverage limits reactive regimes."
+          },
+          {
+            "record_id": "EX-2019-01",
+            "source_file": "sample_case.json",
+            "locator": "sample_case.json#EX-2019-01",
+            "snippet": "High-temperature MD trajectories can drift out-of-distribution and fail without active learning."
+          },
+          {
+            "record_id": "EX-2021-01",
+            "source_file": "sample_case.json",
+            "locator": "sample_case.json#EX-2021-01",
+            "snippet": "Quadratic neighbor cost limits large-scale simulations and memory footprint."
+          },
+          {
+            "record_id": "EX-2022-01",
+            "source_file": "sample_case.json",
+            "locator": "sample_case.json#EX-2022-01",
+            "snippet": "Uncertainty thresholds require manual recalibration across chemical elements."
+          }
+        ],
+        "search_scope_checked": "{\"databases\": [\"synthetic_illustrative_corpus\"], \"date_window\": \"2018-01 to 2025-03\", \"query\": \"(\\\"neural network potential\\\" OR \\\"MLIP\\\" OR \\\"machine learning force field\\\") AND (\\\"molecular dynamics\\\" OR \\\"stability\\\")\"}",
+        "exclusion_boundaries": "Purely classical empirical force-field parameterization without learned components",
+        "verification_needed": "Confirm whether newer external work outside the declared search scope resolves this failure mode."
+      },
+      {
+        "gap_id": "GAP-02",
+        "gap_type": "recurring_unsolved_problem",
+        "topic": "molecular dynamics",
+        "claim": "Documented unresolved limitation/failure around 'molecular dynamics' across 3 source record(s).",
+        "evidence_record_ids": [
+          "EX-2018-01",
+          "EX-2019-01",
+          "EX-2023-02"
+        ],
+        "evidence_refs": [
+          {
+            "record_id": "EX-2018-01",
+            "source_file": "sample_case.json",
+            "locator": "sample_case.json#EX-2018-01",
+            "snippet": "Short-range 6 A cutoff neglects long-range electrostatics; training data coverage limits reactive regimes."
+          },
+          {
+            "record_id": "EX-2019-01",
+            "source_file": "sample_case.json",
+            "locator": "sample_case.json#EX-2019-01",
+            "snippet": "High-temperature MD trajectories can drift out-of-distribution and fail without active learning."
+          },
+          {
+            "record_id": "EX-2023-02",
+            "source_file": "sample_case.json",
+            "locator": "sample_case.json#EX-2023-02",
+            "snippet": "Poor generalization under extreme thermodynamic regimes; force-matching alone misses stability."
+          }
+        ],
+        "search_scope_checked": "{\"databases\": [\"synthetic_illustrative_corpus\"], \"date_window\": \"2018-01 to 2025-03\", \"query\": \"(\\\"neural network potential\\\" OR \\\"MLIP\\\" OR \\\"machine learning force field\\\") AND (\\\"molecular dynamics\\\" OR \\\"stability\\\")\"}",
+        "exclusion_boundaries": "Purely classical empirical force-field parameterization without learned components",
+        "verification_needed": "Confirm whether newer external work outside the declared search scope resolves this failure mode."
+      },
+      {
+        "gap_id": "GAP-03",
+        "gap_type": "recurring_unsolved_problem",
+        "topic": "long-range electrostatics",
+        "claim": "Documented unresolved limitation/failure around 'long-range electrostatics' across 3 source record(s).",
+        "evidence_record_ids": [
+          "EX-2022-02",
+          "EX-2024-01",
+          "EX-2025-01"
+        ],
+        "evidence_refs": [
+          {
+            "record_id": "EX-2022-02",
+            "source_file": "sample_case.json",
+            "locator": "sample_case.json#EX-2022-02",
+            "snippet": "Long-range electrostatics and charge transfer remain unsolved without explicit global solvers."
+          },
+          {
+            "record_id": "EX-2024-01",
+            "source_file": "sample_case.json",
+            "locator": "sample_case.json#EX-2024-01",
+            "snippet": "Iterative charge solver adds 3x inference latency and scalability bottleneck above 50k atoms."
+          },
+          {
+            "record_id": "EX-2025-01",
+            "source_file": "sample_case.json",
+            "locator": "sample_case.json#EX-2025-01",
+            "snippet": "Scalability above 100k atoms with explicit electrostatics remains an open problem."
+          }
+        ],
+        "search_scope_checked": "{\"databases\": [\"synthetic_illustrative_corpus\"], \"date_window\": \"2018-01 to 2025-03\", \"query\": \"(\\\"neural network potential\\\" OR \\\"MLIP\\\" OR \\\"machine learning force field\\\") AND (\\\"molecular dynamics\\\" OR \\\"stability\\\")\"}",
+        "exclusion_boundaries": "Purely classical empirical force-field parameterization without learned components",
+        "verification_needed": "Confirm whether newer external work outside the declared search scope resolves this failure mode."
+      },
+      {
+        "gap_id": "GAP-04",
+        "gap_type": "recurring_unsolved_problem",
+        "topic": "large language model",
+        "claim": "Documented unresolved limitation/failure around 'large language model' across 2 source record(s).",
+        "evidence_record_ids": [
+          "EX-2023-01",
+          "EX-2024-02"
+        ],
+        "evidence_refs": [
+          {
+            "record_id": "EX-2023-01",
+            "source_file": "sample_case.json",
+            "locator": "sample_case.json#EX-2023-01",
+            "snippet": "Systematic softening of potential energy surfaces observed without domain fine-tuning."
+          },
+          {
+            "record_id": "EX-2024-02",
+            "source_file": "sample_case.json",
+            "locator": "sample_case.json#EX-2024-02",
+            "snippet": "Catastrophic forgetting of rare high-energy configurations during fine-tuning."
+          }
+        ],
+        "search_scope_checked": "{\"databases\": [\"synthetic_illustrative_corpus\"], \"date_window\": \"2018-01 to 2025-03\", \"query\": \"(\\\"neural network potential\\\" OR \\\"MLIP\\\" OR \\\"machine learning force field\\\") AND (\\\"molecular dynamics\\\" OR \\\"stability\\\")\"}",
+        "exclusion_boundaries": "Purely classical empirical force-field parameterization without learned components",
+        "verification_needed": "Confirm whether newer external work outside the declared search scope resolves this failure mode."
+      },
+      {
+        "gap_id": "GAP-05",
+        "gap_type": "documented_method_or_regime_limitation",
+        "topic": "equivariant message passing",
+        "claim": "Documented unresolved limitation/failure around 'equivariant message passing' across 1 source record(s).",
+        "evidence_record_ids": [
+          "EX-2021-01"
+        ],
+        "evidence_refs": [
+          {
+            "record_id": "EX-2021-01",
+            "source_file": "sample_case.json",
+            "locator": "sample_case.json#EX-2021-01",
+            "snippet": "Quadratic neighbor cost limits large-scale simulations and memory footprint."
+          }
+        ],
+        "search_scope_checked": "{\"databases\": [\"synthetic_illustrative_corpus\"], \"date_window\": \"2018-01 to 2025-03\", \"query\": \"(\\\"neural network potential\\\" OR \\\"MLIP\\\" OR \\\"machine learning force field\\\") AND (\\\"molecular dynamics\\\" OR \\\"stability\\\")\"}",
+        "exclusion_boundaries": "Purely classical empirical force-field parameterization without learned components",
+        "verification_needed": "Confirm whether newer external work outside the declared search scope resolves this failure mode."
+      },
+      {
+        "gap_id": "GAP-06",
+        "gap_type": "documented_method_or_regime_limitation",
+        "topic": "active learning",
+        "claim": "Documented unresolved limitation/failure around 'active learning' across 1 source record(s).",
+        "evidence_record_ids": [
+          "EX-2022-01"
+        ],
+        "evidence_refs": [
+          {
+            "record_id": "EX-2022-01",
+            "source_file": "sample_case.json",
+            "locator": "sample_case.json#EX-2022-01",
+            "snippet": "Uncertainty thresholds require manual recalibration across chemical elements."
+          }
+        ],
+        "search_scope_checked": "{\"databases\": [\"synthetic_illustrative_corpus\"], \"date_window\": \"2018-01 to 2025-03\", \"query\": \"(\\\"neural network potential\\\" OR \\\"MLIP\\\" OR \\\"machine learning force field\\\") AND (\\\"molecular dynamics\\\" OR \\\"stability\\\")\"}",
+        "exclusion_boundaries": "Purely classical empirical force-field parameterization without learned components",
+        "verification_needed": "Confirm whether newer external work outside the declared search scope resolves this failure mode."
+      },
+      {
+        "gap_id": "GAP-07",
+        "gap_type": "unresolved_empirical_conflict",
+        "topic": "machine learning interatomic potential",
+        "claim": "Unresolved empirical/methodological conflict in 'machine learning interatomic potential' prevents consensus; controlled boundary conditions remain missing.",
+        "evidence_record_ids": [
+          "EX-2018-01",
+          "EX-2019-01",
+          "EX-2021-01",
+          "EX-2022-01",
+          "EX-2023-01",
+          "EX-2024-01",
+          "EX-2022-02",
+          "EX-2023-02",
+          "EX-2024-02",
+          "EX-2025-01"
+        ],
+        "evidence_refs": [
+          {
+            "record_id": "EX-2018-01",
+            "source_file": "sample_case.json",
+            "locator": "sample_case.json#EX-2018-01",
+            "snippet": "Matches ab initio radial distribution functions within short-range cutoff."
+          },
+          {
+            "record_id": "EX-2019-01",
+            "source_file": "sample_case.json",
+            "locator": "sample_case.json#EX-2019-01",
+            "snippet": "Accurate elastic moduli near equilibrium configurations."
+          },
+          {
+            "record_id": "EX-2021-01",
+            "source_file": "sample_case.json",
+            "locator": "sample_case.json#EX-2021-01",
+            "snippet": "Reduces force RMSE by 40% over invariant descriptors on small molecules and bulk crystals."
+          },
+          {
+            "record_id": "EX-2022-01",
+            "source_file": "sample_case.json",
+            "locator": "sample_case.json#EX-2022-01",
+            "snippet": "Extends stable reactive trajectory length by 10x."
+          }
+        ],
+        "search_scope_checked": "{\"databases\": [\"synthetic_illustrative_corpus\"], \"date_window\": \"2018-01 to 2025-03\", \"query\": \"(\\\"neural network potential\\\" OR \\\"MLIP\\\" OR \\\"machine learning force field\\\") AND (\\\"molecular dynamics\\\" OR \\\"stability\\\")\"}",
+        "exclusion_boundaries": "Purely classical empirical force-field parameterization without learned components",
+        "verification_needed": "Reconcile experimental regimes, metrics, and dataset assumptions across conflicting studies."
+      },
+      {
+        "gap_id": "GAP-08",
+        "gap_type": "unresolved_empirical_conflict",
+        "topic": "long-range electrostatics",
+        "claim": "Unresolved empirical/methodological conflict in 'long-range electrostatics' prevents consensus; controlled boundary conditions remain missing.",
+        "evidence_record_ids": [
+          "EX-2023-01",
+          "EX-2024-01",
+          "EX-2022-02",
+          "EX-2025-01"
+        ],
+        "evidence_refs": [
+          {
+            "record_id": "EX-2023-01",
+            "source_file": "sample_case.json",
+            "locator": "sample_case.json#EX-2023-01",
+            "snippet": "Zero-shot phonon predictions achieve competitive accuracy across bulk crystals."
+          },
+          {
+            "record_id": "EX-2024-01",
+            "source_file": "sample_case.json",
+            "locator": "sample_case.json#EX-2024-01",
+            "snippet": "Improves interfacial potential drop predictions over short-range baselines."
+          },
+          {
+            "record_id": "EX-2022-02",
+            "source_file": "sample_case.json",
+            "locator": "sample_case.json#EX-2022-02",
+            "snippet": "However, short-range MLIPs fail on interfacial capacitance and exhibit energy drift under electric fields."
+          },
+          {
+            "record_id": "EX-2025-01",
+            "source_file": "sample_case.json",
+            "locator": "sample_case.json#EX-2025-01",
+            "snippet": "Early 2025 models improve efficiency, but no benchmark resolves multi-million-atom charged interfaces."
+          }
+        ],
+        "search_scope_checked": "{\"databases\": [\"synthetic_illustrative_corpus\"], \"date_window\": \"2018-01 to 2025-03\", \"query\": \"(\\\"neural network potential\\\" OR \\\"MLIP\\\" OR \\\"machine learning force field\\\") AND (\\\"molecular dynamics\\\" OR \\\"stability\\\")\"}",
+        "exclusion_boundaries": "Purely classical empirical force-field parameterization without learned components",
+        "verification_needed": "Reconcile experimental regimes, metrics, and dataset assumptions across conflicting studies."
+      },
+      {
+        "gap_id": "GAP-09",
+        "gap_type": "unresolved_empirical_conflict",
+        "topic": "molecular dynamics",
+        "claim": "Unresolved empirical/methodological conflict in 'molecular dynamics' prevents consensus; controlled boundary conditions remain missing.",
+        "evidence_record_ids": [
+          "EX-2018-01",
+          "EX-2019-01",
+          "EX-2022-01",
+          "EX-2023-02"
+        ],
+        "evidence_refs": [
+          {
+            "record_id": "EX-2018-01",
+            "source_file": "sample_case.json",
+            "locator": "sample_case.json#EX-2018-01",
+            "snippet": "Matches ab initio radial distribution functions within short-range cutoff."
+          },
+          {
+            "record_id": "EX-2019-01",
+            "source_file": "sample_case.json",
+            "locator": "sample_case.json#EX-2019-01",
+            "snippet": "Accurate elastic moduli near equilibrium configurations."
+          },
+          {
+            "record_id": "EX-2022-01",
+            "source_file": "sample_case.json",
+            "locator": "sample_case.json#EX-2022-01",
+            "snippet": "Extends stable reactive trajectory length by 10x."
+          },
+          {
+            "record_id": "EX-2023-02",
+            "source_file": "sample_case.json",
+            "locator": "sample_case.json#EX-2023-02",
+            "snippet": "Inconsistent stability: models accurate at 300 K show unphysical bond collapse above 2500 K."
+          }
+        ],
+        "search_scope_checked": "{\"databases\": [\"synthetic_illustrative_corpus\"], \"date_window\": \"2018-01 to 2025-03\", \"query\": \"(\\\"neural network potential\\\" OR \\\"MLIP\\\" OR \\\"machine learning force field\\\") AND (\\\"molecular dynamics\\\" OR \\\"stability\\\")\"}",
+        "exclusion_boundaries": "Purely classical empirical force-field parameterization without learned components",
+        "verification_needed": "Reconcile experimental regimes, metrics, and dataset assumptions across conflicting studies."
+      },
+      {
+        "gap_id": "GAP-10",
+        "gap_type": "unresolved_empirical_conflict",
+        "topic": "large language model",
+        "claim": "Unresolved empirical/methodological conflict in 'large language model' prevents consensus; controlled boundary conditions remain missing.",
+        "evidence_record_ids": [
+          "EX-2023-01",
+          "EX-2024-02",
+          "EX-2025-01"
+        ],
+        "evidence_refs": [
+          {
+            "record_id": "EX-2023-01",
+            "source_file": "sample_case.json",
+            "locator": "sample_case.json#EX-2023-01",
+            "snippet": "Zero-shot phonon predictions achieve competitive accuracy across bulk crystals."
+          },
+          {
+            "record_id": "EX-2024-02",
+            "source_file": "sample_case.json",
+            "locator": "sample_case.json#EX-2024-02",
+            "snippet": "Contrary to prior claims, fine-tuning degrades barrier accuracy on rare transition states unless active learning is used."
+          },
+          {
+            "record_id": "EX-2025-01",
+            "source_file": "sample_case.json",
+            "locator": "sample_case.json#EX-2025-01",
+            "snippet": "Early 2025 models improve efficiency, but no benchmark resolves multi-million-atom charged interfaces."
+          }
+        ],
+        "search_scope_checked": "{\"databases\": [\"synthetic_illustrative_corpus\"], \"date_window\": \"2018-01 to 2025-03\", \"query\": \"(\\\"neural network potential\\\" OR \\\"MLIP\\\" OR \\\"machine learning force field\\\") AND (\\\"molecular dynamics\\\" OR \\\"stability\\\")\"}",
+        "exclusion_boundaries": "Purely classical empirical force-field parameterization without learned components",
+        "verification_needed": "Reconcile experimental regimes, metrics, and dataset assumptions across conflicting studies."
+      },
+      {
+        "gap_id": "GAP-11",
+        "gap_type": "bounded_matrix_unexplored_cell",
+        "topic": "cross_topic_scale_coverage",
+        "claim": "Within the declared corpus scope, 1 topic×scale/object cell(s) have zero observed coverage (candidate gap only; NOT proof of global non-existence).",
+        "unaddressed_cells": [
+          {
+            "topic": "molecular dynamics",
+            "scale_or_object": "solid_electrolyte_interface"
+          }
+        ],
+        "evidence_record_ids": [
+          "EX-2018-01",
+          "EX-2019-01",
+          "EX-2021-01",
+          "EX-2022-01"
+        ],
+        "search_scope_checked": "{\"databases\": [\"synthetic_illustrative_corpus\"], \"date_window\": \"2018-01 to 2025-03\", \"query\": \"(\\\"neural network potential\\\" OR \\\"MLIP\\\" OR \\\"machine learning force field\\\") AND (\\\"molecular dynamics\\\" OR \\\"stability\\\")\"}",
+        "exclusion_boundaries": "Purely classical empirical force-field parameterization without learned components",
+        "verification_needed": "Perform targeted query expansion on the missing topic×scale combinations before claiming an absolute literature void."
+      }
+    ],
+    "conclusion_boundaries": {
+      "observed_facts": [
+        {
+          "statement": "Corpus contains 11 included records (10 with valid years, 1 missing year); duplicates merged=0.",
+          "evidence_record_ids": [
+            "EX-2018-01",
+            "EX-2019-01",
+            "EX-2021-01",
+            "EX-2022-01",
+            "EX-2022-02",
+            "EX-2023-01",
+            "EX-2023-02",
+            "EX-2024-01",
+            "EX-2024-02",
+            "EX-2025-01"
+          ]
+        },
+        {
+          "statement": "Observed dated span is 2018-2025 with peak annual volume of 2 record(s) in 2022.",
+          "evidence_record_ids": [
+            "EX-2022-01",
+            "EX-2022-02"
+          ]
+        },
+        {
+          "statement": "Most frequent canonical topic is 'machine learning interatomic potential' (11 records).",
+          "evidence_record_ids": [
+            "EX-2018-01",
+            "EX-2019-01",
+            "EX-2021-01",
+            "EX-2022-01",
+            "EX-2022-02",
+            "EX-2023-01",
+            "EX-2023-02",
+            "EX-2024-01",
+            "EX-2024-02",
+            "EX-2025-01",
+            "EX-UNDATED-01"
+          ]
+        }
+      ],
+      "bounded_inferences": [
+        {
+          "statement": "Emerging/growing topics within corpus scope: long-range electrostatics, large language model, active learning.",
+          "condition": "Conditioned on corpus date basis {'published_year': 8, 'preprint_year': 2, 'missing': 1} and phase split.",
+          "evidence_record_ids": [
+            "EX-2022-01",
+            "EX-2022-02",
+            "EX-2023-01",
+            "EX-2024-01",
+            "EX-2024-02",
+            "EX-2025-01"
+          ]
+        },
+        {
+          "statement": "Rising methodological paradigm(s): equivariant message passing, benchmarking, fine-tuning, active learning.",
+          "condition": "Share delta measured from first to final chronological phase; sensitive to corpus completeness.",
+          "evidence_record_ids": [
+            "EX-2021-01",
+            "EX-2022-01",
+            "EX-2022-02",
+            "EX-2023-01",
+            "EX-2023-02",
+            "EX-2024-01",
+            "EX-2024-02",
+            "EX-2025-01",
+            "EX-UNDATED-01"
+          ]
+        }
+      ],
+      "indeterminate_and_uncertain": [
+        {
+          "category": "temporal_or_date_basis",
+          "detail": "missing_years:1_of_11_records_excluded_from_annual_series"
+        },
+        {
+          "category": "temporal_or_date_basis",
+          "detail": "mixed_date_basis:2_records_dated_by_preprint_year_which_may_lead_journal_publication_by_1_to_2_years"
+        },
+        {
+          "category": "temporal_or_date_basis",
+          "detail": "date_basis_spread_detected:1_records_have_multiple_date_bases"
+        },
+        {
+          "category": "temporal_or_date_basis",
+          "detail": "partial_final_year_warning:year_2025_count_may_reflect_indexing_cutoff_rather_than_field_decline"
+        },
+        {
+          "category": "ingestion_or_parsing",
+          "detail": "date_basis_spread:EX-2021-01:{'published_year': 2021, 'preprint_year': 2020}"
+        },
+        {
+          "category": "ingestion_or_parsing",
+          "detail": "missing_year:sample_case.json:Technical Note on Force-Matching Regular"
+        },
+        {
+          "category": "potential_homonym_or_polysemy",
+          "detail": "Topic 'machine learning interatomic potential' appears in disjoint context clusters across records ['EX-2018-01', 'EX-2019-01', 'EX-2021-01', 'EX-2022-02']."
+        },
+        {
+          "category": "potential_homonym_or_polysemy",
+          "detail": "Topic 'molecular dynamics' appears in disjoint context clusters across records ['EX-2018-01', 'EX-2019-01', 'EX-2023-02']."
+        },
+        {
+          "category": "unresolved_conflict",
+          "detail": "Within topic 'machine learning interatomic potential', 6 record(s) report positive/supporting evidence while 4 record(s) report negative, mixed, or failing evidence."
+        },
+        {
+          "category": "unresolved_conflict",
+          "detail": "Within topic 'long-range electrostatics', 2 record(s) report positive/supporting evidence while 2 record(s) report negative, mixed, or failing evidence."
+        },
+        {
+          "category": "unresolved_conflict",
+          "detail": "Within topic 'molecular dynamics', 3 record(s) report positive/supporting evidence while 1 record(s) report negative, mixed, or failing evidence."
+        },
+        {
+          "category": "unresolved_conflict",
+          "detail": "Within topic 'large language model', 1 record(s) report positive/supporting evidence while 2 record(s) report negative, mixed, or failing evidence."
+        },
+        {
+          "category": "unresolved_conflict",
+          "detail": "2 record(s) contain explicit contradiction or mixed-evidence language."
+        }
+      ],
+      "forecasting_boundaries": [
+        "Do not extrapolate annual growth rates or burst scores beyond the observed corpus cutoff without accounting for partial-year indexing lag.",
+        "Do not equate zero coverage in bounded_matrix_unexplored_cell with global research absence outside the declared search_scope.",
+        "Preprint-dated records may lead peer-reviewed journal counts by 1-2 years; separate date bases before claiming publication acceleration."
+      ]
+    }
+  },
+  "evidence_matrix": [
+    {
+      "record_id": "EX-2018-01",
+      "title": "Deep Potential Molecular Dynamics for Condensed Phase Silicon",
+      "year_basis": "published_year",
+      "phase_id": "P1",
+      "venue": "Physical Review Letters",
+      "screening_status": "included",
+      "inclusion_rationale": "Matched case scope and passed format/content normalization.",
+      "topics": [
+        "machine learning interatomic potential",
+        "molecular dynamics"
+      ],
+      "methods": [
+        "descriptor regression",
+        "molecular dynamics",
+        "density functional theory"
+      ],
+      "citations": 420,
+      "findings_excerpt": "Matches ab initio radial distribution functions within short-range cutoff.",
+      "limitations_excerpt": "Short-range 6 A cutoff neglects long-range electrostatics; training data coverage limits reactive regimes.",
+      "source_file": "sample_case.json",
+      "locator": "sample_case.json#EX-2018-01",
+      "year": 2018
+    },
+    {
+      "record_id": "EX-2019-01",
+      "title": "High-Dimensional NNP Training Protocols for Binary Alloys",
+      "year_basis": "published_year",
+      "phase_id": "P1",
+      "venue": "Journal of Chemical Physics",
+      "screening_status": "included",
+      "inclusion_rationale": "Matched case scope and passed format/content normalization.",
+      "topics": [
+        "machine learning interatomic potential",
+        "molecular dynamics"
+      ],
+      "methods": [
+        "descriptor regression",
+        "molecular dynamics"
+      ],
+      "citations": 210,
+      "findings_excerpt": "Accurate elastic moduli near equilibrium configurations.",
+      "limitations_excerpt": "High-temperature MD trajectories can drift out-of-distribution and fail without active learning.",
+      "source_file": "sample_case.json",
+      "locator": "sample_case.json#EX-2019-01",
+      "year": 2019
+    },
+    {
+      "record_id": "EX-2021-01",
+      "title": "Equivariant Message Passing for Atomistic Force Fields",
+      "year_basis": "published_year",
+      "phase_id": "P2",
+      "venue": "ICML",
+      "screening_status": "included",
+      "inclusion_rationale": "Matched case scope and passed format/content normalization.",
+      "topics": [
+        "machine learning interatomic potential",
+        "equivariant message passing"
+      ],
+      "methods": [
+        "equivariant message passing",
+        "molecular dynamics"
+      ],
+      "citations": 360,
+      "findings_excerpt": "Reduces force RMSE by 40% over invariant descriptors on small molecules and bulk crystals.",
+      "limitations_excerpt": "Quadratic neighbor cost limits large-scale simulations and memory footprint.",
+      "source_file": "sample_case.json",
+      "locator": "sample_case.json#EX-2021-01",
+      "year": 2021
+    },
+    {
+      "record_id": "EX-2022-01",
+      "title": "Active Learning Workflows for MLIP Stability in Reactive Catalysis",
+      "year_basis": "published_year",
+      "phase_id": "P2",
+      "venue": "ACS Catalysis",
+      "screening_status": "included",
+      "inclusion_rationale": "Matched case scope and passed format/content normalization.",
+      "topics": [
+        "machine learning interatomic potential",
+        "active learning",
+        "molecular dynamics"
+      ],
+      "methods": [
+        "equivariant message passing",
+        "active learning",
+        "molecular dynamics"
+      ],
+      "citations": 145,
+      "findings_excerpt": "Extends stable reactive trajectory length by 10x.",
+      "limitations_excerpt": "Uncertainty thresholds require manual recalibration across chemical elements.",
+      "source_file": "sample_case.json",
+      "locator": "sample_case.json#EX-2022-01",
+      "year": 2022
+    },
+    {
+      "record_id": "EX-2022-02",
+      "title": "Failure Modes of Short-Range MLIPs in Charged Interfaces",
+      "year_basis": "published_year",
+      "phase_id": "P2",
+      "venue": "Nature Computational Science",
+      "screening_status": "included",
+      "inclusion_rationale": "Matched case scope and passed format/content normalization.",
+      "topics": [
+        "machine learning interatomic potential",
+        "long-range electrostatics"
+      ],
+      "methods": [
+        "equivariant message passing",
+        "benchmarking"
+      ],
+      "citations": 115,
+      "findings_excerpt": "However, short-range MLIPs fail on interfacial capacitance and exhibit energy drift under electric fields.",
+      "limitations_excerpt": "Long-range electrostatics and charge transfer remain unsolved without explicit global solvers.",
+      "source_file": "sample_case.json",
+      "locator": "sample_case.json#EX-2022-02",
+      "year": 2022
+    },
+    {
+      "record_id": "EX-2023-01",
+      "title": "Universal Foundation MLIP Pretraining Across 89 Elements",
+      "year_basis": "preprint_year",
+      "phase_id": "P3",
+      "venue": "arXiv",
+      "screening_status": "included",
+      "inclusion_rationale": "Matched case scope and passed format/content normalization.",
+      "topics": [
+        "machine learning interatomic potential",
+        "large language model",
+        "long-range electrostatics"
+      ],
+      "methods": [
+        "equivariant message passing",
+        "fine-tuning",
+        "prompting"
+      ],
+      "citations": 190,
+      "findings_excerpt": "Zero-shot phonon predictions achieve competitive accuracy across bulk crystals.",
+      "limitations_excerpt": "Systematic softening of potential energy surfaces observed without domain fine-tuning.",
+      "source_file": "sample_case.json",
+      "locator": "sample_case.json#EX-2023-01",
+      "year": 2023
+    },
+    {
+      "record_id": "EX-2023-02",
+      "title": "Benchmarks Show Equivariant MLIPs Struggle Under High-Temperature Melting",
+      "year_basis": "published_year",
+      "phase_id": "P3",
+      "venue": "Computational Materials Science",
+      "screening_status": "included",
+      "inclusion_rationale": "Matched case scope and passed format/content normalization.",
+      "topics": [
+        "machine learning interatomic potential",
+        "molecular dynamics"
+      ],
+      "methods": [
+        "benchmarking",
+        "molecular dynamics"
+      ],
+      "citations": 64,
+      "findings_excerpt": "Inconsistent stability: models accurate at 300 K show unphysical bond collapse above 2500 K.",
+      "limitations_excerpt": "Poor generalization under extreme thermodynamic regimes; force-matching alone misses stability.",
+      "source_file": "sample_case.json",
+      "locator": "sample_case.json#EX-2023-02",
+      "year": 2023
+    },
+    {
+      "record_id": "EX-2024-01",
+      "title": "Charge-Equilibrated Equivariant MLIPs for Electrochemical Interfaces",
+      "year_basis": "published_year",
+      "phase_id": "P3",
+      "venue": "Journal of Chemical Theory and Computation",
+      "screening_status": "included",
+      "inclusion_rationale": "Matched case scope and passed format/content normalization.",
+      "topics": [
+        "machine learning interatomic potential",
+        "long-range electrostatics",
+        "active learning"
+      ],
+      "methods": [
+        "equivariant message passing",
+        "active learning",
+        "fine-tuning"
+      ],
+      "citations": 48,
+      "findings_excerpt": "Improves interfacial potential drop predictions over short-range baselines.",
+      "limitations_excerpt": "Iterative charge solver adds 3x inference latency and scalability bottleneck above 50k atoms.",
+      "source_file": "sample_case.json",
+      "locator": "sample_case.json#EX-2024-01",
+      "year": 2024
+    },
+    {
+      "record_id": "EX-2024-02",
+      "title": "Fine-Tuning Universal MLIPs vs Training From Scratch on Catalysis",
+      "year_basis": "published_year",
+      "phase_id": "P3",
+      "venue": "npj Computational Materials",
+      "screening_status": "included",
+      "inclusion_rationale": "Matched case scope and passed format/content normalization.",
+      "topics": [
+        "machine learning interatomic potential",
+        "large language model"
+      ],
+      "methods": [
+        "fine-tuning",
+        "benchmarking"
+      ],
+      "citations": 39,
+      "findings_excerpt": "Contrary to prior claims, fine-tuning degrades barrier accuracy on rare transition states unless active learning is used.",
+      "limitations_excerpt": "Catastrophic forgetting of rare high-energy configurations during fine-tuning.",
+      "source_file": "sample_case.json",
+      "locator": "sample_case.json#EX-2024-02",
+      "year": 2024
+    },
+    {
+      "record_id": "EX-2025-01",
+      "title": "Early 2025 Survey on Scalable Long-Range Atomistic Potentials",
+      "year_basis": "preprint_year",
+      "phase_id": "P3",
+      "venue": "arXiv",
+      "screening_status": "included",
+      "inclusion_rationale": "Matched case scope and passed format/content normalization.",
+      "topics": [
+        "machine learning interatomic potential",
+        "long-range electrostatics",
+        "large language model"
+      ],
+      "methods": [
+        "equivariant message passing",
+        "fine-tuning"
+      ],
+      "citations": 4,
+      "findings_excerpt": "Early 2025 models improve efficiency, but no benchmark resolves multi-million-atom charged interfaces.",
+      "limitations_excerpt": "Scalability above 100k atoms with explicit electrostatics remains an open problem.",
+      "source_file": "sample_case.json",
+      "locator": "sample_case.json#EX-2025-01",
+      "year": 2025
+    },
+    {
+      "record_id": "EX-UNDATED-01",
+      "title": "Technical Note on Force-Matching Regularization",
+      "year_basis": "missing",
+      "phase_id": "undated",
+      "venue": "Workshop Note",
+      "screening_status": "included",
+      "inclusion_rationale": "Matched case scope and passed format/content normalization.",
+      "topics": [
+        "machine learning interatomic potential"
+      ],
+      "methods": [
+        "benchmarking"
+      ],
+      "citations": 0,
+      "findings_excerpt": "Suggests gradient clipping stabilizes training.",
+      "limitations_excerpt": "Missing year metadata limits temporal placement.",
+      "source_file": "sample_case.json",
+      "locator": "sample_case.json#EX-UNDATED-01",
+      "year_status": "missing"
+    },
+    {
+      "record_id": "EX-EXCL-01",
+      "title": "Classical Lennard-Jones Parameter Fit for Noble Gases",
+      "year_basis": "published_year",
+      "screening_status": "excluded",
+      "exclusion_reason": "Purely classical empirical force-field parameterization without learned components",
+      "source_file": "sample_case.json",
+      "locator": "sample_case.json#EX-EXCL-01",
+      "year": 2019
+    }
+  ],
+  "temporal_trends": {
+    "temporal_adequacy": "adequate",
+    "total_records": 11,
+    "records_with_year": 10,
+    "records_missing_year": 1,
+    "min_year": 2018,
+    "max_year": 2025,
+    "distinct_years_count": 7,
+    "year_basis_breakdown": {
+      "published_year": 8,
+      "preprint_year": 2,
+      "missing": 1
+    },
+    "date_conflicts_count": 1,
+    "partial_final_year_flagged": true,
+    "annual_series": [
+      {
+        "year": 2018,
+        "count": 1,
+        "cumulative_count": 1,
+        "share_of_dated_corpus": 0.1,
+        "yoy_status": "undefined_first_year",
+        "burst_z_score": -0.377964
+      },
+      {
+        "year": 2019,
+        "count": 1,
+        "cumulative_count": 2,
+        "share_of_dated_corpus": 0.1,
+        "yoy_status": "defined",
+        "yoy_growth_rate": 0.0,
+        "burst_z_score": -0.377964
+      },
+      {
+        "year": 2020,
+        "count": 0,
+        "cumulative_count": 2,
+        "share_of_dated_corpus": 0.0,
+        "yoy_status": "defined",
+        "yoy_growth_rate": -1.0,
+        "burst_z_score": -1.889822
+      },
+      {
+        "year": 2021,
+        "count": 1,
+        "cumulative_count": 3,
+        "share_of_dated_corpus": 0.1,
+        "yoy_status": "undefined_zero_baseline",
+        "burst_z_score": -0.377964
+      },
+      {
+        "year": 2022,
+        "count": 2,
+        "cumulative_count": 5,
+        "share_of_dated_corpus": 0.2,
+        "yoy_status": "defined",
+        "yoy_growth_rate": 1.0,
+        "burst_z_score": 1.133893
+      },
+      {
+        "year": 2023,
+        "count": 2,
+        "cumulative_count": 7,
+        "share_of_dated_corpus": 0.2,
+        "yoy_status": "defined",
+        "yoy_growth_rate": 0.0,
+        "burst_z_score": 1.133893
+      },
+      {
+        "year": 2024,
+        "count": 2,
+        "cumulative_count": 9,
+        "share_of_dated_corpus": 0.2,
+        "yoy_status": "defined",
+        "yoy_growth_rate": 0.0,
+        "burst_z_score": 1.133893
+      },
+      {
+        "year": 2025,
+        "count": 1,
+        "cumulative_count": 10,
+        "share_of_dated_corpus": 0.1,
+        "yoy_status": "defined",
+        "yoy_growth_rate": -0.5,
+        "burst_z_score": -0.377964
+      }
+    ],
+    "burst_years": [],
+    "turning_points": [],
+    "warnings": [
+      "missing_years:1_of_11_records_excluded_from_annual_series",
+      "mixed_date_basis:2_records_dated_by_preprint_year_which_may_lead_journal_publication_by_1_to_2_years",
+      "date_basis_spread_detected:1_records_have_multiple_date_bases",
+      "partial_final_year_warning:year_2025_count_may_reflect_indexing_cutoff_rather_than_field_decline"
+    ],
+    "cagr_window": {
+      "start_year": 2018,
+      "end_year": 2024,
+      "cagr": 0.122462,
+      "excluded_partial_final_year": true
+    }
+  },
+  "topic_evolution": {
+    "phases": [
+      {
+        "phase_id": "P1",
+        "label": "Emergence (2018-2020)",
+        "start_year": 2018,
+        "end_year": 2020,
+        "record_count": 2,
+        "share_of_corpus": 0.181818,
+        "top_topics": [
+          {
+            "topic": "machine learning interatomic potential",
+            "count": 2
+          },
+          {
+            "topic": "molecular dynamics",
+            "count": 2
+          }
+        ],
+        "top_methods": [
+          {
+            "method": "descriptor regression",
+            "count": 2
+          },
+          {
+            "method": "molecular dynamics",
+            "count": 2
+          },
+          {
+            "method": "density functional theory",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "phase_id": "P2",
+        "label": "Expansion (2021-2022)",
+        "start_year": 2021,
+        "end_year": 2022,
+        "record_count": 3,
+        "share_of_corpus": 0.272727,
+        "top_topics": [
+          {
+            "topic": "machine learning interatomic potential",
+            "count": 3
+          },
+          {
+            "topic": "equivariant message passing",
+            "count": 1
+          },
+          {
+            "topic": "active learning",
+            "count": 1
+          },
+          {
+            "topic": "molecular dynamics",
+            "count": 1
+          },
+          {
+            "topic": "long-range electrostatics",
+            "count": 1
+          }
+        ],
+        "top_methods": [
+          {
+            "method": "equivariant message passing",
+            "count": 3
+          },
+          {
+            "method": "molecular dynamics",
+            "count": 2
+          },
+          {
+            "method": "active learning",
+            "count": 1
+          },
+          {
+            "method": "benchmarking",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "phase_id": "P3",
+        "label": "Frontier (2023-2025)",
+        "start_year": 2023,
+        "end_year": 2025,
+        "record_count": 5,
+        "share_of_corpus": 0.454545,
+        "top_topics": [
+          {
+            "topic": "machine learning interatomic potential",
+            "count": 5
+          },
+          {
+            "topic": "large language model",
+            "count": 3
+          },
+          {
+            "topic": "long-range electrostatics",
+            "count": 3
+          },
+          {
+            "topic": "molecular dynamics",
+            "count": 1
+          },
+          {
+            "topic": "active learning",
+            "count": 1
+          }
+        ],
+        "top_methods": [
+          {
+            "method": "fine-tuning",
+            "count": 4
+          },
+          {
+            "method": "equivariant message passing",
+            "count": 3
+          },
+          {
+            "method": "benchmarking",
+            "count": 2
+          },
+          {
+            "method": "prompting",
+            "count": 1
+          },
+          {
+            "method": "molecular dynamics",
+            "count": 1
+          }
+        ]
+      }
+    ],
+    "topic_trajectories": [
+      {
+        "topic": "machine learning interatomic potential",
+        "total_records": 11,
+        "phase_counts": {
+          "P1": 2,
+          "P2": 3,
+          "P3": 5
+        },
+        "phase_shares": {
+          "P1": 1.0,
+          "P2": 1.0,
+          "P3": 1.0
+        },
+        "lifecycle": "stable",
+        "observed_surface_variants": [
+          "deep potential",
+          "machine learning force field",
+          "machine learning interatomic potential",
+          "mlip",
+          "mlips",
+          "neural network potential",
+          "nnp"
+        ],
+        "evidence_record_ids": [
+          "EX-2018-01",
+          "EX-2019-01",
+          "EX-2021-01",
+          "EX-2022-01",
+          "EX-2022-02",
+          "EX-2023-01",
+          "EX-2023-02",
+          "EX-2024-01",
+          "EX-2024-02",
+          "EX-2025-01",
+          "EX-UNDATED-01"
+        ],
+        "first_year": 2018,
+        "last_year": 2025
+      },
+      {
+        "topic": "long-range electrostatics",
+        "total_records": 4,
+        "phase_counts": {
+          "P1": 0,
+          "P2": 1,
+          "P3": 3
+        },
+        "phase_shares": {
+          "P1": 0.0,
+          "P2": 0.333333,
+          "P3": 0.6
+        },
+        "lifecycle": "emerging",
+        "observed_surface_variants": [
+          "charge equilibration",
+          "long-range electrostatics"
+        ],
+        "evidence_record_ids": [
+          "EX-2022-02",
+          "EX-2023-01",
+          "EX-2024-01",
+          "EX-2025-01"
+        ],
+        "first_year": 2022,
+        "last_year": 2025
+      },
+      {
+        "topic": "molecular dynamics",
+        "total_records": 4,
+        "phase_counts": {
+          "P1": 2,
+          "P2": 1,
+          "P3": 1
+        },
+        "phase_shares": {
+          "P1": 1.0,
+          "P2": 0.333333,
+          "P3": 0.2
+        },
+        "lifecycle": "declining",
+        "observed_surface_variants": [],
+        "evidence_record_ids": [
+          "EX-2018-01",
+          "EX-2019-01",
+          "EX-2022-01",
+          "EX-2023-02"
+        ],
+        "first_year": 2018,
+        "last_year": 2023
+      },
+      {
+        "topic": "large language model",
+        "total_records": 3,
+        "phase_counts": {
+          "P1": 0,
+          "P2": 0,
+          "P3": 3
+        },
+        "phase_shares": {
+          "P1": 0.0,
+          "P2": 0.0,
+          "P3": 0.6
+        },
+        "lifecycle": "emerging",
+        "observed_surface_variants": [
+          "foundation model"
+        ],
+        "evidence_record_ids": [
+          "EX-2023-01",
+          "EX-2024-02",
+          "EX-2025-01"
+        ],
+        "first_year": 2023,
+        "last_year": 2025
+      },
+      {
+        "topic": "active learning",
+        "total_records": 2,
+        "phase_counts": {
+          "P1": 0,
+          "P2": 1,
+          "P3": 1
+        },
+        "phase_shares": {
+          "P1": 0.0,
+          "P2": 0.333333,
+          "P3": 0.2
+        },
+        "lifecycle": "emerging",
+        "observed_surface_variants": [],
+        "evidence_record_ids": [
+          "EX-2022-01",
+          "EX-2024-01"
+        ],
+        "first_year": 2022,
+        "last_year": 2024
+      },
+      {
+        "topic": "equivariant message passing",
+        "total_records": 1,
+        "phase_counts": {
+          "P1": 0,
+          "P2": 1,
+          "P3": 0
+        },
+        "phase_shares": {
+          "P1": 0.0,
+          "P2": 0.333333,
+          "P3": 0.0
+        },
+        "lifecycle": "plateauing",
+        "observed_surface_variants": [],
+        "evidence_record_ids": [
+          "EX-2021-01"
+        ],
+        "first_year": 2021,
+        "last_year": 2021
+      }
+    ],
+    "terminology_drift": [
+      {
+        "drift_type": "canonical_alias_consolidation",
+        "canonical_topic": "long-range electrostatics",
+        "surface_variants": [
+          "charge equilibration",
+          "long-range electrostatics"
+        ],
+        "evidence_record_ids": [
+          "EX-2022-02",
+          "EX-2023-01",
+          "EX-2024-01",
+          "EX-2025-01"
+        ],
+        "note": "Multiple surface terms mapped to one canonical concept to prevent false novelty inflation."
+      },
+      {
+        "drift_type": "canonical_alias_consolidation",
+        "canonical_topic": "machine learning interatomic potential",
+        "surface_variants": [
+          "deep potential",
+          "machine learning force field",
+          "machine learning interatomic potential",
+          "mlip",
+          "mlips",
+          "neural network potential",
+          "nnp"
+        ],
+        "evidence_record_ids": [
+          "EX-2018-01",
+          "EX-2019-01",
+          "EX-2021-01",
+          "EX-2022-01",
+          "EX-2022-02",
+          "EX-2023-01",
+          "EX-2023-02",
+          "EX-2024-01",
+          "EX-2024-02",
+          "EX-2025-01",
+          "EX-UNDATED-01"
+        ],
+        "note": "Multiple surface terms mapped to one canonical concept to prevent false novelty inflation."
+      }
+    ],
+    "homonym_warnings": [
+      {
+        "topic": "machine learning interatomic potential",
+        "record_count": 11,
+        "disjoint_context_count": 9,
+        "sample_record_ids": [
+          "EX-2018-01",
+          "EX-2019-01",
+          "EX-2021-01",
+          "EX-2022-02"
+        ],
+        "note": "Term co-occurs with nearly disjoint vocabularies across papers; check for polysemy or cross-domain homonymy."
+      },
+      {
+        "topic": "molecular dynamics",
+        "record_count": 4,
+        "disjoint_context_count": 2,
+        "sample_record_ids": [
+          "EX-2018-01",
+          "EX-2019-01",
+          "EX-2023-02"
+        ],
+        "note": "Term co-occurs with nearly disjoint vocabularies across papers; check for polysemy or cross-domain homonymy."
+      }
+    ],
+    "merge_split_events": [
+      {
+        "event_type": "topic_branching_or_split",
+        "from_phase": "P1",
+        "to_phase": "P2",
+        "parent_topic": "machine learning interatomic potential",
+        "emerging_subtopics": [
+          "equivariant message passing",
+          "active learning",
+          "long-range electrostatics"
+        ],
+        "evidence_record_ids": [
+          "EX-2021-01",
+          "EX-2022-01",
+          "EX-2022-02"
+        ]
+      }
+    ],
+    "method_evolution": [
+      {
+        "method": "equivariant message passing",
+        "total_records": 6,
+        "phase_counts": {
+          "P1": 0,
+          "P2": 3,
+          "P3": 3
+        },
+        "phase_shares": {
+          "P1": 0.0,
+          "P2": 1.0,
+          "P3": 0.6
+        },
+        "share_change_first_to_last": 0.6,
+        "shift_direction": "rising_paradigm",
+        "evidence_record_ids": [
+          "EX-2021-01",
+          "EX-2022-01",
+          "EX-2022-02",
+          "EX-2023-01",
+          "EX-2024-01",
+          "EX-2025-01"
+        ]
+      },
+      {
+        "method": "molecular dynamics",
+        "total_records": 5,
+        "phase_counts": {
+          "P1": 2,
+          "P2": 2,
+          "P3": 1
+        },
+        "phase_shares": {
+          "P1": 1.0,
+          "P2": 0.666667,
+          "P3": 0.2
+        },
+        "share_change_first_to_last": -0.8,
+        "shift_direction": "declining_paradigm",
+        "evidence_record_ids": [
+          "EX-2018-01",
+          "EX-2019-01",
+          "EX-2021-01",
+          "EX-2022-01",
+          "EX-2023-02"
+        ]
+      },
+      {
+        "method": "benchmarking",
+        "total_records": 4,
+        "phase_counts": {
+          "P1": 0,
+          "P2": 1,
+          "P3": 2
+        },
+        "phase_shares": {
+          "P1": 0.0,
+          "P2": 0.333333,
+          "P3": 0.4
+        },
+        "share_change_first_to_last": 0.4,
+        "shift_direction": "rising_paradigm",
+        "evidence_record_ids": [
+          "EX-2022-02",
+          "EX-2023-02",
+          "EX-2024-02",
+          "EX-UNDATED-01"
+        ]
+      },
+      {
+        "method": "fine-tuning",
+        "total_records": 4,
+        "phase_counts": {
+          "P1": 0,
+          "P2": 0,
+          "P3": 4
+        },
+        "phase_shares": {
+          "P1": 0.0,
+          "P2": 0.0,
+          "P3": 0.8
+        },
+        "share_change_first_to_last": 0.8,
+        "shift_direction": "rising_paradigm",
+        "evidence_record_ids": [
+          "EX-2023-01",
+          "EX-2024-01",
+          "EX-2024-02",
+          "EX-2025-01"
+        ]
+      },
+      {
+        "method": "active learning",
+        "total_records": 2,
+        "phase_counts": {
+          "P1": 0,
+          "P2": 1,
+          "P3": 1
+        },
+        "phase_shares": {
+          "P1": 0.0,
+          "P2": 0.333333,
+          "P3": 0.2
+        },
+        "share_change_first_to_last": 0.2,
+        "shift_direction": "rising_paradigm",
+        "evidence_record_ids": [
+          "EX-2022-01",
+          "EX-2024-01"
+        ]
+      },
+      {
+        "method": "descriptor regression",
+        "total_records": 2,
+        "phase_counts": {
+          "P1": 2,
+          "P2": 0,
+          "P3": 0
+        },
+        "phase_shares": {
+          "P1": 1.0,
+          "P2": 0.0,
+          "P3": 0.0
+        },
+        "share_change_first_to_last": -1.0,
+        "shift_direction": "declining_paradigm",
+        "evidence_record_ids": [
+          "EX-2018-01",
+          "EX-2019-01"
+        ]
+      },
+      {
+        "method": "density functional theory",
+        "total_records": 1,
+        "phase_counts": {
+          "P1": 1,
+          "P2": 0,
+          "P3": 0
+        },
+        "phase_shares": {
+          "P1": 0.5,
+          "P2": 0.0,
+          "P3": 0.0
+        },
+        "share_change_first_to_last": -0.5,
+        "shift_direction": "declining_paradigm",
+        "evidence_record_ids": [
+          "EX-2018-01"
+        ]
+      },
+      {
+        "method": "prompting",
+        "total_records": 1,
+        "phase_counts": {
+          "P1": 0,
+          "P2": 0,
+          "P3": 1
+        },
+        "phase_shares": {
+          "P1": 0.0,
+          "P2": 0.0,
+          "P3": 0.2
+        },
+        "share_change_first_to_last": 0.2,
+        "shift_direction": "rising_paradigm",
+        "evidence_record_ids": [
+          "EX-2023-01"
+        ]
+      }
+    ]
+  },
+  "representative_works": {
+    "selection_methodology": "Multi-criteria selection combining foundational/topic originators, age-normalized citation velocity, and cross-topic bridging per phase; avoids raw total-citation sorting bias.",
+    "works": [
+      {
+        "record_id": "EX-2018-01",
+        "title": "Deep Potential Molecular Dynamics for Condensed Phase Silicon",
+        "year_basis": "published_year",
+        "phase_id": "P1",
+        "role": "foundational_pioneer",
+        "citations": 420,
+        "citations_known": true,
+        "topics": [
+          "machine learning interatomic potential",
+          "molecular dynamics"
+        ],
+        "methods": [
+          "descriptor regression",
+          "molecular dynamics",
+          "density functional theory"
+        ],
+        "selection_basis": "Marked or verified as seminal/method-originator in corpus; retained regardless of raw citation rank.",
+        "coverage_scope": "Topics: machine learning interatomic potential, molecular dynamics",
+        "source_file": "sample_case.json",
+        "locator": "sample_case.json#EX-2018-01",
+        "year": 2018
+      },
+      {
+        "record_id": "EX-2021-01",
+        "title": "Equivariant Message Passing for Atomistic Force Fields",
+        "year_basis": "published_year",
+        "phase_id": "P2",
+        "role": "foundational_pioneer",
+        "citations": 360,
+        "citations_known": true,
+        "topics": [
+          "machine learning interatomic potential",
+          "equivariant message passing"
+        ],
+        "methods": [
+          "equivariant message passing",
+          "molecular dynamics"
+        ],
+        "selection_basis": "Marked or verified as seminal/method-originator in corpus; retained regardless of raw citation rank.",
+        "coverage_scope": "Topics: machine learning interatomic potential, equivariant message passing",
+        "source_file": "sample_case.json",
+        "locator": "sample_case.json#EX-2021-01",
+        "year": 2021
+      },
+      {
+        "record_id": "EX-2018-01",
+        "title": "Deep Potential Molecular Dynamics for Condensed Phase Silicon",
+        "year_basis": "published_year",
+        "phase_id": "P1",
+        "role": "topic_originator",
+        "citations": 420,
+        "citations_known": true,
+        "topics": [
+          "machine learning interatomic potential",
+          "molecular dynamics"
+        ],
+        "methods": [
+          "descriptor regression",
+          "molecular dynamics",
+          "density functional theory"
+        ],
+        "selection_basis": "Earliest observed corpus record introducing/anchoring canonical topic 'machine learning interatomic potential' (long-tail protection).",
+        "coverage_scope": "Topic anchor for 'machine learning interatomic potential'",
+        "source_file": "sample_case.json",
+        "locator": "sample_case.json#EX-2018-01",
+        "year": 2018
+      },
+      {
+        "record_id": "EX-2022-02",
+        "title": "Failure Modes of Short-Range MLIPs in Charged Interfaces",
+        "year_basis": "published_year",
+        "phase_id": "P2",
+        "role": "topic_originator",
+        "citations": 115,
+        "citations_known": true,
+        "topics": [
+          "machine learning interatomic potential",
+          "long-range electrostatics"
+        ],
+        "methods": [
+          "equivariant message passing",
+          "benchmarking"
+        ],
+        "selection_basis": "Earliest observed corpus record introducing/anchoring canonical topic 'long-range electrostatics' (long-tail protection).",
+        "coverage_scope": "Topic anchor for 'long-range electrostatics'",
+        "source_file": "sample_case.json",
+        "locator": "sample_case.json#EX-2022-02",
+        "year": 2022
+      },
+      {
+        "record_id": "EX-2018-01",
+        "title": "Deep Potential Molecular Dynamics for Condensed Phase Silicon",
+        "year_basis": "published_year",
+        "phase_id": "P1",
+        "role": "high_velocity_impact",
+        "citations": 420,
+        "citations_known": true,
+        "topics": [
+          "machine learning interatomic potential",
+          "molecular dynamics"
+        ],
+        "methods": [
+          "descriptor regression",
+          "molecular dynamics",
+          "density functional theory"
+        ],
+        "selection_basis": "Highest age-normalized citation velocity in P1 (52.5 cites/yr relative to 2025), mitigating citation-lag bias.",
+        "coverage_scope": "Phase P1 (2018-2020)",
+        "source_file": "sample_case.json",
+        "locator": "sample_case.json#EX-2018-01",
+        "year": 2018
+      },
+      {
+        "record_id": "EX-2018-01",
+        "title": "Deep Potential Molecular Dynamics for Condensed Phase Silicon",
+        "year_basis": "published_year",
+        "phase_id": "P1",
+        "role": "cross_topic_bridge",
+        "citations": 420,
+        "citations_known": true,
+        "topics": [
+          "machine learning interatomic potential",
+          "molecular dynamics"
+        ],
+        "methods": [
+          "descriptor regression",
+          "molecular dynamics",
+          "density functional theory"
+        ],
+        "selection_basis": "Bridges 2 canonical topics and 3 methods within P1.",
+        "coverage_scope": "Phase P1 cross-cutting synthesis",
+        "source_file": "sample_case.json",
+        "locator": "sample_case.json#EX-2018-01",
+        "year": 2018
+      },
+      {
+        "record_id": "EX-2021-01",
+        "title": "Equivariant Message Passing for Atomistic Force Fields",
+        "year_basis": "published_year",
+        "phase_id": "P2",
+        "role": "high_velocity_impact",
+        "citations": 360,
+        "citations_known": true,
+        "topics": [
+          "machine learning interatomic potential",
+          "equivariant message passing"
+        ],
+        "methods": [
+          "equivariant message passing",
+          "molecular dynamics"
+        ],
+        "selection_basis": "Highest age-normalized citation velocity in P2 (72.0 cites/yr relative to 2025), mitigating citation-lag bias.",
+        "coverage_scope": "Phase P2 (2021-2022)",
+        "source_file": "sample_case.json",
+        "locator": "sample_case.json#EX-2021-01",
+        "year": 2021
+      },
+      {
+        "record_id": "EX-2022-01",
+        "title": "Active Learning Workflows for MLIP Stability in Reactive Catalysis",
+        "year_basis": "published_year",
+        "phase_id": "P2",
+        "role": "cross_topic_bridge",
+        "citations": 145,
+        "citations_known": true,
+        "topics": [
+          "machine learning interatomic potential",
+          "active learning",
+          "molecular dynamics"
+        ],
+        "methods": [
+          "equivariant message passing",
+          "active learning",
+          "molecular dynamics"
+        ],
+        "selection_basis": "Bridges 3 canonical topics and 3 methods within P2.",
+        "coverage_scope": "Phase P2 cross-cutting synthesis",
+        "source_file": "sample_case.json",
+        "locator": "sample_case.json#EX-2022-01",
+        "year": 2022
+      },
+      {
+        "record_id": "EX-2023-01",
+        "title": "Universal Foundation MLIP Pretraining Across 89 Elements",
+        "year_basis": "preprint_year",
+        "phase_id": "P3",
+        "role": "high_velocity_impact",
+        "citations": 190,
+        "citations_known": true,
+        "topics": [
+          "machine learning interatomic potential",
+          "large language model",
+          "long-range electrostatics"
+        ],
+        "methods": [
+          "equivariant message passing",
+          "fine-tuning",
+          "prompting"
+        ],
+        "selection_basis": "Highest age-normalized citation velocity in P3 (63.3333 cites/yr relative to 2025), mitigating citation-lag bias.",
+        "coverage_scope": "Phase P3 (2023-2025)",
+        "source_file": "sample_case.json",
+        "locator": "sample_case.json#EX-2023-01",
+        "year": 2023
+      },
+      {
+        "record_id": "EX-2023-01",
+        "title": "Universal Foundation MLIP Pretraining Across 89 Elements",
+        "year_basis": "preprint_year",
+        "phase_id": "P3",
+        "role": "cross_topic_bridge",
+        "citations": 190,
+        "citations_known": true,
+        "topics": [
+          "machine learning interatomic potential",
+          "large language model",
+          "long-range electrostatics"
+        ],
+        "methods": [
+          "equivariant message passing",
+          "fine-tuning",
+          "prompting"
+        ],
+        "selection_basis": "Bridges 3 canonical topics and 3 methods within P3.",
+        "coverage_scope": "Phase P3 cross-cutting synthesis",
+        "source_file": "sample_case.json",
+        "locator": "sample_case.json#EX-2023-01",
+        "year": 2023
+      }
+    ]
+  },
+  "conflicting_evidence": [
+    {
+      "conflict_type": "opposing_findings_within_topic",
+      "topic": "machine learning interatomic potential",
+      "supporting_record_ids": [
+        "EX-2018-01",
+        "EX-2019-01",
+        "EX-2021-01",
+        "EX-2022-01",
+        "EX-2023-01",
+        "EX-2024-01"
+      ],
+      "contradicting_or_limiting_record_ids": [
+        "EX-2022-02",
+        "EX-2023-02",
+        "EX-2024-02",
+        "EX-2025-01"
+      ],
+      "summary": "Within topic 'machine learning interatomic potential', 6 record(s) report positive/supporting evidence while 4 record(s) report negative, mixed, or failing evidence."
+    },
+    {
+      "conflict_type": "opposing_findings_within_topic",
+      "topic": "long-range electrostatics",
+      "supporting_record_ids": [
+        "EX-2023-01",
+        "EX-2024-01"
+      ],
+      "contradicting_or_limiting_record_ids": [
+        "EX-2022-02",
+        "EX-2025-01"
+      ],
+      "summary": "Within topic 'long-range electrostatics', 2 record(s) report positive/supporting evidence while 2 record(s) report negative, mixed, or failing evidence."
+    },
+    {
+      "conflict_type": "opposing_findings_within_topic",
+      "topic": "molecular dynamics",
+      "supporting_record_ids": [
+        "EX-2018-01",
+        "EX-2019-01",
+        "EX-2022-01"
+      ],
+      "contradicting_or_limiting_record_ids": [
+        "EX-2023-02"
+      ],
+      "summary": "Within topic 'molecular dynamics', 3 record(s) report positive/supporting evidence while 1 record(s) report negative, mixed, or failing evidence."
+    },
+    {
+      "conflict_type": "opposing_findings_within_topic",
+      "topic": "large language model",
+      "supporting_record_ids": [
+        "EX-2023-01"
+      ],
+      "contradicting_or_limiting_record_ids": [
+        "EX-2024-02",
+        "EX-2025-01"
+      ],
+      "summary": "Within topic 'large language model', 1 record(s) report positive/supporting evidence while 2 record(s) report negative, mixed, or failing evidence."
+    },
+    {
+      "conflict_type": "explicit_literature_conflict_markers",
+      "record_ids": [
+        "EX-2022-02",
+        "EX-2024-02"
+      ],
+      "evidence_excerpts": [
+        {
+          "record_id": "EX-2022-02",
+          "cue": "however",
+          "excerpt": "However, short-range MLIPs fail on interfacial capacitance and exhibit energy drift under electric fields.",
+          "locator": "sample_case.json#EX-2022-02"
+        },
+        {
+          "record_id": "EX-2024-02",
+          "cue": "contrary to",
+          "excerpt": "Contrary to prior claims, fine-tuning degrades barrier accuracy on rare transition states unless active learning is used.",
+          "locator": "sample_case.json#EX-2024-02"
+        }
+      ],
+      "summary": "2 record(s) contain explicit contradiction or mixed-evidence language."
+    }
+  ],
+  "research_gaps": [
+    {
+      "gap_id": "GAP-01",
+      "gap_type": "recurring_unsolved_problem",
+      "topic": "machine learning interatomic potential",
+      "claim": "Documented unresolved limitation/failure around 'machine learning interatomic potential' across 11 source record(s).",
+      "evidence_record_ids": [
+        "EX-2018-01",
+        "EX-2019-01",
+        "EX-2021-01",
+        "EX-2022-01",
+        "EX-2022-02",
+        "EX-2023-01",
+        "EX-2023-02",
+        "EX-2024-01",
+        "EX-2024-02",
+        "EX-2025-01",
+        "EX-UNDATED-01"
+      ],
+      "evidence_refs": [
+        {
+          "record_id": "EX-2018-01",
+          "source_file": "sample_case.json",
+          "locator": "sample_case.json#EX-2018-01",
+          "snippet": "Short-range 6 A cutoff neglects long-range electrostatics; training data coverage limits reactive regimes."
+        },
+        {
+          "record_id": "EX-2019-01",
+          "source_file": "sample_case.json",
+          "locator": "sample_case.json#EX-2019-01",
+          "snippet": "High-temperature MD trajectories can drift out-of-distribution and fail without active learning."
+        },
+        {
+          "record_id": "EX-2021-01",
+          "source_file": "sample_case.json",
+          "locator": "sample_case.json#EX-2021-01",
+          "snippet": "Quadratic neighbor cost limits large-scale simulations and memory footprint."
+        },
+        {
+          "record_id": "EX-2022-01",
+          "source_file": "sample_case.json",
+          "locator": "sample_case.json#EX-2022-01",
+          "snippet": "Uncertainty thresholds require manual recalibration across chemical elements."
+        }
+      ],
+      "search_scope_checked": "{\"databases\": [\"synthetic_illustrative_corpus\"], \"date_window\": \"2018-01 to 2025-03\", \"query\": \"(\\\"neural network potential\\\" OR \\\"MLIP\\\" OR \\\"machine learning force field\\\") AND (\\\"molecular dynamics\\\" OR \\\"stability\\\")\"}",
+      "exclusion_boundaries": "Purely classical empirical force-field parameterization without learned components",
+      "verification_needed": "Confirm whether newer external work outside the declared search scope resolves this failure mode."
+    },
+    {
+      "gap_id": "GAP-02",
+      "gap_type": "recurring_unsolved_problem",
+      "topic": "molecular dynamics",
+      "claim": "Documented unresolved limitation/failure around 'molecular dynamics' across 3 source record(s).",
+      "evidence_record_ids": [
+        "EX-2018-01",
+        "EX-2019-01",
+        "EX-2023-02"
+      ],
+      "evidence_refs": [
+        {
+          "record_id": "EX-2018-01",
+          "source_file": "sample_case.json",
+          "locator": "sample_case.json#EX-2018-01",
+          "snippet": "Short-range 6 A cutoff neglects long-range electrostatics; training data coverage limits reactive regimes."
+        },
+        {
+          "record_id": "EX-2019-01",
+          "source_file": "sample_case.json",
+          "locator": "sample_case.json#EX-2019-01",
+          "snippet": "High-temperature MD trajectories can drift out-of-distribution and fail without active learning."
+        },
+        {
+          "record_id": "EX-2023-02",
+          "source_file": "sample_case.json",
+          "locator": "sample_case.json#EX-2023-02",
+          "snippet": "Poor generalization under extreme thermodynamic regimes; force-matching alone misses stability."
+        }
+      ],
+      "search_scope_checked": "{\"databases\": [\"synthetic_illustrative_corpus\"], \"date_window\": \"2018-01 to 2025-03\", \"query\": \"(\\\"neural network potential\\\" OR \\\"MLIP\\\" OR \\\"machine learning force field\\\") AND (\\\"molecular dynamics\\\" OR \\\"stability\\\")\"}",
+      "exclusion_boundaries": "Purely classical empirical force-field parameterization without learned components",
+      "verification_needed": "Confirm whether newer external work outside the declared search scope resolves this failure mode."
+    },
+    {
+      "gap_id": "GAP-03",
+      "gap_type": "recurring_unsolved_problem",
+      "topic": "long-range electrostatics",
+      "claim": "Documented unresolved limitation/failure around 'long-range electrostatics' across 3 source record(s).",
+      "evidence_record_ids": [
+        "EX-2022-02",
+        "EX-2024-01",
+        "EX-2025-01"
+      ],
+      "evidence_refs": [
+        {
+          "record_id": "EX-2022-02",
+          "source_file": "sample_case.json",
+          "locator": "sample_case.json#EX-2022-02",
+          "snippet": "Long-range electrostatics and charge transfer remain unsolved without explicit global solvers."
+        },
+        {
+          "record_id": "EX-2024-01",
+          "source_file": "sample_case.json",
+          "locator": "sample_case.json#EX-2024-01",
+          "snippet": "Iterative charge solver adds 3x inference latency and scalability bottleneck above 50k atoms."
+        },
+        {
+          "record_id": "EX-2025-01",
+          "source_file": "sample_case.json",
+          "locator": "sample_case.json#EX-2025-01",
+          "snippet": "Scalability above 100k atoms with explicit electrostatics remains an open problem."
+        }
+      ],
+      "search_scope_checked": "{\"databases\": [\"synthetic_illustrative_corpus\"], \"date_window\": \"2018-01 to 2025-03\", \"query\": \"(\\\"neural network potential\\\" OR \\\"MLIP\\\" OR \\\"machine learning force field\\\") AND (\\\"molecular dynamics\\\" OR \\\"stability\\\")\"}",
+      "exclusion_boundaries": "Purely classical empirical force-field parameterization without learned components",
+      "verification_needed": "Confirm whether newer external work outside the declared search scope resolves this failure mode."
+    },
+    {
+      "gap_id": "GAP-04",
+      "gap_type": "recurring_unsolved_problem",
+      "topic": "large language model",
+      "claim": "Documented unresolved limitation/failure around 'large language model' across 2 source record(s).",
+      "evidence_record_ids": [
+        "EX-2023-01",
+        "EX-2024-02"
+      ],
+      "evidence_refs": [
+        {
+          "record_id": "EX-2023-01",
+          "source_file": "sample_case.json",
+          "locator": "sample_case.json#EX-2023-01",
+          "snippet": "Systematic softening of potential energy surfaces observed without domain fine-tuning."
+        },
+        {
+          "record_id": "EX-2024-02",
+          "source_file": "sample_case.json",
+          "locator": "sample_case.json#EX-2024-02",
+          "snippet": "Catastrophic forgetting of rare high-energy configurations during fine-tuning."
+        }
+      ],
+      "search_scope_checked": "{\"databases\": [\"synthetic_illustrative_corpus\"], \"date_window\": \"2018-01 to 2025-03\", \"query\": \"(\\\"neural network potential\\\" OR \\\"MLIP\\\" OR \\\"machine learning force field\\\") AND (\\\"molecular dynamics\\\" OR \\\"stability\\\")\"}",
+      "exclusion_boundaries": "Purely classical empirical force-field parameterization without learned components",
+      "verification_needed": "Confirm whether newer external work outside the declared search scope resolves this failure mode."
+    },
+    {
+      "gap_id": "GAP-05",
+      "gap_type": "documented_method_or_regime_limitation",
+      "topic": "equivariant message passing",
+      "claim": "Documented unresolved limitation/failure around 'equivariant message passing' across 1 source record(s).",
+      "evidence_record_ids": [
+        "EX-2021-01"
+      ],
+      "evidence_refs": [
+        {
+          "record_id": "EX-2021-01",
+          "source_file": "sample_case.json",
+          "locator": "sample_case.json#EX-2021-01",
+          "snippet": "Quadratic neighbor cost limits large-scale simulations and memory footprint."
+        }
+      ],
+      "search_scope_checked": "{\"databases\": [\"synthetic_illustrative_corpus\"], \"date_window\": \"2018-01 to 2025-03\", \"query\": \"(\\\"neural network potential\\\" OR \\\"MLIP\\\" OR \\\"machine learning force field\\\") AND (\\\"molecular dynamics\\\" OR \\\"stability\\\")\"}",
+      "exclusion_boundaries": "Purely classical empirical force-field parameterization without learned components",
+      "verification_needed": "Confirm whether newer external work outside the declared search scope resolves this failure mode."
+    },
+    {
+      "gap_id": "GAP-06",
+      "gap_type": "documented_method_or_regime_limitation",
+      "topic": "active learning",
+      "claim": "Documented unresolved limitation/failure around 'active learning' across 1 source record(s).",
+      "evidence_record_ids": [
+        "EX-2022-01"
+      ],
+      "evidence_refs": [
+        {
+          "record_id": "EX-2022-01",
+          "source_file": "sample_case.json",
+          "locator": "sample_case.json#EX-2022-01",
+          "snippet": "Uncertainty thresholds require manual recalibration across chemical elements."
+        }
+      ],
+      "search_scope_checked": "{\"databases\": [\"synthetic_illustrative_corpus\"], \"date_window\": \"2018-01 to 2025-03\", \"query\": \"(\\\"neural network potential\\\" OR \\\"MLIP\\\" OR \\\"machine learning force field\\\") AND (\\\"molecular dynamics\\\" OR \\\"stability\\\")\"}",
+      "exclusion_boundaries": "Purely classical empirical force-field parameterization without learned components",
+      "verification_needed": "Confirm whether newer external work outside the declared search scope resolves this failure mode."
+    },
+    {
+      "gap_id": "GAP-07",
+      "gap_type": "unresolved_empirical_conflict",
+      "topic": "machine learning interatomic potential",
+      "claim": "Unresolved empirical/methodological conflict in 'machine learning interatomic potential' prevents consensus; controlled boundary conditions remain missing.",
+      "evidence_record_ids": [
+        "EX-2018-01",
+        "EX-2019-01",
+        "EX-2021-01",
+        "EX-2022-01",
+        "EX-2023-01",
+        "EX-2024-01",
+        "EX-2022-02",
+        "EX-2023-02",
+        "EX-2024-02",
+        "EX-2025-01"
+      ],
+      "evidence_refs": [
+        {
+          "record_id": "EX-2018-01",
+          "source_file": "sample_case.json",
+          "locator": "sample_case.json#EX-2018-01",
+          "snippet": "Matches ab initio radial distribution functions within short-range cutoff."
+        },
+        {
+          "record_id": "EX-2019-01",
+          "source_file": "sample_case.json",
+          "locator": "sample_case.json#EX-2019-01",
+          "snippet": "Accurate elastic moduli near equilibrium configurations."
+        },
+        {
+          "record_id": "EX-2021-01",
+          "source_file": "sample_case.json",
+          "locator": "sample_case.json#EX-2021-01",
+          "snippet": "Reduces force RMSE by 40% over invariant descriptors on small molecules and bulk crystals."
+        },
+        {
+          "record_id": "EX-2022-01",
+          "source_file": "sample_case.json",
+          "locator": "sample_case.json#EX-2022-01",
+          "snippet": "Extends stable reactive trajectory length by 10x."
+        }
+      ],
+      "search_scope_checked": "{\"databases\": [\"synthetic_illustrative_corpus\"], \"date_window\": \"2018-01 to 2025-03\", \"query\": \"(\\\"neural network potential\\\" OR \\\"MLIP\\\" OR \\\"machine learning force field\\\") AND (\\\"molecular dynamics\\\" OR \\\"stability\\\")\"}",
+      "exclusion_boundaries": "Purely classical empirical force-field parameterization without learned components",
+      "verification_needed": "Reconcile experimental regimes, metrics, and dataset assumptions across conflicting studies."
+    },
+    {
+      "gap_id": "GAP-08",
+      "gap_type": "unresolved_empirical_conflict",
+      "topic": "long-range electrostatics",
+      "claim": "Unresolved empirical/methodological conflict in 'long-range electrostatics' prevents consensus; controlled boundary conditions remain missing.",
+      "evidence_record_ids": [
+        "EX-2023-01",
+        "EX-2024-01",
+        "EX-2022-02",
+        "EX-2025-01"
+      ],
+      "evidence_refs": [
+        {
+          "record_id": "EX-2023-01",
+          "source_file": "sample_case.json",
+          "locator": "sample_case.json#EX-2023-01",
+          "snippet": "Zero-shot phonon predictions achieve competitive accuracy across bulk crystals."
+        },
+        {
+          "record_id": "EX-2024-01",
+          "source_file": "sample_case.json",
+          "locator": "sample_case.json#EX-2024-01",
+          "snippet": "Improves interfacial potential drop predictions over short-range baselines."
+        },
+        {
+          "record_id": "EX-2022-02",
+          "source_file": "sample_case.json",
+          "locator": "sample_case.json#EX-2022-02",
+          "snippet": "However, short-range MLIPs fail on interfacial capacitance and exhibit energy drift under electric fields."
+        },
+        {
+          "record_id": "EX-2025-01",
+          "source_file": "sample_case.json",
+          "locator": "sample_case.json#EX-2025-01",
+          "snippet": "Early 2025 models improve efficiency, but no benchmark resolves multi-million-atom charged interfaces."
+        }
+      ],
+      "search_scope_checked": "{\"databases\": [\"synthetic_illustrative_corpus\"], \"date_window\": \"2018-01 to 2025-03\", \"query\": \"(\\\"neural network potential\\\" OR \\\"MLIP\\\" OR \\\"machine learning force field\\\") AND (\\\"molecular dynamics\\\" OR \\\"stability\\\")\"}",
+      "exclusion_boundaries": "Purely classical empirical force-field parameterization without learned components",
+      "verification_needed": "Reconcile experimental regimes, metrics, and dataset assumptions across conflicting studies."
+    },
+    {
+      "gap_id": "GAP-09",
+      "gap_type": "unresolved_empirical_conflict",
+      "topic": "molecular dynamics",
+      "claim": "Unresolved empirical/methodological conflict in 'molecular dynamics' prevents consensus; controlled boundary conditions remain missing.",
+      "evidence_record_ids": [
+        "EX-2018-01",
+        "EX-2019-01",
+        "EX-2022-01",
+        "EX-2023-02"
+      ],
+      "evidence_refs": [
+        {
+          "record_id": "EX-2018-01",
+          "source_file": "sample_case.json",
+          "locator": "sample_case.json#EX-2018-01",
+          "snippet": "Matches ab initio radial distribution functions within short-range cutoff."
+        },
+        {
+          "record_id": "EX-2019-01",
+          "source_file": "sample_case.json",
+          "locator": "sample_case.json#EX-2019-01",
+          "snippet": "Accurate elastic moduli near equilibrium configurations."
+        },
+        {
+          "record_id": "EX-2022-01",
+          "source_file": "sample_case.json",
+          "locator": "sample_case.json#EX-2022-01",
+          "snippet": "Extends stable reactive trajectory length by 10x."
+        },
+        {
+          "record_id": "EX-2023-02",
+          "source_file": "sample_case.json",
+          "locator": "sample_case.json#EX-2023-02",
+          "snippet": "Inconsistent stability: models accurate at 300 K show unphysical bond collapse above 2500 K."
+        }
+      ],
+      "search_scope_checked": "{\"databases\": [\"synthetic_illustrative_corpus\"], \"date_window\": \"2018-01 to 2025-03\", \"query\": \"(\\\"neural network potential\\\" OR \\\"MLIP\\\" OR \\\"machine learning force field\\\") AND (\\\"molecular dynamics\\\" OR \\\"stability\\\")\"}",
+      "exclusion_boundaries": "Purely classical empirical force-field parameterization without learned components",
+      "verification_needed": "Reconcile experimental regimes, metrics, and dataset assumptions across conflicting studies."
+    },
+    {
+      "gap_id": "GAP-10",
+      "gap_type": "unresolved_empirical_conflict",
+      "topic": "large language model",
+      "claim": "Unresolved empirical/methodological conflict in 'large language model' prevents consensus; controlled boundary conditions remain missing.",
+      "evidence_record_ids": [
+        "EX-2023-01",
+        "EX-2024-02",
+        "EX-2025-01"
+      ],
+      "evidence_refs": [
+        {
+          "record_id": "EX-2023-01",
+          "source_file": "sample_case.json",
+          "locator": "sample_case.json#EX-2023-01",
+          "snippet": "Zero-shot phonon predictions achieve competitive accuracy across bulk crystals."
+        },
+        {
+          "record_id": "EX-2024-02",
+          "source_file": "sample_case.json",
+          "locator": "sample_case.json#EX-2024-02",
+          "snippet": "Contrary to prior claims, fine-tuning degrades barrier accuracy on rare transition states unless active learning is used."
+        },
+        {
+          "record_id": "EX-2025-01",
+          "source_file": "sample_case.json",
+          "locator": "sample_case.json#EX-2025-01",
+          "snippet": "Early 2025 models improve efficiency, but no benchmark resolves multi-million-atom charged interfaces."
+        }
+      ],
+      "search_scope_checked": "{\"databases\": [\"synthetic_illustrative_corpus\"], \"date_window\": \"2018-01 to 2025-03\", \"query\": \"(\\\"neural network potential\\\" OR \\\"MLIP\\\" OR \\\"machine learning force field\\\") AND (\\\"molecular dynamics\\\" OR \\\"stability\\\")\"}",
+      "exclusion_boundaries": "Purely classical empirical force-field parameterization without learned components",
+      "verification_needed": "Reconcile experimental regimes, metrics, and dataset assumptions across conflicting studies."
+    },
+    {
+      "gap_id": "GAP-11",
+      "gap_type": "bounded_matrix_unexplored_cell",
+      "topic": "cross_topic_scale_coverage",
+      "claim": "Within the declared corpus scope, 1 topic×scale/object cell(s) have zero observed coverage (candidate gap only; NOT proof of global non-existence).",
+      "unaddressed_cells": [
+        {
+          "topic": "molecular dynamics",
+          "scale_or_object": "solid_electrolyte_interface"
+        }
+      ],
+      "evidence_record_ids": [
+        "EX-2018-01",
+        "EX-2019-01",
+        "EX-2021-01",
+        "EX-2022-01"
+      ],
+      "search_scope_checked": "{\"databases\": [\"synthetic_illustrative_corpus\"], \"date_window\": \"2018-01 to 2025-03\", \"query\": \"(\\\"neural network potential\\\" OR \\\"MLIP\\\" OR \\\"machine learning force field\\\") AND (\\\"molecular dynamics\\\" OR \\\"stability\\\")\"}",
+      "exclusion_boundaries": "Purely classical empirical force-field parameterization without learned components",
+      "verification_needed": "Perform targeted query expansion on the missing topic×scale combinations before claiming an absolute literature void."
+    }
+  ],
+  "conclusion_boundaries": {
+    "observed_facts": [
+      {
+        "statement": "Corpus contains 11 included records (10 with valid years, 1 missing year); duplicates merged=0.",
+        "evidence_record_ids": [
+          "EX-2018-01",
+          "EX-2019-01",
+          "EX-2021-01",
+          "EX-2022-01",
+          "EX-2022-02",
+          "EX-2023-01",
+          "EX-2023-02",
+          "EX-2024-01",
+          "EX-2024-02",
+          "EX-2025-01"
+        ]
+      },
+      {
+        "statement": "Observed dated span is 2018-2025 with peak annual volume of 2 record(s) in 2022.",
+        "evidence_record_ids": [
+          "EX-2022-01",
+          "EX-2022-02"
+        ]
+      },
+      {
+        "statement": "Most frequent canonical topic is 'machine learning interatomic potential' (11 records).",
+        "evidence_record_ids": [
+          "EX-2018-01",
+          "EX-2019-01",
+          "EX-2021-01",
+          "EX-2022-01",
+          "EX-2022-02",
+          "EX-2023-01",
+          "EX-2023-02",
+          "EX-2024-01",
+          "EX-2024-02",
+          "EX-2025-01",
+          "EX-UNDATED-01"
+        ]
+      }
+    ],
+    "bounded_inferences": [
+      {
+        "statement": "Emerging/growing topics within corpus scope: long-range electrostatics, large language model, active learning.",
+        "condition": "Conditioned on corpus date basis {'published_year': 8, 'preprint_year': 2, 'missing': 1} and phase split.",
+        "evidence_record_ids": [
+          "EX-2022-01",
+          "EX-2022-02",
+          "EX-2023-01",
+          "EX-2024-01",
+          "EX-2024-02",
+          "EX-2025-01"
+        ]
+      },
+      {
+        "statement": "Rising methodological paradigm(s): equivariant message passing, benchmarking, fine-tuning, active learning.",
+        "condition": "Share delta measured from first to final chronological phase; sensitive to corpus completeness.",
+        "evidence_record_ids": [
+          "EX-2021-01",
+          "EX-2022-01",
+          "EX-2022-02",
+          "EX-2023-01",
+          "EX-2023-02",
+          "EX-2024-01",
+          "EX-2024-02",
+          "EX-2025-01",
+          "EX-UNDATED-01"
+        ]
+      }
+    ],
+    "indeterminate_and_uncertain": [
+      {
+        "category": "temporal_or_date_basis",
+        "detail": "missing_years:1_of_11_records_excluded_from_annual_series"
+      },
+      {
+        "category": "temporal_or_date_basis",
+        "detail": "mixed_date_basis:2_records_dated_by_preprint_year_which_may_lead_journal_publication_by_1_to_2_years"
+      },
+      {
+        "category": "temporal_or_date_basis",
+        "detail": "date_basis_spread_detected:1_records_have_multiple_date_bases"
+      },
+      {
+        "category": "temporal_or_date_basis",
+        "detail": "partial_final_year_warning:year_2025_count_may_reflect_indexing_cutoff_rather_than_field_decline"
+      },
+      {
+        "category": "ingestion_or_parsing",
+        "detail": "date_basis_spread:EX-2021-01:{'published_year': 2021, 'preprint_year': 2020}"
+      },
+      {
+        "category": "ingestion_or_parsing",
+        "detail": "missing_year:sample_case.json:Technical Note on Force-Matching Regular"
+      },
+      {
+        "category": "potential_homonym_or_polysemy",
+        "detail": "Topic 'machine learning interatomic potential' appears in disjoint context clusters across records ['EX-2018-01', 'EX-2019-01', 'EX-2021-01', 'EX-2022-02']."
+      },
+      {
+        "category": "potential_homonym_or_polysemy",
+        "detail": "Topic 'molecular dynamics' appears in disjoint context clusters across records ['EX-2018-01', 'EX-2019-01', 'EX-2023-02']."
+      },
+      {
+        "category": "unresolved_conflict",
+        "detail": "Within topic 'machine learning interatomic potential', 6 record(s) report positive/supporting evidence while 4 record(s) report negative, mixed, or failing evidence."
+      },
+      {
+        "category": "unresolved_conflict",
+        "detail": "Within topic 'long-range electrostatics', 2 record(s) report positive/supporting evidence while 2 record(s) report negative, mixed, or failing evidence."
+      },
+      {
+        "category": "unresolved_conflict",
+        "detail": "Within topic 'molecular dynamics', 3 record(s) report positive/supporting evidence while 1 record(s) report negative, mixed, or failing evidence."
+      },
+      {
+        "category": "unresolved_conflict",
+        "detail": "Within topic 'large language model', 1 record(s) report positive/supporting evidence while 2 record(s) report negative, mixed, or failing evidence."
+      },
+      {
+        "category": "unresolved_conflict",
+        "detail": "2 record(s) contain explicit contradiction or mixed-evidence language."
+      }
+    ],
+    "forecasting_boundaries": [
+      "Do not extrapolate annual growth rates or burst scores beyond the observed corpus cutoff without accounting for partial-year indexing lag.",
+      "Do not equate zero coverage in bounded_matrix_unexplored_cell with global research absence outside the declared search_scope.",
+      "Preprint-dated records may lead peer-reviewed journal counts by 1-2 years; separate date bases before claiming publication acceleration."
+    ]
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "taxonomy_branches": [
+    {
+      "theme": "Chemical Passivation vs Mechanical Contact in Oxide Interlayers",
+      "evidence_ids": ["EV001", "EV002", "EV003", "EV004"],
+      "narrative": "Comparing SRC_CHEN2023 and SRC_KIM2024 reveals that ALD LiNbO3 suppresses interfacial Li2S/Li3P formation and raises CCD to 1.80 mA/cm2 only at 25 MPa (SRC_CHEN2023), whereas at 1.5 MPa (SRC_KIM2024) rigid oxide layers delaminate and yield no significant CCD gain (0.45 vs 0.42 mA/cm2)."
+    },
+    {
+      "theme": "Compliant Hybrid Interlayers and High-Voltage Boundaries",
+      "evidence_ids": ["EV005", "EV006"],
+      "narrative": "In contrast to rigid oxides requiring >=25 MPa in SRC_CHEN2023, compliant Li3InCl6-PEO in SRC_PATEL2024 achieves 82% retention over 200 cycles at a moderate 5 MPa stack pressure when capped at 4.1 V, though PEO oxidation above 4.3 V cuts retention to 54%."
+    }
+  ],
+  "cross_branch_insights": [
+    "Interlayer design faces a coupled mechanical-electrochemical trade-off: rigid ALD oxides suppress sulfide reduction under high stack pressure (25 MPa) but fail mechanically below 2 MPa, while compliant polymer-halide hybrids operate at moderate pressure (5 MPa) only below 4.1 V."
+  ],
+  "rq_answers": [
+    {
+      "rq_id": "RQ1",
+      "answer_status": "answered",
+      "answer": "ALD LiNbO3 raises CCD from 0.40 to 1.80 mA/cm2 at 25 MPa (SRC_CHEN2023) but fails to improve CCD at 1.5 MPa (SRC_KIM2024); compliant Li3InCl6-PEO retains 82% capacity over 200 cycles at 5 MPa and <=4.1 V, dropping to 54% above 4.3 V (SRC_PATEL2024).",
+      "supporting_evidence_ids": ["EV001", "EV002", "EV003", "EV005", "EV006"]
+    },
+    {
+      "rq_id": "RQ2",
+      "answer_status": "answered",
+      "answer": "The apparent LiNbO3 CCD contradiction between SRC_CHEN2023 (1.80 mA/cm2) and SRC_KIM2024 (0.45 mA/cm2) is explained by stack pressure (25 MPa vs 1.5 MPa): below 2 MPa, rigid LiNbO3 cannot accommodate lithium creep, causing void accumulation and delamination.",
+      "supporting_evidence_ids": ["EV001", "EV003", "EV004"]
+    }
+  ]
+}

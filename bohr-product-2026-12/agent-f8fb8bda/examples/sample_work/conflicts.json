@@ -1,0 +1,20 @@
+[
+  {
+    "sq_id": "SQ3_PRESSURE_CONF",
+    "metric": "critical_current_density",
+    "source_ids": ["SRC_CHEN2023", "SRC_KIM2024"],
+    "evidence_ids": ["EV001", "EV003"],
+    "resolution_type": "condition_explained",
+    "condition_analysis": "SRC_CHEN2023 tested 8 nm ALD LiNbO3 under 25 MPa stack pressure and achieved 1.80 mA/cm2 CCD, whereas SRC_KIM2024 tested 10 nm LiNbO3 at 1.5 MPa and observed 0.45 mA/cm2 (no improvement) plus +65% interfacial resistance due to void delamination below 2 MPa.",
+    "scope_boundary": "ALD LiNbO3 CCD gains hold under high mechanical stack pressure (25 MPa) where lithium creep maintains contact; they do not transfer to low-pressure (<2 MPa) cells."
+  },
+  {
+    "sq_id": "SQ2_HYBRID_PERF",
+    "metric": "capacity_retention",
+    "source_ids": ["SRC_PATEL2024"],
+    "evidence_ids": ["EV005", "EV006"],
+    "resolution_type": "condition_explained",
+    "condition_analysis": "Within SRC_PATEL2024, retention drops from 82% (200 cycles at <=4.1 V) to 54% (80 cycles above 4.3 V) due to PEO oxidative instability at high voltage.",
+    "scope_boundary": "Li3InCl6-PEO maintains stability up to 4.1 V at 5 MPa, but degrades rapidly above 4.3 V."
+  }
+]

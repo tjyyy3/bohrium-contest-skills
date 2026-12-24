@@ -1,0 +1,29 @@
+{
+  "annotations": [
+    {
+      "type": "highlight",
+      "color": "pink",
+      "page": 6,
+      "bbox": [72.0, 410.5, 512.3, 448.2],
+      "section_path": "Section 4.2 Failure Analysis",
+      "quote": "GraphRAG multi-hop precision drops below 0.54 when entity resolution splits synonymous acronyms.",
+      "comment": "Direct limitation observed under noisy OCR entity extraction; contradicts claims of uniform precision gains.",
+      "tags": ["limitation"],
+      "author": "reviewer_a",
+      "created_at": "2025-03-12"
+    },
+    {
+      "type": "ink",
+      "color": "orange",
+      "page": 9,
+      "bbox": [110.0, 180.0, 320.0, 215.0],
+      "section_path": "Appendix B Scanned Margin",
+      "quote": "uncertain handwritten threshold sigma=0.4?",
+      "comment": "Scanned margin ink note; needs verification against Appendix B table.",
+      "tags": ["open_question"],
+      "ocr_confidence": 0.52,
+      "author": "reviewer_a",
+      "created_at": "2025-03-12"
+    }
+  ]
+}

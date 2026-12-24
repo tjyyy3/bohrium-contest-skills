@@ -1,0 +1,96 @@
+{
+  "illustrative_notice": "Synthetic illustrative literature records for offline Skill demonstration only; not a formal test case.",
+  "sources": [
+    {
+      "source_id": "SRC_CHEN2023",
+      "record_id": "REC_001",
+      "title": "Aldehyde-Free ALD LiNbO3 Interlayers Elevate Critical Current Density in Pressurized Li6PS5Cl Symmetric Cells",
+      "authors": ["Chen, L.", "Wu, H."],
+      "year": "2023",
+      "doi": "10.0000/example.chen.2023",
+      "venue": "Journal of Solid State Ionics (Illustrative)",
+      "source_tier": "primary_empirical",
+      "locator_type": "paragraph_id",
+      "pdf_page_available": false,
+      "paragraphs": [
+        {
+          "paragraph_id": "P1",
+          "section": "Results",
+          "text": "At an applied stack pressure of 25 MPa and 25 C, conformal 8 nm ALD LiNbO3 coatings on Li6PS5Cl raised the critical current density from 0.40 mA/cm2 (uncoated) to 1.80 mA/cm2 in Li|Li6PS5Cl|Li symmetric cells."
+        },
+        {
+          "paragraph_id": "P2",
+          "section": "Discussion",
+          "text": "XPS depth profiling confirmed suppressed sulfide reduction to Li2S and Li3P at the pressurized Li/electrolyte interface over 150 stripping-plating cycles."
+        }
+      ]
+    },
+    {
+      "source_id": "SRC_KIM2024",
+      "record_id": "REC_002",
+      "title": "Low-Stack-Pressure Failure of LiNbO3-Coated Li6PS5Cl Due to Contact Loss",
+      "authors": ["Kim, S.", "Park, J."],
+      "year": "2024",
+      "doi": "10.0000/example.kim.2024",
+      "venue": "Electrochemical Letters (Illustrative)",
+      "source_tier": "primary_empirical",
+      "locator_type": "paragraph_id",
+      "pdf_page_available": false,
+      "paragraphs": [
+        {
+          "paragraph_id": "P1",
+          "section": "Results",
+          "text": "Under low stack pressure of 1.5 MPa at 25 C, 10 nm LiNbO3-coated Li6PS5Cl exhibited no significant CCD improvement (0.45 mA/cm2 vs 0.42 mA/cm2 uncoated) and interfacial resistance increased by 65% after 20 cycles."
+        },
+        {
+          "paragraph_id": "P2",
+          "section": "Mechanism",
+          "text": "Operando acoustic emission and cross-sectional SEM indicated void accumulation and physical delamination because rigid oxide coatings cannot accommodate lithium creep below 2 MPa."
+        }
+      ]
+    },
+    {
+      "source_id": "SRC_PATEL2024",
+      "record_id": "REC_003",
+      "title": "Compliant Li3InCl6-PEO Hybrid Interlayers for Moderate-Pressure Li6PS5Cl Full Cells",
+      "authors": ["Patel, R.", "Garcia, M."],
+      "year": "2024",
+      "doi": "10.0000/example.patel.2024",
+      "venue": "Energy Materials (Illustrative)",
+      "source_tier": "primary_empirical",
+      "locator_type": "paragraph_id",
+      "pdf_page_available": false,
+      "paragraphs": [
+        {
+          "paragraph_id": "P1",
+          "section": "Results",
+          "text": "A compliant Li3InCl6-PEO hybrid interlayer on Li6PS5Cl delivered 82% capacity retention after 200 cycles at 0.5 C and 5 MPa stack pressure with an upper cutoff of 4.1 V."
+        },
+        {
+          "paragraph_id": "P2",
+          "section": "Limitations",
+          "text": "When charged above 4.3 V, PEO oxidative decomposition accelerated impedance growth and reduced retention to 54% within 80 cycles."
+        }
+      ]
+    },
+    {
+      "source_id": "SRC_LIU2022_COMM",
+      "record_id": "REC_004",
+      "title": "Perspectives on Solid Electrolyte Manufacturing Scale-Up",
+      "authors": ["Liu, Y."],
+      "year": "2022",
+      "doi": "10.0000/example.liu.2022",
+      "venue": "Commentary (Illustrative)",
+      "source_tier": "secondary_citation",
+      "locator_type": "paragraph_id",
+      "pdf_page_available": false,
+      "paragraphs": [
+        {
+          "paragraph_id": "P1",
+          "section": "Opinion",
+          "text": "High-throughput roll-to-roll sulfide processing remains costly compared to liquid carbonate cells, though quantitative interfacial metrics are omitted in this commentary."
+        }
+      ]
+    }
+  ]
+}

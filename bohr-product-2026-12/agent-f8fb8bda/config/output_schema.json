@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Deep Research & Literature Evidence Synthesis Output Contract",
+  "type": "object",
+  "required": [
+    "case_id",
+    "status",
+    "research_brief",
+    "question_decomposition",
+    "search_plan",
+    "screening_log",
+    "tool_trace",
+    "sources",
+    "evidence_matrix",
+    "conflicts",
+    "synthesis",
+    "rq_answers",
+    "uncertainty_and_gaps",
+    "verification_summary",
+    "limitations",
+    "change_records"
+  ],
+  "properties": {
+    "case_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "type": "string",
+      "enum": ["ok", "partial", "cannot_determine", "failed"]
+    },
+    "research_brief": {
+      "type": "object",
+      "required": ["topic", "research_questions", "scope", "core_angle"]
+    },
+    "question_decomposition": {
+      "type": "object",
+      "required": ["sub_questions", "execution_waves", "dependency_edges"]
+    },
+    "search_plan": {
+      "type": "object",
+      "required": ["waves", "deduplication_notes", "stop_rules"]
+    },
+    "screening_log": {
+      "type": "array"
+    },
+    "tool_trace": {
+      "type": "array"
+    },
+    "sources": {
+      "type": "array"
+    },
+    "evidence_matrix": {
+      "type": "array"
+    },
+    "conflicts": {
+      "type": "array"
+    },
+    "synthesis": {
+      "type": "object",
+      "required": ["taxonomy_branches", "cross_branch_insights", "weaving_summary"]
+    },
+    "rq_answers": {
+      "type": "array"
+    },
+    "uncertainty_and_gaps": {
+      "type": "object",
+      "required": [
+        "material_facts",
+        "reasonable_inferences",
+        "cannot_determine",
+        "biases",
+        "retrieval_gaps"
+      ]
+    },
+    "verification_summary": {
+      "type": "object",
+      "required": [
+        "passed",
+        "critical_count",
+        "major_count",
+        "minor_count",
+        "citation_trace_rate",
+        "sq_coverage_rate"
+      ]
+    },
+    "limitations": {
+      "type": "array"
+    },
+    "change_records": {
+      "type": "array"
+    }
+  }
+}

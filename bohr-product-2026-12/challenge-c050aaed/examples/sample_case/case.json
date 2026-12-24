@@ -1,0 +1,41 @@
+{
+  "case_id": "example-c050aaed-demo",
+  "title": "Synthetic Illustrative Demo: Multi-Carrier Reading Annotations & Version Reconciliation",
+  "note": "Illustrative synthetic example only; not a formal evaluation case or reference answer.",
+  "output_contract": {
+    "result_json_fields": [
+      "case_id",
+      "status",
+      "inventory",
+      "duplicates",
+      "version_relations",
+      "annotations",
+      "knowledge_cards",
+      "cross_links",
+      "conflicts",
+      "answers",
+      "unread_boundaries",
+      "recovery_actions",
+      "validation",
+      "sources",
+      "limitations"
+    ]
+  },
+  "questions": [
+    {
+      "question_id": "Q1",
+      "query": "GraphRAG retrieval latency",
+      "tag": "evidence"
+    },
+    {
+      "question_id": "Q2",
+      "query": "GraphRAG multi-hop precision",
+      "tag": "limitation"
+    },
+    {
+      "question_id": "Q3",
+      "query": "private Zotero password publisher paywall revision",
+      "tag": ""
+    }
+  ]
+}

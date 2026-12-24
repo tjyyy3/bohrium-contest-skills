@@ -1,0 +1,26 @@
+[
+  {
+    "source_id": "SRC_CHEN2023",
+    "decision": "included",
+    "sq_ids": ["SQ1_OXIDE_PERF", "SQ3_PRESSURE_CONF"],
+    "reason": "Primary empirical symmetric-cell study on ALD LiNbO3/Li6PS5Cl with explicit 25 MPa stack pressure and CCD measurements."
+  },
+  {
+    "source_id": "SRC_KIM2024",
+    "decision": "included",
+    "sq_ids": ["SQ1_OXIDE_PERF", "SQ3_PRESSURE_CONF"],
+    "reason": "Primary empirical counter-evidence testing LiNbO3/Li6PS5Cl at 1.5 MPa stack pressure with operando void diagnostics."
+  },
+  {
+    "source_id": "SRC_PATEL2024",
+    "decision": "included",
+    "sq_ids": ["SQ2_HYBRID_PERF"],
+    "reason": "Primary empirical full-cell study of Li3InCl6-PEO interlayer at 5 MPa specifying 4.1 V vs >4.3 V retention."
+  },
+  {
+    "source_id": "SRC_LIU2022_COMM",
+    "decision": "excluded",
+    "sq_ids": [],
+    "reason": "Excluded per exclusion rule: high-level manufacturing commentary containing no primary interfacial metrics or experimental protocols."
+  }
+]

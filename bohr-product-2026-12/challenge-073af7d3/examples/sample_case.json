@@ -1,0 +1,216 @@
+{
+  "case_id": "EXAMPLE-SYNTHETIC-MLIP-TREND-01",
+  "research_question": "How have Machine Learning Interatomic Potentials evolved from 2018 to 2025 in methodology, stability under extreme conditions, and unresolved modeling gaps?",
+  "partial_final_year": true,
+  "search_scope": {
+    "databases": ["synthetic_illustrative_corpus"],
+    "date_window": "2018-01 to 2025-03",
+    "query": "(\"neural network potential\" OR \"MLIP\" OR \"machine learning force field\") AND (\"molecular dynamics\" OR \"stability\")"
+  },
+  "inclusion_rules": [
+    "Methodological or benchmark study on learned atomistic potentials",
+    "Reports validation regime or empirical limitation"
+  ],
+  "exclusion_rules": [
+    "Purely classical empirical force-field parameterization without learned components"
+  ],
+  "topic_aliases": {
+    "machine learning interatomic potential": [
+      "nnp",
+      "neural network potential",
+      "mlip",
+      "machine learning force field",
+      "deep potential"
+    ],
+    "long-range electrostatics": [
+      "long-range interaction",
+      "charge equilibration",
+      "electrostatic correction"
+    ]
+  },
+  "output_contract": {
+    "type": "object",
+    "required": [
+      "case_id",
+      "status",
+      "sources",
+      "uncertainty",
+      "change_records",
+      "research_product",
+      "evidence_matrix"
+    ],
+    "properties": {
+      "case_id": {"type": "string"},
+      "status": {"type": "string"},
+      "sources": {"type": "array", "minItems": 1},
+      "uncertainty": {"type": "object"},
+      "change_records": {"type": "array", "minItems": 1},
+      "research_product": {"type": "object"},
+      "evidence_matrix": {"type": "array", "minItems": 1}
+    }
+  },
+  "records": [
+    {
+      "record_id": "EX-2018-01",
+      "title": "Deep Potential Molecular Dynamics for Condensed Phase Silicon",
+      "year": 2018,
+      "venue": "Physical Review Letters",
+      "citations": 420,
+      "is_pioneer": true,
+      "keywords": ["neural network potential", "molecular dynamics"],
+      "methods": ["descriptor regression", "molecular dynamics"],
+      "scales": ["bulk_crystal"],
+      "stance": "positive",
+      "abstract": "Demonstrates neural network potential energy surfaces reproducing DFT structural properties in bulk silicon.",
+      "findings": "Matches ab initio radial distribution functions within short-range cutoff.",
+      "limitations": "Short-range 6 A cutoff neglects long-range electrostatics; training data coverage limits reactive regimes."
+    },
+    {
+      "record_id": "EX-2019-01",
+      "title": "High-Dimensional NNP Training Protocols for Binary Alloys",
+      "year": 2019,
+      "venue": "Journal of Chemical Physics",
+      "citations": 210,
+      "keywords": ["nnp", "molecular dynamics"],
+      "methods": ["descriptor regression", "molecular dynamics"],
+      "scales": ["bulk_crystal"],
+      "stance": "positive",
+      "abstract": "Applies high-dimensional NNP models to binary alloy phase diagrams.",
+      "findings": "Accurate elastic moduli near equilibrium configurations.",
+      "limitations": "High-temperature MD trajectories can drift out-of-distribution and fail without active learning."
+    },
+    {
+      "record_id": "EX-2021-01",
+      "title": "Equivariant Message Passing for Atomistic Force Fields",
+      "published_year": 2021,
+      "preprint_year": 2020,
+      "venue": "ICML",
+      "citations": 360,
+      "is_pioneer": true,
+      "keywords": ["machine learning force field", "equivariant message passing"],
+      "methods": ["equivariant message passing", "molecular dynamics"],
+      "scales": ["small_molecule", "bulk_crystal"],
+      "stance": "positive",
+      "abstract": "Introduces SE(3)-equivariant tensor features for machine learning force fields with higher data efficiency.",
+      "findings": "Reduces force RMSE by 40% over invariant descriptors on small molecules and bulk crystals.",
+      "limitations": "Quadratic neighbor cost limits large-scale simulations and memory footprint."
+    },
+    {
+      "record_id": "EX-2022-01",
+      "title": "Active Learning Workflows for MLIP Stability in Reactive Catalysis",
+      "year": 2022,
+      "venue": "ACS Catalysis",
+      "citations": 145,
+      "keywords": ["mlip", "active learning", "molecular dynamics"],
+      "methods": ["equivariant message passing", "active learning"],
+      "scales": ["small_molecule"],
+      "stance": "positive",
+      "abstract": "Combines committee uncertainty with active learning to stabilize MLIP molecular dynamics.",
+      "findings": "Extends stable reactive trajectory length by 10x.",
+      "limitations": "Uncertainty thresholds require manual recalibration across chemical elements."
+    },
+    {
+      "record_id": "EX-2022-02",
+      "title": "Failure Modes of Short-Range MLIPs in Charged Interfaces",
+      "year": 2022,
+      "venue": "Nature Computational Science",
+      "citations": 115,
+      "keywords": ["mlip", "long-range electrostatics"],
+      "methods": ["equivariant message passing", "benchmarking"],
+      "scales": ["solid_electrolyte_interface"],
+      "stance": "negative",
+      "abstract": "Audits short-range machine learning interatomic potentials on polarizable electrolyte interfaces.",
+      "findings": "However, short-range MLIPs fail on interfacial capacitance and exhibit energy drift under electric fields.",
+      "limitations": "Long-range electrostatics and charge transfer remain unsolved without explicit global solvers."
+    },
+    {
+      "record_id": "EX-2023-01",
+      "title": "Universal Foundation MLIP Pretraining Across 89 Elements",
+      "preprint_year": 2023,
+      "venue": "arXiv",
+      "citations": 190,
+      "keywords": ["mlip", "foundation model", "long-range electrostatics"],
+      "methods": ["equivariant message passing", "fine-tuning"],
+      "scales": ["bulk_crystal", "small_molecule"],
+      "stance": "positive",
+      "abstract": "Pretrains a universal machine learning interatomic potential across inorganic crystals.",
+      "findings": "Zero-shot phonon predictions achieve competitive accuracy across bulk crystals.",
+      "limitations": "Systematic softening of potential energy surfaces observed without domain fine-tuning."
+    },
+    {
+      "record_id": "EX-2023-02",
+      "title": "Benchmarks Show Equivariant MLIPs Struggle Under High-Temperature Melting",
+      "year": 2023,
+      "venue": "Computational Materials Science",
+      "citations": 64,
+      "keywords": ["mlip", "molecular dynamics"],
+      "methods": ["benchmarking", "molecular dynamics"],
+      "scales": ["bulk_crystal"],
+      "stance": "mixed",
+      "abstract": "Evaluates published MLIP models under extreme temperature and high-pressure shock conditions.",
+      "findings": "Inconsistent stability: models accurate at 300 K show unphysical bond collapse above 2500 K.",
+      "limitations": "Poor generalization under extreme thermodynamic regimes; force-matching alone misses stability."
+    },
+    {
+      "record_id": "EX-2024-01",
+      "title": "Charge-Equilibrated Equivariant MLIPs for Electrochemical Interfaces",
+      "year": 2024,
+      "venue": "Journal of Chemical Theory and Computation",
+      "citations": 48,
+      "keywords": ["mlip", "long-range electrostatics", "active learning"],
+      "methods": ["equivariant message passing", "active learning", "fine-tuning"],
+      "scales": ["solid_electrolyte_interface"],
+      "stance": "positive",
+      "abstract": "Couples equivariant message passing with self-consistent charge equilibration for interfaces.",
+      "findings": "Improves interfacial potential drop predictions over short-range baselines.",
+      "limitations": "Iterative charge solver adds 3x inference latency and scalability bottleneck above 50k atoms."
+    },
+    {
+      "record_id": "EX-2024-02",
+      "title": "Fine-Tuning Universal MLIPs vs Training From Scratch on Catalysis",
+      "year": 2024,
+      "venue": "npj Computational Materials",
+      "citations": 39,
+      "keywords": ["mlip", "foundation model"],
+      "methods": ["fine-tuning", "benchmarking"],
+      "scales": ["small_molecule"],
+      "stance": "mixed",
+      "abstract": "Compares foundation MLIP fine-tuning against bespoke models.",
+      "findings": "Contrary to prior claims, fine-tuning degrades barrier accuracy on rare transition states unless active learning is used.",
+      "limitations": "Catastrophic forgetting of rare high-energy configurations during fine-tuning."
+    },
+    {
+      "record_id": "EX-2025-01",
+      "title": "Early 2025 Survey on Scalable Long-Range Atomistic Potentials",
+      "preprint_year": 2025,
+      "venue": "arXiv",
+      "citations": 4,
+      "keywords": ["mlip", "long-range electrostatics", "foundation model"],
+      "methods": ["equivariant message passing", "fine-tuning"],
+      "scales": ["bulk_crystal", "solid_electrolyte_interface"],
+      "stance": "mixed",
+      "abstract": "Reviews early 2025 attempts to unify universal MLIPs and long-range electrostatics.",
+      "findings": "Early 2025 models improve efficiency, but no benchmark resolves multi-million-atom charged interfaces.",
+      "limitations": "Scalability above 100k atoms with explicit electrostatics remains an open problem."
+    },
+    {
+      "record_id": "EX-UNDATED-01",
+      "title": "Technical Note on Force-Matching Regularization",
+      "venue": "Workshop Note",
+      "keywords": ["mlip"],
+      "methods": ["benchmarking"],
+      "abstract": "Short note lacking explicit publication year metadata.",
+      "findings": "Suggests gradient clipping stabilizes training.",
+      "limitations": "Missing year metadata limits temporal placement."
+    },
+    {
+      "record_id": "EX-EXCL-01",
+      "title": "Classical Lennard-Jones Parameter Fit for Noble Gases",
+      "year": 2019,
+      "venue": "Fluid Phase Equilibria",
+      "screening_status": "excluded",
+      "exclusion_reason": "Purely classical empirical force-field parameterization without learned components",
+      "abstract": "Classical LJ fit excluded by case screening rule."
+    }
+  ]
+}

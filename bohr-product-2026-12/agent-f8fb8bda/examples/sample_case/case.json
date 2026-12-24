@@ -1,0 +1,44 @@
+{
+  "case_id": "example-li6ps5cl-interface-001",
+  "topic": "Interfacial coatings for Li6PS5Cl argyrodite solid-state electrolytes (Illustrative Example)",
+  "research_questions": [
+    {
+      "rq_id": "RQ1",
+      "question": "How do oxide and halide-polymer interfacial coatings affect critical current density (CCD) and cycling stability in Li6PS5Cl cells?"
+    },
+    {
+      "rq_id": "RQ2",
+      "question": "What experimental conditions explain contradictory CCD outcomes reported for LiNbO3 coatings on Li6PS5Cl?"
+    }
+  ],
+  "constraints": {
+    "illustrative_only": true,
+    "not_official_case": true
+  },
+  "output_contract": {
+    "result_json_fields": [
+      "case_id",
+      "status",
+      "research_brief",
+      "question_decomposition",
+      "search_plan",
+      "screening_log",
+      "tool_trace",
+      "sources",
+      "evidence_matrix",
+      "conflicts",
+      "synthesis",
+      "rq_answers",
+      "uncertainty_and_gaps",
+      "verification_summary",
+      "limitations",
+      "change_records"
+    ],
+    "required_files": [
+      "result.json",
+      "report.md",
+      "evidence_matrix.csv",
+      "trace.jsonl"
+    ]
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "KnowledgeCard",
+  "type": "object",
+  "required": [
+    "card_id",
+    "title",
+    "doc_id",
+    "canonical_doc_id",
+    "version_label",
+    "rel_path",
+    "file_sha256",
+    "card_type",
+    "secondary_tags",
+    "tagging_basis",
+    "structured_summary",
+    "provenance_anchors",
+    "entities",
+    "verification_status",
+    "unread_boundary_note"
+  ],
+  "properties": {
+    "card_id": { "type": "string" },
+    "title": { "type": "string" },
+    "doc_id": { "type": "string" },
+    "canonical_doc_id": { "type": "string" },
+    "version_label": { "type": "string" },
+    "rel_path": { "type": "string" },
+    "file_sha256": { "type": "string" },
+    "card_type": {
+      "type": "string",
+      "enum": [
+        "claim",
+        "evidence",
+        "method",
+        "conclusion",
+        "reusable_point",
+        "limitation",
+        "open_question"
+      ]
+    },
+    "secondary_tags": { "type": "array", "items": { "type": "string" } },
+    "tagging_basis": { "type": "string" },
+    "structured_summary": { "type": "string" },
+    "provenance_anchors": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "annotation_id",
+          "doc_id",
+          "file_sha256",
+          "version_label",
+          "page",
+          "line_start",
+          "line_end",
+          "bbox",
+          "section_path",
+          "verbatim_quote",
+          "anchor_status"
+        ]
+      }
+    },
+    "entities": { "type": "array", "items": { "type": "string" } },
+    "verification_status": {
+      "type": "string",
+      "enum": [
+        "anchored_verified",
+        "anchored_legacy_version",
+        "needs_ocr_or_human_review",
+        "unanchored"
+      ]
+    },
+    "unread_boundary_note": { "type": "string" }
+  }
+}
