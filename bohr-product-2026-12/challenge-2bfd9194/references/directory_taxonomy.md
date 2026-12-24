@@ -22,7 +22,7 @@ When `options.normalize_names` is `true` (default: `false` to preserve exact aut
 Always active safety guards (even when `normalize_names` is `false`):
 - Reject path traversal segments (`..`) in layout tokens or zip members.
 - Replace Windows/POSIX illegal path characters (`\x00`..`\x1f`, `:`, `*`, `?`, `"`, `<`, `>`, `|`) in generated target basenames and record `renamed_for_safety: true`.
-- Truncate overly long paths (`> 220` chars full target path) deterministically to `<stem_prefix>__<sha256[:8]><ext>` and record `renamed_for_length: true`.
+- Truncate overly long filenames (`> 160` UTF-8 bytes) or relative paths (`> 180` chars, or `> 235` full destination path) deterministically to `<stem_prefix>[__dup<N>]__<sha256[:8]><ext>` during layout planning and record `renamed_for_length: true`.
 
 ## 3. Content-First Deduplication & Collision Rules
 

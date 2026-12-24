@@ -12,7 +12,7 @@ Deterministic, zero-dependency Python 3 Skill for scientific file-library ingest
 - `references/directory_taxonomy.md` — Layout grammar, naming safety, collision, and version-chain rules.
 - `references/recovery_playbook.md` — Exception taxonomy and concrete recovery actions.
 - `templates/case_template.json` & `templates/layout_presets.json` — Reusable configuration templates.
-- `tests/run_self_tests.py` — 10-suite deterministic unit, integration, adversarial, and package-hygiene tests.
+- `tests/run_self_tests.py` — 13-suite deterministic unit, integration, adversarial, and package-hygiene tests.
 - `tests/run_benchmark.py` — Controlled A/B comparison (naive filename-only baseline vs `science-file-library`) on 3 synthetic research library batches.
 - `SUBMISSION.md` — Required submission overview (`好任务` / `好作品` / `好效果`).
 - `GITHUB_URL.txt` — Public GitHub link to this Skill package.

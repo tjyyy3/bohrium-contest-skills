@@ -8,6 +8,8 @@ import tempfile
 import zipfile
 from pathlib import Path
 
+sys.dont_write_bytecode = True
+
 ROOT = Path(__file__).resolve().parents[1]
 TOOL = ROOT / "scripts" / "filelib.py"
 sys.path.insert(0, str(ROOT))
@@ -359,6 +361,162 @@ def test_idempotent_rerun(tmp):
     return "idempotent re-run: all operations already_present and hash-verified"
 
 
+def test_relative_links_urlencoding_and_backtick_notes(tmp):
+    """Test ../ relative disambiguation, directory links, URL-encoded/spaced links, and backticked admin notes."""
+    files = Path(tmp) / "files_links"
+    write(files / "projA" / "results.csv", "k,v\nA,1\n")
+    write(files / "projB" / "results.csv", "k,v\nB,2\n")
+    write(files / "projA" / "raw" / "My Data 2024.csv", "x,y\n1,2\n")
+    write(files / "projA" / "notes" / "doc.md",
+          "# Doc\n"
+          "Relative parent ambiguous basename: [A](../results.csv)\n"
+          "Directory link: [raw dir](../raw/)\n"
+          "Angle-bracketed space link: [spaced](<../raw/My Data 2024.csv>)\n"
+          "URL-encoded link: [enc](../raw/My%20Data%202024.csv)\n")
+    write(files / "projA" / "old report.txt", "draft text\n")
+    write(files / "projA" / "new report.txt", "final text\n")
+    write(files / "projA" / "renamed_file.csv", "c1,c2\n9,8\n")
+    write(files / "projA" / "CHANGELOG.md",
+          "- `old report.txt` -> `new report.txt`\n"
+          "- `legacy_file.csv` 更名为 `renamed_file.csv`\n")
+
+    case = Path(tmp) / "case_links.json"
+    write(case, json.dumps({"case_id": "links-01", "root": "files_links"}, ensure_ascii=False))
+    out = Path(tmp) / "out"
+    res = run_tool(case, out)
+    assert res["status"] == "answered", res
+    assert res["result"]["counts"]["broken_links"] == 0, res["result"]["broken_links"]
+    bl = json.loads((out / "broken_links.json").read_text(encoding="utf-8"))
+    resolved_targets = {(r["raw_target"], r["resolved_path"]) for r in bl["resolved_links"]}
+    assert ("../results.csv", "projA/results.csv") in resolved_targets, resolved_targets
+    assert ("../raw/My Data 2024.csv", "projA/raw/My Data 2024.csv") in resolved_targets, resolved_targets
+    assert ("../raw/My%20Data%202024.csv", "projA/raw/My Data 2024.csv") in resolved_targets, resolved_targets
+    vc = json.loads((out / "version_chains.json").read_text(encoding="utf-8"))["chains"]
+    assert any(c["latest_path"] == "projA/new report.txt" for c in vc), vc
+    aliases = {(a["alias"], a["target"]) for a in bl["aliases"]}
+    assert ("legacy_file.csv", "renamed_file.csv") in aliases, aliases
+    return "relative ../ disambiguation, dir/spaced/URL-encoded links, backticked admin notes & Chinese rename OK"
+
+
+def test_long_duplicate_chinese_and_staging_versions(tmp):
+    """Test duplicate long CN filenames (no truncation collision), staging-folder chains, composite final_v2>final_v1, date mtime inversion, and multi-project latest_by_base."""
+    files = Path(tmp) / "files_edge"
+    long_cn = "超长科研原始实验数据归档记录文件_" * 8 + ".csv"
+    write(files / "d1" / long_cn, "a,b\n1,2\n")
+    write(files / "d2" / long_cn, "a,b\n1,2\n")  # identical content, >180B UTF-8 basename!
+
+    # Staging folders drafts/ vs final/ with composite final_v1 vs final_v2 and inverted mtime
+    p1 = files / "drafts" / "protocol_final_v1.md"
+    p2 = files / "final" / "protocol_final_v2.md"
+    write(p1, "v1\n")
+    write(p2, "v1\nv2\n")
+    os.utime(p2, (1700000000, 1700000000))
+    os.utime(p1, (1710000000, 1710000000))
+
+    # Date-stamped mtime inversion
+    d1 = files / "lab" / "sensor_20240101.csv"
+    d2 = files / "lab" / "sensor_20240601.csv"
+    write(d1, "t,v\n1,1\n")
+    write(d2, "t,v\n1,2\n")
+    os.utime(d2, (1700000000, 1700000000))
+    os.utime(d1, (1710000000, 1710000000))
+
+    # Two separate projects both having base="report" -> neither overwritten in latest_by_base
+    write(files / "projA" / "report_v1.md", "A1\n")
+    write(files / "projA" / "report_v2.md", "A2\n")
+    write(files / "projB" / "report_v1.md", "B1\n")
+    write(files / "projB" / "report_v2.md", "B2\n")
+
+    case = Path(tmp) / "case_edge.json"
+    write(case, json.dumps({
+        "case_id": "edge-01",
+        "root": "files_edge",
+        "layout": "type",
+        "options": {"dedupe": "keep_all", "archive": True},
+        "queries": [{"id": "q_rep", "type": "latest_version", "target": "report"}],
+    }, ensure_ascii=False))
+    out = Path(tmp) / "out"
+    res = run_tool(case, out)
+    assert res["status"] == "answered", res
+    assert res["result"]["counts"]["operations_done"] == 10, res["result"]["counts"]
+    assert res["result"]["archive"]["verified"] is True
+    assert res["result"]["archive"]["file_count"] == 10
+
+    vc = json.loads((out / "version_chains.json").read_text(encoding="utf-8"))
+    proto = [c for c in vc["chains"] if c["base"] == "protocol"][0]
+    assert proto["latest_path"] == "final/protocol_final_v2.md", proto
+    assert len(proto["mtime_inversions"]) == 1, proto
+    sensor = [c for c in vc["chains"] if c["base"] == "sensor"][0]
+    assert sensor["latest_path"] == "lab/sensor_20240601.csv", sensor
+    assert len(sensor["mtime_inversions"]) == 1, sensor
+
+    q_rep = res["result"]["query_answers"][0]
+    assert len(q_rep["matches"]) == 2, q_rep
+    latest_paths = {m["latest_path"] for m in q_rep["matches"]}
+    assert latest_paths == {"projA/report_v2.md", "projB/report_v2.md"}, latest_paths
+    return "long duplicate CN unique targets, staging cross-dir & final_v2>final_v1, date mtime inversion, multi-project latest_by_base OK"
+
+
+def test_companion_yaml_jsonmap_and_contract_variants(tmp):
+    """Test YAML list-of-dicts, JSON {path: {meta}} map, optional schema fields (no false partial), root='.', CLI overrides & rollback_manifest."""
+    base = Path(tmp) / "case_dir"
+    write(base / "task.md", "# Task description (harness file, excluded at root='.')\n")
+    write(base / "sub" / "task.md", "# Nested task note (MUST be kept)\n")
+    write(base / "sub" / "exp1.csv", "a,b\n1,2\n")
+    write(base / "sub" / "exp2.csv", "a,b\n3,4\n")
+    write(base / "meta.yaml",
+          "files:\n"
+          "  - path: sub/exp1.csv\n"
+          "    instrument: TEM-Titan\n"
+          "    author: Wu Lin\n"
+          "    year: 2024\n")
+    write(base / "meta_map.json", json.dumps({
+        "sub/exp2.csv": {"instrument": "XPS-Thermo", "author": "Sun Mei", "year": "2023"},
+    }))
+
+    # JSON Schema with required (all bound) + optional unbound property -> MUST remain status="answered"!
+    case = base / "case.json"
+    write(case, json.dumps({
+        "case_id": "contract-opt-01",
+        "root": ".",
+        "aliases": [{"from": "legacy_exp1.csv", "to": "sub/exp1.csv"}],
+        "output_contract": {
+            "schema": {
+                "type": "object",
+                "required": ["case_id", "collection_summary", "rollback_manifest", "result.counts"],
+                "properties": {
+                    "case_id": {"type": "string"},
+                    "collection_summary": {"type": "object"},
+                    "rollback_manifest": {"type": "object"},
+                    "result.counts": {"type": "object"},
+                    "optional_unbound_note": {"type": "string"},
+                },
+            }
+        },
+    }))
+    out = Path(tmp) / "out_opt"
+    res = run_tool(case, out)
+    assert res["status"] == "answered", res  # optional unbound field must NOT degrade status to partial!
+    assert res["optional_unbound_note"] is None
+    assert isinstance(res["rollback_manifest"], dict) and res["rollback_manifest"]["source_modified"] is False
+    assert isinstance(res["result.counts"], dict)
+
+    manifest = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
+    by_p = {e["path"]: e for e in manifest["files"]}
+    assert "case.json" not in by_p and "task.md" not in by_p, by_p.keys()
+    assert "sub/task.md" in by_p
+    assert by_p["sub/exp1.csv"]["metadata"]["instrument"] == "TEM-Titan", by_p["sub/exp1.csv"]
+    assert by_p["sub/exp2.csv"]["metadata"]["instrument"] == "XPS-Thermo", by_p["sub/exp2.csv"]
+
+    # Test CLI overrides (--layout, --no-archive)
+    out_cli = Path(tmp) / "out_cli"
+    res_cli = run_tool(case, out_cli, "--layout", "ext", "--no-archive", via_cli=True)
+    assert res_cli["status"] == "answered"
+    assert res_cli["result"]["layout"] == "ext"
+    assert res_cli["result"]["archive"] is None
+    return "YAML/JSON-map companions, root='.' exclusions, optional JSON-schema no-false-partial, rollback_manifest & CLI overrides OK"
+
+
 def test_package_hygiene(_tmp):
     rep = validate_output.check_package(ROOT)
     if not rep["valid"]:
@@ -377,6 +535,9 @@ def main():
         ("walk_onerror_and_symlink_handling", test_walk_onerror_and_symlink_handling),
         ("output_contract_and_harbor_autodiscovery", test_output_contract_and_harbor_autodiscovery),
         ("idempotent_rerun", test_idempotent_rerun),
+        ("relative_links_urlencoding_and_backtick_notes", test_relative_links_urlencoding_and_backtick_notes),
+        ("long_duplicate_chinese_and_staging_versions", test_long_duplicate_chinese_and_staging_versions),
+        ("companion_yaml_jsonmap_and_contract_variants", test_companion_yaml_jsonmap_and_contract_variants),
         ("package_hygiene", test_package_hygiene),
     ]
     passed = 0

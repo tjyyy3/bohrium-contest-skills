@@ -16,6 +16,13 @@ import sys
 import zipfile
 from pathlib import Path
 
+sys.dont_write_bytecode = True
+
+ALLOWED_PACKAGE_EXTS = {
+    ".md", ".txt", ".json", ".yaml", ".yml", ".toml", ".csv",
+    ".tex", ".py", ".sh", ".js", ".html", ".css", ".svg",
+}
+
 STATUSES = {"answered", "partial", "insufficient_evidence", "input_error"}
 OP_STATUSES = {
     "planned", "not_run", "done", "already_present", "duplicate_skipped",
@@ -75,24 +82,37 @@ def check_finite(obj, path, errors):
 
 def contract_field_names(contract):
     names = []
-    if isinstance(contract, dict):
-        if set(contract.keys()) == {"fields"} and isinstance(contract["fields"], (list, dict)):
-            return contract_field_names(contract["fields"])
-        if "required" in contract and isinstance(contract["required"], list):
-            names.extend(str(x) for x in contract["required"] if x)
-        if "properties" in contract and isinstance(contract["properties"], dict):
-            names.extend(str(k) for k in contract["properties"].keys())
-        if not names:
-            names.extend(str(k) for k in contract.keys())
-    elif isinstance(contract, list):
-        for item in contract:
+
+    def _from_list(lst):
+        out = []
+        for item in lst:
             if isinstance(item, str) and item:
-                names.append(item)
+                out.append(item)
             elif isinstance(item, dict):
                 for k in ("name", "field", "key", "id"):
                     if isinstance(item.get(k), str) and item[k]:
-                        names.append(item[k])
+                        out.append(item[k])
                         break
+        return out
+
+    if isinstance(contract, dict):
+        if isinstance(contract.get("schema"), (dict, list)):
+            return contract_field_names(contract["schema"])
+        if isinstance(contract.get("fields"), (dict, list)):
+            return contract_field_names(contract["fields"])
+        if isinstance(contract.get("required_fields"), list):
+            names.extend(_from_list(contract["required_fields"]))
+        if isinstance(contract.get("optional_fields"), list):
+            names.extend(_from_list(contract["optional_fields"]))
+        if isinstance(contract.get("required"), list):
+            names.extend(_from_list(contract["required"]))
+        if isinstance(contract.get("properties"), dict):
+            names.extend(str(k) for k in contract["properties"].keys())
+        if not names:
+            meta_keys = {"type", "title", "description", "format", "additionalProperties", "$schema", "file", "path"}
+            names.extend(str(k) for k in contract.keys() if str(k) not in meta_keys)
+    elif isinstance(contract, list):
+        names.extend(_from_list(contract))
     elif isinstance(contract, str) and contract:
         names = [contract]
     return list(dict.fromkeys(names))
@@ -371,6 +391,9 @@ def check_package(pkg_dir):
                 continue
             if fn.endswith((".pyc", ".pyo", ".pdf", ".docx", ".pptx", ".xlsx", ".zip", ".png", ".jpg", ".exe", ".so", ".dll")):
                 errors.append(f"binary or bytecode file forbidden in submission package: {rel}")
+                continue
+            if full.suffix.lower() not in ALLOWED_PACKAGE_EXTS:
+                errors.append(f"file extension not in strict text whitelist: {rel}")
                 continue
             file_count += 1
             sz = full.stat().st_size

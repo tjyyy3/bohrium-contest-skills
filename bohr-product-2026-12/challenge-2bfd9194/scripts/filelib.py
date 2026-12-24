@@ -20,9 +20,12 @@ import os
 import re
 import shutil
 import sys
+import urllib.parse
 import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
+
+sys.dont_write_bytecode = True
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
@@ -125,17 +128,25 @@ VER_NUM_RE = re.compile(
     r"(?i)^(.*?)[_\-\s\.]+(?:v|ver|version|rev|edition|r)[_\-\.]?(\d+(?:\.\d+)*)$"
 )
 VER_DRAFT_RE = re.compile(r"(?i)^(.*?)[_\-\s]+(draft|wip|初稿|草稿)(?:[_\-\.]?(\d+))?$")
-VER_REV_RE = re.compile(r"(?i)^(.*?)[_\-\s]+(revised|revision|updated|mod|修改版|修订版)(?:[_\-\.]?(\d+))?$")
-VER_FINAL_RE = re.compile(r"(?i)^(.*?)[_\-\s]+(final|定稿|最终|最终版)(?:[_\-\.]?(\d+))?$")
-VER_COPY_RE = re.compile(r"(?i)^(.*?)[_\-\s]+(copy|bak|backup|old|副本)(?:[_\-\.]?(\d+))?$")
+VER_REV_RE = re.compile(r"(?i)^(.*?)[_\-\s]+(revised|revision|updated|mod|修改版|修订版|修正版)(?:[_\-\.]?(\d+))?$")
+VER_FINAL_RE = re.compile(r"(?i)^(.*?)[_\-\s]+(final|定稿|最终|最终版|终稿)(?:[_\-\.]?(\d+))?$")
+VER_COPY_RE = re.compile(r"(?i)^(.*?)[_\-\s]+(copy|bak|backup|old|副本|备份)(?:[_\-\.]?(\d+))?$")
 VER_PAREN_RE = re.compile(r"^(.*?)\s*\((\d+)\)$")
 VER_DATE_RE = re.compile(r"^(.*?)[_\-\s]+((?:19|20)\d{2}[-_]?(?:0[1-9]|1[0-2])[-_]?(?:0[1-9]|[12]\d|3[01]))$")
+
+STAGING_DIR_NAMES = {
+    "old", "archive", "archives", "backup", "backups", "bak", "draft", "drafts",
+    "final", "finals", "current", "new", "legacy", "v1", "v2", "v3", "temp", "tmp",
+    "staging", "incoming", "outgoing", "deliverables", "submitted", "revised",
+    "history", "versions", "旧版", "归档", "草稿", "备份", "终稿", "定稿", "历史", "修订",
+}
 
 EXPLICIT_ROOT_KEYS = (
     "root", "input_root", "source_dir", "library_root", "library_dir",
     "files_dir", "materials_dir", "data_dir", "workspace_dir", "input_dir", "source_root",
+    "collection_dir", "collection_root", "docs_dir", "repo_dir", "target_dir",
 )
-CONVENTIONAL_SUBDIRS = ("files", "materials", "library", "documents", "data", "corpus")
+CONVENTIONAL_SUBDIRS = ("files", "materials", "library", "documents", "data", "corpus", "collection", "docs", "papers", "inputs")
 
 
 def iso_now():
@@ -221,19 +232,20 @@ def parse_version_info(stem):
     """
     s = stem.strip()
     tags = []
-    best_rank = None
+    stage_rank = None   # (tier, stage_num) where draft=0, revised=2, final=3
+    ver_tuple = None    # numeric tuple from v1 / v2.1 / (2)
     date_stamp = None
     has_marker = False
     is_copy_tag = False
 
-    for _ in range(3):
+    for _ in range(4):
         matched = False
         m = VER_FINAL_RE.match(s)
         if m and m.group(1).strip():
             s = m.group(1).strip(" _-.")
             num = int(m.group(3)) if m.group(3) else 0
             tags.append(m.group(2) + (m.group(3) or ""))
-            best_rank = max(best_rank, (3, (num,))) if best_rank else (3, (num,))
+            stage_rank = max(stage_rank, (3, (num,))) if stage_rank else (3, (num,))
             has_marker = True
             matched = True
             continue
@@ -242,16 +254,16 @@ def parse_version_info(stem):
             s = m.group(1).strip(" _-.")
             num = int(m.group(3)) if m.group(3) else 0
             tags.append(m.group(2) + (m.group(3) or ""))
-            best_rank = max(best_rank, (2, (num,))) if best_rank else (2, (num,))
+            stage_rank = max(stage_rank, (2, (num,))) if stage_rank else (2, (num,))
             has_marker = True
             matched = True
             continue
         m = VER_NUM_RE.match(s)
         if m and m.group(1).strip():
             s = m.group(1).strip(" _-.")
-            ver_tuple = tuple(int(x) for x in m.group(2).split("."))
+            vt = tuple(int(x) for x in m.group(2).split("."))
             tags.append("v" + m.group(2))
-            best_rank = max(best_rank, (1, ver_tuple)) if best_rank else (1, ver_tuple)
+            ver_tuple = max(ver_tuple, vt) if ver_tuple else vt
             has_marker = True
             matched = True
             continue
@@ -260,14 +272,13 @@ def parse_version_info(stem):
             s = m.group(1).strip(" _-.")
             num = int(m.group(3)) if m.group(3) else 0
             tags.append(m.group(2) + (m.group(3) or ""))
-            best_rank = max(best_rank, (0, (num,))) if best_rank else (0, (num,))
+            stage_rank = max(stage_rank, (0, (num,))) if stage_rank else (0, (num,))
             has_marker = True
             matched = True
             continue
         m = VER_COPY_RE.match(s)
         if m and m.group(1).strip():
             s = m.group(1).strip(" _-.")
-            num = int(m.group(3)) if m.group(3) else 0
             tags.append(m.group(2) + (m.group(3) or ""))
             is_copy_tag = True
             has_marker = True
@@ -276,8 +287,9 @@ def parse_version_info(stem):
         m = VER_PAREN_RE.match(s)
         if m and m.group(1).strip():
             s = m.group(1).strip(" _-.")
+            vt = (int(m.group(2)),)
             tags.append(f"({m.group(2)})")
-            best_rank = max(best_rank, (1, (int(m.group(2)),))) if best_rank else (1, (int(m.group(2)),))
+            ver_tuple = max(ver_tuple, vt) if ver_tuple else vt
             has_marker = True
             matched = True
             continue
@@ -292,6 +304,16 @@ def parse_version_info(stem):
             continue
         if not matched:
             break
+
+    # Compose rank preserving BOTH lifecycle tier and numeric version (e.g. final_v2 > final_v1)
+    if stage_rank is not None and ver_tuple is not None:
+        best_rank = (stage_rank[0], ver_tuple + stage_rank[1])
+    elif stage_rank is not None:
+        best_rank = stage_rank
+    elif ver_tuple is not None:
+        best_rank = (1, ver_tuple)
+    else:
+        best_rank = None
 
     base = s.casefold() if s else stem.casefold()
     version_tag = "_".join(reversed(tags)) if tags else None
@@ -556,21 +578,26 @@ def resolve_ref_to_file(raw_ref, files_lookup, alias_map=None, source_file=None)
     by_path, by_lower, by_name, by_stem = files_lookup
     alias_map = alias_map or {}
 
-    def _try(ref):
-        norm = str(ref).strip().replace("\\", "/").lstrip("./")
+    def _try_one(ref_str):
+        raw_norm = str(ref_str).strip().replace("\\", "/")
+        if not raw_norm:
+            return None
+        # Relative resolution FIRST so '../' is preserved (never use .lstrip('./') which eats '../'!)
+        if source_file:
+            parent = os.path.dirname(source_file)
+            joined = os.path.normpath(os.path.join(parent, raw_norm)).replace("\\", "/")
+            joined = re.sub(r"^(?:\./)+", "", joined)
+            if joined in by_path:
+                return joined
+            if joined.casefold() in by_lower:
+                return by_lower[joined.casefold()]["path"]
+        norm = re.sub(r"^(?:\./)+", "", raw_norm).lstrip("/")
         if not norm:
             return None
         if norm in by_path:
             return norm
         if norm.casefold() in by_lower:
             return by_lower[norm.casefold()]["path"]
-        if source_file:
-            parent = os.path.dirname(source_file)
-            joined = os.path.normpath(os.path.join(parent, norm)).replace("\\", "/")
-            if joined in by_path:
-                return joined
-            if joined.casefold() in by_lower:
-                return by_lower[joined.casefold()]["path"]
         base = Path(norm).name.casefold()
         if base in by_name and len(by_name[base]) == 1:
             return by_name[base][0]["path"]
@@ -580,11 +607,20 @@ def resolve_ref_to_file(raw_ref, files_lookup, alias_map=None, source_file=None)
                 return by_stem[stem][0]["path"]
         return None
 
+    def _try(ref):
+        hit = _try_one(ref)
+        if hit:
+            return hit
+        unquoted = urllib.parse.unquote(str(ref))
+        if unquoted != str(ref):
+            return _try_one(unquoted)
+        return None
+
     direct = _try(raw_ref)
     if direct:
         return direct
     # Follow alias chain (up to 4 hops)
-    cur = str(raw_ref).strip().replace("\\", "/")
+    cur = urllib.parse.unquote(str(raw_ref).strip()).replace("\\", "/")
     seen = {cur.casefold()}
     for _ in range(4):
         nxt = alias_map.get(cur) or alias_map.get(cur.casefold()) or alias_map.get(Path(cur).name.casefold())
@@ -604,10 +640,20 @@ def reconcile_metadata(files, extracted, case):
     alias_map = {}
     alias_records = []
 
-    # 1. Case-level aliases
-    case_aliases = case.get("aliases") or {}
+    # 1. Case-level aliases (support both {old: new} dict and [{alias/from/old, target/to/new}] list)
+    case_aliases = case.get("aliases")
     if isinstance(case_aliases, dict):
         for k, v in case_aliases.items():
+            if k and v:
+                alias_map[str(k)] = str(v)
+                alias_map[str(k).casefold()] = str(v)
+                alias_records.append({"alias": str(k), "target": str(v), "evidence": "case.json#aliases"})
+    elif isinstance(case_aliases, list):
+        for item in case_aliases:
+            if not isinstance(item, dict):
+                continue
+            k = item.get("alias") or item.get("from") or item.get("old") or item.get("source")
+            v = item.get("target") or item.get("to") or item.get("new") or item.get("canonical")
             if k and v:
                 alias_map[str(k)] = str(v)
                 alias_map[str(k).casefold()] = str(v)
@@ -624,23 +670,23 @@ def reconcile_metadata(files, extracted, case):
     lookup = _build_file_lookup(files)
     by_path = lookup[0]
 
-    # 3. Merge companion metadata rows (never overwrite frontmatter, fill missing or upgrade filename guesses)
+    # 3. Merge companion metadata rows (never overwrite frontmatter; fill missing or upgrade heuristic/filename fields)
     for row in extracted["companion_rows"]:
-        resolved = resolve_ref_to_file(row["target_ref"], lookup, alias_map)
+        resolved = resolve_ref_to_file(row["target_ref"], lookup, alias_map, source_file=row.get("source_file"))
         if not resolved or resolved not in by_path:
             continue
         entry = by_path[resolved]
         for k, v in row["fields"].items():
             cur_src = entry["metadata_sources"].get(k, "")
-            # Priority: frontmatter > companion_table > bibtex/ris/pdf > filename > mtime
-            if not cur_src or cur_src.startswith(("filename:", "filesystem:")):
+            # Priority: frontmatter > companion_table > bibtex/ris/pdf_info > pdf_text/md_heading > filename > mtime
+            if not cur_src or cur_src.startswith(("filename:", "filesystem:", "content:pdf_text:", "content:md_heading:")):
                 entry["metadata"][k] = v
                 entry["metadata_sources"][k] = row["field_sources"][k]
 
     # 4. Mark deprecated files from admin notes
     for rel in extracted["relations"]:
         if rel["type"] == "deprecated" and rel.get("source"):
-            resolved = resolve_ref_to_file(rel["source"], lookup, alias_map)
+            resolved = resolve_ref_to_file(rel["source"], lookup, alias_map, source_file=rel.get("source_file"))
             if resolved and resolved in by_path:
                 entry = by_path[resolved]
                 entry["metadata"]["lifecycle_status"] = "deprecated"
@@ -754,8 +800,9 @@ def build_versions(files, extracted, alias_map):
     explicit_edges = []
     for rel in extracted["relations"]:
         if rel["type"] in ("supersedes", "renamed_to") and rel.get("source") and rel.get("target"):
-            src_p = resolve_ref_to_file(rel["source"], lookup, alias_map)
-            tgt_p = resolve_ref_to_file(rel["target"], lookup, alias_map)
+            src_file = rel.get("source_file")
+            src_p = resolve_ref_to_file(rel["source"], lookup, alias_map, source_file=src_file)
+            tgt_p = resolve_ref_to_file(rel["target"], lookup, alias_map, source_file=src_file)
             if src_p and tgt_p and src_p != tgt_p:
                 explicit_edges.append({
                     "from": src_p,
@@ -778,12 +825,21 @@ def build_versions(files, extracted, alias_map):
         if ra != rb:
             parent[rb] = ra
 
-    # Tier-2 grouping: group by (project, base, ext) ONLY if at least one member has an explicit version marker
+    # Tier-2 grouping: group by (effective_project, base, ext) ONLY if at least one member has an explicit version marker.
+    # Lifecycle/staging top-level directories (drafts/, final/, old/, archive/, backup/) collapse to a shared scope
+    # unless an explicit content/companion project metadata value distinguishes them.
     t2_buckets = {}
     for e in files:
         proj = str(e["metadata"].get("project") or "root")
+        proj_src = e["metadata_sources"].get("project", "")
+        if proj_src == "filesystem:top_dir" and proj.casefold() in STAGING_DIR_NAMES:
+            eff_proj = "__staging_shared__"
+        elif proj_src == "fallback:root":
+            eff_proj = "__staging_shared__"
+        else:
+            eff_proj = proj
         base = e["_vinfo"]["base"]
-        t2_buckets.setdefault((proj, base, e["ext"]), []).append(e)
+        t2_buckets.setdefault((eff_proj, base, e["ext"]), []).append(e)
 
     bucket_evidence = {}
     for (proj, base, ext), items in t2_buckets.items():
@@ -875,11 +931,14 @@ def build_versions(files, extracted, alias_map):
             prev = ordered[i - 1] if i else None
             mtime_inverted = False
             if prev is not None and e["mtime"] < prev["mtime"]:
-                # Check if ordering came from explicit edge or explicit semantic rank
-                has_explicit = bool(comp_edges) or (
-                    e["_vinfo"]["rank"] is not None and prev["_vinfo"]["rank"] is not None
-                    and e["_vinfo"]["rank"] > prev["_vinfo"]["rank"]
+                # Check if ordering came from explicit edge or explicit semantic/date rank
+                cur_rk = semantic_sort_key(e)[0]
+                prev_rk = semantic_sort_key(prev)[0]
+                both_explicit = (
+                    (e["_vinfo"]["rank"] is not None or e["_vinfo"]["date_stamp"] is not None or e["_vinfo"]["is_copy_tag"])
+                    and (prev["_vinfo"]["rank"] is not None or prev["_vinfo"]["date_stamp"] is not None or prev["_vinfo"]["is_copy_tag"])
                 )
+                has_explicit = bool(comp_edges) or (both_explicit and cur_rk > prev_rk)
                 if has_explicit:
                     mtime_inverted = True
                     inv = {
@@ -922,10 +981,19 @@ def build_versions(files, extracted, alias_map):
     return chains, anomalies
 
 
-def audit_links_and_orphans(files, skipped, extracted, alias_map):
+def audit_links_and_orphans(files, skipped, extracted, alias_map, empty_dirs=None):
     """Check every extracted link against actual ingested files and detect orphans."""
     lookup = _build_file_lookup(files)
     all_paths = [e["path"] for e in files]
+    # Build set of valid relative directory paths so links to existing directories aren't falsely flagged broken
+    valid_dirs = set()
+    for p in all_paths:
+        parts = p.split("/")[:-1]
+        for i in range(1, len(parts) + 1):
+            valid_dirs.add("/".join(parts[:i]).casefold())
+    for ed in (empty_dirs or []):
+        valid_dirs.add(str(ed).strip("/").casefold())
+
     resolved_links = []
     broken_links = []
     referenced_paths = set()
@@ -943,8 +1011,23 @@ def audit_links_and_orphans(files, skipped, extracted, alias_map):
                 "resolved_path": hit,
             })
         else:
+            # Check whether raw_target resolves to a valid existing directory inside root
+            raw_dir_cand = urllib.parse.unquote(str(raw)).strip().replace("\\", "/")
+            dir_parent = os.path.dirname(lnk["source_file"])
+            joined_dir = os.path.normpath(os.path.join(dir_parent, raw_dir_cand)).replace("\\", "/")
+            joined_dir = re.sub(r"^(?:\./)+", "", joined_dir).strip("/")
+            direct_dir = re.sub(r"^(?:\./)+", "", raw_dir_cand).strip("/")
+            if joined_dir.casefold() in valid_dirs or direct_dir.casefold() in valid_dirs:
+                resolved_links.append({
+                    "source_file": lnk["source_file"],
+                    "line": lnk["line"],
+                    "kind": lnk["kind"],
+                    "raw_target": raw,
+                    "resolved_path": (joined_dir if joined_dir.casefold() in valid_dirs else direct_dir) + "/",
+                })
+                continue
             # Generate deterministic recovery suggestions (closest basename/stem match)
-            raw_name = Path(raw.replace("\\", "/")).name
+            raw_name = Path(urllib.parse.unquote(raw).replace("\\", "/")).name
             candidates = difflib.get_close_matches(raw_name, [Path(p).name for p in all_paths], n=3, cutoff=0.6)
             suggested_paths = [p for p in all_paths if Path(p).name in candidates][:3]
             broken_links.append({
@@ -1008,6 +1091,19 @@ def layout_path(entry, layout, normalize_names=False):
     return "/".join(parts + [safe_name]), renamed_for_safety
 
 
+def _shorten_target_if_needed(target, sha256, extra_tag="", max_name_bytes=160, max_rel_chars=180):
+    """Deterministically shorten long basenames/relative paths by UTF-8 byte length."""
+    p = Path(target)
+    if len(p.name.encode("utf-8")) <= max_name_bytes and len(target) <= max_rel_chars:
+        return target, False
+    suffix_tag = f"{extra_tag}__{sha256[:8]}{p.suffix}"
+    trimmed = p.stem
+    while len((trimmed + suffix_tag).encode("utf-8")) > 120 and len(trimmed) > 8:
+        trimmed = trimmed[:-1]
+    new_name = trimmed + suffix_tag
+    return str(p.with_name(new_name)).replace("\\", "/"), True
+
+
 def plan_layout(files, layout, dupe_groups, drop_duplicates, normalize_names=False):
     dup_of = {}
     for h, items in dupe_groups.items():
@@ -1019,6 +1115,7 @@ def plan_layout(files, layout, dupe_groups, drop_duplicates, normalize_names=Fal
 
     for e in sorted(files, key=lambda x: (x["mtime"], x["path"])):
         target, renamed_for_safety = layout_path(e, layout, normalize_names=normalize_names)
+        target, renamed_for_length = _shorten_target_if_needed(target, e["sha256"])
         op = {
             "source": e["path"],
             "target": target,
@@ -1029,6 +1126,7 @@ def plan_layout(files, layout, dupe_groups, drop_duplicates, normalize_names=Fal
             "renamed_for_conflict": False,
             "renamed_for_duplicate": False,
             "renamed_for_safety": renamed_for_safety,
+            "renamed_for_length": renamed_for_length,
         }
         if op["duplicate_of"] and drop_duplicates:
             op["action"] = "skip"
@@ -1044,23 +1142,33 @@ def plan_layout(files, layout, dupe_groups, drop_duplicates, normalize_names=Fal
                 # Different content, same target filename -> NEVER overwrite!
                 stem = p.stem + "__" + e["sha256"][:8]
                 target = str(p.with_name(stem + p.suffix)).replace("\\", "/")
-                # Ensure uniqueness even on rare double collision
+                target, rl2 = _shorten_target_if_needed(target, e["sha256"])
                 idx = 2
                 while target.casefold() in used:
-                    target = str(p.with_name(f"{stem}_{idx}{p.suffix}")).replace("\\", "/")
+                    tp = Path(target)
+                    target = str(tp.with_name(f"{tp.stem}_{idx}{tp.suffix}")).replace("\\", "/")
                     idx += 1
                 op["target"] = target
                 op["renamed_for_conflict"] = True
+                op["renamed_for_length"] = op["renamed_for_length"] or rl2
                 op["conflict_with"] = [prev_src]
                 op["status"] = "conflict_renamed"
             else:
                 # Identical content mapped to same target under keep_all -> preserve as distinct copy
                 dup_counter[tkey] = dup_counter.get(tkey, 1) + 1
                 n = dup_counter[tkey]
-                stem = f"{p.stem}__dup{n}__{e['sha256'][:8]}"
+                dup_tag = f"__dup{n}"
+                stem = f"{p.stem}{dup_tag}__{e['sha256'][:8]}"
                 target = str(p.with_name(stem + p.suffix)).replace("\\", "/")
+                target, rl2 = _shorten_target_if_needed(target, e["sha256"], extra_tag=dup_tag)
+                while target.casefold() in used:
+                    n += 1
+                    dup_counter[tkey] = n
+                    dup_tag = f"__dup{n}"
+                    target, rl2 = _shorten_target_if_needed(str(p.with_name(f"{p.stem}{dup_tag}__{e['sha256'][:8]}{p.suffix}")).replace("\\", "/"), e["sha256"], extra_tag=dup_tag)
                 op["target"] = target
                 op["renamed_for_duplicate"] = True
+                op["renamed_for_length"] = op["renamed_for_length"] or rl2
                 op["status"] = "duplicate_renamed"
 
         used[op["target"].casefold()] = (e["sha256"], e["path"])
@@ -1071,6 +1179,7 @@ def plan_layout(files, layout, dupe_groups, drop_duplicates, normalize_names=Fal
 def apply_ops(ops, root, out_dir, ledger_events):
     root, out_dir = Path(root), Path(out_dir)
     done = []
+    used_applied = set()
     for op in ops:
         if op["status"] == "duplicate_skipped":
             ledger_events.append({
@@ -1082,17 +1191,19 @@ def apply_ops(ops, root, out_dir, ledger_events):
             continue
         src = root / op["source"]
         dst = out_dir / "organized" / op["target"]
-        if len(str(dst)) > 200 or len(dst.name.encode("utf-8")) > 180:
-            p = Path(op["target"])
-            stem = p.stem
-            # Trim stem safely by UTF-8 byte length so Linux ext4 NAME_MAX (255B) & Windows MAX_PATH stay safe
-            trimmed = stem
-            while len((trimmed + "__" + op["sha256"][:8] + p.suffix).encode("utf-8")) > 120 and len(trimmed) > 8:
-                trimmed = trimmed[:-1]
-            new_name = trimmed + "__" + op["sha256"][:8] + p.suffix
-            op["target"] = str(p.with_name(new_name)).replace("\\", "/")
+        if len(str(dst)) > 235 or len(dst.name.encode("utf-8")) > 200:
+            dup_m = re.search(r"(__dup\d+)", Path(op["target"]).stem)
+            extra_tag = dup_m.group(1) if dup_m else ""
+            new_rel, _ = _shorten_target_if_needed(op["target"], op["sha256"], extra_tag=extra_tag, max_name_bytes=100, max_rel_chars=100)
+            idx = 2
+            while new_rel.casefold() in used_applied:
+                tp = Path(new_rel)
+                new_rel = str(tp.with_name(f"{tp.stem}_{idx}{tp.suffix}")).replace("\\", "/")
+                idx += 1
+            op["target"] = new_rel
             op["renamed_for_length"] = True
             dst = out_dir / "organized" / op["target"]
+        used_applied.add(op["target"].casefold())
         try:
             dst.parent.mkdir(parents=True, exist_ok=True)
             if dst.exists():
@@ -1176,8 +1287,12 @@ def unpack_safe_archives(files, out_dir, ledger_events):
                     if m["is_dir"] or m["unsafe_path"]:
                         continue
                     rel_member = m["name"].replace("\\", "/").lstrip("/")
-                    target = (dest_dir / rel_member).resolve()
-                    if not str(target).startswith(str(dest_dir.resolve())):
+                    dest_root = dest_dir.resolve()
+                    target = (dest_root / rel_member).resolve()
+                    try:
+                        if os.path.commonpath([str(dest_root), str(target)]) != str(dest_root):
+                            continue
+                    except ValueError:
                         continue
                     target.parent.mkdir(parents=True, exist_ok=True)
                     with zf.open(m["name"], "r") as src_f, open(target, "wb") as dst_f:
@@ -1313,8 +1428,16 @@ def write_metadata_csv(path, files, ops_by_source):
 def build_search_index(case_id, files, ops, dupe_groups, chains, link_audit, alias_records, bib_records):
     ops_by_src = {op["source"]: op for op in ops}
     latest_by_base = {}
+    base_counts = {}
     for ch in chains:
-        latest_by_base[ch["base"]] = {
+        base_counts[ch["base"]] = base_counts.get(ch["base"], 0) + 1
+    for ch in chains:
+        ext_sfx = Path(ch["latest_path"]).suffix
+        key = ch["base"] if base_counts[ch["base"]] == 1 else f"{ch['project']}/{ch['base']}{ext_sfx}"
+        if key in latest_by_base:
+            key = f"{ch['project']}/{ch['base']}{ext_sfx}__{len(latest_by_base) + 1}"
+        latest_by_base[key] = {
+            "base": ch["base"],
             "latest_path": ch["latest_path"],
             "project": ch["project"],
             "versions": [v["path"] for v in ch["versions"]],
@@ -1356,9 +1479,10 @@ def execute_query(index_obj, query_spec):
     if qtype == "latest_version":
         target = str(query_spec.get("target") or query_spec.get("base") or "").casefold().strip()
         matches = []
-        for base, info in index_obj.get("latest_by_base", {}).items():
-            if target in base or any(target in p.casefold() for p in info["versions"]):
-                matches.append({"base": base, **info})
+        for key, info in index_obj.get("latest_by_base", {}).items():
+            base_val = str(info.get("base") or key).casefold()
+            if target in base_val or target in key.casefold() or any(target in p.casefold() for p in info["versions"]):
+                matches.append({"base": info.get("base") or key, **info})
         return {"id": qid, "type": qtype, "query": query_spec, "matches": matches, "found": bool(matches)}
 
     if qtype == "duplicates":
@@ -1560,60 +1684,139 @@ def write_handoff_report(path, case_id, status, status_reason, counts, dupe_grou
     Path(path).write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-def contract_field_names(contract):
-    """Return the field names declared by case.output_contract (dict, list, or nested fields)."""
-    names = []
-    if isinstance(contract, dict):
-        if set(contract.keys()) == {"fields"} and isinstance(contract["fields"], (list, dict)):
-            return contract_field_names(contract["fields"])
-        if "required" in contract and isinstance(contract["required"], list):
-            names.extend(str(x) for x in contract["required"] if x)
-        if "properties" in contract and isinstance(contract["properties"], dict):
-            names.extend(str(k) for k in contract["properties"].keys())
-        if not names:
-            for key in contract:
-                names.append(str(key))
-    elif isinstance(contract, list):
-        for item in contract:
+def contract_field_spec(contract):
+    """Return (all_names, required_names) declared by case.output_contract.
+
+    Handles JSON Schema (required + properties, nested schema), {fields: [...]},
+    {required_fields: [...], optional_fields: [...]}, lists of strings/dicts,
+    and flat dicts. When required_fields/required is explicitly present, only
+    those fields are marked strictly required; otherwise all listed fields are
+    required.
+    """
+    all_names, req_names = [], []
+    explicit_req = False
+
+    def _from_list(lst):
+        out = []
+        for item in lst:
             if isinstance(item, str) and item:
-                names.append(item)
+                out.append(item)
             elif isinstance(item, dict):
                 for k in ("name", "field", "key", "id"):
                     if isinstance(item.get(k), str) and item[k]:
-                        names.append(item[k])
+                        out.append(item[k])
                         break
+        return out
+
+    if isinstance(contract, dict):
+        if isinstance(contract.get("schema"), (dict, list)):
+            return contract_field_spec(contract["schema"])
+        if isinstance(contract.get("fields"), (dict, list)):
+            return contract_field_spec(contract["fields"])
+        if isinstance(contract.get("required_fields"), list):
+            explicit_req = True
+            r = _from_list(contract["required_fields"])
+            req_names.extend(r)
+            all_names.extend(r)
+        if isinstance(contract.get("optional_fields"), list):
+            all_names.extend(_from_list(contract["optional_fields"]))
+        if isinstance(contract.get("required"), list):
+            explicit_req = True
+            r = _from_list(contract["required"])
+            req_names.extend(r)
+            all_names.extend(r)
+        if isinstance(contract.get("properties"), dict):
+            all_names.extend(str(k) for k in contract["properties"].keys())
+        if not all_names:
+            meta_keys = {"type", "title", "description", "format", "additionalProperties", "$schema", "file", "path"}
+            for key in contract:
+                if str(key) not in meta_keys:
+                    all_names.append(str(key))
+    elif isinstance(contract, list):
+        for item in contract:
+            if isinstance(item, str) and item:
+                all_names.append(item)
+                req_names.append(item)
+            elif isinstance(item, dict):
+                fname = None
+                for k in ("name", "field", "key", "id"):
+                    if isinstance(item.get(k), str) and item[k]:
+                        fname = item[k]
+                        break
+                if fname:
+                    all_names.append(fname)
+                    if item.get("required", True) is not False:
+                        req_names.append(fname)
+                    else:
+                        explicit_req = True
     elif isinstance(contract, str) and contract:
-        names = [contract]
-    out, seen = [], set()
-    for n in names:
-        if n not in seen:
-            seen.add(n)
-            out.append(n)
-    return out
+        all_names = [contract]
+
+    dedup_all = list(dict.fromkeys(all_names))
+    if explicit_req:
+        dedup_req = list(dict.fromkeys(req_names))
+    else:
+        dedup_req = list(dedup_all)
+    return dedup_all, dedup_req
+
+
+def contract_field_names(contract):
+    """Return the field names declared by case.output_contract."""
+    return contract_field_spec(contract)[0]
+
+
+def _resolve_dotted_path(root_obj, dotted):
+    cur = root_obj
+    for part in dotted.split("."):
+        if isinstance(cur, dict) and part in cur:
+            cur = cur[part]
+        else:
+            return False, None
+    return True, cur
 
 
 def apply_output_contract(result, contract, bindings):
-    """Add every output_contract field at top level; unbound fields become null + partial."""
-    names = contract_field_names(contract)
-    unbound = []
+    """Add every output_contract field at top level; unbound required fields become null + partial."""
+    names, req_names = contract_field_spec(contract)
+    req_set = set(req_names)
+    unbound_required = []
+    unbound_optional = []
     for name in names:
         if name in result:
             continue
         if name in bindings:
             result[name] = bindings[name]
+            continue
+        if "." in name:
+            found, val = _resolve_dotted_path(result, name)
+            if not found:
+                found, val = _resolve_dotted_path(bindings, name)
+            if found:
+                result[name] = val
+                continue
+        result[name] = None
+        if name in req_set:
+            unbound_required.append(name)
         else:
-            result[name] = None
-            unbound.append(name)
-    if unbound:
-        for name in unbound:
-            result["uncertainties"].append({
-                "kind": "output_contract_field_unbound",
-                "field": name,
-                "note": "field required by case but no deterministic binding known; left null instead of fabricating",
-            })
+            unbound_optional.append(name)
+    for name in unbound_required:
+        result["uncertainties"].append({
+            "kind": "output_contract_field_unbound",
+            "field": name,
+            "required": True,
+            "note": "required field in output_contract has no deterministic binding; left null instead of fabricating",
+        })
+    for name in unbound_optional:
+        result["uncertainties"].append({
+            "kind": "output_contract_field_unbound",
+            "field": name,
+            "required": False,
+            "note": "optional field in output_contract has no deterministic binding; left null instead of fabricating",
+        })
+    if unbound_required:
         if result["status"] == "answered":
             result["status"] = "partial"
-        note = "some output_contract fields unbound: " + ", ".join(unbound)
+        note = "some required output_contract fields unbound: " + ", ".join(unbound_required)
         if note not in result["status_reason"]:
             result["status_reason"] = (result["status_reason"] + "; " + note).strip("; ")
     return result
@@ -1621,9 +1824,12 @@ def apply_output_contract(result, contract, bindings):
 
 def resolve_root(case, case_path, cli_root=None):
     """Resolve input root with strict explicit-path semantics and smart Harbor fallback."""
+    meta_excludes = {case_path.name, "task.md", "challenge.json", "config.json"}
     if cli_root:
         p = Path(cli_root)
-        return (p if p.is_absolute() else (Path.cwd() / p).resolve()), "cli_override", set()
+        p = p if p.is_absolute() else (Path.cwd() / p).resolve()
+        ex = meta_excludes if p.resolve() == case_path.parent.resolve() else set()
+        return p, "cli_override", ex
 
     # Check explicit root keys at top-level or nested inputs/paths dicts
     search_dicts = [case]
@@ -1637,7 +1843,8 @@ def resolve_root(case, case_path, cli_root=None):
                 p = Path(val.strip())
                 if not p.is_absolute():
                     p = (case_path.parent / p).resolve()
-                return p, f"explicit:{key}", set()
+                ex = meta_excludes if p.resolve() == case_path.parent.resolve() else set()
+                return p, f"explicit:{key}", ex
 
     # No explicit root key: check conventional subdirectories under case_path.parent, then /input/
     for sub in CONVENTIONAL_SUBDIRS:
@@ -1650,14 +1857,16 @@ def resolve_root(case, case_path, cli_root=None):
             return cand.resolve(), f"auto_discovered:/input/{sub}", set()
 
     # If case directory itself contains non-metadata files/subdirs, use case directory excluding case.json/task.md
-    siblings = [p for p in case_path.parent.iterdir() if p.name not in (case_path.name, "task.md", "challenge.json", "config.json")]
+    siblings = [p for p in case_path.parent.iterdir() if p.name not in meta_excludes]
     if siblings:
-        return case_path.parent.resolve(), "auto_discovered:case_dir", {case_path.name, "task.md", "challenge.json", "config.json"}
+        return case_path.parent.resolve(), "auto_discovered:case_dir", meta_excludes
 
     return (case_path.parent / "files").resolve(), "fallback:default_files", set()
 
 
-def run_case(case_path, out_dir, work_dir=None, dry_run=False, cli_root=None):
+def run_case(case_path, out_dir, work_dir=None, dry_run=False, cli_root=None,
+             cli_layout=None, cli_dedupe=None, cli_normalize_names=None,
+             cli_unpack_archives=None, cli_archive=None):
     case_path = Path(case_path)
     if not case_path.exists():
         raise SystemExit(f"case not found: {case_path}")
@@ -1672,12 +1881,26 @@ def run_case(case_path, out_dir, work_dir=None, dry_run=False, cli_root=None):
     out_dir.mkdir(parents=True, exist_ok=True)
     case_id = str(case.get("case_id") or case.get("id") or case_path.stem)
     root, root_resolution, exclude_top = resolve_root(case, case_path, cli_root=cli_root)
-    layout = case.get("layout") or (case.get("options") or {}).get("layout") or "project/year/type"
     options = case.get("options") or {}
-    drop_dupes = options.get("dedupe") == "drop_duplicates"
-    want_archive = options.get("archive", True)
-    want_unpack = bool(options.get("unpack_archives", False))
-    normalize_names = bool(options.get("normalize_names", False))
+    layout = cli_layout or case.get("layout") or options.get("layout") or "project/year/type"
+    dedupe_mode = cli_dedupe or options.get("dedupe") or case.get("dedupe") or "keep_all"
+    drop_dupes = dedupe_mode == "drop_duplicates"
+    if cli_archive is not None:
+        want_archive = bool(cli_archive)
+    elif "archive" in options:
+        want_archive = bool(options["archive"])
+    elif "archive" in case:
+        want_archive = bool(case["archive"])
+    else:
+        want_archive = True
+    if cli_unpack_archives is not None:
+        want_unpack = bool(cli_unpack_archives)
+    else:
+        want_unpack = bool(options.get("unpack_archives", case.get("unpack_archives", False)))
+    if cli_normalize_names is not None:
+        normalize_names = bool(cli_normalize_names)
+    else:
+        normalize_names = bool(options.get("normalize_names", case.get("normalize_names", False)))
 
     ledger_events = [{
         "ts": iso_now(), "stage": "init", "action": "start_run",
@@ -1695,7 +1918,7 @@ def run_case(case_path, out_dir, work_dir=None, dry_run=False, cli_root=None):
     dupe_groups = group_duplicates(files)
     near_dupes = find_metadata_duplicates(files, extracted["bib_records"])
     chains, version_anomalies = build_versions(files, extracted, alias_map)
-    link_audit = audit_links_and_orphans(files, skipped, extracted, alias_map)
+    link_audit = audit_links_and_orphans(files, skipped, extracted, alias_map, empty_dirs=empty_dirs)
     ops = plan_layout(files, layout, dupe_groups, drop_dupes, normalize_names=normalize_names)
 
     unpacked = []
@@ -1811,9 +2034,21 @@ def run_case(case_path, out_dir, work_dir=None, dry_run=False, cli_root=None):
 
     status_reason = "; ".join(reasons) if reasons else "completed"
 
+    rollback_manifest = {
+        "policy": "copy_only_source_untouched",
+        "source_modified": False,
+        "dry_run": dry_run,
+        "created_organized_files": [
+            {"target": "organized/" + e["path"], "source": e["source"], "sha256": e["sha256"]}
+            for e in organized_files
+        ],
+        "created_archive": archive["path"] if (isinstance(archive, dict) and archive.get("verified") is True) else None,
+        "reversibility_note": "Source files under input root were never moved or altered; remove organized/ and archive.zip to cleanly revert output artifacts.",
+    }
+
     # Write all artifacts
     write_json(out_dir / "manifest.json", manifest)
-    write_json(out_dir / "operations.json", {"case_id": case_id, "operations": ops, "unpacked_archives": unpacked})
+    write_json(out_dir / "operations.json", {"case_id": case_id, "operations": ops, "unpacked_archives": unpacked, "rollback_manifest": rollback_manifest})
     write_json(out_dir / "version_chains.json", {"case_id": case_id, "chains": chains, "anomalies": version_anomalies})
     write_json(out_dir / "broken_links.json", {"case_id": case_id, **link_audit, "aliases": alias_records})
     write_json(out_dir / "recovery_plan.json", {"case_id": case_id, **recovery_plan})
@@ -1985,10 +2220,31 @@ def run_case(case_path, out_dir, work_dir=None, dry_run=False, cli_root=None):
         },
         "recovery": recovery_plan,
         "recovery_plan": recovery_plan,
+        "repair_plan": recovery_plan,
+        "rollback": rollback_manifest,
+        "rollback_plan": rollback_manifest,
+        "rollback_manifest": rollback_manifest,
         "queries": query_answers,
         "query_answers": query_answers,
+        "search_results": query_answers,
         "answers": query_answers,
         "index": search_index,
+        "file_manifest": clean_files,
+        "metadata_table": "metadata_catalog.csv",
+        "version_graph": chains,
+        "duplicate_files": result["result"]["duplicates"],
+        "broken_references": link_audit["broken_links"],
+        "audit_log": ledger_events,
+        "archive_manifest": archive,
+        "handover_report": "HANDOFF_REPORT.md",
+        "handoff_report": "HANDOFF_REPORT.md",
+        "unpacked_files": unpacked,
+        "diagnostics": extracted["diagnostics"],
+        "file_tree": {
+            "layout": layout,
+            "directories": sorted({os.path.dirname(p).replace("\\", "/") or "." for p in result["result"]["outputs"]}),
+            "outputs": result["result"]["outputs"],
+        },
         "field_dictionary": [
             "path", "file_type", "mime", "size", "sha256", "mtime", "permissions",
             "encoding", "project", "year", "title", "author", "doi", "instrument",
@@ -2058,6 +2314,11 @@ def main(argv=None):
     p_run.add_argument("--case", required=True)
     p_run.add_argument("--out", required=True)
     p_run.add_argument("--root", help="optional input root override")
+    p_run.add_argument("--layout", help="optional layout template override (e.g. project/year/type)")
+    p_run.add_argument("--dedupe", choices=["keep_all", "drop_duplicates"], help="optional deduplication policy override")
+    p_run.add_argument("--normalize-names", action="store_true", default=None, help="override options.normalize_names=true")
+    p_run.add_argument("--unpack-archives", action="store_true", default=None, help="override options.unpack_archives=true")
+    p_run.add_argument("--no-archive", action="store_true", help="skip archive.zip generation")
     p_run.add_argument("--workdir")
     p_run.add_argument("--dry-run", action="store_true")
 
@@ -2118,7 +2379,15 @@ def main(argv=None):
         print(json.dumps(rep, ensure_ascii=False, indent=2))
         return 0 if rep["verified"] else 1
 
-    res = run_case(args.case, args.out, args.workdir, args.dry_run, cli_root=args.root)
+    res = run_case(
+        args.case, args.out, args.workdir, args.dry_run,
+        cli_root=args.root,
+        cli_layout=args.layout,
+        cli_dedupe=args.dedupe,
+        cli_normalize_names=args.normalize_names,
+        cli_unpack_archives=args.unpack_archives,
+        cli_archive=(False if args.no_archive else None),
+    )
     print(json.dumps({"case_id": res["case_id"], "status": res["status"], "counts": res["result"]["counts"]}, ensure_ascii=False))
     return 0
 

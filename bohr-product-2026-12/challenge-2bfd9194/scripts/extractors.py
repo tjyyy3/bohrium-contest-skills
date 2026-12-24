@@ -12,14 +12,20 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import zipfile
 from pathlib import Path
 
+sys.dont_write_bytecode = True
+
 DOI_RE = re.compile(r"\b(10\.\d{4,9}/[-._;()/:A-Za-z0-9]+?)(?=[\s,;)\]}>\"']|$)")
 YEAR_RE = re.compile(r"(?<!\d)(19\d{2}|20\d{2}|2100)(?!\d)")
-MD_LINK_RE = re.compile(r"(?<!!)\[([^\]]*)\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)|!\[([^\]]*)\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
+MD_LINK_RE = re.compile(
+    r"(?<!!)\[([^\]]*)\]\((<[^>\r\n]+>|[^)\s]+)(?:\s+\"[^\"]*\")?\)"
+    r"|!\[([^\]]*)\]\((<[^>\r\n]+>|[^)\s]+)(?:\s+\"[^\"]*\")?\)"
+)
 WIKI_LINK_RE = re.compile(r"\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|[^\]]*)?\]\]")
-FILE_TOKEN = r"([A-Za-z0-9_\u4e00-\u9fff./\\-]+\.[A-Za-z0-9]{1,8})"
+FILE_TOKEN = r"(?:[`\"']([A-Za-z0-9_\u4e00-\u9fff./\\ ()+-]+\.[A-Za-z0-9]{1,8})[`\"']|([A-Za-z0-9_\u4e00-\u9fff./\\-]+\.[A-Za-z0-9]{1,8}))"
 
 ADMIN_NAME_HINTS = (
     "changelog", "version", "release", "admin", "alias", "rename", "migration",
@@ -179,6 +185,7 @@ def extract_markdown(path, rel_path):
                                 "type": rel_type,
                                 "source": str(item),
                                 "target": rel_path,
+                                "source_file": rel_path,
                                 "evidence": f"content:frontmatter:{rel_path}",
                             })
             if "supersedes" in out["fields"]:
@@ -189,6 +196,7 @@ def extract_markdown(path, rel_path):
                         "type": "supersedes",
                         "source": s,
                         "target": rel_path,
+                        "source_file": rel_path,
                         "evidence": f"content:frontmatter:{rel_path}",
                     })
             if "year" not in out["fields"] and "date" in out["fields"]:
@@ -222,9 +230,10 @@ def extract_markdown(path, rel_path):
         for m in MD_LINK_RE.finditer(line):
             target = m.group(2) or m.group(4) or ""
             label = m.group(1) if m.group(2) else (m.group(3) or "")
-            if not target or target.startswith(("#", "http://", "https://", "mailto:", "data:")):
+            raw_clean = target.strip("<>").strip()
+            if not raw_clean or raw_clean.startswith(("#", "http://", "https://", "mailto:", "data:", "ftp:", "tel:", "javascript:")):
                 continue
-            clean_target = target.split("#", 1)[0].split("?", 1)[0].strip("<>")
+            clean_target = raw_clean.split("#", 1)[0].split("?", 1)[0].strip()
             if clean_target:
                 out["links"].append({
                     "source_file": rel_path,
@@ -277,6 +286,9 @@ def extract_bibtex(path, rel_path):
         j = start_body
         while j < n and depth > 0:
             ch = text[j]
+            if ch == "\\" and j + 1 < n:
+                j += 2
+                continue
             if ch == open_ch:
                 depth += 1
             elif ch == close_ch:
@@ -339,6 +351,9 @@ def extract_bibtex(path, rel_path):
                 vstart = pos + 1
                 pos += 1
                 while pos < fn and d > 0:
+                    if fields_str[pos] == "\\" and pos + 1 < fn:
+                        pos += 2
+                        continue
                     if fields_str[pos] == "{":
                         d += 1
                     elif fields_str[pos] == "}":
@@ -386,8 +401,8 @@ def extract_bibtex(path, rel_path):
                 seg = seg.strip()
                 if not seg:
                     continue
-                # JabRef/Zotero style: desc:path/to/file.pdf:PDF
-                parts = seg.split(":")
+                # JabRef/Zotero style: desc:path/to/file.pdf:PDF (respect escaped colons \:)
+                parts = re.split(r"(?<!\\):", seg)
                 candidate = parts[1].strip() if len(parts) >= 3 and parts[1].strip() else seg
                 candidate = candidate.replace("\\:", ":").strip()
                 if candidate and not candidate.startswith(("http://", "https://")):
@@ -524,6 +539,11 @@ def extract_ris(path, rel_path):
             if norm_records[0].get(k):
                 out["fields"][k] = norm_records[0][k]
                 out["field_sources"][k] = f"content:ris:{rel_path}:L{norm_records[0]['line']}"
+    elif norm_records:
+        years = sorted({r["year"] for r in norm_records if r.get("year")})
+        if years:
+            out["fields"]["year"] = years[-1]
+            out["field_sources"]["year"] = f"content:ris_latest_year:{rel_path}"
     return out
 
 
@@ -571,7 +591,14 @@ def extract_pdf(path, rel_path):
             mod = __import__(mod_name)
             reader = mod.PdfReader(str(path))
             out["extractor"] = mod_name
-            if getattr(reader, "is_encrypted", False):
+            encrypted = bool(getattr(reader, "is_encrypted", False))
+            if encrypted:
+                try:
+                    if reader.decrypt(""):
+                        encrypted = False
+                except Exception:
+                    pass
+            if encrypted:
                 out["diagnostics"].append({"code": "encrypted_pdf", "message": "PDF is encrypted"})
             else:
                 meta = reader.metadata or {}
@@ -590,6 +617,32 @@ def extract_pdf(path, rel_path):
             break
         except Exception:
             continue
+
+    # 1b. Try PyMuPDF (fitz) if installed and no text yet
+    if not text_snippet:
+        try:
+            fitz = __import__("fitz")
+            doc = fitz.open(str(path))
+            try:
+                if getattr(doc, "needs_pass", False):
+                    if not any(d["code"] == "encrypted_pdf" for d in out["diagnostics"]):
+                        out["diagnostics"].append({"code": "encrypted_pdf", "message": "PDF is encrypted"})
+                else:
+                    out["extractor"] = out["extractor"] or "pymupdf"
+                    meta = doc.metadata or {}
+                    for fitz_k, dest_k in (("title", "title"), ("author", "author"), ("creationDate", "date")):
+                        val = meta.get(fitz_k)
+                        if val and dest_k not in info_fields:
+                            info_fields[dest_k] = str(val).strip()
+                    if "page_count" not in out["fields"]:
+                        out["fields"]["page_count"] = len(doc)
+                        out["field_sources"]["page_count"] = f"content:pymupdf:{rel_path}"
+                    chunks = [doc[i].get_text() or "" for i in range(min(3, len(doc)))]
+                    text_snippet = "\n".join(c for c in chunks if c.strip())[:8000]
+            finally:
+                doc.close()
+        except Exception:
+            pass
 
     # 2. Try pdftotext if no text yet and binary available
     if not text_snippet and shutil.which("pdftotext"):
@@ -724,11 +777,72 @@ def extract_companion_table(path, rel_path, ext):
                     for idx, item in enumerate(val, 1):
                         if isinstance(item, dict):
                             rows.append((idx, {str(k).strip().lower(): v for k, v in item.items()}))
+            if not rows:
+                # Support {filepath: {meta_fields...}} mapping objects
+                dict_vals = [(k, v) for k, v in obj.items() if isinstance(v, dict)]
+                if dict_vals and any(set(str(mk).lower() for mk in v.keys()) & set(META_COL_MAP.keys()) for _, v in dict_vals[:5]):
+                    for idx, (fp_k, meta_v) in enumerate(dict_vals, 1):
+                        rec = {"path": str(fp_k).strip()}
+                        rec.update({str(mk).strip().lower(): mv for mk, mv in meta_v.items()})
+                        rows.append((idx, rec))
     elif ext in (".yaml", ".yml"):
         src_kind = "companion_yaml"
-        flat = _parse_simple_yaml_block(text)
-        if any(k in PATH_COL_NAMES or k in ALIAS_FROM_COLS for k in flat):
-            rows.append((1, flat))
+        parsed_yaml = None
+        try:
+            yaml_mod = __import__("yaml")
+            parsed_yaml = yaml_mod.safe_load(text)
+        except Exception:
+            parsed_yaml = None
+        if isinstance(parsed_yaml, list):
+            for idx, item in enumerate(parsed_yaml, 1):
+                if isinstance(item, dict):
+                    rows.append((idx, {str(k).strip().lower(): v for k, v in item.items()}))
+        elif isinstance(parsed_yaml, dict):
+            if isinstance(parsed_yaml.get("aliases"), dict):
+                out["is_companion_table"] = True
+                for old_k, new_v in parsed_yaml["aliases"].items():
+                    if isinstance(new_v, str) and new_v.strip():
+                        out["relations"].append({
+                            "type": "alias",
+                            "source": str(old_k).strip(),
+                            "target": new_v.strip(),
+                            "source_file": rel_path,
+                            "evidence": f"{src_kind}:{rel_path}#aliases",
+                        })
+            for list_key in ("files", "records", "items", "metadata", "documents", "entries", "aliases", "versions"):
+                val = parsed_yaml.get(list_key)
+                if isinstance(val, list):
+                    for idx, item in enumerate(val, 1):
+                        if isinstance(item, dict):
+                            rows.append((idx, {str(k).strip().lower(): v for k, v in item.items()}))
+            if not rows and any(str(k).lower() in PATH_COL_NAMES or str(k).lower() in ALIAS_FROM_COLS for k in parsed_yaml):
+                rows.append((1, {str(k).strip().lower(): v for k, v in parsed_yaml.items()}))
+        else:
+            # Stdlib fallback for YAML list-of-dicts or flat mapping
+            cur_item = None
+            item_idx = 0
+            for raw_line in text.splitlines():
+                stripped = raw_line.strip()
+                if not stripped or stripped.startswith("#"):
+                    continue
+                m_item = re.match(r"^\s*-\s+([A-Za-z0-9_\-\u4e00-\u9fff]+)\s*:\s*(.*)$", raw_line)
+                if m_item:
+                    if cur_item:
+                        rows.append((item_idx, cur_item))
+                    item_idx += 1
+                    cur_item = {m_item.group(1).strip().lower(): m_item.group(2).strip().strip("\"'")}
+                    continue
+                if cur_item is not None:
+                    m_sub = re.match(r"^\s+([A-Za-z0-9_\-\u4e00-\u9fff]+)\s*:\s*(.*)$", raw_line)
+                    if m_sub:
+                        cur_item[m_sub.group(1).strip().lower()] = m_sub.group(2).strip().strip("\"'")
+                        continue
+            if cur_item:
+                rows.append((item_idx, cur_item))
+            if not rows:
+                flat = _parse_simple_yaml_block(text)
+                if any(k in PATH_COL_NAMES or k in ALIAS_FROM_COLS for k in flat):
+                    rows.append((1, flat))
 
     if not rows:
         return out
@@ -768,6 +882,7 @@ def extract_companion_table(path, rel_path, ext):
                 "type": "alias",
                 "source": alias_from,
                 "target": tgt,
+                "source_file": rel_path,
                 "evidence": ev,
             })
             out["links"].append({"source_file": rel_path, "line": row_num, "kind": "companion_alias", "label": alias_from, "raw_target": tgt})
@@ -795,16 +910,23 @@ def extract_companion_table(path, rel_path, ext):
                     "type": "supersedes",
                     "source": str(fields["supersedes"]).strip(),
                     "target": target_key,
+                    "source_file": rel_path,
                     "evidence": ev,
                 })
             if fields:
                 out["row_metadata"].append({
                     "target_ref": target_key,
+                    "source_file": rel_path,
                     "fields": fields,
                     "field_sources": field_sources,
                     "evidence": ev,
                 })
     return out
+
+
+def _pick_file_token(match, first_group_idx):
+    """Extract matched filename from a 2-group FILE_TOKEN capture (quoted/backticked or bare)."""
+    return (match.group(first_group_idx) or match.group(first_group_idx + 1) or "").strip()
 
 
 def extract_admin_notes(path, rel_path):
@@ -817,8 +939,8 @@ def extract_admin_notes(path, rel_path):
     low_name = Path(rel_path).name.lower()
     is_admin_file = any(h in low_name for h in ADMIN_NAME_HINTS)
 
-    # Patterns for explicit version/alias/rename notes
-    p_arrow = re.compile(rf"{FILE_TOKEN}\s*(?:->|=>|→|替换为|更名为|重命名为)\s*{FILE_TOKEN}")
+    # Patterns for explicit version/alias/rename notes (support both bare and `backticked`/"quoted" filenames)
+    p_arrow = re.compile(rf"{FILE_TOKEN}\s*(->|=>|→|替换为|更名为|重命名为)\s*{FILE_TOKEN}")
     p_sup = re.compile(rf"(?i){FILE_TOKEN}\s+(?:supersedes|replaces|overrides|替代|取代)\s+{FILE_TOKEN}")
     p_sup_dir = re.compile(rf"(?i)(?:supersedes|replaces|替代)\s*[:：]\s*{FILE_TOKEN}")
     p_alias = re.compile(rf"(?i)(?:alias|别名)\s*[:：]\s*{FILE_TOKEN}\s*(?:=|->|=>|→|为|is)\s*{FILE_TOKEN}")
@@ -832,35 +954,50 @@ def extract_admin_notes(path, rel_path):
         ev = f"admin_note:{rel_path}:L{lineno}"
         m = p_sup.search(line)
         if m:
-            out["relations"].append({"type": "supersedes", "source": m.group(2), "target": m.group(1), "evidence": ev, "raw_line": line})
-            out["links"].append({"source_file": rel_path, "line": lineno, "kind": "admin_note_ref", "label": "supersedes_src", "raw_target": m.group(2)})
-            out["links"].append({"source_file": rel_path, "line": lineno, "kind": "admin_note_ref", "label": "supersedes_tgt", "raw_target": m.group(1)})
+            new_f = _pick_file_token(m, 1)
+            old_f = _pick_file_token(m, 3)
+            out["relations"].append({"type": "supersedes", "source": old_f, "target": new_f, "source_file": rel_path, "evidence": ev, "raw_line": line})
+            out["links"].append({"source_file": rel_path, "line": lineno, "kind": "admin_note_ref", "label": "supersedes_src", "raw_target": old_f})
+            out["links"].append({"source_file": rel_path, "line": lineno, "kind": "admin_note_ref", "label": "supersedes_tgt", "raw_target": new_f})
             continue
         m = p_alias.search(line)
         if m:
-            out["relations"].append({"type": "alias", "source": m.group(1), "target": m.group(2), "evidence": ev, "raw_line": line})
-            out["links"].append({"source_file": rel_path, "line": lineno, "kind": "admin_note_ref", "label": "alias_tgt", "raw_target": m.group(2)})
+            src_f = _pick_file_token(m, 1)
+            tgt_f = _pick_file_token(m, 3)
+            out["relations"].append({"type": "alias", "source": src_f, "target": tgt_f, "source_file": rel_path, "evidence": ev, "raw_line": line})
+            out["links"].append({"source_file": rel_path, "line": lineno, "kind": "admin_note_ref", "label": "alias_tgt", "raw_target": tgt_f})
             continue
         m = p_rename.search(line)
         if m:
-            out["relations"].append({"type": "renamed_to", "source": m.group(1), "target": m.group(2), "evidence": ev, "raw_line": line})
-            out["links"].append({"source_file": rel_path, "line": lineno, "kind": "admin_note_ref", "label": "rename_tgt", "raw_target": m.group(2)})
+            src_f = _pick_file_token(m, 1)
+            tgt_f = _pick_file_token(m, 3)
+            out["relations"].append({"type": "renamed_to", "source": src_f, "target": tgt_f, "source_file": rel_path, "evidence": ev, "raw_line": line})
+            out["links"].append({"source_file": rel_path, "line": lineno, "kind": "admin_note_ref", "label": "rename_tgt", "raw_target": tgt_f})
             continue
         if is_admin_file:
             m = p_arrow.search(line)
             if m:
-                out["relations"].append({"type": "supersedes", "source": m.group(1), "target": m.group(2), "evidence": ev, "raw_line": line})
-                out["links"].append({"source_file": rel_path, "line": lineno, "kind": "admin_note_ref", "label": "arrow_src", "raw_target": m.group(1)})
-                out["links"].append({"source_file": rel_path, "line": lineno, "kind": "admin_note_ref", "label": "arrow_tgt", "raw_target": m.group(2)})
+                src_f = _pick_file_token(m, 1)
+                op_tok = m.group(3)
+                tgt_f = _pick_file_token(m, 4)
+                if op_tok in ("更名为", "重命名为"):
+                    out["relations"].append({"type": "renamed_to", "source": src_f, "target": tgt_f, "source_file": rel_path, "evidence": ev, "raw_line": line})
+                    out["links"].append({"source_file": rel_path, "line": lineno, "kind": "admin_note_ref", "label": "rename_tgt", "raw_target": tgt_f})
+                else:
+                    out["relations"].append({"type": "supersedes", "source": src_f, "target": tgt_f, "source_file": rel_path, "evidence": ev, "raw_line": line})
+                    out["links"].append({"source_file": rel_path, "line": lineno, "kind": "admin_note_ref", "label": "arrow_src", "raw_target": src_f})
+                    out["links"].append({"source_file": rel_path, "line": lineno, "kind": "admin_note_ref", "label": "arrow_tgt", "raw_target": tgt_f})
                 continue
         m = p_dep.search(line)
         if m:
-            out["relations"].append({"type": "deprecated", "source": m.group(1), "target": None, "evidence": ev, "raw_line": line})
+            dep_f = _pick_file_token(m, 1)
+            out["relations"].append({"type": "deprecated", "source": dep_f, "target": None, "source_file": rel_path, "evidence": ev, "raw_line": line})
             continue
         if is_admin_file:
             m = p_sup_dir.search(line)
             if m:
-                out["relations"].append({"type": "supersedes_hint", "source": m.group(1), "target": rel_path, "evidence": ev, "raw_line": line})
+                sup_f = _pick_file_token(m, 1)
+                out["relations"].append({"type": "supersedes_hint", "source": sup_f, "target": rel_path, "source_file": rel_path, "evidence": ev, "raw_line": line})
     return out
 
 
