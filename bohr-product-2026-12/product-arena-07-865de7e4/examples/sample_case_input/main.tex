@@ -1,0 +1,41 @@
+% SYNTHETIC DEFECTIVE EXAMPLE FOR DEMONSTRATION AND SELF-TESTING ONLY
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{hyperref}
+\usepackage{amsmath}
+\usepackage{booktabs}
+
+\title{Thermal Conductivity Calibration in Layered Oxides (Synthetic Example)}
+\author{Example Author}
+\date{2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We evaluate thermal transport using model_v2 and report an accuracy of 94.5% across benchmark samples.
+\end{abstract}
+
+\section{Introduction}
+As shown in Table~\ref{tab:results} and Eq.~\eqref{eq:missing_ref}, layered oxides exhibit anisotropic heat conduction \cite{smith2024,missing2025}.
+
+\input{sections/methods}
+
+\section{Results}
+\begin{table}[tbp]
+\centering
+\label{tab:results}
+\caption{Benchmark comparison on synthetic calibration samples.}
+\begin{tabular}{|l|r|r|}
+\toprule
+Method & MAE (W/mK) & Speedup \\
+\midrule
+Baseline & 0.142 & 1.00x \\
+Proposed & 0.089 & 2.35x & extra \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\bibliographystyle{plain}
+\bibliography{refs}
+\end{document}

@@ -1,0 +1,58 @@
+{
+  "_comment": "SYNTHETIC ILLUSTRATIVE OUTPUT ONLY (matches examples/sample_case_input/case.json output_contract).",
+  "case_id": "example-latex-repair-01",
+  "status": "completed",
+  "main_tex": "main_fixed.tex",
+  "build_manifest": "build_manifest_example.json",
+  "sources": [
+    {
+      "claim_or_item": "Accuracy 94.5% and MAE 0.142 -> 0.089 (2.35x speedup)",
+      "source_file": "examples/sample_case_input/main.tex",
+      "source_anchor": "lines 14, 30-31",
+      "preserved_exactly": true
+    },
+    {
+      "claim_or_item": "Fourier and kinetic conductivity equations",
+      "source_file": "examples/sample_case_input/sections/methods.tex",
+      "source_anchor": "lines 4-7",
+      "preserved_exactly": true
+    },
+    {
+      "claim_or_item": "Citation smith2024",
+      "source_file": "examples/sample_case_input/refs.bib",
+      "source_anchor": "lines 2-9",
+      "preserved_exactly": true
+    }
+  ],
+  "change_records": [
+    {
+      "file": "main_fixed.tex",
+      "category": "preamble_order",
+      "summary": "Moved hyperref after amsmath and booktabs; added fontenc[T1]."
+    },
+    {
+      "file": "main_fixed.tex",
+      "category": "escaping_and_syntax",
+      "summary": "Escaped literal underscores (model_v2, sensor_array_A) and percent (94.5%); removed stray extra table column."
+    },
+    {
+      "file": "main_fixed.tex",
+      "category": "float_and_math_hygiene",
+      "summary": "Placed \\label{tab:results} after \\caption; removed vertical rules with booktabs; removed trailing \\\\ before \\end{align}."
+    },
+    {
+      "file": "refs_fixed.bib",
+      "category": "bibliography_hygiene",
+      "summary": "Removed duplicate smith2024 entry and escaped & as \\& in journal title."
+    }
+  ],
+  "uncertainty": {
+    "missing_materials": [
+      "Citation key `missing2025` referenced in draft abstract has no entry in refs.bib and no metadata in input materials; left unfabricated."
+    ],
+    "needs_human_review": [
+      "Original draft referenced `eq:missing_ref`; redirected to `eq:fourier` in synthetic example — real authors should confirm intended equation."
+    ],
+    "environment_gaps": []
+  }
+}

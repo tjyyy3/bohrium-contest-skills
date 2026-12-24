@@ -1,0 +1,18 @@
+{
+  "_comment": "SYNTHETIC ILLUSTRATIVE BUILD MANIFEST ONLY (shows schema produced by scripts/build_runner.py).",
+  "schema_version": "1.0",
+  "status": "dry_run",
+  "compiled": false,
+  "converged": false,
+  "main_tex": "main_fixed.tex",
+  "engine": "pdflatex",
+  "bib_backend": "bibtex",
+  "planned_commands": [
+    ["pdflatex", "-interaction=nonstopmode", "-file-line-error", "main_fixed.tex"],
+    ["bibtex", "main_fixed"],
+    ["pdflatex", "-interaction=nonstopmode", "-file-line-error", "main_fixed.tex"],
+    ["pdflatex", "-interaction=nonstopmode", "-file-line-error", "main_fixed.tex"]
+  ],
+  "reproduce_command": "pdflatex -interaction=nonstopmode -file-line-error main_fixed.tex && bibtex main_fixed && pdflatex -interaction=nonstopmode -file-line-error main_fixed.tex && pdflatex -interaction=nonstopmode -file-line-error main_fixed.tex",
+  "environment_gaps": []
+}

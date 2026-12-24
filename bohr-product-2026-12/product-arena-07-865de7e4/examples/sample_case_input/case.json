@@ -1,0 +1,36 @@
+{
+  "_comment": "SYNTHETIC MINIMAL EXAMPLE ONLY (not a formal evaluation case or answer).",
+  "case_id": "example-latex-repair-01",
+  "title": "Minimal Synthetic Example: Repairing a Defective Multi-File LaTeX Manuscript",
+  "materials": {
+    "main_tex": "main.tex",
+    "child_files": ["sections/methods.tex"],
+    "bibliography": "refs.bib"
+  },
+  "constraints": {
+    "target_class": "article",
+    "engine": "pdflatex",
+    "preserve_all_numerical_results": true,
+    "no_fabricated_citations": true
+  },
+  "output_contract": {
+    "required": [
+      "case_id",
+      "status",
+      "main_tex",
+      "build_manifest",
+      "sources",
+      "change_records",
+      "uncertainty"
+    ],
+    "properties": {
+      "case_id": {"type": "string"},
+      "status": {"type": "string"},
+      "main_tex": {"type": "string"},
+      "build_manifest": {"type": "string"},
+      "sources": {"type": "array"},
+      "change_records": {"type": "array"},
+      "uncertainty": {"type": "object"}
+    }
+  }
+}
