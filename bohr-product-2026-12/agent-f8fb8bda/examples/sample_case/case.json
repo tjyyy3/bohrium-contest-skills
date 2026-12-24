@@ -22,6 +22,8 @@
       "research_brief",
       "question_decomposition",
       "search_plan",
+      "coverage_matrix",
+      "replanning_log",
       "screening_log",
       "tool_trace",
       "sources",

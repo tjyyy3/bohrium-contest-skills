@@ -1,4 +1,4 @@
-"""Research-plan DAG compiler and structured evidence-matrix compiler."""
+"""Research-plan DAG compiler, coverage matrix builder, and evidence-matrix CSV exporter."""
 
 from __future__ import annotations
 
@@ -6,11 +6,18 @@ import argparse
 import csv
 import json
 import re
+import sys
 from collections import defaultdict, deque
 from pathlib import Path
 from typing import Any
 
-from common import append_trace, dump_json, load_json, normalize_ws
+sys.dont_write_bytecode = True
+
+_SCRIPTS_DIR = Path(__file__).resolve().parent
+if str(_SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS_DIR))
+
+from common import append_trace, dump_json, load_json, normalize_metric_key, normalize_ws
 
 REQUIRED_SQ_FIELDS = [
     "sq_id",
@@ -92,7 +99,7 @@ def compile_plan(
     work_dir: Path | None = None,
 ) -> dict[str, Any]:
     """Validate question decomposition, detect dependency cycles, compute parallel waves, and audit coverage."""
-    if plan_data is None:
+    if not plan_data or not isinstance(plan_data, dict) or not plan_data.get("sub_questions"):
         plan_data = bootstrap_plan_from_inspection(inspection)
 
     errors: list[str] = []
@@ -167,12 +174,15 @@ def compile_plan(
             dependency_edges.append({"from": dep_s, "to": sq_id})
 
     execution_waves: list[dict[str, Any]] = []
+    sq_wave_map: dict[str, int] = {}
     ready = deque(sorted(sq_id for sq_id, deg in indegree.items() if deg == 0))
     visited_count = 0
     wave_num = 1
     while ready:
         wave_nodes = list(ready)
         ready.clear()
+        for sid in wave_nodes:
+            sq_wave_map[sid] = wave_num
         execution_waves.append(
             {
                 "wave": wave_num,
@@ -196,7 +206,7 @@ def compile_plan(
         cycle_nodes = sorted(sq_id for sq_id, deg in indegree.items() if deg > 0)
         errors.append(f"Cyclic dependency detected among sub_questions: {cycle_nodes}")
 
-    # Deduplication check on search queries within the same wave
+    # Deduplication check on search queries
     dedup_notes: list[str] = []
     sq_list = list(sq_map.values())
     for i in range(len(sq_list)):
@@ -239,6 +249,7 @@ def compile_plan(
         "research_brief": brief,
         "sub_questions": list(sq_map.values()),
         "execution_waves": execution_waves,
+        "sq_wave_map": sq_wave_map,
         "dependency_edges": dependency_edges,
         "deduplication_notes": dedup_notes,
         "stop_rules": [{"sq_id": sid, "stop_rule": sq.get("stop_rule", "")} for sid, sq in sq_map.items()],
@@ -271,8 +282,9 @@ def compile_matrix(
     conflicts_input: list[dict[str, Any]] | None = None,
     uncertainty_input: dict[str, Any] | None = None,
     work_dir: Path | None = None,
+    replanning_input: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
-    """Compile screening decisions, locator-pinned evidence matrix, and explicit uncertainty/gaps."""
+    """Compile screening decisions, locator-pinned evidence matrix, sub-question coverage matrix, and gaps."""
     screening_list = (
         screening_input.get("records", [])
         if isinstance(screening_input, dict)
@@ -285,13 +297,16 @@ def compile_matrix(
     )
 
     corpus_sources = {s["source_id"]: s for s in corpus_index.get("sources", []) if isinstance(s, dict)}
-    screening_by_src = {str(item.get("source_id")): item for item in screening_list if isinstance(item, dict) and item.get("source_id")}
-
+    screening_by_src = {
+        str(item.get("source_id")): item
+        for item in screening_list
+        if isinstance(item, dict) and item.get("source_id")
+    }
     unscreened_sources = sorted(set(corpus_sources.keys()) - set(screening_by_src.keys()))
 
     evidence_matrix: list[dict[str, Any]] = []
     comparison_groups: dict[str, list[dict[str, Any]]] = defaultdict(list)
-    sq_evidence_counts: dict[str, int] = defaultdict(int)
+    sq_evidence_rows: dict[str, list[dict[str, Any]]] = defaultdict(list)
 
     for idx, ev in enumerate(evidence_list, 1):
         if not isinstance(ev, dict):
@@ -313,7 +328,9 @@ def compile_matrix(
             "record_id": str(ev.get("record_id") or src_meta.get("record_id") or sid),
             "citation_label": str(ev.get("citation_label") or src_meta.get("title") or sid),
             "source_tier": str(ev.get("source_tier") or src_meta.get("source_tier") or "unverified"),
-            "screening_status": str(scr.get("decision") or ev.get("screening_status") or ("included" if sid in screening_by_src else "unscreened")),
+            "screening_status": str(
+                scr.get("decision") or ev.get("screening_status") or ("included" if sid in screening_by_src else "unscreened")
+            ),
             "screening_reason": str(scr.get("reason") or ev.get("screening_reason") or ""),
             "locator_type": str(ev.get("locator_type") or src_meta.get("locator_type") or "paragraph_id"),
             "locator_value": str(ev.get("locator_value") or ev.get("paragraph_id") or ""),
@@ -331,18 +348,18 @@ def compile_matrix(
         }
         evidence_matrix.append(row)
         if sq_id:
-            sq_evidence_counts[sq_id] += 1
-        metric_key = normalize_ws(row["comparison_fields"]["metric"] or "general").lower()
+            sq_evidence_rows[sq_id].append(row)
+        metric_key = normalize_metric_key(row["comparison_fields"]["metric"])
         comparison_groups[f"{sq_id}::{metric_key}"].append(row)
 
-    # Identify retrieval/coverage gaps per sub-question
+    # Retrieval/coverage gaps per sub-question
     unc_in = dict(uncertainty_input or {})
     retrieval_gaps: list[dict[str, Any]] = list(unc_in.get("retrieval_gaps") or [])
     existing_gap_sqs = {str(g.get("sq_id")) for g in retrieval_gaps if isinstance(g, dict) and g.get("sq_id")}
 
     for sq in compiled_plan.get("sub_questions", []):
         sq_id = sq.get("sq_id")
-        if sq_id and sq_evidence_counts.get(sq_id, 0) == 0 and sq_id not in existing_gap_sqs:
+        if sq_id and len(sq_evidence_rows.get(sq_id, [])) == 0 and sq_id not in existing_gap_sqs:
             retrieval_gaps.append(
                 {
                     "sq_id": sq_id,
@@ -351,6 +368,62 @@ def compile_matrix(
                     "impact": "Sub-question cannot be answered from retrieved corpus; requires targeted follow-up or cannot_determine marking.",
                 }
             )
+            existing_gap_sqs.add(sq_id)
+
+    # Build explicit sub-question coverage matrix (incorporating screening & replanning)
+    replanning_log = list(replanning_input or [])
+    sq_wave_map = compiled_plan.get("sq_wave_map") or {}
+    replan_by_sq: dict[str, list[int]] = defaultdict(list)
+    for rp in replanning_log:
+        if not isinstance(rp, dict):
+            continue
+        rnum = int(rp.get("round") or 1)
+        trig = str(rp.get("trigger_sq_id") or "").strip()
+        if trig:
+            replan_by_sq[trig].append(rnum)
+        for added in rp.get("added_or_refined_sq_ids") or []:
+            replan_by_sq[str(added)].append(rnum)
+
+    coverage_matrix: list[dict[str, Any]] = []
+    for sq in compiled_plan.get("sub_questions", []):
+        sq_id = str(sq.get("sq_id") or "")
+        rows = sq_evidence_rows.get(sq_id, [])
+        screened_for_sq = sorted(
+            {
+                str(s["source_id"])
+                for s in screening_list
+                if isinstance(s, dict) and sq_id in (s.get("sq_ids") or [])
+            }
+        )
+        included_for_sq = sorted(
+            {
+                str(s["source_id"])
+                for s in screening_list
+                if isinstance(s, dict)
+                and str(s.get("decision") or "").lower() == "included"
+                and sq_id in (s.get("sq_ids") or [])
+            }
+        )
+        ev_sources = sorted({r["source_id"] for r in rows if r.get("source_id")})
+        ev_ids = [r["evidence_id"] for r in rows]
+        cov_status = "covered" if ev_ids else ("gap_documented" if sq_id in existing_gap_sqs else "uncovered")
+        coverage_matrix.append(
+            {
+                "sq_id": sq_id,
+                "parent_rq": str(sq.get("parent_rq") or ""),
+                "wave": sq_wave_map.get(sq_id, 1),
+                "perspective": str(sq.get("perspective") or ""),
+                "depends_on": list(sq.get("depends_on") or []),
+                "screened_source_ids": screened_for_sq,
+                "included_source_ids": sorted(set(included_for_sq) | set(ev_sources)),
+                "evidence_ids": ev_ids,
+                "evidence_count": len(ev_ids),
+                "source_count": len(ev_sources),
+                "replan_rounds": sorted(set(replan_by_sq.get(sq_id, []))),
+                "stop_rule": str(sq.get("stop_rule") or ""),
+                "coverage_status": cov_status,
+            }
+        )
 
     material_facts = list(unc_in.get("material_facts") or [])
     if not material_facts:
@@ -365,23 +438,21 @@ def compile_matrix(
                     }
                 )
 
-    reasonable_inferences = list(unc_in.get("reasonable_inferences") or [])
-    cannot_determine = list(unc_in.get("cannot_determine") or [])
-    biases = list(unc_in.get("biases") or [])
-
     compiled = {
         "case_id": corpus_index.get("case_id", ""),
         "screening_log": screening_list,
         "unscreened_sources": unscreened_sources,
         "evidence_matrix": evidence_matrix,
         "comparison_groups": dict(comparison_groups),
-        "sq_evidence_counts": dict(sq_evidence_counts),
+        "sq_evidence_counts": {k: len(v) for k, v in sq_evidence_rows.items()},
+        "coverage_matrix": coverage_matrix,
+        "replanning_log": replanning_log,
         "conflicts": list(conflicts_input or []),
         "uncertainty_and_gaps": {
             "material_facts": material_facts,
-            "reasonable_inferences": reasonable_inferences,
-            "cannot_determine": cannot_determine,
-            "biases": biases,
+            "reasonable_inferences": list(unc_in.get("reasonable_inferences") or []),
+            "cannot_determine": list(unc_in.get("cannot_determine") or []),
+            "biases": list(unc_in.get("biases") or []),
             "retrieval_gaps": retrieval_gaps,
         },
     }
@@ -392,10 +463,14 @@ def compile_matrix(
             work_dir / "trace.jsonl",
             "compile_matrix",
             "compile_matrix",
-            {"evidence_count": len(evidence_matrix), "screening_count": len(screening_list)},
+            {
+                "evidence_count": len(evidence_matrix),
+                "screening_count": len(screening_list),
+                "replanning_rounds": len(replanning_log),
+            },
             "ok",
-            f"Compiled {len(evidence_matrix)} evidence row(s) across {len(comparison_groups)} comparison group(s); "
-            f"retrieval_gaps={len(retrieval_gaps)}.",
+            f"Compiled {len(evidence_matrix)} evidence row(s) across {len(comparison_groups)} comparison group(s), "
+            f"{len(coverage_matrix)} coverage rows, retrieval_gaps={len(retrieval_gaps)}.",
             artifacts=[str(work_dir / "compiled_matrix.json")],
         )
     return compiled
@@ -467,6 +542,7 @@ def main() -> int:
     p_mat.add_argument("--evidence", required=True, help="Path to evidence_records.json")
     p_mat.add_argument("--conflicts", default="", help="Optional conflicts.json")
     p_mat.add_argument("--uncertainty", default="", help="Optional uncertainty_and_gaps.json")
+    p_mat.add_argument("--replanning", default="", help="Optional replanning_log.json")
     p_mat.add_argument("--work-dir", required=True, help="Working directory")
 
     args = parser.parse_args()
@@ -483,8 +559,9 @@ def main() -> int:
     evidence = load_json(Path(args.evidence))
     conflicts = load_json(Path(args.conflicts)) if args.conflicts else None
     uncertainty = load_json(Path(args.uncertainty)) if args.uncertainty else None
-    out = compile_matrix(corpus, plan, screening, evidence, conflicts, uncertainty, Path(args.work_dir))
-    print(json.dumps({"evidence_count": len(out["evidence_matrix"]), "retrieval_gaps": len(out["uncertainty_and_gaps"]["retrieval_gaps"])}, ensure_ascii=False))
+    replanning = load_json(Path(args.replanning)) if args.replanning else None
+    out = compile_matrix(corpus, plan, screening, evidence, conflicts, uncertainty, Path(args.work_dir), replanning)
+    print(json.dumps({"evidence_count": len(out["evidence_matrix"]), "coverage_rows": len(out["coverage_matrix"])}, ensure_ascii=False))
     return 0
 
 

@@ -8,6 +8,8 @@
     "research_brief",
     "question_decomposition",
     "search_plan",
+    "coverage_matrix",
+    "replanning_log",
     "screening_log",
     "tool_trace",
     "sources",
@@ -40,6 +42,12 @@
     "search_plan": {
       "type": "object",
       "required": ["waves", "deduplication_notes", "stop_rules"]
+    },
+    "coverage_matrix": {
+      "type": "array"
+    },
+    "replanning_log": {
+      "type": "array"
     },
     "screening_log": {
       "type": "array"
@@ -81,7 +89,8 @@
         "major_count",
         "minor_count",
         "citation_trace_rate",
-        "sq_coverage_rate"
+        "sq_coverage_rate",
+        "conflict_resolution_rate"
       ]
     },
     "limitations": {

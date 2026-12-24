@@ -1,16 +1,24 @@
-"""Multi-format literature/source ingestion with strict provenance and deduplication."""
+"""Multi-format literature/source ingestion with provenance isolation and deduplication."""
 
 from __future__ import annotations
 
 import argparse
 import csv
+import html.parser
 import json
 import re
 import shutil
 import subprocess
+import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any
+
+sys.dont_write_bytecode = True
+
+_SCRIPTS_DIR = Path(__file__).resolve().parent
+if str(_SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS_DIR))
 
 from common import (
     append_trace,
@@ -23,6 +31,60 @@ from common import (
 )
 
 
+class _SimpleHTMLTextParser(html.parser.HTMLParser):
+    """Stdlib HTML extractor yielding title and paragraph/list blocks while skipping scripts/styles."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self._skip_depth = 0
+        self._in_title = False
+        self._in_block = False
+        self.title = ""
+        self._buf: list[str] = []
+        self.blocks: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        if t in ("script", "style", "noscript"):
+            self._skip_depth += 1
+        elif t == "title":
+            self._in_title = True
+        elif t in ("p", "li", "h1", "h2", "h3", "h4", "blockquote", "tr"):
+            self._flush()
+            self._in_block = True
+
+    def handle_endtag(self, tag: str) -> None:
+        t = tag.lower()
+        if t in ("script", "style", "noscript") and self._skip_depth > 0:
+            self._skip_depth -= 1
+        elif t == "title":
+            self._in_title = False
+        elif t in ("p", "li", "h1", "h2", "h3", "h4", "blockquote", "tr"):
+            self._flush()
+            self._in_block = False
+
+    def handle_data(self, data: str) -> None:
+        if self._skip_depth > 0:
+            return
+        txt = normalize_ws(data)
+        if not txt:
+            return
+        if self._in_title and not self.title:
+            self.title = txt
+        else:
+            self._buf.append(txt)
+
+    def _flush(self) -> None:
+        if self._buf:
+            joined = normalize_ws(" ".join(self._buf))
+            if joined:
+                self.blocks.append(joined)
+            self._buf.clear()
+
+    def finish(self) -> None:
+        self._flush()
+
+
 def _extract_pdf_pages(pdf_path: Path) -> tuple[list[dict[str, str]], str | None]:
     """Attempt multi-tier PDF text extraction without fabricating pages."""
     # Tier 1: PyMuPDF (fitz)
@@ -30,11 +92,14 @@ def _extract_pdf_pages(pdf_path: Path) -> tuple[list[dict[str, str]], str | None
         import fitz  # type: ignore
 
         doc = fitz.open(str(pdf_path))
-        pages: list[dict[str, str]] = []
-        for idx, page in enumerate(doc, 1):
-            txt = normalize_ws(page.get_text("text") or "")
-            if txt:
-                pages.append({"locator": f"page_{idx}", "text": txt})
+        try:
+            pages: list[dict[str, str]] = []
+            for idx, page in enumerate(doc, 1):
+                txt = normalize_ws(page.get_text("text") or "")
+                if txt:
+                    pages.append({"locator": f"page_{idx}", "text": txt})
+        finally:
+            doc.close()
         if pages:
             return pages, None
         return [], "[UNREADABLE_PDF] PyMuPDF extracted zero selectable text (likely scanned/image-only)."
@@ -61,7 +126,25 @@ def _extract_pdf_pages(pdf_path: Path) -> tuple[list[dict[str, str]], str | None
     except Exception as exc:  # noqa: BLE001
         return [], f"[UNREADABLE_PDF] pypdf failed: {exc}"
 
-    # Tier 3: pdftotext CLI
+    # Tier 3: pdfplumber
+    try:
+        import pdfplumber  # type: ignore
+
+        with pdfplumber.open(str(pdf_path)) as pdf:
+            pages = []
+            for idx, page in enumerate(pdf.pages, 1):
+                txt = normalize_ws(page.extract_text() or "")
+                if txt:
+                    pages.append({"locator": f"page_{idx}", "text": txt})
+        if pages:
+            return pages, None
+        return [], "[UNREADABLE_PDF] pdfplumber extracted zero selectable text."
+    except ImportError:
+        pass
+    except Exception as exc:  # noqa: BLE001
+        return [], f"[UNREADABLE_PDF] pdfplumber failed: {exc}"
+
+    # Tier 4: pdftotext CLI
     pdftotext = shutil.which("pdftotext")
     if pdftotext:
         try:
@@ -89,7 +172,16 @@ def _extract_pdf_pages(pdf_path: Path) -> tuple[list[dict[str, str]], str | None
     return [], "[UNREADABLE_PDF] No PDF text extractor available or PDF contains no extractable text."
 
 
-def _parse_xml_source(xml_path: Path, raw_bytes: bytes) -> dict[str, Any]:
+def _safe_file_source_id(rel_path: str, stem_counts: dict[str, int]) -> str:
+    """Derive a collision-free source_id from relative path when multiple files share a stem."""
+    p = Path(rel_path)
+    if stem_counts.get(p.stem.lower(), 0) <= 1:
+        return p.stem
+    slug = re.sub(r"[^A-Za-z0-9_\-]+", "_", str(p.with_suffix(""))).strip("_")
+    return slug or p.stem
+
+
+def _parse_xml_source(xml_path: Path, rel: str, raw_bytes: bytes, source_id: str) -> dict[str, Any]:
     """Extract JATS/publisher XML paragraphs with exact paragraph_id locators."""
     root = ET.fromstring(raw_bytes.decode("utf-8", errors="replace"))
 
@@ -118,8 +210,11 @@ def _parse_xml_source(xml_path: Path, raw_bytes: bytes) -> dict[str, Any]:
                 paragraphs.append({"locator": pid, "text": txt})
 
     return {
-        "source_id": xml_path.stem,
-        "title": title or xml_path.stem,
+        "source_id": source_id,
+        "record_id": source_id,
+        "has_explicit_id": False,
+        "has_explicit_title": bool(title),
+        "title": title or source_id,
         "doi": doi,
         "year": year,
         "authors": [],
@@ -127,12 +222,36 @@ def _parse_xml_source(xml_path: Path, raw_bytes: bytes) -> dict[str, Any]:
         "locator_type": "paragraph_id",
         "pdf_page_available": False,
         "paragraphs": paragraphs,
-        "file_path": str(xml_path),
+        "file_path": rel,
         "sha256": sha256_bytes(raw_bytes),
     }
 
 
-def _parse_text_or_md(path: Path, raw_text: str, raw_bytes: bytes) -> dict[str, Any]:
+def _parse_html_source(rel: str, raw_text: str, raw_bytes: bytes, source_id: str) -> dict[str, Any]:
+    """Extract paragraph-indexed blocks from HTML."""
+    parser = _SimpleHTMLTextParser()
+    parser.feed(raw_text)
+    parser.finish()
+    paragraphs = [{"locator": f"P{idx}", "text": blk} for idx, blk in enumerate(parser.blocks, 1)]
+    return {
+        "source_id": source_id,
+        "record_id": source_id,
+        "has_explicit_id": False,
+        "has_explicit_title": bool(parser.title),
+        "title": parser.title or source_id,
+        "doi": "",
+        "year": "",
+        "authors": [],
+        "source_tier": "primary_empirical",
+        "locator_type": "paragraph_id",
+        "pdf_page_available": False,
+        "paragraphs": paragraphs,
+        "file_path": rel,
+        "sha256": sha256_bytes(raw_bytes),
+    }
+
+
+def _parse_text_or_md(rel: str, raw_text: str, raw_bytes: bytes, source_id: str) -> dict[str, Any]:
     """Parse Markdown or plain text into paragraph-indexed records."""
     title = ""
     paragraphs: list[dict[str, str]] = []
@@ -168,8 +287,11 @@ def _parse_text_or_md(path: Path, raw_text: str, raw_bytes: bytes) -> dict[str, 
     _flush()
 
     return {
-        "source_id": path.stem,
-        "title": title or path.stem,
+        "source_id": source_id,
+        "record_id": source_id,
+        "has_explicit_id": False,
+        "has_explicit_title": bool(title),
+        "title": title or source_id,
         "doi": "",
         "year": "",
         "authors": [],
@@ -177,12 +299,12 @@ def _parse_text_or_md(path: Path, raw_text: str, raw_bytes: bytes) -> dict[str, 
         "locator_type": "paragraph_id",
         "pdf_page_available": False,
         "paragraphs": paragraphs,
-        "file_path": str(path),
+        "file_path": rel,
         "sha256": sha256_bytes(raw_bytes),
     }
 
 
-def _parse_csv_or_tsv(path: Path, raw_text: str, raw_bytes: bytes) -> dict[str, Any]:
+def _parse_csv_or_tsv(path: Path, rel: str, raw_text: str, raw_bytes: bytes, source_id: str) -> dict[str, Any]:
     """Parse CSV/TSV into row-indexed records."""
     delim = "\t" if path.suffix.lower() == ".tsv" else ","
     reader = csv.DictReader(raw_text.splitlines(), delimiter=delim)
@@ -192,8 +314,11 @@ def _parse_csv_or_tsv(path: Path, raw_text: str, raw_bytes: bytes) -> dict[str, 
         if parts:
             paragraphs.append({"locator": f"row_{idx}", "text": "; ".join(parts)})
     return {
-        "source_id": path.stem,
-        "title": path.stem,
+        "source_id": source_id,
+        "record_id": source_id,
+        "has_explicit_id": False,
+        "has_explicit_title": False,
+        "title": source_id,
         "doi": "",
         "year": "",
         "authors": [],
@@ -201,15 +326,23 @@ def _parse_csv_or_tsv(path: Path, raw_text: str, raw_bytes: bytes) -> dict[str, 
         "locator_type": "row_id",
         "pdf_page_available": False,
         "paragraphs": paragraphs,
-        "file_path": str(path),
+        "file_path": rel,
         "sha256": sha256_bytes(raw_bytes),
     }
 
 
+def _split_scalar_paragraphs(text: str, prefix: str) -> list[dict[str, str]]:
+    chunks = [normalize_ws(c) for c in re.split(r"\n\s*\n+", text or "") if normalize_ws(c)]
+    if len(chunks) <= 1:
+        return [{"locator": prefix, "text": chunks[0]}] if chunks else []
+    return [{"locator": f"{prefix}_{i}", "text": chunk} for i, chunk in enumerate(chunks, 1)]
+
+
 def _normalize_json_record(rec: dict[str, Any], origin_path: str, idx: int, fallback_sha: str) -> dict[str, Any]:
-    """Normalize a JSON literature record into canonical source format."""
+    """Normalize a JSON literature record into canonical source format without inheriting root metadata."""
     sid = str(rec.get("source_id") or rec.get("record_id") or rec.get("id") or f"SRC_{idx}").strip()
-    title = normalize_ws(str(rec.get("title") or sid))
+    raw_title = normalize_ws(str(rec.get("title") or ""))
+    title = raw_title or sid
     doi = normalize_ws(str(rec.get("doi") or ""))
     year = normalize_ws(str(rec.get("year") or rec.get("publication_year") or ""))
     authors = rec.get("authors") if isinstance(rec.get("authors"), list) else []
@@ -230,6 +363,33 @@ def _normalize_json_record(rec: dict[str, Any], origin_path: str, idx: int, fall
                     paragraphs.append(item)
             elif isinstance(p, str) and p.strip():
                 paragraphs.append({"locator": f"P{p_idx}", "text": normalize_ws(p)})
+    elif isinstance(rec.get("paragraphs"), dict):
+        for k, v in rec["paragraphs"].items():
+            txt = normalize_ws(str(v or ""))
+            if txt:
+                paragraphs.append({"locator": str(k), "text": txt})
+    elif isinstance(rec.get("passages"), list) or isinstance(rec.get("chunks"), list):
+        raw_passages = rec.get("passages") if isinstance(rec.get("passages"), list) else rec.get("chunks")
+        for p_idx, p in enumerate(raw_passages, 1):
+            if isinstance(p, dict):
+                loc = str(p.get("passage_id") or p.get("chunk_id") or p.get("locator") or p.get("id") or f"P{p_idx}").strip()
+                txt = normalize_ws(str(p.get("text") or p.get("content") or ""))
+                if txt:
+                    paragraphs.append({"locator": loc, "text": txt})
+            elif isinstance(p, str) and p.strip():
+                paragraphs.append({"locator": f"P{p_idx}", "text": normalize_ws(p)})
+    elif isinstance(rec.get("pages"), list):
+        for p_idx, p in enumerate(rec["pages"], 1):
+            if isinstance(p, dict):
+                pnum = p.get("page") or p.get("page_number") or p_idx
+                txt = normalize_ws(str(p.get("text") or p.get("content") or ""))
+                if txt:
+                    paragraphs.append({"locator": f"page_{pnum}", "text": txt})
+            elif isinstance(p, str) and p.strip():
+                paragraphs.append({"locator": f"page_{p_idx}", "text": normalize_ws(p)})
+        if paragraphs and "pdf_page_available" not in rec:
+            pdf_avail = True
+            locator_type = "pdf_page"
     elif isinstance(rec.get("sections"), list):
         for s_idx, sec in enumerate(rec["sections"], 1):
             if isinstance(sec, dict):
@@ -238,11 +398,29 @@ def _normalize_json_record(rec: dict[str, Any], origin_path: str, idx: int, fall
                 txt = normalize_ws(str(sec.get("text") or sec.get("content") or ""))
                 if txt:
                     paragraphs.append({"locator": loc, "section": sec_name, "text": txt})
+    elif isinstance(rec.get("sections"), dict):
+        for s_idx, (sec_name, val) in enumerate(rec["sections"].items(), 1):
+            txt = normalize_ws(str(val or ""))
+            if txt:
+                paragraphs.append({"locator": f"S{s_idx}", "section": str(sec_name), "text": txt})
     else:
-        for field_name, default_loc in [("abstract", "abstract"), ("findings", "findings"), ("text", "P1"), ("content", "P1")]:
+        for field_name, default_loc in [
+            ("abstract", "abstract"),
+            ("summary", "summary"),
+            ("findings", "findings"),
+            ("results", "results"),
+            ("body", "P"),
+            ("full_text", "P"),
+            ("text", "P1"),
+            ("content", "P1"),
+            ("excerpt", "excerpt"),
+        ]:
             val = rec.get(field_name)
             if isinstance(val, str) and val.strip():
-                paragraphs.append({"locator": default_loc, "text": normalize_ws(val)})
+                if default_loc == "P":
+                    paragraphs.extend(_split_scalar_paragraphs(val, "P"))
+                else:
+                    paragraphs.append({"locator": default_loc, "text": normalize_ws(val)})
 
     if isinstance(rec.get("abstract"), str) and rec["abstract"].strip() and not any(
         p["locator"] == "abstract" for p in paragraphs
@@ -253,6 +431,7 @@ def _normalize_json_record(rec: dict[str, Any], origin_path: str, idx: int, fall
         "source_id": sid,
         "record_id": str(rec.get("record_id") or sid),
         "has_explicit_id": bool(rec.get("source_id") or rec.get("record_id") or rec.get("id")),
+        "has_explicit_title": bool(raw_title),
         "title": title,
         "doi": doi,
         "year": year,
@@ -269,8 +448,6 @@ def _normalize_json_record(rec: dict[str, Any], origin_path: str, idx: int, fall
 
 def _deduplicate_sources(raw_sources: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """Deduplicate multi-format representations of the same source without inflating counts."""
-    # Prefer richer, explicitly-identified records (DOI, explicit source_id, more paragraphs)
-    # as canonical regardless of filesystem alphabetical order.
     ranked_sources = sorted(
         enumerate(raw_sources),
         key=lambda pair: (
@@ -290,9 +467,10 @@ def _deduplicate_sources(raw_sources: list[dict[str, Any]]) -> tuple[list[dict[s
         keys: list[str] = [f"id:{src['source_id'].lower()}"]
         if src.get("doi"):
             keys.append(f"doi:{src['doi'].lower()}")
-        norm_title = re.sub(r"[^a-z0-9\u4e00-\u9fff]+", "", src.get("title", "").lower())
-        if len(norm_title) >= 8:
-            keys.append(f"title:{norm_title}")
+        if src.get("has_explicit_title", True):
+            norm_title = re.sub(r"[^a-z0-9\u4e00-\u9fff]+", "", src.get("title", "").lower())
+            if len(norm_title) >= 12:
+                keys.append(f"title:{norm_title}")
 
         matched_idx = None
         matched_key = ""
@@ -304,7 +482,7 @@ def _deduplicate_sources(raw_sources: list[dict[str, Any]]) -> tuple[list[dict[s
 
         if matched_idx is None:
             idx = len(deduped)
-            src_copy = {k: v for k, v in src.items() if k != "has_explicit_id"}
+            src_copy = {k: v for k, v in src.items() if k not in ("has_explicit_id", "has_explicit_title")}
             src_copy["alternate_files"] = []
             loc_map: dict[str, str] = {}
             for p in src_copy.get("paragraphs", []):
@@ -341,6 +519,57 @@ def _deduplicate_sources(raw_sources: list[dict[str, Any]]) -> tuple[list[dict[s
     return deduped, dedup_events
 
 
+def _build_workspace_template(inspection: dict[str, Any], corpus: dict[str, Any]) -> dict[str, Any]:
+    """Build a clean scaffold for /app/work/research_workspace.json without placeholder tokens."""
+    rqs = inspection.get("questions") or [{"rq_id": "RQ1", "question": inspection.get("topic") or "Primary research objective"}]
+    return {
+        "research_plan": {
+            "research_brief": {
+                "topic": inspection.get("topic") or inspection.get("case_id", ""),
+                "research_questions": rqs,
+                "scope": "Bounded strictly to verified input corpus sources.",
+                "intended_reader": "Domain researcher / peer reviewer",
+                "core_angle": "Evidence-grounded synthesis with explicit condition boundaries and gaps.",
+            },
+            "sub_questions": [],
+        },
+        "replanning_log": [],
+        "screening_log": [
+            {
+                "source_id": s["source_id"],
+                "decision": "included",
+                "sq_ids": [],
+                "reason": "Pending explicit inclusion/exclusion assessment against sub-question rules.",
+            }
+            for s in corpus.get("sources", [])
+        ],
+        "evidence_records": [],
+        "conflicts": [],
+        "uncertainty_and_gaps": {
+            "material_facts": [],
+            "reasonable_inferences": [],
+            "cannot_determine": [],
+            "biases": [],
+            "retrieval_gaps": [],
+        },
+        "synthesis_draft": {
+            "taxonomy_branches": [],
+            "cross_branch_insights": [],
+            "rq_answers": [
+                {
+                    "rq_id": rq.get("rq_id", f"RQ{i}"),
+                    "answer_status": "cannot_determine",
+                    "answer": "Not yet synthesized from verified evidence.",
+                    "supporting_evidence_ids": [],
+                }
+                for i, rq in enumerate(rqs, 1)
+            ],
+        },
+        "change_records": [],
+        "extra_fields": {},
+    }
+
+
 def ingest_corpus(input_dir: Path, work_dir: Path) -> tuple[dict[str, Any], dict[str, Any]]:
     """Inspect /input and ingest all readable scientific sources into work_dir."""
     work_dir.mkdir(parents=True, exist_ok=True)
@@ -358,13 +587,22 @@ def ingest_corpus(input_dir: Path, work_dir: Path) -> tuple[dict[str, Any], dict
             "case_id": "unknown_missing_input",
             "status": "failed",
             "input_dir": str(input_dir),
+            "topic": "",
             "files": [],
+            "file_inventory": [],
             "errors": errors,
             "warnings": warnings,
             "output_contract": {},
             "result_json_fields": [],
+            "field_types": {},
             "required_files": [],
             "questions": [],
+            "constraints": {},
+            "screening_protocol": {},
+            "source_count": 0,
+            "readable_source_count": 0,
+            "corrupted_files": [],
+            "unreadable_pdfs": [],
         }
         corpus = {
             "case_id": "unknown_missing_input",
@@ -376,6 +614,7 @@ def ingest_corpus(input_dir: Path, work_dir: Path) -> tuple[dict[str, Any], dict
             "corrupted_files": [],
             "unreadable_pdfs": [],
             "errors": errors,
+            "warnings": warnings,
         }
         dump_json(work_dir / "case_inspection.json", inspection)
         dump_json(work_dir / "corpus_index.json", corpus)
@@ -415,22 +654,27 @@ def ingest_corpus(input_dir: Path, work_dir: Path) -> tuple[dict[str, Any], dict
         key=lambda p: str(p).lower(),
     )
 
+    stem_counts: dict[str, int] = {}
+    for fp in all_files:
+        if fp.name not in ("case.json", "task.md"):
+            stem_counts[fp.stem.lower()] = stem_counts.get(fp.stem.lower(), 0) + 1
+
     file_inventory: list[dict[str, Any]] = []
     raw_sources: list[dict[str, Any]] = []
 
-    # Check if case.json itself embeds a source array (without copying root metadata onto separate files)
-    for embed_key in ("sources", "records", "materials", "documents", "papers"):
+    # Check if case.json embeds a source array (never copying root case.json metadata onto separate files)
+    for embed_key in ("sources", "records", "materials", "documents", "papers", "corpus", "literature"):
         embedded = case_data.get(embed_key)
         if isinstance(embedded, list):
             file_sha = sha256_file(case_path) if case_path.exists() else ""
             for idx, item in enumerate(embedded, 1):
                 if isinstance(item, dict):
                     raw_sources.append(
-                        _normalize_json_record(item, f"{case_path}#{embed_key}[{idx - 1}]", idx, file_sha)
+                        _normalize_json_record(item, f"case.json#{embed_key}[{idx - 1}]", idx, file_sha)
                     )
 
     for fp in all_files:
-        rel = str(fp.relative_to(input_dir))
+        rel = fp.relative_to(input_dir).as_posix()
         fsha = sha256_file(fp)
         file_inventory.append({"path": rel, "size_bytes": fp.stat().st_size, "sha256": fsha})
 
@@ -438,6 +682,7 @@ def ingest_corpus(input_dir: Path, work_dir: Path) -> tuple[dict[str, Any], dict
             continue
 
         suffix = fp.suffix.lower()
+        file_sid = _safe_file_source_id(rel, stem_counts)
         try:
             raw_bytes = fp.read_bytes()
             if suffix == ".json":
@@ -445,10 +690,10 @@ def ingest_corpus(input_dir: Path, work_dir: Path) -> tuple[dict[str, Any], dict
                 if isinstance(payload, list):
                     for idx, rec in enumerate(payload, 1):
                         if isinstance(rec, dict):
-                            raw_sources.append(_normalize_json_record(rec, rel, idx, fsha))
+                            raw_sources.append(_normalize_json_record(rec, f"{rel}[{idx - 1}]", idx, fsha))
                 elif isinstance(payload, dict):
                     found_list = False
-                    for key in ("sources", "records", "materials", "documents", "papers"):
+                    for key in ("sources", "records", "materials", "documents", "papers", "corpus", "literature"):
                         if isinstance(payload.get(key), list):
                             found_list = True
                             for idx, rec in enumerate(payload[key], 1):
@@ -458,20 +703,39 @@ def ingest_corpus(input_dir: Path, work_dir: Path) -> tuple[dict[str, Any], dict
                         raw_sources.append(_normalize_json_record(payload, rel, 1, fsha))
                 else:
                     corrupted_files.append({"file": rel, "reason": "JSON root is neither list nor object."})
+            elif suffix in (".jsonl", ".ndjson"):
+                text = raw_bytes.decode("utf-8")
+                for line_no, line in enumerate(text.splitlines(), 1):
+                    s = line.strip()
+                    if not s:
+                        continue
+                    try:
+                        rec = json.loads(s)
+                        if isinstance(rec, dict):
+                            raw_sources.append(_normalize_json_record(rec, f"{rel}:L{line_no}", line_no, fsha))
+                        else:
+                            corrupted_files.append({"file": f"{rel}:L{line_no}", "reason": "JSONL line is not an object."})
+                    except Exception as exc:  # noqa: BLE001
+                        corrupted_files.append({"file": f"{rel}:L{line_no}", "reason": str(exc)})
+                        warnings.append(f"Corrupted JSONL line {rel}:L{line_no}: {exc}")
             elif suffix == ".xml":
-                raw_sources.append(_parse_xml_source(fp, raw_bytes))
+                raw_sources.append(_parse_xml_source(fp, rel, raw_bytes, file_sid))
+            elif suffix in (".html", ".htm"):
+                raw_sources.append(_parse_html_source(rel, raw_bytes.decode("utf-8", errors="replace"), raw_bytes, file_sid))
             elif suffix in (".md", ".txt"):
-                raw_sources.append(_parse_text_or_md(fp, raw_bytes.decode("utf-8", errors="replace"), raw_bytes))
+                raw_sources.append(_parse_text_or_md(rel, raw_bytes.decode("utf-8", errors="replace"), raw_bytes, file_sid))
             elif suffix in (".csv", ".tsv"):
-                raw_sources.append(_parse_csv_or_tsv(fp, raw_bytes.decode("utf-8", errors="replace"), raw_bytes))
+                raw_sources.append(_parse_csv_or_tsv(fp, rel, raw_bytes.decode("utf-8", errors="replace"), raw_bytes, file_sid))
             elif suffix == ".pdf":
                 pages, pdf_err = _extract_pdf_pages(fp)
                 if pages:
                     raw_sources.append(
                         {
-                            "source_id": fp.stem,
-                            "record_id": fp.stem,
-                            "title": fp.stem,
+                            "source_id": file_sid,
+                            "record_id": file_sid,
+                            "has_explicit_id": False,
+                            "has_explicit_title": False,
+                            "title": file_sid,
                             "doi": "",
                             "year": "",
                             "authors": [],
@@ -516,6 +780,7 @@ def ingest_corpus(input_dir: Path, work_dir: Path) -> tuple[dict[str, Any], dict
         "screening_protocol": contract_info["screening_protocol"],
         "output_contract": contract_info["output_contract"],
         "result_json_fields": contract_info["result_json_fields"],
+        "field_types": contract_info["field_types"],
         "required_files": contract_info["required_files"],
         "file_inventory": file_inventory,
         "source_count": len(deduped_sources),
@@ -541,6 +806,7 @@ def ingest_corpus(input_dir: Path, work_dir: Path) -> tuple[dict[str, Any], dict
 
     dump_json(work_dir / "case_inspection.json", inspection)
     dump_json(work_dir / "corpus_index.json", corpus)
+    dump_json(work_dir / "research_workspace.template.json", _build_workspace_template(inspection, corpus))
     append_trace(
         trace_path,
         "inspect",
@@ -549,7 +815,11 @@ def ingest_corpus(input_dir: Path, work_dir: Path) -> tuple[dict[str, Any], dict
         status,
         f"Ingested {len(deduped_sources)} unique source(s) ({len(non_empty_sources)} readable), "
         f"{len(corrupted_files)} corrupted, {len(unreadable_pdfs)} unreadable PDF(s).",
-        artifacts=[str(work_dir / "case_inspection.json"), str(work_dir / "corpus_index.json")],
+        artifacts=[
+            str(work_dir / "case_inspection.json"),
+            str(work_dir / "corpus_index.json"),
+            str(work_dir / "research_workspace.template.json"),
+        ],
         error="; ".join(errors) if errors else None,
     )
     return inspection, corpus
@@ -562,7 +832,17 @@ def main() -> int:
     args = parser.parse_args()
 
     inspection, _ = ingest_corpus(Path(args.input_dir), Path(args.work_dir))
-    print(json.dumps({"case_id": inspection["case_id"], "status": inspection["status"], "source_count": inspection["source_count"]}, ensure_ascii=False))
+    print(
+        json.dumps(
+            {
+                "case_id": inspection["case_id"],
+                "status": inspection["status"],
+                "source_count": inspection["source_count"],
+                "readable_source_count": inspection["readable_source_count"],
+            },
+            ensure_ascii=False,
+        )
+    )
     return 0
 
 
