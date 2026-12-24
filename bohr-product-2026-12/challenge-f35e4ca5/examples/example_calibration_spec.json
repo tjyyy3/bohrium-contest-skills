@@ -1,0 +1,8 @@
+{
+  "example_only": true,
+  "note": "示意：对应 scripts/make_demo_png.py 生成的合成图（560x400）。像素坐标由读图得到。",
+  "axes": {
+    "x": {"type": "linear", "unit": "s", "points": [[80, 0], [470, 10]]},
+    "y": {"type": "linear", "unit": "a.u.", "points": [[320, 0], [40, 100]]}
+  }
+}

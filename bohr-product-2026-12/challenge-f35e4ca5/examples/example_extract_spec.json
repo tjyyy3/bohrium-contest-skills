@@ -1,0 +1,10 @@
+{
+  "example_only": true,
+  "note": "示意：对 work/demo.png 提取红色曲线；calibration_file 相对当前工作目录。",
+  "image": "work/demo.png",
+  "calibration_file": "work/calib.json",
+  "plot_region": {"left": 80, "top": 40, "right": 470, "bottom": 320},
+  "series": [
+    {"name": "red_curve", "color": [214, 39, 40], "tolerance": 45, "mode": "curve", "x_step": 1}
+  ]
+}

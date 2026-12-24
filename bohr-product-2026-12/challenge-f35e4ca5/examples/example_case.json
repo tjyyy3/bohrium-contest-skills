@@ -1,0 +1,11 @@
+{
+  "example_only": true,
+  "note": "示意输入，非平台固定案例；配套图片由 scripts/make_demo_png.py 在运行时生成到 work/demo.png。",
+  "case_id": "example-linear-curve",
+  "task": "读取图 1 的红色曲线，给出 x=2,4,6,8 处的 y 值（保留一位小数），说明坐标轴类型与单位；蓝色圆点为对照标记，不在本题读数范围内。",
+  "materials": {
+    "images": ["work/demo.png"],
+    "tables": []
+  },
+  "output_contract": ["answers", "axis_metadata"]
+}

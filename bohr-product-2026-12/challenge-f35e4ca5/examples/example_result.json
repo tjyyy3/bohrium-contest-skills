@@ -1,0 +1,41 @@
+{
+  "example_only": true,
+  "note": "示意输出（示例），由合成演示图 ground truth 生成，不是任何正式案例的结果。",
+  "case_id": "example-linear-curve",
+  "status": "answered",
+  "status_reason": "",
+  "result": {
+    "answers": [
+      {"x": 2.0, "y": 46.5, "unit": "a.u."},
+      {"x": 4.0, "y": 42.4, "unit": "a.u."},
+      {"x": 6.0, "y": 62.5, "unit": "a.u."},
+      {"x": 8.0, "y": 74.7, "unit": "a.u."}
+    ],
+    "axis_metadata": {
+      "x": {"type": "linear", "unit": "s", "ticks": [[80, 0], [470, 10]]},
+      "y": {"type": "linear", "unit": "a.u.", "ticks": [[320, 0], [40, 100]]}
+    }
+  },
+  "claims": [
+    {
+      "kind": "numeric_value",
+      "claim": "x=2 处红色曲线 y≈46.5 a.u.",
+      "evidence": "像素列 x≈158, 读数行 y≈190 的红色曲线中位像素；线性标定残差为 0",
+      "source_id": "demo.png",
+      "location": "主图, 红色曲线, 像素列 x≈158, 读数行 y≈190",
+      "value": 46.5,
+      "level": "directly_read"
+    },
+    {
+      "kind": "axis_metadata",
+      "claim": "x 轴为线性 0–10 s，y 轴为线性 0–100 a.u.",
+      "evidence": "左下坐标轴两条暗色贯穿线及刻度字符",
+      "source_id": "demo.png",
+      "location": "左下坐标轴；刻度像素 (80,320)-(470,40)",
+      "level": "directly_read"
+    }
+  ],
+  "uncertainties": [
+    {"item": "示意数据来自合成图", "reason": "example_only 演示，非真实论文图", "impact": "不代表真实实验结论"}
+  ]
+}
