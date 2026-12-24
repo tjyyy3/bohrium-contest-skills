@@ -1,0 +1,294 @@
+{
+  "is_example": true,
+  "note": "Reusable synthetic 20-assertion reference benchmark for Nanopublication decomposition, evidence binding, attribution separation, and quality auditing. NOT a formal competition case or test answer.",
+  "source_document": {
+    "source_id": "example_synthetic_catalysis_2025",
+    "title": "Synthetic Benchmark Paper on Copper-Nickel Electrocatalysts and Nanopublication Decomposition Patterns",
+    "authors": ["A. Chen", "B. Patel"],
+    "year": 2025,
+    "doi": "10.9999/example.nanopub.2025.001",
+    "version": "v1"
+  },
+  "assertions": [
+    {
+      "id": "ex-01",
+      "pattern": "atomic_quantitative_performance",
+      "assertion": {
+        "statement": "Cu3Ni alloy nanoparticles achieve 74.2% Faradaic efficiency toward ethylene in 0.1 M KHCO3 at -1.05 V vs. RHE.",
+        "subject": "Cu3Ni alloy nanoparticles",
+        "predicate": "has_property",
+        "object": "74.2% Faradaic efficiency toward ethylene",
+        "conditions": "0.1 M KHCO3 electrolyte, -1.05 V vs. RHE"
+      },
+      "evidence_type": "direct_finding",
+      "evidence_quote": "Cu3Ni alloy nanoparticles achieved an ethylene Faradaic efficiency of 74.2% at -1.05 V vs. RHE in 0.1 M KHCO3.",
+      "locator": {"page": 2, "paragraph_id": "p2_u04", "section": "Results"}
+    },
+    {
+      "id": "ex-02",
+      "pattern": "compound_sentence_split_part_a",
+      "assertion": {
+        "statement": "Cu3Ni alloy nanoparticles outperform polycrystalline Cu in C2H4 selectivity at -1.05 V vs. RHE.",
+        "subject": "Cu3Ni alloy nanoparticles",
+        "predicate": "outperforms",
+        "object": "polycrystalline Cu (C2H4 selectivity)",
+        "conditions": "-1.05 V vs. RHE"
+      },
+      "evidence_type": "direct_finding",
+      "evidence_quote": "Compared with polycrystalline Cu (41.0%), Cu3Ni increased C2H4 selectivity to 74.2% at -1.05 V vs. RHE, while suppressing H2 evolution to 11.5%.",
+      "locator": {"page": 2, "paragraph_id": "p2_u05", "section": "Results"}
+    },
+    {
+      "id": "ex-03",
+      "pattern": "compound_sentence_split_part_b",
+      "assertion": {
+        "statement": "Cu3Ni alloy nanoparticles suppress hydrogen evolution to 11.5% Faradaic efficiency at -1.05 V vs. RHE.",
+        "subject": "Cu3Ni alloy nanoparticles",
+        "predicate": "decreases",
+        "object": "hydrogen evolution (11.5% FE)",
+        "conditions": "-1.05 V vs. RHE"
+      },
+      "evidence_type": "direct_finding",
+      "evidence_quote": "Compared with polycrystalline Cu (41.0%), Cu3Ni increased C2H4 selectivity to 74.2% at -1.05 V vs. RHE, while suppressing H2 evolution to 11.5%.",
+      "locator": {"page": 2, "paragraph_id": "p2_u05", "section": "Results"}
+    },
+    {
+      "id": "ex-04",
+      "pattern": "null_association_preserved",
+      "assertion": {
+        "statement": "Stirring speed between 300 and 900 rpm does not significantly affect ethylene Faradaic efficiency on Cu3Ni.",
+        "subject": "stirring speed (300-900 rpm)",
+        "predicate": "not_associated_with",
+        "object": "ethylene Faradaic efficiency on Cu3Ni",
+        "conditions": "300 to 900 rpm"
+      },
+      "evidence_type": "direct_finding",
+      "evidence_quote": "Varying the stirring speed from 300 to 900 rpm had no significant effect on ethylene Faradaic efficiency (p = 0.68).",
+      "locator": {"page": 3, "paragraph_id": "p3_u01", "section": "Results"}
+    },
+    {
+      "id": "ex-05",
+      "pattern": "cited_prior_work_separation",
+      "assertion": {
+        "statement": "Prior work by Kim et al. (2022) reported that oxide-derived Cu stabilizes *CO intermediates.",
+        "subject": "oxide-derived Cu",
+        "predicate": "activates",
+        "object": "*CO intermediate stabilization",
+        "conditions": "prior literature report (Kim et al., 2022)"
+      },
+      "evidence_type": "cited_prior_work",
+      "evidence_quote": "Kim et al. (2022) previously reported that oxide-derived Cu stabilizes *CO intermediates during CO2 reduction.",
+      "locator": {"page": 1, "paragraph_id": "p1_u03", "section": "Introduction"}
+    },
+    {
+      "id": "ex-06",
+      "pattern": "mechanistic_spectroscopy",
+      "assertion": {
+        "statement": "In situ ATR-SEIRAS detects an increased *OCCO dimer band on Cu3Ni at -0.95 V vs. RHE.",
+        "subject": "Cu3Ni",
+        "predicate": "increases",
+        "object": "*OCCO dimer intermediate band",
+        "conditions": "in situ ATR-SEIRAS, -0.95 V vs. RHE"
+      },
+      "evidence_type": "direct_finding",
+      "evidence_quote": "In situ ATR-SEIRAS spectra recorded at -0.95 V vs. RHE revealed a 2.4-fold stronger *OCCO band on Cu3Ni than on Cu.",
+      "locator": {"page": 4, "paragraph_id": "p4_u02", "section": "Mechanistic Analysis"}
+    },
+    {
+      "id": "ex-07",
+      "pattern": "method_instrumentation_binding",
+      "assertion": {
+        "statement": "Crystal phase of Cu3Ni was measured by powder X-ray diffraction.",
+        "subject": "Cu3Ni crystal phase",
+        "predicate": "measured_by",
+        "object": "powder X-ray diffraction (XRD)",
+        "conditions": "Cu K-alpha radiation"
+      },
+      "evidence_type": "direct_finding",
+      "evidence_quote": "The crystal phase of as-prepared Cu3Ni was measured by powder X-ray diffraction using Cu K-alpha radiation.",
+      "locator": {"page": 2, "paragraph_id": "p2_u01", "section": "Methods"}
+    },
+    {
+      "id": "ex-08",
+      "pattern": "structural_composition",
+      "assertion": {
+        "statement": "EDX mapping confirms homogeneous Cu and Ni distribution across the Cu3Ni nanoparticle.",
+        "subject": "Cu3Ni nanoparticle",
+        "predicate": "contains",
+        "object": "homogeneously distributed Cu and Ni",
+        "conditions": "STEM-EDX elemental mapping"
+      },
+      "evidence_type": "direct_finding",
+      "evidence_quote": "STEM-EDX mapping confirmed a homogeneous distribution of Cu and Ni throughout individual Cu3Ni nanoparticles.",
+      "locator": {"page": 2, "paragraph_id": "p2_u02", "section": "Characterization"}
+    },
+    {
+      "id": "ex-09",
+      "pattern": "indirect_inference_hedged",
+      "assertion": {
+        "statement": "Electronic charge transfer from Ni to Cu may lower the C-C coupling activation barrier.",
+        "subject": "Ni-to-Cu charge transfer",
+        "predicate": "decreases",
+        "object": "C-C coupling activation barrier",
+        "conditions": "proposed mechanism (unverified directly)"
+      },
+      "evidence_type": "indirect_inference",
+      "evidence_quote": "We speculate that charge transfer from Ni to Cu may lower the activation barrier for C-C coupling.",
+      "locator": {"page": 5, "paragraph_id": "p5_u03", "section": "Discussion"}
+    },
+    {
+      "id": "ex-10",
+      "pattern": "table_bound_stability",
+      "assertion": {
+        "statement": "Cu3Ni retains 92% of its initial C2H4 Faradaic efficiency after 24 h chronoamperometry.",
+        "subject": "Cu3Ni",
+        "predicate": "has_property",
+        "object": "92% C2H4 FE retention after 24 h",
+        "conditions": "chronoamperometry at -1.05 V vs. RHE (Table 1)"
+      },
+      "evidence_type": "table_or_figure_data",
+      "evidence_quote": "Table 1: Cu3Ni | 74.2% FE | 24 h retention: 92%.",
+      "locator": {"page": 3, "paragraph_id": "p3_t01", "section": "Results", "table_or_figure": "Table 1"}
+    },
+    {
+      "id": "ex-11",
+      "pattern": "negative_temperature_effect",
+      "assertion": {
+        "statement": "Raising electrolyte temperature from 25 C to 55 C decreases ethylene Faradaic efficiency on Cu3Ni.",
+        "subject": "elevated electrolyte temperature (55 C vs 25 C)",
+        "predicate": "decreases",
+        "object": "ethylene Faradaic efficiency on Cu3Ni",
+        "conditions": "0.1 M KHCO3"
+      },
+      "evidence_type": "direct_finding",
+      "evidence_quote": "Increasing the electrolyte temperature from 25 C to 55 C reduced C2H4 FE from 74.2% to 48.6%.",
+      "locator": {"page": 3, "paragraph_id": "p3_u04", "section": "Results"}
+    },
+    {
+      "id": "ex-12",
+      "pattern": "surface_area_normalization",
+      "assertion": {
+        "statement": "Cu3Ni exhibits a higher ECSA-normalized C2H4 partial current density than Cu.",
+        "subject": "Cu3Ni",
+        "predicate": "outperforms",
+        "object": "Cu (ECSA-normalized j_C2H4)",
+        "conditions": "-1.05 V vs. RHE"
+      },
+      "evidence_type": "direct_finding",
+      "evidence_quote": "Even after normalizing by ECSA, Cu3Ni delivered a 1.9-fold higher C2H4 partial current density than Cu.",
+      "locator": {"page": 3, "paragraph_id": "p3_u05", "section": "Results"}
+    },
+    {
+      "id": "ex-13",
+      "pattern": "binder_effect_comparison",
+      "assertion": {
+        "statement": "Nafion binder loading above 20 wt% decreases gas diffusion layer permeability.",
+        "subject": "Nafion binder loading (> 20 wt%)",
+        "predicate": "decreases",
+        "object": "gas diffusion layer permeability",
+        "conditions": "flow-cell electrode preparation"
+      },
+      "evidence_type": "direct_finding",
+      "evidence_quote": "Nafion loadings exceeding 20 wt% blocked pores and reduced gas diffusion layer permeability.",
+      "locator": {"page": 4, "paragraph_id": "p4_u04", "section": "Discussion"}
+    },
+    {
+      "id": "ex-14",
+      "pattern": "origin_material",
+      "assertion": {
+        "statement": "The Cu3Ni catalyst precursor was derived from a Cu-Ni layered double hydroxide.",
+        "subject": "Cu3Ni catalyst precursor",
+        "predicate": "derived_from",
+        "object": "Cu-Ni layered double hydroxide",
+        "conditions": "hydrothermal synthesis followed by H2 reduction"
+      },
+      "evidence_type": "direct_finding",
+      "evidence_quote": "The Cu3Ni catalyst was derived from a hydrothermally synthesized Cu-Ni layered double hydroxide precursor.",
+      "locator": {"page": 2, "paragraph_id": "p2_u00", "section": "Methods"}
+    },
+    {
+      "id": "ex-15",
+      "pattern": "positive_correlation",
+      "assertion": {
+        "statement": "Surface Cu+ fraction positively correlates with C2+/C1 product ratio across tested Cu-Ni ratios.",
+        "subject": "surface Cu+ fraction",
+        "predicate": "positively_correlates_with",
+        "object": "C2+/C1 product ratio",
+        "conditions": "Cu:Ni molar ratios 9:1 to 1:1"
+      },
+      "evidence_type": "direct_finding",
+      "evidence_quote": "Across all Cu:Ni ratios, the surface Cu+ fraction positively correlated with the C2+/C1 ratio (R^2 = 0.94).",
+      "locator": {"page": 4, "paragraph_id": "p4_u05", "section": "Results"}
+    },
+    {
+      "id": "ex-16",
+      "pattern": "post_reaction_degradation",
+      "assertion": {
+        "statement": "Ni leaching into the catholyte increases after 48 h continuous electrolysis.",
+        "subject": "48 h continuous electrolysis",
+        "predicate": "increases",
+        "object": "Ni leaching into catholyte",
+        "conditions": "-1.05 V vs. RHE, ICP-MS measurement"
+      },
+      "evidence_type": "direct_finding",
+      "evidence_quote": "ICP-MS detected an increase in dissolved Ni in the catholyte from 0.04 ppm at 2 h to 1.82 ppm after 48 h.",
+      "locator": {"page": 5, "paragraph_id": "p5_u01", "section": "Stability"}
+    },
+    {
+      "id": "ex-17",
+      "pattern": "taxonomic_classification",
+      "assertion": {
+        "statement": "Cu3Ni behaves as a bimetallic tandem electrocatalyst for CO2 reduction.",
+        "subject": "Cu3Ni",
+        "predicate": "is_a",
+        "object": "bimetallic tandem electrocatalyst",
+        "conditions": "CO2 electroreduction"
+      },
+      "evidence_type": "direct_finding",
+      "evidence_quote": "Taken together, Cu3Ni functions as a bimetallic tandem electrocatalyst for CO2-to-C2H4 conversion.",
+      "locator": {"page": 5, "paragraph_id": "p5_u05", "section": "Conclusion"}
+    },
+    {
+      "id": "ex-18",
+      "pattern": "epistemic_contradiction_with_prior",
+      "assertion": {
+        "statement": "Steady-state Cu3Ni performance in 0.1 M KHCO3 contradicts prior reports of rapid Ni-site poisoning by CO.",
+        "subject": "steady-state Cu3Ni performance",
+        "predicate": "contradicts",
+        "object": "prior claim of rapid Ni-site CO poisoning",
+        "conditions": "0.1 M KHCO3, 24 h run"
+      },
+      "evidence_type": "direct_finding",
+      "evidence_quote": "Our 24 h operation contradicts earlier claims (Lee et al., 2021) that isolated Ni sites rapidly poison under CO.",
+      "locator": {"page": 5, "paragraph_id": "p5_u02", "section": "Discussion"}
+    },
+    {
+      "id": "ex-19",
+      "pattern": "unreported_boundary_item",
+      "assertion": {
+        "statement": "Long-term Cu3Ni stability beyond 48 h under industrial current density (> 300 mA cm-2) is not reported.",
+        "subject": "Cu3Ni stability > 48 h at > 300 mA cm-2",
+        "predicate": "has_property",
+        "object": "not_reported",
+        "conditions": "industrial current density"
+      },
+      "evidence_type": "unreported_or_unverifiable",
+      "evidence_quote": "not_reported",
+      "locator": {"page": null, "paragraph_id": "not_reported", "section": "Limitations"}
+    },
+    {
+      "id": "ex-20",
+      "pattern": "computational_support",
+      "assertion": {
+        "statement": "DFT calculations support that *CO-to-*OCCO coupling has a lower free energy barrier on Cu3Ni(111) than Cu(111).",
+        "subject": "DFT calculations",
+        "predicate": "supports",
+        "object": "lower *OCCO coupling barrier on Cu3Ni(111) vs Cu(111)",
+        "conditions": "PBE-D3 functional, implicit solvation"
+      },
+      "evidence_type": "direct_finding",
+      "evidence_quote": "DFT (PBE-D3) showed the *CO-*CO coupling barrier decreases from 0.78 eV on Cu(111) to 0.54 eV on Cu3Ni(111).",
+      "locator": {"page": 4, "paragraph_id": "p4_u06", "section": "Theoretical Modeling"}
+    }
+  ]
+}

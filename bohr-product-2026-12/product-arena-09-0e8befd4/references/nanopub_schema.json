@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0.0",
+  "description": "Machine-readable schema and field dictionary for evidence-grounded Nanopublication extraction, verification, and Harbor result export.",
+  "top_level_result_fields": {
+    "case_id": "Exact case identifier copied from /input/case.json.",
+    "status": "One of: completed, partial, cannot_determine, refused, failed.",
+    "status_reason": "Concise factual explanation of execution outcome and any limits.",
+    "nanopublications": "List of verified atomic Nanopublication objects (assertion + provenance + pubinfo + audit).",
+    "answers": "Optional case-level Q&A or verification outputs keyed by question_id or topic when requested by task.md.",
+    "conflicts": "Explicit cross-assertion or assertion-vs-evidence conflicts preserved without silent collapse.",
+    "quality_audit": "Deterministic summary of atomicity, quote verification, minimal sufficiency, polarity, attribution, and provenance completeness.",
+    "sources": "Authenticated per-source bibliographic and file-integrity records (isolated per source, never cross-copied).",
+    "uncertainty": "List of honest gaps, unreported metadata, scanned/garbled regions, unverified quotes, or takeover instructions.",
+    "change_records": "Timestamped pipeline processing and validation records.",
+    "summary": "Concise, evidence-grounded synthesis of extracted assertions and remaining boundaries."
+  },
+  "nanopublication_object": {
+    "nanopub_id": "Deterministic identifier (np:<sha256_12>) derived from normalized assertion + source_id.",
+    "assertion": {
+      "assertion_id": "Deterministic identifier (assert:<sha256_12>).",
+      "statement": "Single, atomic, independently truth-verifiable scientific claim preserving conditions and scope.",
+      "subject": "Normalized primary entity or phenomenon.",
+      "predicate": "Canonical relation term from references/relation_vocabulary.json.",
+      "predicate_raw": "Original relation phrase from source or extraction.",
+      "object": "Target entity, outcome, metric, or property.",
+      "conditions": "Experimental, population, dosage, temperature, model, or methodological qualifiers (use 'not_reported' if none stated).",
+      "scope": "Applicability boundary (e.g., 'in_vitro', 'mouse_model', 'benchmark_dataset', or 'unspecified_in_source').",
+      "quantitative_value": "Optional numeric measurement, effect size, CI, or p-value explicitly stated in evidence."
+    },
+    "provenance": {
+      "evidence_type": "One of: direct_finding, cited_prior_work, indirect_inference, table_or_figure_data, unreported_or_unverifiable.",
+      "evidence_quote": "Minimal sufficient verbatim substring copied from the indexed source unit.",
+      "quote_verification": "One of: exact_match, normalized_match, anchor_recovered, not_found, skipped_non_text.",
+      "locator": {
+        "source_id": "Matched source_id from prepared_case.json.",
+        "page": "1-indexed physical page integer when available, else null.",
+        "paragraph_id": "Indexed unit/paragraph identifier (e.g., p1_u03 or JATS sec2_p1).",
+        "section": "Section heading or path.",
+        "table_or_figure": "Exact table/figure label if evidence comes from a float/caption, else null.",
+        "char_span": "Optional [start, end] offset within the indexed unit."
+      },
+      "confidence": "One of: high, medium, low, undetermined.",
+      "confidence_basis": "Explicit justification citing evidence type, quote match, and any caveats."
+    },
+    "pubinfo": {
+      "source_id": "Matched source_id.",
+      "title": "Source title or 'not_reported'.",
+      "authors": "List of author names or ['not_reported'].",
+      "year": "Publication year or 'not_reported'.",
+      "doi": "DOI or other persistent identifier, else 'not_reported'.",
+      "version": "Version/preprint tag or 'not_reported'.",
+      "created_by": "nanopub-evidence-grounder"
+    },
+    "audit": {
+      "passed": "Boolean indicating zero blocking errors on this nanopublication.",
+      "errors": "List of blocking quality/grounding error codes.",
+      "warnings": "List of non-blocking atomicity/sufficiency/attribution warnings."
+    }
+  }
+}

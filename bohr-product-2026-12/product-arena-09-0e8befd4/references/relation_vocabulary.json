@@ -1,0 +1,160 @@
+{
+  "vocabulary_version": "1.0.0",
+  "description": "Controlled scientific relation vocabulary for Nanopublication assertion normalization, polarity checking, and conflict detection.",
+  "predicates": {
+    "increases": {
+      "category": "causal_positive",
+      "polarity": "positive",
+      "opposite": "decreases",
+      "aliases": ["elevates", "enhances", "boosts", "upregulates", "raises", "promotes", "improves", "accelerates", "amplifies", "增加", "提高", "促进", "增强", "上调"]
+    },
+    "decreases": {
+      "category": "causal_negative",
+      "polarity": "negative",
+      "opposite": "increases",
+      "aliases": ["reduces", "lowers", "downregulates", "diminishes", "attenuates", "suppresses_level", "mitigates", "降低", "减少", "下调", "减弱"]
+    },
+    "activates": {
+      "category": "causal_positive",
+      "polarity": "positive",
+      "opposite": "inhibits",
+      "aliases": ["stimulates", "triggers", "induces", "up-regulates", "激活", "诱导", "触发"]
+    },
+    "inhibits": {
+      "category": "causal_negative",
+      "polarity": "negative",
+      "opposite": "activates",
+      "aliases": ["blocks", "suppresses", "represses", "prevents", "abolishes", "抑制", "阻断", "拮抗"]
+    },
+    "regulates": {
+      "category": "causal_neutral",
+      "polarity": "neutral",
+      "opposite": null,
+      "aliases": ["modulates", "controls", "governs", "affects", "influences", "调控", "调节", "影响"]
+    },
+    "catalyzes": {
+      "category": "mechanistic",
+      "polarity": "positive",
+      "opposite": null,
+      "aliases": ["mediates", "drives", "facilitates", "催化", "介导"]
+    },
+    "positively_correlates_with": {
+      "category": "association_positive",
+      "polarity": "positive",
+      "opposite": "negatively_correlates_with",
+      "aliases": ["positively associated with", "increases with", "正相关"]
+    },
+    "negatively_correlates_with": {
+      "category": "association_negative",
+      "polarity": "negative",
+      "opposite": "positively_correlates_with",
+      "aliases": ["inversely correlates with", "negatively associated with", "负相关"]
+    },
+    "associated_with": {
+      "category": "association_neutral",
+      "polarity": "positive",
+      "opposite": "not_associated_with",
+      "aliases": ["correlates with", "linked to", "related to", "predicts", "相关", "关联"]
+    },
+    "not_associated_with": {
+      "category": "association_null",
+      "polarity": "null",
+      "opposite": "associated_with",
+      "aliases": ["no association with", "independent of", "uncorrelated with", "did not affect", "no significant effect on", "无显著相关", "无关联", "不影响"]
+    },
+    "outperforms": {
+      "category": "comparative_positive",
+      "polarity": "positive",
+      "opposite": "inferior_to",
+      "aliases": ["exceeds", "surpasses", "higher than", "better than", "superior to", "优于", "高于", "超越"]
+    },
+    "inferior_to": {
+      "category": "comparative_negative",
+      "polarity": "negative",
+      "opposite": "outperforms",
+      "aliases": ["worse than", "lower than", "underperforms", "劣于", "低于"]
+    },
+    "comparable_to": {
+      "category": "comparative_neutral",
+      "polarity": "neutral",
+      "opposite": "differs_from",
+      "aliases": ["similar to", "equivalent to", "matches", "相当", "近似"]
+    },
+    "differs_from": {
+      "category": "comparative_distinct",
+      "polarity": "neutral",
+      "opposite": "comparable_to",
+      "aliases": ["distinct from", "diverges from", "不同于", "差异"]
+    },
+    "binds_to": {
+      "category": "interaction",
+      "polarity": "positive",
+      "opposite": null,
+      "aliases": ["interacts with", "targets", "complexes with", "结合", "靶向"]
+    },
+    "expressed_in": {
+      "category": "localization",
+      "polarity": "positive",
+      "opposite": null,
+      "aliases": ["localized in", "enriched in", "detected in", "present in", "表达于", "定位于", "富集于"]
+    },
+    "part_of": {
+      "category": "structural",
+      "polarity": "positive",
+      "opposite": null,
+      "aliases": ["component of", "belongs to", "comprises", "属于", "组成部分"]
+    },
+    "is_a": {
+      "category": "taxonomic",
+      "polarity": "positive",
+      "opposite": null,
+      "aliases": ["classified as", "type of", "acts as", "是一种", "分类为"]
+    },
+    "derived_from": {
+      "category": "origin",
+      "polarity": "positive",
+      "opposite": null,
+      "aliases": ["isolated from", "obtained from", "extracted from", "来源于", "提取自"]
+    },
+    "measured_by": {
+      "category": "methodological",
+      "polarity": "neutral",
+      "opposite": null,
+      "aliases": ["quantified by", "assessed using", "evaluated via", "测定方法", "通过测定"]
+    },
+    "supports": {
+      "category": "epistemic_positive",
+      "polarity": "positive",
+      "opposite": "contradicts",
+      "aliases": ["confirms", "validates", "consistent with", "corroborates", "支持", "证实"]
+    },
+    "contradicts": {
+      "category": "epistemic_negative",
+      "polarity": "negative",
+      "opposite": "supports",
+      "aliases": ["refutes", "conflicts with", "inconsistent with", "challenges", "矛盾", "反驳", "冲突"]
+    },
+    "has_property": {
+      "category": "attribute",
+      "polarity": "neutral",
+      "opposite": null,
+      "aliases": ["exhibits", "achieves", "shows", "demonstrates", "具有", "达到", "表现出"]
+    }
+  },
+  "atomicity_rules": {
+    "max_recommended_statement_chars": 260,
+    "max_recommended_quote_chars": 650,
+    "compound_split_cues": [
+      "; ",
+      "；",
+      " whereas ",
+      " while ",
+      " respectively",
+      " in addition",
+      " furthermore",
+      " moreover",
+      " however,",
+      " conversely,"
+    ]
+  }
+}
