@@ -1,0 +1,207 @@
+{
+  "case_id": "DEMO-EXP-1",
+  "result": {
+    "summary": "分析 24 条记录、2 个序列：1 个超阈值异常点。 异常位置：R-S02-008。 异常按各序列自身的稳健中位数/MAD 判定；可能原因均为待核实假设，详见 verification_steps 与 next_steps。",
+    "trends": [
+      {
+        "series": "S01",
+        "n": 12,
+        "direction": "rise",
+        "slope": 0.5,
+        "x_range": [
+          0.0,
+          11.0
+        ],
+        "y_range": [
+          1.0,
+          6.5
+        ],
+        "y_change": 5.5,
+        "plateau_from_x": null,
+        "evidence": "series=S01 n=12 x=[0.0,11.0] y=[1.0,6.5] fields=Time (s),Force (N)"
+      },
+      {
+        "series": "S02",
+        "n": 12,
+        "direction": "rise",
+        "slope": 0.4,
+        "x_range": [
+          0.0,
+          11.0
+        ],
+        "y_range": [
+          2.0,
+          20.0
+        ],
+        "y_change": 4.4,
+        "plateau_from_x": 8.0,
+        "evidence": "series=S02 n=12 x=[0.0,11.0] y=[2.0,20.0] fields=Time (s),Force (N)"
+      }
+    ],
+    "anomalies": [
+      {
+        "record_id": "R-S02-008",
+        "series": "S02",
+        "x": 7.0,
+        "y": 20.0,
+        "deviation": 15.8,
+        "deviation_basis": "value",
+        "robust_median": 4.2,
+        "mad": 1.4,
+        "z": 7.612214285714286,
+        "stat_basis": "series",
+        "reference_n": 12,
+        "reference_value": 4.2,
+        "rule": "robust |z| > anomaly_z or |y - series_median| > anomaly_abs",
+        "threshold": 8.0,
+        "evidence": "record=R-S02-008 series=S02 x=7.0 y=20.0 deviation=15.8 basis=value reference=series(n=12) median=4.2 MAD=1.4 z=7.612 threshold=8.0 material=minimal_config.json"
+      }
+    ],
+    "possible_causes": [
+      {
+        "cause": "传感器瞬时扰动或接触不良（待核实）",
+        "evidence_strength": "medium",
+        "support": "S02 x=7 单点偏离同序列线性趋势，其余点稳定",
+        "exclude": "无重复测量，不能排除录入错误或样本差异"
+      }
+    ],
+    "verification_steps": [
+      {
+        "step": "回看异常点原始记录与字段版本，确认不是录入/单位错误",
+        "evidence_ref": "R-S02-008"
+      },
+      {
+        "step": "核对同批次/同通道/同孔位对照与空白，检查仪器日志",
+        "evidence_ref": "阈值=3.0"
+      },
+      {
+        "step": "核对数据文件、字段含义和版本标识",
+        "evidence_ref": "minimal_config.json"
+      }
+    ],
+    "next_steps": [
+      {
+        "step": "对异常点设置独立重复测量与同批次对照，确认是否可复现",
+        "rationale": "当前为单次观察，不能区分随机波动与系统性原因"
+      },
+      {
+        "step": "若需验证原因假设，设计有针对性的对照实验或重复实验",
+        "rationale": "输入未提供重复测量记录，不能声称已验证"
+      }
+    ],
+    "coverage": {
+      "n_records": 24,
+      "n_series": 2,
+      "fields": [
+        "Time (s)",
+        "Force (N)"
+      ],
+      "checks_performed": [
+        "series_trend",
+        "robust_z_anomaly_within_series",
+        "threshold_value_check"
+      ],
+      "dataset_name": "合成弯曲测试示例.xlsx（示例，非真实实验）",
+      "version": "demo-v1"
+    },
+    "limits": [],
+    "analysis_method": {
+      "anomaly": "robust median/MAD z within each series (MAD=0: sample std); series with fewer than 3 points use pooled statistics",
+      "deviation_basis": "value",
+      "reference_group_field": null,
+      "trend": "first-last slope with 10% range plateau rule",
+      "thresholds": {
+        "anomaly_z": 3.0,
+        "anomaly_abs": 8.0
+      }
+    },
+    "experiment_plan": {
+      "status": "proposed_not_executed",
+      "hypotheses": [
+        "验证假设：传感器瞬时扰动或接触不良（待核实）（当前证据强度 medium，尚待独立重复）"
+      ],
+      "variables": [
+        "待确认：输入未给出实验因子与测量指标"
+      ],
+      "controls": [
+        "同批次、同通道、同孔位的未处理对照与空白（按实际实验确定）"
+      ],
+      "steps": [
+        "回看异常点原始记录与字段版本，确认不是录入/单位错误",
+        "核对同批次/同通道/同孔位对照与空白，检查仪器日志",
+        "对异常对象与对照做独立重复测量并保留全部原始读数"
+      ],
+      "parameters": {
+        "anomaly_z": 3.0,
+        "anomaly_abs": 8.0,
+        "repeat_count": "待确认"
+      },
+      "resources": [
+        "待确认：输入未提供仪器、试剂、样本量与机时信息"
+      ],
+      "readout_criteria": [
+        "异常是否在独立重复中复现；|稳健 z| 是否超过 3.0"
+      ],
+      "targets": [
+        "R-S02-008"
+      ],
+      "missing_inputs": [
+        "自变量与因变量",
+        "实验参数",
+        "仪器、试剂、样本量与机时"
+      ]
+    },
+    "basis_and_risks": {
+      "basis": [
+        "数据集 合成弯曲测试示例.xlsx（示例，非真实实验）（版本 demo-v1，24 条记录、2 个序列）",
+        "异常对象：R-S02-008"
+      ],
+      "risks": [
+        "未提供重复测量，无法判断异常是否可复现",
+        "后续实验为建议，未经安全、伦理、设备与专家确认，不得直接执行"
+      ],
+      "anomaly_handling": [
+        "先核对原始记录、单位与字段版本，排除录入错误",
+        "按复核步骤做独立重复与同批次对照",
+        "仍异常则单列报告并保留原始读数，不静默剔除"
+      ],
+      "status": "derived_from_input_not_executed"
+    },
+    "confirmations": [
+      {
+        "item": "安全：新增实验涉及的试剂与操作需通过安全审核",
+        "kind": "safety",
+        "status": "unconfirmed"
+      },
+      {
+        "item": "伦理：涉及人体或动物样本时需伦理审批",
+        "kind": "ethics",
+        "status": "unconfirmed"
+      },
+      {
+        "item": "设备可用性：所需仪器与机时未在输入中说明",
+        "kind": "equipment",
+        "status": "unconfirmed"
+      },
+      {
+        "item": "专家确认：原因假设与实验设计需领域专家复核",
+        "kind": "expert",
+        "status": "unconfirmed"
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "material_id": "minimal_config.json",
+      "supports": "数据集 合成弯曲测试示例.xlsx（示例，非真实实验）（字段 Time (s)/Force (N)、版本 demo-v1、24 条记录）及配置中的候选原因/阈值"
+    }
+  ],
+  "status": {
+    "code": "success",
+    "reason": "analyzed 24 records"
+  },
+  "uncertainties": [
+    "未提供重复测量；不能确认异常是否可复现",
+    "experiment_plan 为依据现有数据提出的建议，未执行，且未经安全、伦理、设备与专家确认"
+  ]
+}

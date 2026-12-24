@@ -1,0 +1,11 @@
+{
+  "case_id": "DEMO-CITE-1",
+  "task": "示例任务：对给定短文本逐条核验引用与事实，给出位置、原文、判定、严重度、修改建议与证据；示例为合成数据。",
+  "text": "结果显示该材料在 27 °C 下强度提升了 32%（C1），且处理组与对照组差异显著（C2）。已有研究通过独立实验支持这一趋势（C3）。此外，样本量 n=12 足以覆盖主要变异（C4）。",
+  "materials": [{"id": "minimal_config.json", "role": "text_references_sources", "readonly": true}],
+  "output_contract": {
+    "findings": "per-issue location/quote/judgement/severity/type/revision_suggestion/evidence",
+    "coverage": "claims reviewed, dimensions, scope note",
+    "summary": "one-paragraph summary with limits"
+  }
+}

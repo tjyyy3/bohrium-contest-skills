@@ -1,0 +1,18 @@
+{
+  "task": "Compare synthetic papers on the same target reaction and check whether their conditions are comparable.",
+  "fields": [
+    {"name": "study_object", "aliases": ["study object"]},
+    {"name": "data_source", "aliases": ["data source"]},
+    {"name": "method", "aliases": ["method"]},
+    {"name": "conditions", "aliases": ["conditions"]},
+    {"name": "metric", "aliases": ["metric"]},
+    {"name": "units", "aliases": ["units"]},
+    {"name": "conclusion", "aliases": ["conclusion"]},
+    {"name": "limitations", "aliases": ["limitations"]}
+  ],
+  "comparability_dimensions": ["task", "metric", "units", "material", "pollutant", "budget"],
+  "documents": [
+    {"document_id": "paper-A", "path": "materials/paper-A.md"},
+    {"document_id": "paper-B", "path": "materials/paper-B.md"}
+  ]
+}

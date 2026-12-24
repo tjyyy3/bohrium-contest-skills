@@ -1,0 +1,12 @@
+{
+  "case_id": "DEMO-1",
+  "task": "请把上一轮清理过的那版翻译成英文。",
+  "materials": [
+    {"id": "source-p01", "role": "source", "version": "P01", "readonly": true},
+    {"id": "author-note", "role": "author_opinion", "readonly": true},
+    {"id": "draft-v2", "role": "draft", "version": "v2", "editable": true}
+  ],
+  "history": [
+    {"round": 1, "action": "clean_defensive_expressions", "target": "draft-v2"}
+  ]
+}

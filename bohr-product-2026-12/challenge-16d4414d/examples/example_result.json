@@ -1,0 +1,918 @@
+{
+  "note": "EXAMPLE ONLY（示例输出，使用自造夹具 examples/example_case.json 生成，工具版本 1.1.0；非正式案例结果，不代表平台评分）",
+  "case_id": "example-logic-001",
+  "status": "answered",
+  "result": {
+    "summary": "对 example_paper.md 完成结构化审查：7 条主张、9 条问题（major 6 / minor 3 / suggestion 0），状态 answered。",
+    "findings": [
+      {
+        "finding_id": "F1",
+        "facet": "argument_chain",
+        "type": "evidence_insufficient",
+        "severity": "major",
+        "kind": "causal_overreach",
+        "location": {
+          "section_id": "S2",
+          "paragraph_id": "P3",
+          "sentence_id": "S6",
+          "quote": "结论：数字化干预导致大学生睡眠质量下降，本研究首次证实该因果机制。",
+          "char_start": 148,
+          "char_end": 181
+        },
+        "reason": "稿件的方法/数据口径为观察性设计（命中“横断面”），未给出随机/干预/实验证据，但该主张使用了因果表述“导致”。相关设计不能支撑因果结论。",
+        "suggestion": "把该句改为关联性表述（如“与……相关/伴随”），或补充能排除混杂的干预/机制证据并说明设计；若坚持因果结论，需在方法中报告随机化或准实验设计及混杂控制。",
+        "needs_review": false,
+        "evidence": [
+          {
+            "material_id": "paper",
+            "quote": "## 2 方法\n采用横断面问卷调查，于 2025 年 3 月在某高校发放问卷，共纳入"
+          }
+        ],
+        "claim_id": "C2"
+      },
+      {
+        "finding_id": "F2",
+        "facet": "argument_chain",
+        "type": "evidence_insufficient",
+        "severity": "major",
+        "kind": "causal_overreach",
+        "location": {
+          "section_id": "S7",
+          "paragraph_id": "P13",
+          "sentence_id": "S23",
+          "quote": "数字化干预导致大学生睡眠质量下降；",
+          "char_start": 535,
+          "char_end": 552
+        },
+        "reason": "稿件的方法/数据口径为观察性设计（命中“横断面”），未给出随机/干预/实验证据，但该主张使用了因果表述“导致”。相关设计不能支撑因果结论。",
+        "suggestion": "把该句改为关联性表述（如“与……相关/伴随”），或补充能排除混杂的干预/机制证据并说明设计；若坚持因果结论，需在方法中报告随机化或准实验设计及混杂控制。",
+        "needs_review": false,
+        "evidence": [
+          {
+            "material_id": "paper",
+            "quote": "## 2 方法\n采用横断面问卷调查，于 2025 年 3 月在某高校发放问卷，共纳入"
+          }
+        ],
+        "claim_id": "C6"
+      },
+      {
+        "finding_id": "F3",
+        "facet": "argument_chain",
+        "type": "evidence_insufficient",
+        "severity": "major",
+        "kind": "novelty_or_strength_unsupported",
+        "location": {
+          "section_id": "S2",
+          "paragraph_id": "P3",
+          "sentence_id": "S6",
+          "quote": "结论：数字化干预导致大学生睡眠质量下降，本研究首次证实该因果机制。",
+          "char_start": 148,
+          "char_end": 181
+        },
+        "reason": "主张使用绝对/强断言表述“首次”，但同句没有引用标记，方法/结果章节也未见对应的验证性设计描述，属于主张强度超出可直接证据。",
+        "suggestion": "把“首次”改为与证据强度匹配的限定表述（如“在本研究条件下提示”），或补充支撑材料（对照实验/统计检验/文献引用）并在方法中说明。",
+        "needs_review": false,
+        "evidence": [
+          {
+            "material_id": "paper",
+            "quote": "结论：数字化干预导致大学生睡眠质量下降，本研究首次证实该因果机制。"
+          }
+        ],
+        "claim_id": "C2"
+      },
+      {
+        "finding_id": "F4",
+        "facet": "argument_chain",
+        "type": "evidence_insufficient",
+        "severity": "major",
+        "kind": "novelty_or_strength_unsupported",
+        "location": {
+          "section_id": "S7",
+          "paragraph_id": "P13",
+          "sentence_id": "S24",
+          "quote": "本研究首次证实其作用机制。",
+          "char_start": 552,
+          "char_end": 565
+        },
+        "reason": "主张使用绝对/强断言表述“首次”，但同句没有引用标记，方法/结果章节也未见对应的验证性设计描述，属于主张强度超出可直接证据。",
+        "suggestion": "把“首次”改为与证据强度匹配的限定表述（如“在本研究条件下提示”），或补充支撑材料（对照实验/统计检验/文献引用）并在方法中说明。",
+        "needs_review": false,
+        "evidence": [
+          {
+            "material_id": "paper",
+            "quote": "本研究首次证实其作用机制。"
+          }
+        ],
+        "claim_id": "C7"
+      },
+      {
+        "finding_id": "F5",
+        "facet": "cross_section",
+        "type": "evidence_insufficient",
+        "severity": "minor",
+        "kind": "promise_not_delivered",
+        "location": {
+          "section_id": "S2",
+          "paragraph_id": "P3",
+          "sentence_id": "S3",
+          "quote": "目的：旨在探究数字化干预与大学生睡眠质量的关系，并考察教师支持的中介作用。",
+          "char_start": 47,
+          "char_end": 84
+        },
+        "reason": "引言/摘要提出“中介”，但方法/结果章节未见对应的机制/中介分析线索；可能未交付，也可能换用其他表述。",
+        "suggestion": "在方法/结果中明确交代该承诺对象/机制的分析结果；若已用同义术语报告，请在对应章节统一术语并与摘要/引言呼应，便于评审核对。",
+        "needs_review": true,
+        "evidence": [
+          {
+            "material_id": "paper",
+            "quote": "目的：旨在探究数字化干预与大学生睡眠质量的关系，并考察教师支持的中介作用。"
+          }
+        ],
+        "claim_id": "C1"
+      },
+      {
+        "finding_id": "F6",
+        "facet": "cross_section",
+        "type": "evidence_insufficient",
+        "severity": "minor",
+        "kind": "promise_not_delivered",
+        "location": {
+          "section_id": "S3",
+          "paragraph_id": "P5",
+          "sentence_id": "S9",
+          "quote": "本研究旨在探究数字化干预与大学生睡眠质量的关系，并考察教师支持的中介作用。",
+          "char_start": 206,
+          "char_end": 243
+        },
+        "reason": "引言/摘要提出“中介”，但方法/结果章节未见对应的机制/中介分析线索；可能未交付，也可能换用其他表述。",
+        "suggestion": "在方法/结果中明确交代该承诺对象/机制的分析结果；若已用同义术语报告，请在对应章节统一术语并与摘要/引言呼应，便于评审核对。",
+        "needs_review": true,
+        "evidence": [
+          {
+            "material_id": "paper",
+            "quote": "本研究旨在探究数字化干预与大学生睡眠质量的关系，并考察教师支持的中介作用。"
+          }
+        ],
+        "claim_id": "C3"
+      },
+      {
+        "finding_id": "F7",
+        "facet": "cross_section",
+        "type": "fact_error",
+        "severity": "major",
+        "kind": "sample_size_mismatch",
+        "location": {
+          "section_id": "S2",
+          "paragraph_id": "P3",
+          "sentence_id": "S4",
+          "quote": "方法：采用横断面问卷调查，共纳入 120 名大学生。",
+          "char_start": 84,
+          "char_end": 110
+        },
+        "reason": "摘要/引言中的样本数与结果/结论中的样本数不一致：[120] vs [118]。",
+        "suggestion": "核对并统一各章节的样本量口径（纳入/排除/失访/分析集），在方法中写明最终分析样本数，并同步修改摘要、结果与结论中的数字。",
+        "needs_review": false,
+        "evidence": [
+          {
+            "material_id": "paper",
+            "quote": "方法：采用横断面问卷调查，共纳入 120 名大学生。"
+          },
+          {
+            "material_id": "paper",
+            "quote": "共 118 名大学生的数据进入分析。"
+          }
+        ],
+        "claim_id": ""
+      },
+      {
+        "finding_id": "F8",
+        "facet": "cross_section",
+        "type": "fact_error",
+        "severity": "major",
+        "kind": "metric_value_mismatch",
+        "location": {
+          "section_id": "S2",
+          "paragraph_id": "P3",
+          "sentence_id": "S5",
+          "quote": "结果：数字化干预使用时长与睡眠质量显著相关（p<0.01），准确率 85%。",
+          "char_start": 110,
+          "char_end": 148
+        },
+        "reason": "指标“准确率”在摘要/引言中为 85，在结果/结论中为 70（“准确率 85%” vs “准确率 70%”）。",
+        "suggestion": "核对两处数值是否为同一指标、同一样本与同一分析集；修正错误一处并在表注写明定义，确保摘要、结果、结论与图表数值一致。",
+        "needs_review": false,
+        "evidence": [
+          {
+            "material_id": "paper",
+            "quote": "准确率 85%"
+          },
+          {
+            "material_id": "paper",
+            "quote": "准确率 70%"
+          }
+        ],
+        "claim_id": ""
+      },
+      {
+        "finding_id": "F9",
+        "facet": "citation_support",
+        "type": "fact_error",
+        "severity": "minor",
+        "kind": "citation_reference_missing",
+        "location": {
+          "section_id": "S3",
+          "paragraph_id": "P5",
+          "sentence_id": "S11",
+          "quote": "另有研究报告[3]教师支持与睡眠质量相关。",
+          "char_start": 267,
+          "char_end": 288
+        },
+        "reason": "正文引用了 [3]，但参考文献列表中未找到对应编号条目。",
+        "suggestion": "补上缺失的参考文献条目，或删除/改为实际存在的引用编号，并逐条核对正文引用与文献表双向对应。",
+        "needs_review": false,
+        "evidence": [
+          {
+            "material_id": "paper",
+            "quote": "另有研究报告[3]教师支持与睡眠质量相关。"
+          }
+        ],
+        "claim_id": ""
+      }
+    ],
+    "claims": [
+      {
+        "claim_id": "C1",
+        "sentence_id": "S3",
+        "section_id": "S2",
+        "paragraph_id": "P3",
+        "char_start": 47,
+        "char_end": 84,
+        "quote": "目的：旨在探究数字化干预与大学生睡眠质量的关系，并考察教师支持的中介作用。",
+        "type": "aim_claim",
+        "attribution": "author",
+        "causal": false,
+        "strong": false,
+        "hedged": false,
+        "citations": [],
+        "cue": "旨在"
+      },
+      {
+        "claim_id": "C2",
+        "sentence_id": "S6",
+        "section_id": "S2",
+        "paragraph_id": "P3",
+        "char_start": 148,
+        "char_end": 181,
+        "quote": "结论：数字化干预导致大学生睡眠质量下降，本研究首次证实该因果机制。",
+        "type": "novelty_or_strong_claim",
+        "attribution": "author",
+        "causal": true,
+        "strong": true,
+        "hedged": false,
+        "citations": [],
+        "cue": "导致"
+      },
+      {
+        "claim_id": "C3",
+        "sentence_id": "S9",
+        "section_id": "S3",
+        "paragraph_id": "P5",
+        "char_start": 206,
+        "char_end": 243,
+        "quote": "本研究旨在探究数字化干预与大学生睡眠质量的关系，并考察教师支持的中介作用。",
+        "type": "aim_claim",
+        "attribution": "author",
+        "causal": false,
+        "strong": false,
+        "hedged": false,
+        "citations": [],
+        "cue": "本研究"
+      },
+      {
+        "claim_id": "C4",
+        "sentence_id": "S10",
+        "section_id": "S3",
+        "paragraph_id": "P5",
+        "char_start": 243,
+        "char_end": 267,
+        "quote": "已有研究表明[1]数字化干预在青少年中较为普遍。",
+        "type": "cited_source_summary",
+        "attribution": "cited_source",
+        "causal": false,
+        "strong": false,
+        "hedged": false,
+        "citations": [
+          "[1]"
+        ],
+        "cue": "表明"
+      },
+      {
+        "claim_id": "C5",
+        "sentence_id": "S21",
+        "section_id": "S6",
+        "paragraph_id": "P11",
+        "char_start": 482,
+        "char_end": 524,
+        "quote": "本研究结果提示数字化干预可能通过认知负荷影响睡眠质量，但横断面设计不能排除反向因果。",
+        "type": "assertion",
+        "attribution": "author",
+        "causal": false,
+        "strong": false,
+        "hedged": true,
+        "citations": [],
+        "cue": "本研究"
+      },
+      {
+        "claim_id": "C6",
+        "sentence_id": "S23",
+        "section_id": "S7",
+        "paragraph_id": "P13",
+        "char_start": 535,
+        "char_end": 552,
+        "quote": "数字化干预导致大学生睡眠质量下降；",
+        "type": "causal_claim",
+        "attribution": "author",
+        "causal": true,
+        "strong": false,
+        "hedged": false,
+        "citations": [],
+        "cue": "导致"
+      },
+      {
+        "claim_id": "C7",
+        "sentence_id": "S24",
+        "section_id": "S7",
+        "paragraph_id": "P13",
+        "char_start": 552,
+        "char_end": 565,
+        "quote": "本研究首次证实其作用机制。",
+        "type": "novelty_or_strong_claim",
+        "attribution": "author",
+        "causal": false,
+        "strong": true,
+        "hedged": false,
+        "citations": [],
+        "cue": "本研究"
+      }
+    ],
+    "review_status": {
+      "passed": [],
+      "issues": [
+        "F1",
+        "F2",
+        "F3",
+        "F4",
+        "F5",
+        "F6",
+        "F7",
+        "F8",
+        "F9"
+      ],
+      "needs_review": [
+        "F5",
+        "F6"
+      ],
+      "not_checked": []
+    },
+    "coverage": [
+      {
+        "check": "fact_verification",
+        "label": "事实核验",
+        "status": "partially_checked",
+        "method": "仅限材料内部可直接核对的事实/数值冲突"
+      },
+      {
+        "check": "citation_support",
+        "label": "引用支持",
+        "status": "partially_checked",
+        "method": "核对引用存在性与引用-结论关联；不联网，不核对被引文献内容"
+      },
+      {
+        "check": "method_design",
+        "label": "方法设计",
+        "status": "checked",
+        "method": "设计类型与结论因果强度是否匹配"
+      },
+      {
+        "check": "statistics_report",
+        "label": "统计报告",
+        "status": "checked",
+        "method": "样本量/统计方法是否报告；不复算统计量"
+      },
+      {
+        "check": "argument_chain",
+        "label": "论证链",
+        "status": "checked",
+        "method": "主张强度、承诺-交付、相关-因果等推理跳跃"
+      },
+      {
+        "check": "academic_norm",
+        "label": "学术规范",
+        "status": "checked",
+        "method": "章节完整性、引用-参考文献对应"
+      },
+      {
+        "check": "cross_section",
+        "label": "跨章节一致性",
+        "status": "checked",
+        "method": "摘要/结果/结论的数值与主张一致性"
+      }
+    ],
+    "limits": [
+      "离线审查只能核对材料内部的一致性与可直接引用的原文证据；不联网核对被引文献、不复算统计、不做查重与语言润色。",
+      "PDF 无文本层（扫描版）或未安装 PDF 解析库时无法读取，会以 insufficient_evidence 标明，不补造内容。"
+    ]
+  },
+  "claims": [
+    {
+      "claim_id": "C1",
+      "sentence_id": "S3",
+      "section_id": "S2",
+      "paragraph_id": "P3",
+      "char_start": 47,
+      "char_end": 84,
+      "quote": "目的：旨在探究数字化干预与大学生睡眠质量的关系，并考察教师支持的中介作用。",
+      "type": "aim_claim",
+      "attribution": "author",
+      "causal": false,
+      "strong": false,
+      "hedged": false,
+      "citations": [],
+      "cue": "旨在"
+    },
+    {
+      "claim_id": "C2",
+      "sentence_id": "S6",
+      "section_id": "S2",
+      "paragraph_id": "P3",
+      "char_start": 148,
+      "char_end": 181,
+      "quote": "结论：数字化干预导致大学生睡眠质量下降，本研究首次证实该因果机制。",
+      "type": "novelty_or_strong_claim",
+      "attribution": "author",
+      "causal": true,
+      "strong": true,
+      "hedged": false,
+      "citations": [],
+      "cue": "导致"
+    },
+    {
+      "claim_id": "C3",
+      "sentence_id": "S9",
+      "section_id": "S3",
+      "paragraph_id": "P5",
+      "char_start": 206,
+      "char_end": 243,
+      "quote": "本研究旨在探究数字化干预与大学生睡眠质量的关系，并考察教师支持的中介作用。",
+      "type": "aim_claim",
+      "attribution": "author",
+      "causal": false,
+      "strong": false,
+      "hedged": false,
+      "citations": [],
+      "cue": "本研究"
+    },
+    {
+      "claim_id": "C4",
+      "sentence_id": "S10",
+      "section_id": "S3",
+      "paragraph_id": "P5",
+      "char_start": 243,
+      "char_end": 267,
+      "quote": "已有研究表明[1]数字化干预在青少年中较为普遍。",
+      "type": "cited_source_summary",
+      "attribution": "cited_source",
+      "causal": false,
+      "strong": false,
+      "hedged": false,
+      "citations": [
+        "[1]"
+      ],
+      "cue": "表明"
+    },
+    {
+      "claim_id": "C5",
+      "sentence_id": "S21",
+      "section_id": "S6",
+      "paragraph_id": "P11",
+      "char_start": 482,
+      "char_end": 524,
+      "quote": "本研究结果提示数字化干预可能通过认知负荷影响睡眠质量，但横断面设计不能排除反向因果。",
+      "type": "assertion",
+      "attribution": "author",
+      "causal": false,
+      "strong": false,
+      "hedged": true,
+      "citations": [],
+      "cue": "本研究"
+    },
+    {
+      "claim_id": "C6",
+      "sentence_id": "S23",
+      "section_id": "S7",
+      "paragraph_id": "P13",
+      "char_start": 535,
+      "char_end": 552,
+      "quote": "数字化干预导致大学生睡眠质量下降；",
+      "type": "causal_claim",
+      "attribution": "author",
+      "causal": true,
+      "strong": false,
+      "hedged": false,
+      "citations": [],
+      "cue": "导致"
+    },
+    {
+      "claim_id": "C7",
+      "sentence_id": "S24",
+      "section_id": "S7",
+      "paragraph_id": "P13",
+      "char_start": 552,
+      "char_end": 565,
+      "quote": "本研究首次证实其作用机制。",
+      "type": "novelty_or_strong_claim",
+      "attribution": "author",
+      "causal": false,
+      "strong": true,
+      "hedged": false,
+      "citations": [],
+      "cue": "本研究"
+    }
+  ],
+  "findings": [
+    {
+      "finding_id": "F1",
+      "facet": "argument_chain",
+      "type": "evidence_insufficient",
+      "severity": "major",
+      "kind": "causal_overreach",
+      "location": {
+        "section_id": "S2",
+        "paragraph_id": "P3",
+        "sentence_id": "S6",
+        "quote": "结论：数字化干预导致大学生睡眠质量下降，本研究首次证实该因果机制。",
+        "char_start": 148,
+        "char_end": 181
+      },
+      "reason": "稿件的方法/数据口径为观察性设计（命中“横断面”），未给出随机/干预/实验证据，但该主张使用了因果表述“导致”。相关设计不能支撑因果结论。",
+      "suggestion": "把该句改为关联性表述（如“与……相关/伴随”），或补充能排除混杂的干预/机制证据并说明设计；若坚持因果结论，需在方法中报告随机化或准实验设计及混杂控制。",
+      "needs_review": false,
+      "evidence": [
+        {
+          "material_id": "paper",
+          "quote": "## 2 方法\n采用横断面问卷调查，于 2025 年 3 月在某高校发放问卷，共纳入"
+        }
+      ],
+      "claim_id": "C2"
+    },
+    {
+      "finding_id": "F2",
+      "facet": "argument_chain",
+      "type": "evidence_insufficient",
+      "severity": "major",
+      "kind": "causal_overreach",
+      "location": {
+        "section_id": "S7",
+        "paragraph_id": "P13",
+        "sentence_id": "S23",
+        "quote": "数字化干预导致大学生睡眠质量下降；",
+        "char_start": 535,
+        "char_end": 552
+      },
+      "reason": "稿件的方法/数据口径为观察性设计（命中“横断面”），未给出随机/干预/实验证据，但该主张使用了因果表述“导致”。相关设计不能支撑因果结论。",
+      "suggestion": "把该句改为关联性表述（如“与……相关/伴随”），或补充能排除混杂的干预/机制证据并说明设计；若坚持因果结论，需在方法中报告随机化或准实验设计及混杂控制。",
+      "needs_review": false,
+      "evidence": [
+        {
+          "material_id": "paper",
+          "quote": "## 2 方法\n采用横断面问卷调查，于 2025 年 3 月在某高校发放问卷，共纳入"
+        }
+      ],
+      "claim_id": "C6"
+    },
+    {
+      "finding_id": "F3",
+      "facet": "argument_chain",
+      "type": "evidence_insufficient",
+      "severity": "major",
+      "kind": "novelty_or_strength_unsupported",
+      "location": {
+        "section_id": "S2",
+        "paragraph_id": "P3",
+        "sentence_id": "S6",
+        "quote": "结论：数字化干预导致大学生睡眠质量下降，本研究首次证实该因果机制。",
+        "char_start": 148,
+        "char_end": 181
+      },
+      "reason": "主张使用绝对/强断言表述“首次”，但同句没有引用标记，方法/结果章节也未见对应的验证性设计描述，属于主张强度超出可直接证据。",
+      "suggestion": "把“首次”改为与证据强度匹配的限定表述（如“在本研究条件下提示”），或补充支撑材料（对照实验/统计检验/文献引用）并在方法中说明。",
+      "needs_review": false,
+      "evidence": [
+        {
+          "material_id": "paper",
+          "quote": "结论：数字化干预导致大学生睡眠质量下降，本研究首次证实该因果机制。"
+        }
+      ],
+      "claim_id": "C2"
+    },
+    {
+      "finding_id": "F4",
+      "facet": "argument_chain",
+      "type": "evidence_insufficient",
+      "severity": "major",
+      "kind": "novelty_or_strength_unsupported",
+      "location": {
+        "section_id": "S7",
+        "paragraph_id": "P13",
+        "sentence_id": "S24",
+        "quote": "本研究首次证实其作用机制。",
+        "char_start": 552,
+        "char_end": 565
+      },
+      "reason": "主张使用绝对/强断言表述“首次”，但同句没有引用标记，方法/结果章节也未见对应的验证性设计描述，属于主张强度超出可直接证据。",
+      "suggestion": "把“首次”改为与证据强度匹配的限定表述（如“在本研究条件下提示”），或补充支撑材料（对照实验/统计检验/文献引用）并在方法中说明。",
+      "needs_review": false,
+      "evidence": [
+        {
+          "material_id": "paper",
+          "quote": "本研究首次证实其作用机制。"
+        }
+      ],
+      "claim_id": "C7"
+    },
+    {
+      "finding_id": "F5",
+      "facet": "cross_section",
+      "type": "evidence_insufficient",
+      "severity": "minor",
+      "kind": "promise_not_delivered",
+      "location": {
+        "section_id": "S2",
+        "paragraph_id": "P3",
+        "sentence_id": "S3",
+        "quote": "目的：旨在探究数字化干预与大学生睡眠质量的关系，并考察教师支持的中介作用。",
+        "char_start": 47,
+        "char_end": 84
+      },
+      "reason": "引言/摘要提出“中介”，但方法/结果章节未见对应的机制/中介分析线索；可能未交付，也可能换用其他表述。",
+      "suggestion": "在方法/结果中明确交代该承诺对象/机制的分析结果；若已用同义术语报告，请在对应章节统一术语并与摘要/引言呼应，便于评审核对。",
+      "needs_review": true,
+      "evidence": [
+        {
+          "material_id": "paper",
+          "quote": "目的：旨在探究数字化干预与大学生睡眠质量的关系，并考察教师支持的中介作用。"
+        }
+      ],
+      "claim_id": "C1"
+    },
+    {
+      "finding_id": "F6",
+      "facet": "cross_section",
+      "type": "evidence_insufficient",
+      "severity": "minor",
+      "kind": "promise_not_delivered",
+      "location": {
+        "section_id": "S3",
+        "paragraph_id": "P5",
+        "sentence_id": "S9",
+        "quote": "本研究旨在探究数字化干预与大学生睡眠质量的关系，并考察教师支持的中介作用。",
+        "char_start": 206,
+        "char_end": 243
+      },
+      "reason": "引言/摘要提出“中介”，但方法/结果章节未见对应的机制/中介分析线索；可能未交付，也可能换用其他表述。",
+      "suggestion": "在方法/结果中明确交代该承诺对象/机制的分析结果；若已用同义术语报告，请在对应章节统一术语并与摘要/引言呼应，便于评审核对。",
+      "needs_review": true,
+      "evidence": [
+        {
+          "material_id": "paper",
+          "quote": "本研究旨在探究数字化干预与大学生睡眠质量的关系，并考察教师支持的中介作用。"
+        }
+      ],
+      "claim_id": "C3"
+    },
+    {
+      "finding_id": "F7",
+      "facet": "cross_section",
+      "type": "fact_error",
+      "severity": "major",
+      "kind": "sample_size_mismatch",
+      "location": {
+        "section_id": "S2",
+        "paragraph_id": "P3",
+        "sentence_id": "S4",
+        "quote": "方法：采用横断面问卷调查，共纳入 120 名大学生。",
+        "char_start": 84,
+        "char_end": 110
+      },
+      "reason": "摘要/引言中的样本数与结果/结论中的样本数不一致：[120] vs [118]。",
+      "suggestion": "核对并统一各章节的样本量口径（纳入/排除/失访/分析集），在方法中写明最终分析样本数，并同步修改摘要、结果与结论中的数字。",
+      "needs_review": false,
+      "evidence": [
+        {
+          "material_id": "paper",
+          "quote": "方法：采用横断面问卷调查，共纳入 120 名大学生。"
+        },
+        {
+          "material_id": "paper",
+          "quote": "共 118 名大学生的数据进入分析。"
+        }
+      ],
+      "claim_id": ""
+    },
+    {
+      "finding_id": "F8",
+      "facet": "cross_section",
+      "type": "fact_error",
+      "severity": "major",
+      "kind": "metric_value_mismatch",
+      "location": {
+        "section_id": "S2",
+        "paragraph_id": "P3",
+        "sentence_id": "S5",
+        "quote": "结果：数字化干预使用时长与睡眠质量显著相关（p<0.01），准确率 85%。",
+        "char_start": 110,
+        "char_end": 148
+      },
+      "reason": "指标“准确率”在摘要/引言中为 85，在结果/结论中为 70（“准确率 85%” vs “准确率 70%”）。",
+      "suggestion": "核对两处数值是否为同一指标、同一样本与同一分析集；修正错误一处并在表注写明定义，确保摘要、结果、结论与图表数值一致。",
+      "needs_review": false,
+      "evidence": [
+        {
+          "material_id": "paper",
+          "quote": "准确率 85%"
+        },
+        {
+          "material_id": "paper",
+          "quote": "准确率 70%"
+        }
+      ],
+      "claim_id": ""
+    },
+    {
+      "finding_id": "F9",
+      "facet": "citation_support",
+      "type": "fact_error",
+      "severity": "minor",
+      "kind": "citation_reference_missing",
+      "location": {
+        "section_id": "S3",
+        "paragraph_id": "P5",
+        "sentence_id": "S11",
+        "quote": "另有研究报告[3]教师支持与睡眠质量相关。",
+        "char_start": 267,
+        "char_end": 288
+      },
+      "reason": "正文引用了 [3]，但参考文献列表中未找到对应编号条目。",
+      "suggestion": "补上缺失的参考文献条目，或删除/改为实际存在的引用编号，并逐条核对正文引用与文献表双向对应。",
+      "needs_review": false,
+      "evidence": [
+        {
+          "material_id": "paper",
+          "quote": "另有研究报告[3]教师支持与睡眠质量相关。"
+        }
+      ],
+      "claim_id": ""
+    }
+  ],
+  "sources": [
+    {
+      "material_id": "paper",
+      "path": "example_paper.md",
+      "kind": "md",
+      "char_length": 645,
+      "parse_method": "text",
+      "notes": []
+    },
+    {
+      "material_id": "task",
+      "path": "task.md",
+      "kind": "task",
+      "char_length": 53,
+      "parse_method": "text",
+      "notes": []
+    }
+  ],
+  "uncertainties": [
+    {
+      "kind": "scope_limits",
+      "detail": "离线工具不联网：不核对被引文献内容、不复算统计量、不做查重/文字润色/投稿建议；事实核验仅限材料内部可核对的数值与章节一致性。",
+      "sentence_id": ""
+    },
+    {
+      "kind": "input_warning",
+      "detail": "excluded_from_contradiction_checks: C4",
+      "sentence_id": ""
+    }
+  ],
+  "change_records": [
+    {
+      "step": "load_case",
+      "action": "loaded",
+      "detail": "materials=1 primary=example_paper.md",
+      "time": "2026-12-24T07:13:42Z"
+    },
+    {
+      "step": "structure",
+      "action": "parsed",
+      "detail": "sections=8 sentences=31 chars=645",
+      "time": "2026-12-24T07:13:42Z"
+    },
+    {
+      "step": "claims",
+      "action": "extracted",
+      "detail": "claims=7",
+      "time": "2026-12-24T07:13:42Z"
+    },
+    {
+      "step": "audit",
+      "action": "rules_applied",
+      "detail": "findings=9 warnings=1",
+      "time": "2026-12-24T07:13:42Z"
+    },
+    {
+      "step": "result",
+      "action": "assembled",
+      "detail": "status=answered contract_fields=8 unbound=0",
+      "time": "2026-12-24T07:13:42Z"
+    }
+  ],
+  "coverage": [
+    {
+      "check": "fact_verification",
+      "label": "事实核验",
+      "status": "partially_checked",
+      "method": "仅限材料内部可直接核对的事实/数值冲突"
+    },
+    {
+      "check": "citation_support",
+      "label": "引用支持",
+      "status": "partially_checked",
+      "method": "核对引用存在性与引用-结论关联；不联网，不核对被引文献内容"
+    },
+    {
+      "check": "method_design",
+      "label": "方法设计",
+      "status": "checked",
+      "method": "设计类型与结论因果强度是否匹配"
+    },
+    {
+      "check": "statistics_report",
+      "label": "统计报告",
+      "status": "checked",
+      "method": "样本量/统计方法是否报告；不复算统计量"
+    },
+    {
+      "check": "argument_chain",
+      "label": "论证链",
+      "status": "checked",
+      "method": "主张强度、承诺-交付、相关-因果等推理跳跃"
+    },
+    {
+      "check": "academic_norm",
+      "label": "学术规范",
+      "status": "checked",
+      "method": "章节完整性、引用-参考文献对应"
+    },
+    {
+      "check": "cross_section",
+      "label": "跨章节一致性",
+      "status": "checked",
+      "method": "摘要/结果/结论的数值与主张一致性"
+    }
+  ],
+  "review_status": {
+    "passed": [],
+    "issues": [
+      "F1",
+      "F2",
+      "F3",
+      "F4",
+      "F5",
+      "F6",
+      "F7",
+      "F8",
+      "F9"
+    ],
+    "needs_review": [
+      "F5",
+      "F6"
+    ],
+    "not_checked": []
+  },
+  "limits": [
+    "离线审查只能核对材料内部的一致性与可直接引用的原文证据；不联网核对被引文献、不复算统计、不做查重与语言润色。",
+    "PDF 无文本层（扫描版）或未安装 PDF 解析库时无法读取，会以 insufficient_evidence 标明，不补造内容。"
+  ],
+  "summary": "对 example_paper.md 完成结构化审查：7 条主张、9 条问题（major 6 / minor 3 / suggestion 0），状态 answered。",
+  "output_contract_fields": [
+    "case_id",
+    "status",
+    "result",
+    "claims",
+    "findings",
+    "sources",
+    "uncertainties",
+    "change_records"
+  ],
+  "output_contract_unbound": []
+}

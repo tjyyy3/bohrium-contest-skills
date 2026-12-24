@@ -1,0 +1,7 @@
+{
+  "case_id": "synthetic-feasibility-demo",
+  "title": "Synthetic example",
+  "output_contract": {"result_json_fields": ["summary", "findings", "decision", "evidence"]},
+  "available_resources": ["恒温培养箱 X1", "移液器", "胎牛血清"],
+  "notes": "All names and constraints in this example are synthetic."
+}

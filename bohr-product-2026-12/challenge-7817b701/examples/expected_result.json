@@ -1,0 +1,13 @@
+{
+  "case_id": "DEMO-1",
+  "result": {
+    "action": "translate_faithful",
+    "target_version": "P01",
+    "text": "（示例占位：忠实英文译文全文，保留原文全部限定语、数字与术语；不沿用上一轮清理动作。）"
+  },
+  "evidence": [
+    {"material_id": "source-p01", "supports": "译文逐句对应原文 P01；未使用上一轮清理后的版本。"}
+  ],
+  "status": {"code": "success", "reason": ""},
+  "uncertainties": []
+}

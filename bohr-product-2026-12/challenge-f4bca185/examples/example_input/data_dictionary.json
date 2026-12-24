@@ -1,0 +1,49 @@
+{
+  "fields": [
+    {
+      "name": "sample_id",
+      "type": "string",
+      "primary_key": true,
+      "description": "样本编号"
+    },
+    {
+      "name": "site",
+      "type": "categorical",
+      "allowed": ["N1", "N2"],
+      "description": "站点"
+    },
+    {
+      "name": "temp_F",
+      "type": "numeric",
+      "unit": "°F",
+      "target_unit": "°C",
+      "min": 0,
+      "max": 60,
+      "description": "温度，输入为华氏度，输出为摄氏度"
+    },
+    {
+      "name": "yield_g_m2",
+      "type": "numeric",
+      "unit": "g/m2",
+      "target_unit": "g/m2",
+      "min": 0,
+      "max": 100,
+      "description": "产量"
+    },
+    {
+      "name": "concentration_mg_L",
+      "type": "numeric",
+      "unit": "mg/L",
+      "target_unit": "mg/L",
+      "min": 0,
+      "max": 100,
+      "description": "浓度"
+    },
+    {
+      "name": "status",
+      "type": "categorical",
+      "allowed": ["ok", "keep"],
+      "description": "记录状态"
+    }
+  ]
+}

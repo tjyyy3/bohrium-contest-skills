@@ -1,0 +1,4 @@
+numpy>=1.24
+pandas>=2.0
+# Optional xlsx reader (CSV/JSON paths work without it):
+openpyxl>=3.1

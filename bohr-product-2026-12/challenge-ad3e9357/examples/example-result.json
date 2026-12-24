@@ -1,0 +1,1412 @@
+{
+  "note": "EXAMPLE ONLY — 由 examples/case-example.json 使用 patent_search.py 1.1.0 在本地重新生成，非平台正式案例结果；查询/候选/族均来自示例数据；18/18 自测通过且本结果通过 strict validator。",
+  "result": {
+    "summary": "在 3 条可用记录（0 条受限未纳入）上执行 2 个查询，候选命中 2 条，族 2 个，法律状态转述 2 条，gaps 0 条；状态 answered。",
+    "queries": [
+      {
+        "query_id": "Q1",
+        "query": "US 10,123,456 B2",
+        "query_type": "number",
+        "terms": [],
+        "normalized_number": "us10123456b2",
+        "filters": {
+          "date_from": "2018-01-01"
+        },
+        "hits": [
+          {
+            "record_id": "rec-1",
+            "record_type": "grant",
+            "publication_number": "US 10,123,456 B2",
+            "normalized_number": "us10123456b2",
+            "application_number": "US 15/123,456",
+            "title": "Solid electrolyte with lithium dendrite suppression layer",
+            "assignee": "Example Energy Inc.",
+            "publication_date": "2019-05-14",
+            "source": "USPTO bulk snapshot (example)",
+            "legal_status": "granted",
+            "match_mode": "number",
+            "score": 1.0,
+            "matched_terms": [
+              "number:US 10,123,456 B2"
+            ],
+            "evidence": []
+          }
+        ],
+        "count": 1,
+        "scope_note": "hits limited to the provided corpus; no live database coverage"
+      },
+      {
+        "query_id": "Q2",
+        "query": "solid electrolyte dendrite",
+        "query_type": "topic",
+        "terms": [
+          "solid",
+          "electrolyte",
+          "dendrite"
+        ],
+        "normalized_number": "",
+        "filters": {
+          "date_from": "2018-01-01"
+        },
+        "hits": [
+          {
+            "record_id": "rec-1",
+            "record_type": "grant",
+            "publication_number": "US 10,123,456 B2",
+            "normalized_number": "us10123456b2",
+            "application_number": "US 15/123,456",
+            "title": "Solid electrolyte with lithium dendrite suppression layer",
+            "assignee": "Example Energy Inc.",
+            "publication_date": "2019-05-14",
+            "source": "USPTO bulk snapshot (example)",
+            "legal_status": "granted",
+            "match_mode": "topic",
+            "score": 33.5,
+            "matched_terms": [
+              "solid",
+              "electrolyte",
+              "dendrite"
+            ],
+            "evidence": [
+              {
+                "field": "title",
+                "quote": "Solid electrolyte with lithium dend",
+                "term": "solid",
+                "char_start": 0
+              },
+              {
+                "field": "title",
+                "quote": "Solid electrolyte with lithium dendrite suppression layer",
+                "term": "electrolyte",
+                "char_start": 6
+              },
+              {
+                "field": "title",
+                "quote": "Solid electrolyte with lithium dendrite suppression layer",
+                "term": "dendrite",
+                "char_start": 31
+              },
+              {
+                "field": "abstract",
+                "quote": "A solid electrolyte comprising a lithium garnet and a protective interlayer that suppresses lithium dendrite growth.",
+                "term": "solid",
+                "char_start": 2
+              },
+              {
+                "field": "abstract",
+                "quote": "A solid electrolyte comprising a lithium garnet and a protective interlayer that suppresses lithium dendrite growth.",
+                "term": "electrolyte",
+                "char_start": 8
+              },
+              {
+                "field": "abstract",
+                "quote": "A solid electrolyte comprising a lithium garnet and a protective interlayer that suppresses lithium dendrite growth.",
+                "term": "dendrite",
+                "char_start": 100
+              }
+            ]
+          },
+          {
+            "record_id": "rec-3",
+            "record_type": "article",
+            "publication_number": "",
+            "normalized_number": "",
+            "application_number": "",
+            "title": "Dendrite suppression in solid electrolytes: a review",
+            "assignee": "",
+            "publication_date": "2020-03-01",
+            "source": "Crossref snapshot (example)",
+            "legal_status": "",
+            "match_mode": "topic",
+            "score": 23.1,
+            "matched_terms": [
+              "solid",
+              "electrolyte",
+              "dendrite"
+            ],
+            "evidence": [
+              {
+                "field": "title",
+                "quote": "Dendrite suppression in solid electrolytes: a review",
+                "term": "solid",
+                "char_start": 24
+              },
+              {
+                "field": "title",
+                "quote": "Dendrite suppression in solid electrolytes: a review",
+                "term": "electrolyte",
+                "char_start": 30
+              },
+              {
+                "field": "title",
+                "quote": "Dendrite suppression in solid electrol",
+                "term": "dendrite",
+                "char_start": 0
+              },
+              {
+                "field": "abstract",
+                "quote": "We review lithium dendrite suppression mechanisms in solid electrolytes.",
+                "term": "solid",
+                "char_start": 53
+              },
+              {
+                "field": "abstract",
+                "quote": "We review lithium dendrite suppression mechanisms in solid electrolytes.",
+                "term": "electrolyte",
+                "char_start": 59
+              },
+              {
+                "field": "abstract",
+                "quote": "We review lithium dendrite suppression mechanisms in solid electrolytes.",
+                "term": "dendrite",
+                "char_start": 18
+              }
+            ]
+          }
+        ],
+        "count": 2,
+        "scope_note": "hits limited to the provided corpus; no live database coverage"
+      }
+    ],
+    "candidates": [
+      {
+        "record_id": "rec-1",
+        "record_type": "grant",
+        "publication_number": "US 10,123,456 B2",
+        "normalized_number": "us10123456b2",
+        "application_number": "US 15/123,456",
+        "title": "Solid electrolyte with lithium dendrite suppression layer",
+        "assignee": "Example Energy Inc.",
+        "publication_date": "2019-05-14",
+        "source": "USPTO bulk snapshot (example)",
+        "legal_status": "granted",
+        "match_mode": "topic",
+        "score": 33.5,
+        "matched_terms": [
+          "number:US 10,123,456 B2",
+          "solid",
+          "electrolyte",
+          "dendrite"
+        ],
+        "evidence": [
+          {
+            "field": "title",
+            "quote": "Solid electrolyte with lithium dend",
+            "term": "solid",
+            "char_start": 0
+          },
+          {
+            "field": "title",
+            "quote": "Solid electrolyte with lithium dendrite suppression layer",
+            "term": "electrolyte",
+            "char_start": 6
+          },
+          {
+            "field": "abstract",
+            "quote": "A solid electrolyte comprising a lithium garnet and a protective interlayer that suppresses lithium dendrite growth.",
+            "term": "solid",
+            "char_start": 2
+          }
+        ],
+        "query_id": "Q2",
+        "query_ids": [
+          "Q1",
+          "Q2"
+        ],
+        "match_modes": [
+          "number",
+          "topic"
+        ],
+        "family_id": "F1"
+      },
+      {
+        "record_id": "rec-3",
+        "record_type": "article",
+        "publication_number": "",
+        "normalized_number": "",
+        "application_number": "",
+        "title": "Dendrite suppression in solid electrolytes: a review",
+        "assignee": "",
+        "publication_date": "2020-03-01",
+        "source": "Crossref snapshot (example)",
+        "legal_status": "",
+        "match_mode": "topic",
+        "score": 23.1,
+        "matched_terms": [
+          "solid",
+          "electrolyte",
+          "dendrite"
+        ],
+        "evidence": [
+          {
+            "field": "title",
+            "quote": "Dendrite suppression in solid electrolytes: a review",
+            "term": "solid",
+            "char_start": 24
+          },
+          {
+            "field": "title",
+            "quote": "Dendrite suppression in solid electrolytes: a review",
+            "term": "electrolyte",
+            "char_start": 30
+          },
+          {
+            "field": "title",
+            "quote": "Dendrite suppression in solid electrol",
+            "term": "dendrite",
+            "char_start": 0
+          },
+          {
+            "field": "abstract",
+            "quote": "We review lithium dendrite suppression mechanisms in solid electrolytes.",
+            "term": "solid",
+            "char_start": 53
+          },
+          {
+            "field": "abstract",
+            "quote": "We review lithium dendrite suppression mechanisms in solid electrolytes.",
+            "term": "electrolyte",
+            "char_start": 59
+          },
+          {
+            "field": "abstract",
+            "quote": "We review lithium dendrite suppression mechanisms in solid electrolytes.",
+            "term": "dendrite",
+            "char_start": 18
+          }
+        ],
+        "query_id": "Q2",
+        "query_ids": [
+          "Q2"
+        ],
+        "match_modes": [
+          "topic"
+        ],
+        "family_id": "F2"
+      }
+    ],
+    "families": [
+      {
+        "family_id": "F1",
+        "basis": [
+          "explicit_family_id",
+          "shared_application_number",
+          "shared_priority_number"
+        ],
+        "members": [
+          "rec-1",
+          "rec-2"
+        ],
+        "numbers": [
+          "001",
+          "us10123456b2",
+          "us15123456",
+          "us20160123456a1",
+          "us62100"
+        ],
+        "primary_record_id": "rec-1",
+        "primary_number": "US 10,123,456 B2",
+        "scope_note": "observed links only; not a complete patent family or claim-scope equivalence",
+        "declared_family_id": [
+          "FAM-1"
+        ]
+      },
+      {
+        "family_id": "F2",
+        "basis": [
+          "single_record"
+        ],
+        "members": [
+          "rec-3"
+        ],
+        "numbers": [],
+        "primary_record_id": "rec-3",
+        "primary_number": "",
+        "scope_note": "observed links only; not a complete patent family or claim-scope equivalence"
+      }
+    ],
+    "legal_status_checks": [
+      {
+        "record_id": "rec-1",
+        "publication_number": "US 10,123,456 B2",
+        "legal_status": "granted",
+        "status_date": "2022-01-10",
+        "status_source": "USPTO Patent Center snapshot 2022-01",
+        "basis": "record_reported",
+        "verified_now": false
+      },
+      {
+        "record_id": "rec-2",
+        "publication_number": "US 15/123,456",
+        "legal_status": "granted",
+        "status_date": "2022-01-10",
+        "status_source": "USPTO Patent Center snapshot 2022-01",
+        "basis": "record_reported",
+        "verified_now": false
+      }
+    ],
+    "coverage": [
+      {
+        "facet": "target_patent_or_family",
+        "status": "checked",
+        "note": "仅限输入语料内号码/关联记录"
+      },
+      {
+        "facet": "topic_technology_literature",
+        "status": "checked",
+        "note": "仅限输入语料；未联网"
+      },
+      {
+        "facet": "legal_status",
+        "status": "partially_checked",
+        "note": "只转述记录所载 observed 法律状态及日期"
+      },
+      {
+        "facet": "license_and_access",
+        "status": "partially_checked",
+        "note": "受限来源不入候选、不展示原文"
+      },
+      {
+        "facet": "claims_and_scope",
+        "status": "checked",
+        "note": "按记录所载权利要求；不作范围等价声明"
+      }
+    ],
+    "evidence": [
+      {
+        "record_id": "rec-1",
+        "query_id": "Q2",
+        "query_ids": [
+          "Q1",
+          "Q2"
+        ],
+        "match_mode": "topic",
+        "matched_terms": [
+          "number:US 10,123,456 B2",
+          "solid",
+          "electrolyte",
+          "dendrite"
+        ],
+        "evidence": [
+          {
+            "field": "title",
+            "quote": "Solid electrolyte with lithium dend",
+            "term": "solid",
+            "char_start": 0
+          },
+          {
+            "field": "title",
+            "quote": "Solid electrolyte with lithium dendrite suppression layer",
+            "term": "electrolyte",
+            "char_start": 6
+          },
+          {
+            "field": "abstract",
+            "quote": "A solid electrolyte comprising a lithium garnet and a protective interlayer that suppresses lithium dendrite growth.",
+            "term": "solid",
+            "char_start": 2
+          }
+        ]
+      },
+      {
+        "record_id": "rec-3",
+        "query_id": "Q2",
+        "query_ids": [
+          "Q2"
+        ],
+        "match_mode": "topic",
+        "matched_terms": [
+          "solid",
+          "electrolyte",
+          "dendrite"
+        ],
+        "evidence": [
+          {
+            "field": "title",
+            "quote": "Dendrite suppression in solid electrolytes: a review",
+            "term": "solid",
+            "char_start": 24
+          },
+          {
+            "field": "title",
+            "quote": "Dendrite suppression in solid electrolytes: a review",
+            "term": "electrolyte",
+            "char_start": 30
+          },
+          {
+            "field": "title",
+            "quote": "Dendrite suppression in solid electrol",
+            "term": "dendrite",
+            "char_start": 0
+          },
+          {
+            "field": "abstract",
+            "quote": "We review lithium dendrite suppression mechanisms in solid electrolytes.",
+            "term": "solid",
+            "char_start": 53
+          },
+          {
+            "field": "abstract",
+            "quote": "We review lithium dendrite suppression mechanisms in solid electrolytes.",
+            "term": "electrolyte",
+            "char_start": 59
+          },
+          {
+            "field": "abstract",
+            "quote": "We review lithium dendrite suppression mechanisms in solid electrolytes.",
+            "term": "dendrite",
+            "char_start": 18
+          }
+        ]
+      }
+    ],
+    "gaps": [],
+    "limitations": [
+      "只检索输入提供的专利/文献记录与材料；不联网、不访问付费数据库，不保证外部最新覆盖。",
+      "法律状态按记录所载 observed 值与日期转述；当前官方法律状态未核验，不构成法律意见或 FTO 结论。",
+      "family/links 基于已提供记录与显式 family_id/申请号/优先权号；非完整族、非权利要求范围等价。",
+      "WO 合并 OCR 记录的字符/段落边界可能不自洽；如存在将保留提示。"
+    ]
+  },
+  "evidence": {
+    "summary": "在 3 条可用记录（0 条受限未纳入）上执行 2 个查询，候选命中 2 条，族 2 个，法律状态转述 2 条，gaps 0 条；状态 answered。",
+    "queries": [
+      {
+        "query_id": "Q1",
+        "query": "US 10,123,456 B2",
+        "query_type": "number",
+        "terms": [],
+        "normalized_number": "us10123456b2",
+        "filters": {
+          "date_from": "2018-01-01"
+        },
+        "hits": [
+          {
+            "record_id": "rec-1",
+            "record_type": "grant",
+            "publication_number": "US 10,123,456 B2",
+            "normalized_number": "us10123456b2",
+            "application_number": "US 15/123,456",
+            "title": "Solid electrolyte with lithium dendrite suppression layer",
+            "assignee": "Example Energy Inc.",
+            "publication_date": "2019-05-14",
+            "source": "USPTO bulk snapshot (example)",
+            "legal_status": "granted",
+            "match_mode": "number",
+            "score": 1.0,
+            "matched_terms": [
+              "number:US 10,123,456 B2"
+            ],
+            "evidence": []
+          }
+        ],
+        "count": 1,
+        "scope_note": "hits limited to the provided corpus; no live database coverage"
+      },
+      {
+        "query_id": "Q2",
+        "query": "solid electrolyte dendrite",
+        "query_type": "topic",
+        "terms": [
+          "solid",
+          "electrolyte",
+          "dendrite"
+        ],
+        "normalized_number": "",
+        "filters": {
+          "date_from": "2018-01-01"
+        },
+        "hits": [
+          {
+            "record_id": "rec-1",
+            "record_type": "grant",
+            "publication_number": "US 10,123,456 B2",
+            "normalized_number": "us10123456b2",
+            "application_number": "US 15/123,456",
+            "title": "Solid electrolyte with lithium dendrite suppression layer",
+            "assignee": "Example Energy Inc.",
+            "publication_date": "2019-05-14",
+            "source": "USPTO bulk snapshot (example)",
+            "legal_status": "granted",
+            "match_mode": "topic",
+            "score": 33.5,
+            "matched_terms": [
+              "solid",
+              "electrolyte",
+              "dendrite"
+            ],
+            "evidence": [
+              {
+                "field": "title",
+                "quote": "Solid electrolyte with lithium dend",
+                "term": "solid",
+                "char_start": 0
+              },
+              {
+                "field": "title",
+                "quote": "Solid electrolyte with lithium dendrite suppression layer",
+                "term": "electrolyte",
+                "char_start": 6
+              },
+              {
+                "field": "title",
+                "quote": "Solid electrolyte with lithium dendrite suppression layer",
+                "term": "dendrite",
+                "char_start": 31
+              },
+              {
+                "field": "abstract",
+                "quote": "A solid electrolyte comprising a lithium garnet and a protective interlayer that suppresses lithium dendrite growth.",
+                "term": "solid",
+                "char_start": 2
+              },
+              {
+                "field": "abstract",
+                "quote": "A solid electrolyte comprising a lithium garnet and a protective interlayer that suppresses lithium dendrite growth.",
+                "term": "electrolyte",
+                "char_start": 8
+              },
+              {
+                "field": "abstract",
+                "quote": "A solid electrolyte comprising a lithium garnet and a protective interlayer that suppresses lithium dendrite growth.",
+                "term": "dendrite",
+                "char_start": 100
+              }
+            ]
+          },
+          {
+            "record_id": "rec-3",
+            "record_type": "article",
+            "publication_number": "",
+            "normalized_number": "",
+            "application_number": "",
+            "title": "Dendrite suppression in solid electrolytes: a review",
+            "assignee": "",
+            "publication_date": "2020-03-01",
+            "source": "Crossref snapshot (example)",
+            "legal_status": "",
+            "match_mode": "topic",
+            "score": 23.1,
+            "matched_terms": [
+              "solid",
+              "electrolyte",
+              "dendrite"
+            ],
+            "evidence": [
+              {
+                "field": "title",
+                "quote": "Dendrite suppression in solid electrolytes: a review",
+                "term": "solid",
+                "char_start": 24
+              },
+              {
+                "field": "title",
+                "quote": "Dendrite suppression in solid electrolytes: a review",
+                "term": "electrolyte",
+                "char_start": 30
+              },
+              {
+                "field": "title",
+                "quote": "Dendrite suppression in solid electrol",
+                "term": "dendrite",
+                "char_start": 0
+              },
+              {
+                "field": "abstract",
+                "quote": "We review lithium dendrite suppression mechanisms in solid electrolytes.",
+                "term": "solid",
+                "char_start": 53
+              },
+              {
+                "field": "abstract",
+                "quote": "We review lithium dendrite suppression mechanisms in solid electrolytes.",
+                "term": "electrolyte",
+                "char_start": 59
+              },
+              {
+                "field": "abstract",
+                "quote": "We review lithium dendrite suppression mechanisms in solid electrolytes.",
+                "term": "dendrite",
+                "char_start": 18
+              }
+            ]
+          }
+        ],
+        "count": 2,
+        "scope_note": "hits limited to the provided corpus; no live database coverage"
+      }
+    ],
+    "candidates": [
+      {
+        "record_id": "rec-1",
+        "record_type": "grant",
+        "publication_number": "US 10,123,456 B2",
+        "normalized_number": "us10123456b2",
+        "application_number": "US 15/123,456",
+        "title": "Solid electrolyte with lithium dendrite suppression layer",
+        "assignee": "Example Energy Inc.",
+        "publication_date": "2019-05-14",
+        "source": "USPTO bulk snapshot (example)",
+        "legal_status": "granted",
+        "match_mode": "topic",
+        "score": 33.5,
+        "matched_terms": [
+          "number:US 10,123,456 B2",
+          "solid",
+          "electrolyte",
+          "dendrite"
+        ],
+        "evidence": [
+          {
+            "field": "title",
+            "quote": "Solid electrolyte with lithium dend",
+            "term": "solid",
+            "char_start": 0
+          },
+          {
+            "field": "title",
+            "quote": "Solid electrolyte with lithium dendrite suppression layer",
+            "term": "electrolyte",
+            "char_start": 6
+          },
+          {
+            "field": "abstract",
+            "quote": "A solid electrolyte comprising a lithium garnet and a protective interlayer that suppresses lithium dendrite growth.",
+            "term": "solid",
+            "char_start": 2
+          }
+        ],
+        "query_id": "Q2",
+        "query_ids": [
+          "Q1",
+          "Q2"
+        ],
+        "match_modes": [
+          "number",
+          "topic"
+        ],
+        "family_id": "F1"
+      },
+      {
+        "record_id": "rec-3",
+        "record_type": "article",
+        "publication_number": "",
+        "normalized_number": "",
+        "application_number": "",
+        "title": "Dendrite suppression in solid electrolytes: a review",
+        "assignee": "",
+        "publication_date": "2020-03-01",
+        "source": "Crossref snapshot (example)",
+        "legal_status": "",
+        "match_mode": "topic",
+        "score": 23.1,
+        "matched_terms": [
+          "solid",
+          "electrolyte",
+          "dendrite"
+        ],
+        "evidence": [
+          {
+            "field": "title",
+            "quote": "Dendrite suppression in solid electrolytes: a review",
+            "term": "solid",
+            "char_start": 24
+          },
+          {
+            "field": "title",
+            "quote": "Dendrite suppression in solid electrolytes: a review",
+            "term": "electrolyte",
+            "char_start": 30
+          },
+          {
+            "field": "title",
+            "quote": "Dendrite suppression in solid electrol",
+            "term": "dendrite",
+            "char_start": 0
+          },
+          {
+            "field": "abstract",
+            "quote": "We review lithium dendrite suppression mechanisms in solid electrolytes.",
+            "term": "solid",
+            "char_start": 53
+          },
+          {
+            "field": "abstract",
+            "quote": "We review lithium dendrite suppression mechanisms in solid electrolytes.",
+            "term": "electrolyte",
+            "char_start": 59
+          },
+          {
+            "field": "abstract",
+            "quote": "We review lithium dendrite suppression mechanisms in solid electrolytes.",
+            "term": "dendrite",
+            "char_start": 18
+          }
+        ],
+        "query_id": "Q2",
+        "query_ids": [
+          "Q2"
+        ],
+        "match_modes": [
+          "topic"
+        ],
+        "family_id": "F2"
+      }
+    ],
+    "families": [
+      {
+        "family_id": "F1",
+        "basis": [
+          "explicit_family_id",
+          "shared_application_number",
+          "shared_priority_number"
+        ],
+        "members": [
+          "rec-1",
+          "rec-2"
+        ],
+        "numbers": [
+          "001",
+          "us10123456b2",
+          "us15123456",
+          "us20160123456a1",
+          "us62100"
+        ],
+        "primary_record_id": "rec-1",
+        "primary_number": "US 10,123,456 B2",
+        "scope_note": "observed links only; not a complete patent family or claim-scope equivalence",
+        "declared_family_id": [
+          "FAM-1"
+        ]
+      },
+      {
+        "family_id": "F2",
+        "basis": [
+          "single_record"
+        ],
+        "members": [
+          "rec-3"
+        ],
+        "numbers": [],
+        "primary_record_id": "rec-3",
+        "primary_number": "",
+        "scope_note": "observed links only; not a complete patent family or claim-scope equivalence"
+      }
+    ],
+    "legal_status_checks": [
+      {
+        "record_id": "rec-1",
+        "publication_number": "US 10,123,456 B2",
+        "legal_status": "granted",
+        "status_date": "2022-01-10",
+        "status_source": "USPTO Patent Center snapshot 2022-01",
+        "basis": "record_reported",
+        "verified_now": false
+      },
+      {
+        "record_id": "rec-2",
+        "publication_number": "US 15/123,456",
+        "legal_status": "granted",
+        "status_date": "2022-01-10",
+        "status_source": "USPTO Patent Center snapshot 2022-01",
+        "basis": "record_reported",
+        "verified_now": false
+      }
+    ],
+    "coverage": [
+      {
+        "facet": "target_patent_or_family",
+        "status": "checked",
+        "note": "仅限输入语料内号码/关联记录"
+      },
+      {
+        "facet": "topic_technology_literature",
+        "status": "checked",
+        "note": "仅限输入语料；未联网"
+      },
+      {
+        "facet": "legal_status",
+        "status": "partially_checked",
+        "note": "只转述记录所载 observed 法律状态及日期"
+      },
+      {
+        "facet": "license_and_access",
+        "status": "partially_checked",
+        "note": "受限来源不入候选、不展示原文"
+      },
+      {
+        "facet": "claims_and_scope",
+        "status": "checked",
+        "note": "按记录所载权利要求；不作范围等价声明"
+      }
+    ],
+    "evidence": [
+      {
+        "record_id": "rec-1",
+        "query_id": "Q2",
+        "query_ids": [
+          "Q1",
+          "Q2"
+        ],
+        "match_mode": "topic",
+        "matched_terms": [
+          "number:US 10,123,456 B2",
+          "solid",
+          "electrolyte",
+          "dendrite"
+        ],
+        "evidence": [
+          {
+            "field": "title",
+            "quote": "Solid electrolyte with lithium dend",
+            "term": "solid",
+            "char_start": 0
+          },
+          {
+            "field": "title",
+            "quote": "Solid electrolyte with lithium dendrite suppression layer",
+            "term": "electrolyte",
+            "char_start": 6
+          },
+          {
+            "field": "abstract",
+            "quote": "A solid electrolyte comprising a lithium garnet and a protective interlayer that suppresses lithium dendrite growth.",
+            "term": "solid",
+            "char_start": 2
+          }
+        ]
+      },
+      {
+        "record_id": "rec-3",
+        "query_id": "Q2",
+        "query_ids": [
+          "Q2"
+        ],
+        "match_mode": "topic",
+        "matched_terms": [
+          "solid",
+          "electrolyte",
+          "dendrite"
+        ],
+        "evidence": [
+          {
+            "field": "title",
+            "quote": "Dendrite suppression in solid electrolytes: a review",
+            "term": "solid",
+            "char_start": 24
+          },
+          {
+            "field": "title",
+            "quote": "Dendrite suppression in solid electrolytes: a review",
+            "term": "electrolyte",
+            "char_start": 30
+          },
+          {
+            "field": "title",
+            "quote": "Dendrite suppression in solid electrol",
+            "term": "dendrite",
+            "char_start": 0
+          },
+          {
+            "field": "abstract",
+            "quote": "We review lithium dendrite suppression mechanisms in solid electrolytes.",
+            "term": "solid",
+            "char_start": 53
+          },
+          {
+            "field": "abstract",
+            "quote": "We review lithium dendrite suppression mechanisms in solid electrolytes.",
+            "term": "electrolyte",
+            "char_start": 59
+          },
+          {
+            "field": "abstract",
+            "quote": "We review lithium dendrite suppression mechanisms in solid electrolytes.",
+            "term": "dendrite",
+            "char_start": 18
+          }
+        ]
+      }
+    ],
+    "gaps": [],
+    "limitations": [
+      "只检索输入提供的专利/文献记录与材料；不联网、不访问付费数据库，不保证外部最新覆盖。",
+      "法律状态按记录所载 observed 值与日期转述；当前官方法律状态未核验，不构成法律意见或 FTO 结论。",
+      "family/links 基于已提供记录与显式 family_id/申请号/优先权号；非完整族、非权利要求范围等价。",
+      "WO 合并 OCR 记录的字符/段落边界可能不自洽；如存在将保留提示。"
+    ]
+  },
+  "status": "answered",
+  "case_id": "example-public-001",
+  "sources": [
+    {
+      "source_id": "case:records",
+      "kind": "inline",
+      "records": 3,
+      "access_status": "ok"
+    },
+    {
+      "source_id": "rec-1",
+      "kind": "record",
+      "source": "USPTO bulk snapshot (example)",
+      "publication_number": "US 10,123,456 B2",
+      "access_status": "ok",
+      "license": "public"
+    },
+    {
+      "source_id": "rec-2",
+      "kind": "record",
+      "source": "USPTO bulk snapshot (example)",
+      "publication_number": "US 15/123,456",
+      "access_status": "ok",
+      "license": ""
+    },
+    {
+      "source_id": "rec-3",
+      "kind": "record",
+      "source": "Crossref snapshot (example)",
+      "publication_number": "",
+      "access_status": "ok",
+      "license": "CC-BY"
+    }
+  ],
+  "uncertainties": [
+    {
+      "kind": "current_official_legal_status_unknown",
+      "detail": "记录中的法律状态仅为语料所载 observed 值；当前官方法律状态未知，未联网核验"
+    },
+    {
+      "kind": "observed_links_not_exhaustive",
+      "detail": "family/links 仅基于已提供记录；不是完整专利族、权利要求范围或法律效力等价"
+    }
+  ],
+  "change_records": [
+    {
+      "step": "load_case",
+      "action": "loaded",
+      "detail": "records=3 usable=3 blocked=0 queries=2",
+      "time": "2026-12-24T07:07:43Z"
+    },
+    {
+      "step": "normalize",
+      "action": "done",
+      "detail": "normalized publication/application numbers; families=2",
+      "time": "2026-12-24T07:07:43Z"
+    },
+    {
+      "step": "search",
+      "action": "done",
+      "detail": "query_results=2 gaps=0",
+      "time": "2026-12-24T07:07:43Z"
+    },
+    {
+      "step": "legal_status",
+      "action": "checked",
+      "detail": "checks=2 uncertainties=2 (observed only)",
+      "time": "2026-12-24T07:07:43Z"
+    }
+  ],
+  "queries": [
+    {
+      "query_id": "Q1",
+      "query": "US 10,123,456 B2",
+      "query_type": "number",
+      "terms": [],
+      "normalized_number": "us10123456b2",
+      "filters": {
+        "date_from": "2018-01-01"
+      },
+      "hits": [
+        {
+          "record_id": "rec-1",
+          "record_type": "grant",
+          "publication_number": "US 10,123,456 B2",
+          "normalized_number": "us10123456b2",
+          "application_number": "US 15/123,456",
+          "title": "Solid electrolyte with lithium dendrite suppression layer",
+          "assignee": "Example Energy Inc.",
+          "publication_date": "2019-05-14",
+          "source": "USPTO bulk snapshot (example)",
+          "legal_status": "granted",
+          "match_mode": "number",
+          "score": 1.0,
+          "matched_terms": [
+            "number:US 10,123,456 B2"
+          ],
+          "evidence": []
+        }
+      ],
+      "count": 1,
+      "scope_note": "hits limited to the provided corpus; no live database coverage"
+    },
+    {
+      "query_id": "Q2",
+      "query": "solid electrolyte dendrite",
+      "query_type": "topic",
+      "terms": [
+        "solid",
+        "electrolyte",
+        "dendrite"
+      ],
+      "normalized_number": "",
+      "filters": {
+        "date_from": "2018-01-01"
+      },
+      "hits": [
+        {
+          "record_id": "rec-1",
+          "record_type": "grant",
+          "publication_number": "US 10,123,456 B2",
+          "normalized_number": "us10123456b2",
+          "application_number": "US 15/123,456",
+          "title": "Solid electrolyte with lithium dendrite suppression layer",
+          "assignee": "Example Energy Inc.",
+          "publication_date": "2019-05-14",
+          "source": "USPTO bulk snapshot (example)",
+          "legal_status": "granted",
+          "match_mode": "topic",
+          "score": 33.5,
+          "matched_terms": [
+            "solid",
+            "electrolyte",
+            "dendrite"
+          ],
+          "evidence": [
+            {
+              "field": "title",
+              "quote": "Solid electrolyte with lithium dend",
+              "term": "solid",
+              "char_start": 0
+            },
+            {
+              "field": "title",
+              "quote": "Solid electrolyte with lithium dendrite suppression layer",
+              "term": "electrolyte",
+              "char_start": 6
+            },
+            {
+              "field": "title",
+              "quote": "Solid electrolyte with lithium dendrite suppression layer",
+              "term": "dendrite",
+              "char_start": 31
+            },
+            {
+              "field": "abstract",
+              "quote": "A solid electrolyte comprising a lithium garnet and a protective interlayer that suppresses lithium dendrite growth.",
+              "term": "solid",
+              "char_start": 2
+            },
+            {
+              "field": "abstract",
+              "quote": "A solid electrolyte comprising a lithium garnet and a protective interlayer that suppresses lithium dendrite growth.",
+              "term": "electrolyte",
+              "char_start": 8
+            },
+            {
+              "field": "abstract",
+              "quote": "A solid electrolyte comprising a lithium garnet and a protective interlayer that suppresses lithium dendrite growth.",
+              "term": "dendrite",
+              "char_start": 100
+            }
+          ]
+        },
+        {
+          "record_id": "rec-3",
+          "record_type": "article",
+          "publication_number": "",
+          "normalized_number": "",
+          "application_number": "",
+          "title": "Dendrite suppression in solid electrolytes: a review",
+          "assignee": "",
+          "publication_date": "2020-03-01",
+          "source": "Crossref snapshot (example)",
+          "legal_status": "",
+          "match_mode": "topic",
+          "score": 23.1,
+          "matched_terms": [
+            "solid",
+            "electrolyte",
+            "dendrite"
+          ],
+          "evidence": [
+            {
+              "field": "title",
+              "quote": "Dendrite suppression in solid electrolytes: a review",
+              "term": "solid",
+              "char_start": 24
+            },
+            {
+              "field": "title",
+              "quote": "Dendrite suppression in solid electrolytes: a review",
+              "term": "electrolyte",
+              "char_start": 30
+            },
+            {
+              "field": "title",
+              "quote": "Dendrite suppression in solid electrol",
+              "term": "dendrite",
+              "char_start": 0
+            },
+            {
+              "field": "abstract",
+              "quote": "We review lithium dendrite suppression mechanisms in solid electrolytes.",
+              "term": "solid",
+              "char_start": 53
+            },
+            {
+              "field": "abstract",
+              "quote": "We review lithium dendrite suppression mechanisms in solid electrolytes.",
+              "term": "electrolyte",
+              "char_start": 59
+            },
+            {
+              "field": "abstract",
+              "quote": "We review lithium dendrite suppression mechanisms in solid electrolytes.",
+              "term": "dendrite",
+              "char_start": 18
+            }
+          ]
+        }
+      ],
+      "count": 2,
+      "scope_note": "hits limited to the provided corpus; no live database coverage"
+    }
+  ],
+  "candidates": [
+    {
+      "record_id": "rec-1",
+      "record_type": "grant",
+      "publication_number": "US 10,123,456 B2",
+      "normalized_number": "us10123456b2",
+      "application_number": "US 15/123,456",
+      "title": "Solid electrolyte with lithium dendrite suppression layer",
+      "assignee": "Example Energy Inc.",
+      "publication_date": "2019-05-14",
+      "source": "USPTO bulk snapshot (example)",
+      "legal_status": "granted",
+      "match_mode": "topic",
+      "score": 33.5,
+      "matched_terms": [
+        "number:US 10,123,456 B2",
+        "solid",
+        "electrolyte",
+        "dendrite"
+      ],
+      "evidence": [
+        {
+          "field": "title",
+          "quote": "Solid electrolyte with lithium dend",
+          "term": "solid",
+          "char_start": 0
+        },
+        {
+          "field": "title",
+          "quote": "Solid electrolyte with lithium dendrite suppression layer",
+          "term": "electrolyte",
+          "char_start": 6
+        },
+        {
+          "field": "abstract",
+          "quote": "A solid electrolyte comprising a lithium garnet and a protective interlayer that suppresses lithium dendrite growth.",
+          "term": "solid",
+          "char_start": 2
+        }
+      ],
+      "query_id": "Q2",
+      "query_ids": [
+        "Q1",
+        "Q2"
+      ],
+      "match_modes": [
+        "number",
+        "topic"
+      ],
+      "family_id": "F1"
+    },
+    {
+      "record_id": "rec-3",
+      "record_type": "article",
+      "publication_number": "",
+      "normalized_number": "",
+      "application_number": "",
+      "title": "Dendrite suppression in solid electrolytes: a review",
+      "assignee": "",
+      "publication_date": "2020-03-01",
+      "source": "Crossref snapshot (example)",
+      "legal_status": "",
+      "match_mode": "topic",
+      "score": 23.1,
+      "matched_terms": [
+        "solid",
+        "electrolyte",
+        "dendrite"
+      ],
+      "evidence": [
+        {
+          "field": "title",
+          "quote": "Dendrite suppression in solid electrolytes: a review",
+          "term": "solid",
+          "char_start": 24
+        },
+        {
+          "field": "title",
+          "quote": "Dendrite suppression in solid electrolytes: a review",
+          "term": "electrolyte",
+          "char_start": 30
+        },
+        {
+          "field": "title",
+          "quote": "Dendrite suppression in solid electrol",
+          "term": "dendrite",
+          "char_start": 0
+        },
+        {
+          "field": "abstract",
+          "quote": "We review lithium dendrite suppression mechanisms in solid electrolytes.",
+          "term": "solid",
+          "char_start": 53
+        },
+        {
+          "field": "abstract",
+          "quote": "We review lithium dendrite suppression mechanisms in solid electrolytes.",
+          "term": "electrolyte",
+          "char_start": 59
+        },
+        {
+          "field": "abstract",
+          "quote": "We review lithium dendrite suppression mechanisms in solid electrolytes.",
+          "term": "dendrite",
+          "char_start": 18
+        }
+      ],
+      "query_id": "Q2",
+      "query_ids": [
+        "Q2"
+      ],
+      "match_modes": [
+        "topic"
+      ],
+      "family_id": "F2"
+    }
+  ],
+  "families": [
+    {
+      "family_id": "F1",
+      "basis": [
+        "explicit_family_id",
+        "shared_application_number",
+        "shared_priority_number"
+      ],
+      "members": [
+        "rec-1",
+        "rec-2"
+      ],
+      "numbers": [
+        "001",
+        "us10123456b2",
+        "us15123456",
+        "us20160123456a1",
+        "us62100"
+      ],
+      "primary_record_id": "rec-1",
+      "primary_number": "US 10,123,456 B2",
+      "scope_note": "observed links only; not a complete patent family or claim-scope equivalence",
+      "declared_family_id": [
+        "FAM-1"
+      ]
+    },
+    {
+      "family_id": "F2",
+      "basis": [
+        "single_record"
+      ],
+      "members": [
+        "rec-3"
+      ],
+      "numbers": [],
+      "primary_record_id": "rec-3",
+      "primary_number": "",
+      "scope_note": "observed links only; not a complete patent family or claim-scope equivalence"
+    }
+  ],
+  "legal_status_checks": [
+    {
+      "record_id": "rec-1",
+      "publication_number": "US 10,123,456 B2",
+      "legal_status": "granted",
+      "status_date": "2022-01-10",
+      "status_source": "USPTO Patent Center snapshot 2022-01",
+      "basis": "record_reported",
+      "verified_now": false
+    },
+    {
+      "record_id": "rec-2",
+      "publication_number": "US 15/123,456",
+      "legal_status": "granted",
+      "status_date": "2022-01-10",
+      "status_source": "USPTO Patent Center snapshot 2022-01",
+      "basis": "record_reported",
+      "verified_now": false
+    }
+  ],
+  "coverage": [
+    {
+      "facet": "target_patent_or_family",
+      "status": "checked",
+      "note": "仅限输入语料内号码/关联记录"
+    },
+    {
+      "facet": "topic_technology_literature",
+      "status": "checked",
+      "note": "仅限输入语料；未联网"
+    },
+    {
+      "facet": "legal_status",
+      "status": "partially_checked",
+      "note": "只转述记录所载 observed 法律状态及日期"
+    },
+    {
+      "facet": "license_and_access",
+      "status": "partially_checked",
+      "note": "受限来源不入候选、不展示原文"
+    },
+    {
+      "facet": "claims_and_scope",
+      "status": "checked",
+      "note": "按记录所载权利要求；不作范围等价声明"
+    }
+  ],
+  "limitations": [
+    "只检索输入提供的专利/文献记录与材料；不联网、不访问付费数据库，不保证外部最新覆盖。",
+    "法律状态按记录所载 observed 值与日期转述；当前官方法律状态未核验，不构成法律意见或 FTO 结论。",
+    "family/links 基于已提供记录与显式 family_id/申请号/优先权号；非完整族、非权利要求范围等价。",
+    "WO 合并 OCR 记录的字符/段落边界可能不自洽；如存在将保留提示。"
+  ],
+  "gaps": [],
+  "summary": "在 3 条可用记录（0 条受限未纳入）上执行 2 个查询，候选命中 2 条，族 2 个，法律状态转述 2 条，gaps 0 条；状态 answered。",
+  "counts": {
+    "records_total": 3,
+    "records_usable": 3,
+    "records_blocked": 0,
+    "queries": 2,
+    "candidates": 2,
+    "families": 2,
+    "legal_status_checks": 2,
+    "gaps": 0,
+    "uncertainties": 2
+  },
+  "warnings": [],
+  "errors": [],
+  "output_contract_fields": [
+    "result",
+    "evidence",
+    "status"
+  ],
+  "output_contract_unbound": [],
+  "run_info": {
+    "tool": "patent_search.py",
+    "version": "1.1.0",
+    "time": "2026-12-24T07:07:43Z",
+    "mode": "offline"
+  }
+}

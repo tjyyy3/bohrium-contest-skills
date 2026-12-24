@@ -1,0 +1,13 @@
+{
+  "case_id": "DEMO-COV-1",
+  "task": "示例任务：基于给定参考集与检索记录计算覆盖率、归因漏检并评估补检收益（合成数据，非正式结果）。",
+  "materials": [
+    {"id": "minimal_config.json", "role": "reference_set_and_search_records", "readonly": true}
+  ],
+  "output_contract": {
+    "coverage": "reference denominator/numerator and rates",
+    "hit_matrix": "per reference item status",
+    "missed_classification": "per unmatched item classification with evidence",
+    "supplementary": "supplementary query marginal gain"
+  }
+}

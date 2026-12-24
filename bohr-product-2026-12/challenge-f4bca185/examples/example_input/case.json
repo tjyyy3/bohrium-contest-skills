@@ -1,0 +1,25 @@
+{
+  "case_id": "example-cleaning",
+  "title": "合成示例：单位换算、缺失、重复与清洗审计",
+  "note": "本目录数据为教学用合成示例，不是正式比赛案例或参考答案。",
+  "output_contract": {
+    "output_dir": "/app/output",
+    "result_json": "result.json",
+    "result_json_fields": [
+      "cleaned_data",
+      "missing_values",
+      "outliers",
+      "duplicates",
+      "unit_conversion",
+      "format_conversion",
+      "data_quality_report",
+      "cleaning_log",
+      "rules",
+      "validation",
+      "limitations",
+      "error_handling",
+      "sources",
+      "files"
+    ]
+  }
+}

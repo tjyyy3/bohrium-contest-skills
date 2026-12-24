@@ -1,0 +1,17 @@
+{
+  "case_id": "example-logic-001",
+  "task": "示例输入（自造夹具，非正式案例）：请对论文进行逻辑与论证审查，逐条给出位置、类型、严重度与可执行修改建议。",
+  "materials": [
+    {"id": "paper", "path": "example_paper.md", "title": "示例论文"}
+  ],
+  "output_contract": {
+    "case_id": "string：输入标识",
+    "status": "answered|partial|insufficient_evidence|input_error",
+    "result": "审查报告对象",
+    "claims": "主张清单",
+    "findings": "问题清单（位置/类型/严重度/建议）",
+    "sources": "证据与来源",
+    "uncertainties": "不确定性/待复核",
+    "change_records": "运行与修订记录"
+  }
+}

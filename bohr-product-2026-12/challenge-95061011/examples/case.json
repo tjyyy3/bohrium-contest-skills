@@ -1,0 +1,5 @@
+{
+  "case_id": "synthetic-multidoc-demo",
+  "output_contract": {"result_json_fields": ["comparison_matrix", "field_definitions", "comparability_pairs", "evidence", "synthesis", "unreported_conditions"], "allow_empty_fields": ["unreported_conditions"]},
+  "note": "Synthetic example only; not an official case or paper."
+}

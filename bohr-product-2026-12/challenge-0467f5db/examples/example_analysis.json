@@ -1,0 +1,210 @@
+{
+  "case_id": "DEMO-COV-1",
+  "research_question": "示例：某主题在 2016-2022 年的关键文献覆盖情况（合成数据）",
+  "reference_set": {
+    "n_items": 4,
+    "n_eligible": 3,
+    "n_excluded": 1,
+    "excluded": [
+      {
+        "id": "R4",
+        "reason": "retracted"
+      }
+    ],
+    "duplicates": [],
+    "frozen_version": "refset-v1",
+    "source": "示例综述参考文献表"
+  },
+  "matching_rule": {
+    "identifier": "DOI/PMID exact",
+    "title": "normalized exact; fuzzy jaccard>=0.85 with year(<=1) and author last-name overlap",
+    "ambiguous": "near title with author/year conflict requires adjudication",
+    "attribution": "earliest round, then doi > pmid > exact title > fuzzy title; all matching records kept in hit_matrix[].all_matches",
+    "supplemental_gain": "items returned by the query that no earlier-round query returned (independent of record order)"
+  },
+  "coverage": {
+    "denominator": 3,
+    "numerator": 3,
+    "coverage": 1.0,
+    "omission_rate": 0.0
+  },
+  "coverage_before_supplementary": {
+    "numerator": 2,
+    "coverage": 0.6666666666666666,
+    "omission_rate": 0.33333333333333337
+  },
+  "supplementary": [
+    {
+      "query_id": "Q3",
+      "round": 2,
+      "expression": "zeta",
+      "field": "title",
+      "time_window": "2016-2022",
+      "source": "crossref",
+      "n_records": 1,
+      "covered_reference_items": 1,
+      "already_covered": 0,
+      "newly_covered": 1,
+      "newly_covered_ids": [
+        "R3"
+      ],
+      "marginal_gain": 0.3333333333333333,
+      "coverage_after": 1.0,
+      "stop_reason": "recorded per supplied query"
+    }
+  ],
+  "coverage_after_supplementary": {
+    "numerator": 3,
+    "coverage": 1.0,
+    "omission_rate": 0.0
+  },
+  "per_query": [
+    {
+      "query_id": "Q1",
+      "round": 1,
+      "expression": "alpha beta",
+      "field": "title",
+      "time_window": "2016-2022",
+      "source": "crossref",
+      "n_records": 2,
+      "covered_reference_items": 1,
+      "new_vs_baseline": 0,
+      "coverage": 0.3333333333333333
+    },
+    {
+      "query_id": "Q2",
+      "round": 1,
+      "expression": "delta epsilon",
+      "field": "title",
+      "time_window": "2016-2022",
+      "source": "crossref",
+      "n_records": 1,
+      "covered_reference_items": 1,
+      "new_vs_baseline": 0,
+      "coverage": 0.3333333333333333
+    },
+    {
+      "query_id": "Q3",
+      "round": 2,
+      "expression": "zeta",
+      "field": "title",
+      "time_window": "2016-2022",
+      "source": "crossref",
+      "n_records": 1,
+      "covered_reference_items": 1,
+      "new_vs_baseline": 1,
+      "coverage": 0.3333333333333333
+    }
+  ],
+  "hit_matrix": [
+    {
+      "reference_id": "R1",
+      "status": "matched",
+      "matched_record_id": "REC1",
+      "match_method": "doi",
+      "query_id": "Q1",
+      "round": 1,
+      "all_matches": [
+        {
+          "record_id": "REC1",
+          "query_id": "Q1",
+          "round": 1,
+          "match_method": "doi"
+        }
+      ],
+      "evidence": "record=REC1 query=Q1 round=1 source=crossref; 1 matching record(s) from 1 query(ies)"
+    },
+    {
+      "reference_id": "R2",
+      "status": "matched",
+      "matched_record_id": "REC2",
+      "match_method": "title_exact",
+      "query_id": "Q2",
+      "round": 1,
+      "all_matches": [
+        {
+          "record_id": "REC2",
+          "query_id": "Q2",
+          "round": 1,
+          "match_method": "title_exact"
+        }
+      ],
+      "evidence": "record=REC2 query=Q2 round=1 source=crossref; 1 matching record(s) from 1 query(ies)"
+    },
+    {
+      "reference_id": "R3",
+      "status": "matched",
+      "matched_record_id": "REC3",
+      "match_method": "title_exact",
+      "query_id": "Q3",
+      "round": 2,
+      "all_matches": [
+        {
+          "record_id": "REC3",
+          "query_id": "Q3",
+          "round": 2,
+          "match_method": "title_exact"
+        }
+      ],
+      "evidence": "record=REC3 query=Q3 round=2 source=crossref; 1 matching record(s) from 1 query(ies)"
+    },
+    {
+      "reference_id": "R4",
+      "status": "unavailable",
+      "matched_record_id": null,
+      "match_method": null,
+      "evidence": "excluded from denominator: retracted"
+    }
+  ],
+  "missed_classification": [],
+  "residual_omissions": [],
+  "candidates": [
+    {
+      "record_id": "REC1",
+      "title": "Alpha Beta Gamma Study",
+      "doi": "10.1000/alpha-2020",
+      "year": 2020,
+      "source": "crossref",
+      "query_id": "Q1",
+      "in_reference_set": true,
+      "relevance_basis": "matched reference set"
+    },
+    {
+      "record_id": "REC2",
+      "title": "Delta Epsilon Review",
+      "doi": null,
+      "year": 2018,
+      "source": "crossref",
+      "query_id": "Q2",
+      "in_reference_set": true,
+      "relevance_basis": "matched reference set"
+    },
+    {
+      "record_id": "REC3",
+      "title": "Zeta Omission Paper",
+      "doi": null,
+      "year": 2015,
+      "source": "crossref",
+      "query_id": "Q3",
+      "in_reference_set": true,
+      "relevance_basis": "matched reference set"
+    },
+    {
+      "record_id": "REC4",
+      "title": "Unrelated Retrieval Noise",
+      "doi": null,
+      "year": 2021,
+      "source": "crossref",
+      "query_id": "Q1",
+      "in_reference_set": false,
+      "relevance_basis": "returned by query; not matched to frozen reference set"
+    }
+  ],
+  "limits": [],
+  "evidence": [
+    {
+      "material_id": "minimal_config.json",
+      "supports": "参考集、查询与检索记录均来自输入（sections: reference_set/queries/records）"
+    }
+  ]
+}

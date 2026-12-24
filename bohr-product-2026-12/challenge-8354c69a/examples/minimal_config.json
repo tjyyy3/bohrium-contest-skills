@@ -1,0 +1,42 @@
+{
+  "case_id": "DEMO-EXP-1",
+  "version": "demo-v1",
+  "dataset": {
+    "name": "合成弯曲测试示例.xlsx（示例，非真实实验）",
+    "version": "demo-v1",
+    "fields": {"x": "Time (s)", "y": "Force (N)"},
+    "records": [
+      {"id": "R-S01-001", "series": "S01", "batch": "B1", "channel": "1", "x": 0, "y": 1.0},
+      {"id": "R-S01-002", "series": "S01", "batch": "B1", "channel": "1", "x": 1, "y": 1.5},
+      {"id": "R-S01-003", "series": "S01", "batch": "B1", "channel": "1", "x": 2, "y": 2.0},
+      {"id": "R-S01-004", "series": "S01", "batch": "B1", "channel": "1", "x": 3, "y": 2.5},
+      {"id": "R-S01-005", "series": "S01", "batch": "B1", "channel": "1", "x": 4, "y": 3.0},
+      {"id": "R-S01-006", "series": "S01", "batch": "B1", "channel": "1", "x": 5, "y": 3.5},
+      {"id": "R-S01-007", "series": "S01", "batch": "B1", "channel": "1", "x": 6, "y": 4.0},
+      {"id": "R-S01-008", "series": "S01", "batch": "B1", "channel": "1", "x": 7, "y": 4.5},
+      {"id": "R-S01-009", "series": "S01", "batch": "B1", "channel": "1", "x": 8, "y": 5.0},
+      {"id": "R-S01-010", "series": "S01", "batch": "B1", "channel": "1", "x": 9, "y": 5.5},
+      {"id": "R-S01-011", "series": "S01", "batch": "B1", "channel": "1", "x": 10, "y": 6.0},
+      {"id": "R-S01-012", "series": "S01", "batch": "B1", "channel": "1", "x": 11, "y": 6.5},
+      {"id": "R-S02-001", "series": "S02", "batch": "B1", "channel": "2", "x": 0, "y": 2.0},
+      {"id": "R-S02-002", "series": "S02", "batch": "B1", "channel": "2", "x": 1, "y": 2.4},
+      {"id": "R-S02-003", "series": "S02", "batch": "B1", "channel": "2", "x": 2, "y": 2.8},
+      {"id": "R-S02-004", "series": "S02", "batch": "B1", "channel": "2", "x": 3, "y": 3.2},
+      {"id": "R-S02-005", "series": "S02", "batch": "B1", "channel": "2", "x": 4, "y": 3.6},
+      {"id": "R-S02-006", "series": "S02", "batch": "B1", "channel": "2", "x": 5, "y": 4.0},
+      {"id": "R-S02-007", "series": "S02", "batch": "B1", "channel": "2", "x": 6, "y": 4.4},
+      {"id": "R-S02-008", "series": "S02", "batch": "B1", "channel": "2", "x": 7, "y": 20.0},
+      {"id": "R-S02-009", "series": "S02", "batch": "B1", "channel": "2", "x": 8, "y": 5.2},
+      {"id": "R-S02-010", "series": "S02", "batch": "B1", "channel": "2", "x": 9, "y": 5.6},
+      {"id": "R-S02-011", "series": "S02", "batch": "B1", "channel": "2", "x": 10, "y": 6.0},
+      {"id": "R-S02-012", "series": "S02", "batch": "B1", "channel": "2", "x": 11, "y": 6.4}
+    ]
+  },
+  "thresholds": {"anomaly_z": 3.0, "anomaly_abs": 8.0},
+  "candidates": [
+    {"cause": "传感器瞬时扰动或接触不良（待核实）", "evidence_strength": "medium",
+     "support": "S02 x=7 单点偏离同序列线性趋势，其余点稳定", "exclude": "无重复测量，不能排除录入错误或样本差异"}
+  ],
+  "repeat_design": {"available": false, "notes": "示例未提供重复测量"},
+  "known_limitations": ["合成示例数据", "单批次"]
+}

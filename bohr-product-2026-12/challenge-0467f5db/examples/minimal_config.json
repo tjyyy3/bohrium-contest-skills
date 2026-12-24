@@ -1,0 +1,26 @@
+{
+  "case_id": "DEMO-COV-1",
+  "research_question": "示例：某主题在 2016-2022 年的关键文献覆盖情况（合成数据）",
+  "frozen_version": "refset-v1",
+  "reference_set": {
+    "source": "示例综述参考文献表",
+    "items": [
+      {"id": "R1", "doi": "10.1000/alpha-2020", "title": "Alpha Beta Gamma Study", "authors": ["Smith, J."], "year": 2020},
+      {"id": "R2", "title": "Delta Epsilon Review", "authors": ["Lee, K."], "year": 2018},
+      {"id": "R3", "title": "Zeta Omission Paper", "authors": ["Kim, H."], "year": 2015},
+      {"id": "R4", "title": "Retracted Duplicate Study", "authors": ["Wu, P."], "year": 2019, "reason": "retracted"}
+    ]
+  },
+  "queries": [
+    {"id": "Q1", "expression": "alpha beta", "field": "title", "time_window": "2016-2022", "source": "crossref", "round": 1},
+    {"id": "Q2", "expression": "delta epsilon", "field": "title", "time_window": "2016-2022", "source": "crossref", "round": 1},
+    {"id": "Q3", "expression": "zeta", "field": "title", "time_window": "2016-2022", "source": "crossref", "round": 2}
+  ],
+  "records": [
+    {"id": "REC1", "doi": "10.1000/alpha-2020", "title": "Alpha Beta Gamma Study", "authors": ["Smith, J."], "year": 2020, "source": "crossref", "query_id": "Q1"},
+    {"id": "REC2", "title": "Delta Epsilon Review", "authors": ["Lee, K."], "year": 2018, "source": "crossref", "query_id": "Q2"},
+    {"id": "REC3", "title": "Zeta Omission Paper", "authors": ["Kim, H."], "year": 2015, "source": "crossref", "query_id": "Q3"},
+    {"id": "REC4", "title": "Unrelated Retrieval Noise", "authors": ["Doe, A."], "year": 2021, "source": "crossref", "query_id": "Q1"}
+  ],
+  "options": {"title_jaccard": 0.85}
+}

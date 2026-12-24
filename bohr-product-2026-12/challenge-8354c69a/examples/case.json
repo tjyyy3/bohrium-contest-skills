@@ -1,0 +1,17 @@
+{
+  "case_id": "DEMO-EXP-1",
+  "task": "示例任务：解释给定实验数据的趋势与异常点、给出按证据强度排序的可能原因、复核步骤和后续实验建议（合成数据，非正式结果）。",
+  "materials": [{"id": "minimal_config.json", "role": "experiment_records", "readonly": true}],
+  "output_contract": {
+    "summary": "one-sentence conclusion with limits",
+    "trends": "per-series direction/turning/plateau/change",
+    "anomalies": "location + threshold + evidence",
+    "possible_causes": "ranked by evidence strength with support/exclude",
+    "verification_steps": "executable steps tied to evidence",
+    "next_steps": "experiment suggestions",
+    "coverage": "records/series/fields/checks",
+    "experiment_plan": "hypotheses, variables, controls, steps, parameters, resources, readout criteria (proposed, not executed)",
+    "basis_and_risks": "data basis, risks, anomaly handling",
+    "confirmations": "safety, ethics, equipment and expert confirmations (unconfirmed until approved)"
+  }
+}

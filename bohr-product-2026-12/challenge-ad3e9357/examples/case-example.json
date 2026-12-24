@@ -1,0 +1,77 @@
+{
+  "case_id": "example-public-001",
+  "note": "EXAMPLE ONLY — 自造最小示例（非平台正式案例）；所有记录均为示例数据，不含真实查询结果。",
+  "output_contract": {
+    "result": "检索结果（候选文献/专利、专利族、法律状态检查与证据）",
+    "evidence": "证据记录（语料来源、检索查询与筛选依据）",
+    "status": "状态说明（空结果、冲突、权限异常、缺失元数据）"
+  },
+  "output_contract_fields": ["result", "evidence", "status"],
+  "query": "solid electrolyte dendrite",
+  "queries": ["US 10,123,456 B2", "solid electrolyte dendrite"],
+  "filters": {"date_from": "2018-01-01"},
+  "records": [
+    {
+      "record_id": "rec-1",
+      "record_type": "grant",
+      "publication_number": "US 10,123,456 B2",
+      "application_number": "US 15/123,456",
+      "priority_numbers": ["US 62/100,001"],
+      "family_id": "FAM-1",
+      "title": "Solid electrolyte with lithium dendrite suppression layer",
+      "abstract": "A solid electrolyte comprising a lithium garnet and a protective interlayer that suppresses lithium dendrite growth.",
+      "assignee": "Example Energy Inc.",
+      "inventors": ["Alice Zhang", "Bob Li"],
+      "ipc": ["H01M 10/0562"],
+      "cpc": ["Y02E 60/10"],
+      "keywords": "solid electrolyte lithium dendrite",
+      "publication_date": "2019-05-14",
+      "filing_date": "2016-11-03",
+      "priority_date": "2015-06-30",
+      "claims": [
+        {"claim_number": 1, "text": "A solid electrolyte for suppressing lithium dendrites comprising a lithium garnet and a protective interlayer."},
+        {"claim_number": 2, "text": "The solid electrolyte of claim 1 wherein the interlayer comprises Li3PO4."}
+      ],
+      "legal_status": "granted",
+      "status_date": "2022-01-10",
+      "status_source": "USPTO Patent Center snapshot 2022-01",
+      "access_status": "ok",
+      "license": "public",
+      "source": "USPTO bulk snapshot (example)",
+      "links": ["US 2016/0123456 A1"]
+    },
+    {
+      "record_id": "rec-2",
+      "record_type": "application",
+      "publication_number": "US 15/123,456",
+      "application_number": "US 15/123,456",
+      "priority_numbers": ["US 62/100,001"],
+      "family_id": "FAM-1",
+      "title": "Solid electrolyte with lithium dendrite suppression layer",
+      "abstract": "Solid electrolyte and protective interlayer for dendrite suppression.",
+      "assignee": "Example Energy Inc.",
+      "ipc": ["H01M 10/0562"],
+      "publication_date": "2016-11-03",
+      "filing_date": "2016-11-03",
+      "priority_date": "2015-06-30",
+      "legal_status": "granted",
+      "status_date": "2022-01-10",
+      "status_source": "USPTO Patent Center snapshot 2022-01",
+      "access_status": "ok",
+      "source": "USPTO bulk snapshot (example)"
+    },
+    {
+      "record_id": "rec-3",
+      "record_type": "article",
+      "title": "Dendrite suppression in solid electrolytes: a review",
+      "abstract": "We review lithium dendrite suppression mechanisms in solid electrolytes.",
+      "text": "Solid electrolytes can suppress lithium dendrite growth under high current density.",
+      "authors": ["C. Doe"],
+      "publication_date": "2020-03-01",
+      "family_id": "",
+      "source": "Crossref snapshot (example)",
+      "access_status": "ok",
+      "license": "CC-BY"
+    }
+  ]
+}

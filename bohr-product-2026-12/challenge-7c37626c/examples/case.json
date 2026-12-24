@@ -1,0 +1,5 @@
+{
+  "case_id": "synthetic-formula-demo",
+  "output_contract": {"result_json_fields": ["formulas", "variable_table", "symbol_checks", "missing_information", "evidence"], "allow_empty_fields": ["missing_information"]},
+  "note": "Synthetic example only; not an official paper."
+}

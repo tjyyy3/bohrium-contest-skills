@@ -1,0 +1,2149 @@
+{
+  "note": "EXAMPLE ONLY：本文件为自造公开示例（examples/case-example.json）的示意输出，非平台正式案例结果，不代表真实检索覆盖。",
+  "case_id": "example-track-001",
+  "status": "answered",
+  "result": {
+    "subscription": {
+      "id": "sub-example-001",
+      "name": "固态电解质界面稳定性追踪",
+      "topic": "solid-state electrolyte interface stability",
+      "keywords": [
+        "sulfide solid electrolyte",
+        "lithium"
+      ],
+      "frequency": "daily",
+      "channels": [
+        "none"
+      ]
+    },
+    "window": {
+      "present": true,
+      "complete": true,
+      "since": "2025-12-31T16:00:00+00:00",
+      "until": "2026-01-31T16:00:00+00:00",
+      "timezone": "+08:00",
+      "start_inclusive": true,
+      "end_inclusive": false,
+      "inclusive_end": false,
+      "source": "case",
+      "rule": "since <= t < until"
+    },
+    "queries": [
+      {
+        "query_id": "q1",
+        "text": "solid-state electrolyte interface stability",
+        "terms": [
+          "solid-state",
+          "electrolyte",
+          "interface",
+          "stability"
+        ],
+        "match": "any",
+        "groups": [
+          {
+            "mode": "any",
+            "terms": [
+              "solid-state",
+              "electrolyte",
+              "interface",
+              "stability"
+            ]
+          }
+        ]
+      },
+      {
+        "query_id": "q2",
+        "text": "sulfide solid electrolyte",
+        "terms": [
+          "sulfide",
+          "solid",
+          "electrolyte"
+        ],
+        "match": "any",
+        "groups": [
+          {
+            "mode": "any",
+            "terms": [
+              "sulfide",
+              "solid",
+              "electrolyte"
+            ]
+          }
+        ]
+      },
+      {
+        "query_id": "q3",
+        "text": "lithium",
+        "terms": [
+          "lithium"
+        ],
+        "match": "any",
+        "groups": [
+          {
+            "mode": "any",
+            "terms": [
+              "lithium"
+            ]
+          }
+        ]
+      }
+    ],
+    "coverage": {
+      "window": {
+        "present": true,
+        "complete": true,
+        "since": "2025-12-31T16:00:00+00:00",
+        "until": "2026-01-31T16:00:00+00:00",
+        "timezone": "+08:00",
+        "start_inclusive": true,
+        "end_inclusive": false,
+        "inclusive_end": false,
+        "source": "case",
+        "rule": "since <= t < until"
+      },
+      "timezone": "+08:00",
+      "continuity": {
+        "windows": [
+          {
+            "index": 0,
+            "since": "2025-12-31T16:00:00+00:00",
+            "until": "2026-01-31T16:00:00+00:00",
+            "timezone": "+08:00"
+          }
+        ],
+        "continuous": true,
+        "issues": []
+      },
+      "materials_parsed": [],
+      "materials_failed": [],
+      "queries": [
+        {
+          "query_id": "q1",
+          "text": "solid-state electrolyte interface stability",
+          "terms": [
+            "solid-state",
+            "electrolyte",
+            "interface",
+            "stability"
+          ],
+          "match": "any",
+          "groups": [
+            {
+              "mode": "any",
+              "terms": [
+                "solid-state",
+                "electrolyte",
+                "interface",
+                "stability"
+              ]
+            }
+          ]
+        },
+        {
+          "query_id": "q2",
+          "text": "sulfide solid electrolyte",
+          "terms": [
+            "sulfide",
+            "solid",
+            "electrolyte"
+          ],
+          "match": "any",
+          "groups": [
+            {
+              "mode": "any",
+              "terms": [
+                "sulfide",
+                "solid",
+                "electrolyte"
+              ]
+            }
+          ]
+        },
+        {
+          "query_id": "q3",
+          "text": "lithium",
+          "terms": [
+            "lithium"
+          ],
+          "match": "any",
+          "groups": [
+            {
+              "mode": "any",
+              "terms": [
+                "lithium"
+              ]
+            }
+          ]
+        }
+      ],
+      "snapshot_entries": 1,
+      "sources": [
+        "arxiv",
+        "crossref",
+        "openalex"
+      ],
+      "rules": {
+        "max_per_window": 3,
+        "include_retractions": true,
+        "include_corrections": true,
+        "include_version_updates": true,
+        "dedupe": true,
+        "channels": []
+      },
+      "notes": [
+        "所有判断均可在 result.json 中按 record_id 与字段回放。"
+      ]
+    },
+    "new_findings": [
+      {
+        "chain_id": "doi:10.1000/elec.2026.001",
+        "key": "doi:10.1000/elec.2026.001",
+        "kind": "new_finding",
+        "title": "Interfacial stability of sulfide solid electrolytes in all-solid-state lithium batteries",
+        "record_ids": [
+          "rec-1"
+        ],
+        "chain_record_ids": [
+          "rec-1",
+          "rec-3"
+        ],
+        "doi": "10.1000/elec.2026.001",
+        "arxiv": "",
+        "date": "2026-01-11T16:00:00+00:00",
+        "version_role": "published",
+        "source": "crossref",
+        "matched_terms": [
+          "solid-state",
+          "electrolyte",
+          "interface",
+          "stability",
+          "sulfide",
+          "solid",
+          "lithium"
+        ],
+        "matched_queries": [
+          "q1",
+          "q2",
+          "q3"
+        ],
+        "seen_before": false,
+        "merged_by_title_only": false,
+        "evidence": [
+          {
+            "record_id": "rec-1",
+            "field": "title",
+            "quote": "Interfacial stability of sulfide solid electrolytes in all-solid-state lithium batteries"
+          },
+          {
+            "record_id": "rec-1",
+            "field": "date",
+            "quote": "2026-01-12"
+          },
+          {
+            "record_id": "rec-1",
+            "field": "doi",
+            "quote": "10.1000/elec.2026.001"
+          },
+          {
+            "record_id": "rec-1",
+            "field": "source",
+            "quote": "crossref"
+          },
+          {
+            "record_id": "rec-1",
+            "field": "type",
+            "quote": "journal-article"
+          },
+          {
+            "record_id": "rec-1",
+            "field": "matched_terms",
+            "quote": "solid-state, electrolyte, interface, stability, sulfide, solid, lithium",
+            "queries": [
+              "q1",
+              "q2",
+              "q3"
+            ]
+          }
+        ],
+        "reason": "不在上一次快照中且出版日期落入当前窗口",
+        "summary": "新增发现：Interfacial stability of sulfide solid electrolytes in all-solid-state lithium batteries"
+      },
+      {
+        "chain_id": "doi:10.1000/pre.2026.77",
+        "key": "doi:10.1000/pre.2026.77",
+        "kind": "new_finding",
+        "title": "Interfacial stability of sulfide solid electrolytes: a preprint study",
+        "record_ids": [
+          "rec-2"
+        ],
+        "chain_record_ids": [
+          "rec-2"
+        ],
+        "doi": "10.1000/pre.2026.77",
+        "arxiv": "2601.00042",
+        "date": "2026-01-19T16:00:00+00:00",
+        "version_role": "preprint",
+        "source": "arxiv",
+        "matched_terms": [
+          "electrolyte",
+          "interface",
+          "stability",
+          "sulfide",
+          "solid"
+        ],
+        "matched_queries": [
+          "q1",
+          "q2"
+        ],
+        "seen_before": false,
+        "merged_by_title_only": false,
+        "evidence": [
+          {
+            "record_id": "rec-2",
+            "field": "title",
+            "quote": "Interfacial stability of sulfide solid electrolytes: a preprint study"
+          },
+          {
+            "record_id": "rec-2",
+            "field": "date",
+            "quote": "2026-01-20"
+          },
+          {
+            "record_id": "rec-2",
+            "field": "doi",
+            "quote": "10.1000/pre.2026.77"
+          },
+          {
+            "record_id": "rec-2",
+            "field": "arxiv",
+            "quote": "arXiv:2601.00042v1"
+          },
+          {
+            "record_id": "rec-2",
+            "field": "source",
+            "quote": "arxiv"
+          },
+          {
+            "record_id": "rec-2",
+            "field": "type",
+            "quote": "preprint"
+          },
+          {
+            "record_id": "rec-2",
+            "field": "matched_terms",
+            "quote": "electrolyte, interface, stability, sulfide, solid",
+            "queries": [
+              "q1",
+              "q2"
+            ]
+          }
+        ],
+        "reason": "不在上一次快照中且出版日期落入当前窗口",
+        "summary": "新增发现：Interfacial stability of sulfide solid electrolytes: a preprint study"
+      }
+    ],
+    "version_updates": [],
+    "retractions": [
+      {
+        "chain_id": "doi:10.1000/a.2025.001",
+        "key": "doi:10.1000/a.2025.001",
+        "kind": "retraction",
+        "title": "Interfacial stability of sulfide solid electrolytes: published version",
+        "record_ids": [
+          "rec-7"
+        ],
+        "chain_record_ids": [
+          "rec-7"
+        ],
+        "doi": "10.1000/retr.2026.1",
+        "arxiv": "",
+        "date": "2026-01-27T16:00:00+00:00",
+        "version_role": "retraction",
+        "source": "crossref",
+        "matched_terms": [
+          "stability",
+          "sulfide",
+          "solid"
+        ],
+        "matched_queries": [
+          "q1",
+          "q2"
+        ],
+        "seen_before": true,
+        "merged_by_title_only": false,
+        "evidence": [
+          {
+            "record_id": "rec-7",
+            "field": "title",
+            "quote": "Retraction: Interfacial stability of sulfide solid electrolytes: published version"
+          },
+          {
+            "record_id": "rec-7",
+            "field": "date",
+            "quote": "2026-01-28"
+          },
+          {
+            "record_id": "rec-7",
+            "field": "doi",
+            "quote": "10.1000/retr.2026.1"
+          },
+          {
+            "record_id": "rec-7",
+            "field": "source",
+            "quote": "crossref"
+          },
+          {
+            "record_id": "rec-7",
+            "field": "type",
+            "quote": "retraction"
+          },
+          {
+            "record_id": "rec-7",
+            "field": "matched_terms",
+            "quote": "stability, sulfide, solid",
+            "queries": [
+              "q1",
+              "q2"
+            ]
+          }
+        ],
+        "reason": "撤稿状态更新",
+        "summary": "Interfacial stability of sulfide solid electrolytes: published version",
+        "target_record_ids": [
+          "rec-5"
+        ]
+      }
+    ],
+    "corrections": [],
+    "notifications": [
+      {
+        "alert_id": "alert-retraction:doi:10.1000/a.2025.001",
+        "kind": "retraction",
+        "chain_id": "doi:10.1000/a.2025.001",
+        "dedupe_key": "retraction:doi:10.1000/a.2025.001",
+        "title": "Interfacial stability of sulfide solid electrolytes: published version",
+        "record_ids": [
+          "rec-7"
+        ],
+        "chain_record_ids": [
+          "rec-7"
+        ],
+        "target_record_ids": [
+          "rec-5"
+        ],
+        "doi": "10.1000/retr.2026.1",
+        "arxiv": "",
+        "date": "2026-01-27T16:00:00+00:00",
+        "version_role": "retraction",
+        "reason": "撤稿状态更新",
+        "matched_terms": [
+          "stability",
+          "sulfide",
+          "solid"
+        ],
+        "matched_queries": [
+          "q1",
+          "q2"
+        ],
+        "evidence": [
+          {
+            "record_id": "rec-7",
+            "field": "title",
+            "quote": "Retraction: Interfacial stability of sulfide solid electrolytes: published version"
+          },
+          {
+            "record_id": "rec-7",
+            "field": "date",
+            "quote": "2026-01-28"
+          },
+          {
+            "record_id": "rec-7",
+            "field": "doi",
+            "quote": "10.1000/retr.2026.1"
+          },
+          {
+            "record_id": "rec-7",
+            "field": "source",
+            "quote": "crossref"
+          },
+          {
+            "record_id": "rec-7",
+            "field": "type",
+            "quote": "retraction"
+          },
+          {
+            "record_id": "rec-7",
+            "field": "matched_terms",
+            "quote": "stability, sulfide, solid",
+            "queries": [
+              "q1",
+              "q2"
+            ]
+          },
+          {
+            "record_id": "rec-5",
+            "field": "target_of_update",
+            "quote": "Interfacial stability of sulfide solid electrolytes: published version"
+          }
+        ],
+        "delivery": {
+          "channel": "local_result_only",
+          "sent": false,
+          "note": "离线演练：仅写入 result.json，未向任何外部通道推送"
+        }
+      },
+      {
+        "alert_id": "alert-new_finding:doi:10.1000/pre.2026.77",
+        "kind": "new_finding",
+        "chain_id": "doi:10.1000/pre.2026.77",
+        "dedupe_key": "new_finding:doi:10.1000/pre.2026.77",
+        "title": "Interfacial stability of sulfide solid electrolytes: a preprint study",
+        "record_ids": [
+          "rec-2"
+        ],
+        "chain_record_ids": [
+          "rec-2"
+        ],
+        "target_record_ids": [],
+        "doi": "10.1000/pre.2026.77",
+        "arxiv": "2601.00042",
+        "date": "2026-01-19T16:00:00+00:00",
+        "version_role": "preprint",
+        "reason": "不在上一次快照中且出版日期落入当前窗口",
+        "matched_terms": [
+          "electrolyte",
+          "interface",
+          "stability",
+          "sulfide",
+          "solid"
+        ],
+        "matched_queries": [
+          "q1",
+          "q2"
+        ],
+        "evidence": [
+          {
+            "record_id": "rec-2",
+            "field": "title",
+            "quote": "Interfacial stability of sulfide solid electrolytes: a preprint study"
+          },
+          {
+            "record_id": "rec-2",
+            "field": "date",
+            "quote": "2026-01-20"
+          },
+          {
+            "record_id": "rec-2",
+            "field": "doi",
+            "quote": "10.1000/pre.2026.77"
+          },
+          {
+            "record_id": "rec-2",
+            "field": "arxiv",
+            "quote": "arXiv:2601.00042v1"
+          },
+          {
+            "record_id": "rec-2",
+            "field": "source",
+            "quote": "arxiv"
+          },
+          {
+            "record_id": "rec-2",
+            "field": "type",
+            "quote": "preprint"
+          },
+          {
+            "record_id": "rec-2",
+            "field": "matched_terms",
+            "quote": "electrolyte, interface, stability, sulfide, solid",
+            "queries": [
+              "q1",
+              "q2"
+            ]
+          }
+        ],
+        "delivery": {
+          "channel": "local_result_only",
+          "sent": false,
+          "note": "离线演练：仅写入 result.json，未向任何外部通道推送"
+        }
+      },
+      {
+        "alert_id": "alert-new_finding:doi:10.1000/elec.2026.001",
+        "kind": "new_finding",
+        "chain_id": "doi:10.1000/elec.2026.001",
+        "dedupe_key": "new_finding:doi:10.1000/elec.2026.001",
+        "title": "Interfacial stability of sulfide solid electrolytes in all-solid-state lithium batteries",
+        "record_ids": [
+          "rec-1"
+        ],
+        "chain_record_ids": [
+          "rec-1",
+          "rec-3"
+        ],
+        "target_record_ids": [],
+        "doi": "10.1000/elec.2026.001",
+        "arxiv": "",
+        "date": "2026-01-11T16:00:00+00:00",
+        "version_role": "published",
+        "reason": "不在上一次快照中且出版日期落入当前窗口",
+        "matched_terms": [
+          "solid-state",
+          "electrolyte",
+          "interface",
+          "stability",
+          "sulfide",
+          "solid",
+          "lithium"
+        ],
+        "matched_queries": [
+          "q1",
+          "q2",
+          "q3"
+        ],
+        "evidence": [
+          {
+            "record_id": "rec-1",
+            "field": "title",
+            "quote": "Interfacial stability of sulfide solid electrolytes in all-solid-state lithium batteries"
+          },
+          {
+            "record_id": "rec-1",
+            "field": "date",
+            "quote": "2026-01-12"
+          },
+          {
+            "record_id": "rec-1",
+            "field": "doi",
+            "quote": "10.1000/elec.2026.001"
+          },
+          {
+            "record_id": "rec-1",
+            "field": "source",
+            "quote": "crossref"
+          },
+          {
+            "record_id": "rec-1",
+            "field": "type",
+            "quote": "journal-article"
+          },
+          {
+            "record_id": "rec-1",
+            "field": "matched_terms",
+            "quote": "solid-state, electrolyte, interface, stability, sulfide, solid, lithium",
+            "queries": [
+              "q1",
+              "q2",
+              "q3"
+            ]
+          }
+        ],
+        "delivery": {
+          "channel": "local_result_only",
+          "sent": false,
+          "note": "离线演练：仅写入 result.json，未向任何外部通道推送"
+        }
+      }
+    ],
+    "suppressed": [
+      {
+        "reason": "superseded_by_retraction",
+        "chain_id": "doi:10.1000/a.2025.001",
+        "key": "doi:10.1000/a.2025.001",
+        "title": "Interfacial stability of sulfide solid electrolytes: published version",
+        "record_ids": [
+          "rec-5"
+        ],
+        "details": "同链其他窗口内记录已由更高优先级条目覆盖"
+      },
+      {
+        "reason": "late_indexed_old",
+        "chain_id": "doi:10.1000/old.2019.5",
+        "key": "doi:10.1000/old.2019.5",
+        "title": "Interface stability in solid electrolytes (2019 study)",
+        "record_ids": [
+          "rec-4"
+        ],
+        "details": "窗口内无归属记录"
+      },
+      {
+        "reason": "not_relevant",
+        "chain_id": "doi:10.1000/solar.2026.1",
+        "key": "doi:10.1000/solar.2026.1",
+        "title": "Perovskite solar cell efficiency improvement",
+        "record_ids": [
+          "rec-6"
+        ],
+        "details": "未命中订阅查询/主题词"
+      }
+    ],
+    "duplicates": [
+      {
+        "record_id": "rec-3",
+        "reason": "duplicate_record",
+        "title": "Interfacial stability of sulfide solid electrolytes in all-solid-state lithium batteries",
+        "doi": "10.1000/elec.2026.001",
+        "arxiv": "",
+        "date": "2026-01-11T16:00:00+00:00",
+        "source": "openalex",
+        "role": "published"
+      }
+    ],
+    "late_indexed_old": [
+      {
+        "chain_id": "doi:10.1000/old.2019.5",
+        "key": "doi:10.1000/old.2019.5",
+        "title": "Interface stability in solid electrolytes (2019 study)",
+        "record_ids": [
+          "rec-4"
+        ],
+        "doi": "10.1000/old.2019.5",
+        "arxiv": ""
+      }
+    ],
+    "missing_date": [],
+    "chains": [
+      {
+        "chain_id": "doi:10.1000/a.2025.001",
+        "key": "doi:10.1000/a.2025.001",
+        "title": "Interfacial stability of sulfide solid electrolytes: published version",
+        "keys": [
+          "doi:10.1000/a.2025.001",
+          "doi:10.1000/retr.2026.1",
+          "id:rec-5",
+          "id:rec-7",
+          "title:interfacial stability of sulfide solid electrolytes published version|2026",
+          "title:retraction interfacial stability of sulfide solid electrolytes published version|2026"
+        ],
+        "strong_keys": [
+          "doi:10.1000/a.2025.001",
+          "doi:10.1000/retr.2026.1"
+        ],
+        "record_ids": [
+          "rec-5",
+          "rec-7"
+        ],
+        "roles": [
+          "published",
+          "retraction"
+        ],
+        "records": [
+          {
+            "record_id": "rec-5",
+            "role": "published",
+            "doi": "10.1000/a.2025.001",
+            "arxiv": "",
+            "pmid": "",
+            "date": "2026-01-17T16:00:00+00:00",
+            "date_precision": "day",
+            "source": "crossref",
+            "in_window": true,
+            "title": "Interfacial stability of sulfide solid electrolytes: published version"
+          },
+          {
+            "record_id": "rec-7",
+            "role": "retraction",
+            "doi": "10.1000/retr.2026.1",
+            "arxiv": "",
+            "pmid": "",
+            "date": "2026-01-27T16:00:00+00:00",
+            "date_precision": "day",
+            "source": "crossref",
+            "in_window": true,
+            "title": "Retraction: Interfacial stability of sulfide solid electrolytes: published version"
+          }
+        ],
+        "merged_by_title_only": false,
+        "known_before": true,
+        "seen_roles": [
+          "preprint"
+        ],
+        "date_range": [
+          "2026-01-17T16:00:00+00:00",
+          "2026-01-27T16:00:00+00:00"
+        ]
+      },
+      {
+        "chain_id": "doi:10.1000/elec.2026.001",
+        "key": "doi:10.1000/elec.2026.001",
+        "title": "Interfacial stability of sulfide solid electrolytes in all-solid-state lithium batteries",
+        "keys": [
+          "doi:10.1000/elec.2026.001",
+          "id:rec-1",
+          "id:rec-3",
+          "title:interfacial stability of sulfide solid electrolytes in all solid state lithium batteries|2026"
+        ],
+        "strong_keys": [
+          "doi:10.1000/elec.2026.001"
+        ],
+        "record_ids": [
+          "rec-1",
+          "rec-3"
+        ],
+        "roles": [
+          "published"
+        ],
+        "records": [
+          {
+            "record_id": "rec-1",
+            "role": "published",
+            "doi": "10.1000/elec.2026.001",
+            "arxiv": "",
+            "pmid": "",
+            "date": "2026-01-11T16:00:00+00:00",
+            "date_precision": "day",
+            "source": "crossref",
+            "in_window": true,
+            "title": "Interfacial stability of sulfide solid electrolytes in all-solid-state lithium batteries"
+          },
+          {
+            "record_id": "rec-3",
+            "role": "published",
+            "doi": "10.1000/elec.2026.001",
+            "arxiv": "",
+            "pmid": "",
+            "date": "2026-01-11T16:00:00+00:00",
+            "date_precision": "day",
+            "source": "openalex",
+            "in_window": true,
+            "title": "Interfacial stability of sulfide solid electrolytes in all-solid-state lithium batteries"
+          }
+        ],
+        "merged_by_title_only": false,
+        "known_before": false,
+        "seen_roles": [],
+        "date_range": [
+          "2026-01-11T16:00:00+00:00",
+          "2026-01-11T16:00:00+00:00"
+        ]
+      },
+      {
+        "chain_id": "doi:10.1000/old.2019.5",
+        "key": "doi:10.1000/old.2019.5",
+        "title": "Interface stability in solid electrolytes (2019 study)",
+        "keys": [
+          "doi:10.1000/old.2019.5",
+          "id:rec-4",
+          "title:interface stability in solid electrolytes 2019 study|2019"
+        ],
+        "strong_keys": [
+          "doi:10.1000/old.2019.5"
+        ],
+        "record_ids": [
+          "rec-4"
+        ],
+        "roles": [
+          "published"
+        ],
+        "records": [
+          {
+            "record_id": "rec-4",
+            "role": "published",
+            "doi": "10.1000/old.2019.5",
+            "arxiv": "",
+            "pmid": "",
+            "date": "2019-05-01T16:00:00+00:00",
+            "date_precision": "day",
+            "source": "crossref",
+            "in_window": null,
+            "title": "Interface stability in solid electrolytes (2019 study)"
+          }
+        ],
+        "merged_by_title_only": false,
+        "known_before": false,
+        "seen_roles": [],
+        "date_range": [
+          "2019-05-01T16:00:00+00:00",
+          "2019-05-01T16:00:00+00:00"
+        ]
+      },
+      {
+        "chain_id": "doi:10.1000/pre.2026.77",
+        "key": "doi:10.1000/pre.2026.77",
+        "title": "Interfacial stability of sulfide solid electrolytes: a preprint study",
+        "keys": [
+          "arxiv:2601.00042",
+          "doi:10.1000/pre.2026.77",
+          "id:rec-2",
+          "title:interfacial stability of sulfide solid electrolytes a preprint study|2026"
+        ],
+        "strong_keys": [
+          "arxiv:2601.00042",
+          "doi:10.1000/pre.2026.77"
+        ],
+        "record_ids": [
+          "rec-2"
+        ],
+        "roles": [
+          "preprint"
+        ],
+        "records": [
+          {
+            "record_id": "rec-2",
+            "role": "preprint",
+            "doi": "10.1000/pre.2026.77",
+            "arxiv": "2601.00042",
+            "pmid": "",
+            "date": "2026-01-19T16:00:00+00:00",
+            "date_precision": "day",
+            "source": "arxiv",
+            "in_window": true,
+            "title": "Interfacial stability of sulfide solid electrolytes: a preprint study"
+          }
+        ],
+        "merged_by_title_only": false,
+        "known_before": false,
+        "seen_roles": [],
+        "date_range": [
+          "2026-01-19T16:00:00+00:00",
+          "2026-01-19T16:00:00+00:00"
+        ]
+      },
+      {
+        "chain_id": "doi:10.1000/solar.2026.1",
+        "key": "doi:10.1000/solar.2026.1",
+        "title": "Perovskite solar cell efficiency improvement",
+        "keys": [
+          "doi:10.1000/solar.2026.1",
+          "id:rec-6",
+          "title:perovskite solar cell efficiency improvement|2026"
+        ],
+        "strong_keys": [
+          "doi:10.1000/solar.2026.1"
+        ],
+        "record_ids": [
+          "rec-6"
+        ],
+        "roles": [
+          "published"
+        ],
+        "records": [
+          {
+            "record_id": "rec-6",
+            "role": "published",
+            "doi": "10.1000/solar.2026.1",
+            "arxiv": "",
+            "pmid": "",
+            "date": "2026-01-21T16:00:00+00:00",
+            "date_precision": "day",
+            "source": "crossref",
+            "in_window": true,
+            "title": "Perovskite solar cell efficiency improvement"
+          }
+        ],
+        "merged_by_title_only": false,
+        "known_before": false,
+        "seen_roles": [],
+        "date_range": [
+          "2026-01-21T16:00:00+00:00",
+          "2026-01-21T16:00:00+00:00"
+        ]
+      }
+    ],
+    "next_snapshot": {
+      "format": "lit_track_snapshot_v1",
+      "case_id": "example-track-001",
+      "window": {
+        "since": "2025-12-31T16:00:00+00:00",
+        "until": "2026-01-31T16:00:00+00:00",
+        "timezone": "+08:00",
+        "inclusive_end": false
+      },
+      "chain_count": 5,
+      "entries": [
+        {
+          "key": "doi:10.1000/a.2025.001",
+          "keys": [
+            "doi:10.1000/a.2025.001",
+            "doi:10.1000/retr.2026.1"
+          ],
+          "roles": [
+            "preprint",
+            "published",
+            "retraction"
+          ],
+          "record_ids": [
+            "rec-5",
+            "rec-7"
+          ],
+          "title": "Interfacial stability of sulfide solid electrolytes: published version",
+          "date": "2026-01-27T16:00:00+00:00",
+          "notified": true
+        },
+        {
+          "key": "doi:10.1000/elec.2026.001",
+          "keys": [
+            "doi:10.1000/elec.2026.001"
+          ],
+          "roles": [
+            "published"
+          ],
+          "record_ids": [
+            "rec-1",
+            "rec-3"
+          ],
+          "title": "Interfacial stability of sulfide solid electrolytes in all-solid-state lithium batteries",
+          "date": "2026-01-11T16:00:00+00:00",
+          "notified": true
+        },
+        {
+          "key": "doi:10.1000/old.2019.5",
+          "keys": [
+            "doi:10.1000/old.2019.5"
+          ],
+          "roles": [
+            "published"
+          ],
+          "record_ids": [
+            "rec-4"
+          ],
+          "title": "Interface stability in solid electrolytes (2019 study)",
+          "date": "2019-05-01T16:00:00+00:00",
+          "notified": false
+        },
+        {
+          "key": "doi:10.1000/pre.2026.77",
+          "keys": [
+            "arxiv:2601.00042",
+            "doi:10.1000/pre.2026.77"
+          ],
+          "roles": [
+            "preprint"
+          ],
+          "record_ids": [
+            "rec-2"
+          ],
+          "title": "Interfacial stability of sulfide solid electrolytes: a preprint study",
+          "date": "2026-01-19T16:00:00+00:00",
+          "notified": true
+        },
+        {
+          "key": "doi:10.1000/solar.2026.1",
+          "keys": [
+            "doi:10.1000/solar.2026.1"
+          ],
+          "roles": [
+            "published"
+          ],
+          "record_ids": [
+            "rec-6"
+          ],
+          "title": "Perovskite solar cell efficiency improvement",
+          "date": "2026-01-21T16:00:00+00:00",
+          "notified": false
+        }
+      ],
+      "all_keys": [
+        "arxiv:2601.00042",
+        "doi:10.1000/a.2025.001",
+        "doi:10.1000/elec.2026.001",
+        "doi:10.1000/old.2019.5",
+        "doi:10.1000/pre.2026.77",
+        "doi:10.1000/retr.2026.1",
+        "doi:10.1000/solar.2026.1"
+      ],
+      "record_ids": [
+        "id:rec-1",
+        "id:rec-2",
+        "id:rec-3",
+        "id:rec-4",
+        "id:rec-5",
+        "id:rec-6",
+        "id:rec-7"
+      ],
+      "note": "将此对象作为下一次运行的 previous_snapshot 即可实现增量与幂等。"
+    },
+    "counts": {
+      "records_total": 7,
+      "records_usable": 7,
+      "records_restricted": 0,
+      "records_in_window": 6,
+      "chains_total": 5,
+      "new_findings": 2,
+      "version_updates": 0,
+      "retractions": 1,
+      "corrections": 0,
+      "notifications": 3,
+      "suppressed": 3,
+      "duplicate_records": 1,
+      "late_indexed_old": 1,
+      "missing_date": 0,
+      "not_relevant": 1
+    },
+    "limitations": [
+      "离线追踪：仅基于输入提供的语料、订阅配置与本地快照；未执行任何远程数据库/出版商检索，不声明 live remote coverage、全球新颖性或最新出版状态。",
+      "窗口内“新”仅指相对给定上一次快照、且出版日期落入固定时间窗 [since, until) 的记录；入库延迟的旧文献按 late_indexed_old 抑制，不当作新增。",
+      "去重与版本链基于 DOI/arXiv/PMID/PMCID 规范化（大小写、URL 前缀、arXiv 版本号）与标题+年份（仅用于无强标识符记录）；标识符冲突时不合并，列为疑似重复待核。",
+      "预印本→正式版、修订、撤稿、更正的关系仅由记录字段或显式链接判定；未提供链接时不臆测版本链。",
+      "缺失日期、仅年份精度、时区缺失或仅年月精度的记录不做新增判定，并记录为缺口/不确定性。",
+      "提醒仅写入 result.json 供复核，未向邮件/IM/推送通道发送；下一次增量请把 next_snapshot 作为 previous_snapshot 传入。",
+      "受限来源（登录/付费/限流/接口失败）记录不入候选、不展示原文，仅记录 source_access_limited 缺口。"
+    ],
+    "evidence": {
+      "type": "claim_evidence_bundle",
+      "case_id": "example-track-001",
+      "claims": [
+        {
+          "claim_id": "claim-1",
+          "claim": "时间窗 [2025-12-31T16:00:00+00:00, 2026-01-31T16:00:00+00:00)（时区 +08:00）内扫描记录",
+          "value": 6,
+          "unit": "records",
+          "evidence": [
+            {
+              "source": "case.json",
+              "field": "window",
+              "value": {
+                "present": true,
+                "complete": true,
+                "since": "2025-12-31T16:00:00+00:00",
+                "until": "2026-01-31T16:00:00+00:00",
+                "timezone": "+08:00",
+                "start_inclusive": true,
+                "end_inclusive": false,
+                "inclusive_end": false,
+                "source": "case",
+                "rule": "since <= t < until"
+              }
+            },
+            {
+              "source": "records",
+              "field": "in_window",
+              "value": [
+                "rec-1",
+                "rec-2",
+                "rec-3",
+                "rec-5",
+                "rec-6",
+                "rec-7"
+              ]
+            }
+          ],
+          "status": "supported"
+        },
+        {
+          "claim_id": "claim-2",
+          "claim": "新增发现（不在上一快照且落在窗口内）",
+          "value": 2,
+          "unit": "chains",
+          "evidence": [
+            {
+              "source": "records",
+              "field": "new_findings",
+              "record_ids": [
+                "rec-1",
+                "rec-2"
+              ]
+            }
+          ],
+          "status": "supported"
+        },
+        {
+          "claim_id": "claim-3",
+          "claim": "版本更新（预印本→正式版/新版本）",
+          "value": 0,
+          "unit": "chains",
+          "evidence": [
+            {
+              "source": "records",
+              "field": "version_updates",
+              "record_ids": []
+            }
+          ],
+          "status": "supported"
+        },
+        {
+          "claim_id": "claim-4",
+          "claim": "撤稿/更正状态更新",
+          "value": 1,
+          "unit": "chains",
+          "evidence": [
+            {
+              "source": "records",
+              "field": "retractions/corrections",
+              "record_ids": [
+                "rec-7"
+              ]
+            }
+          ],
+          "status": "supported"
+        },
+        {
+          "claim_id": "claim-5",
+          "claim": "被抑制（重复/窗口外/无关/超限等）",
+          "value": 3,
+          "unit": "chains",
+          "evidence": [
+            {
+              "source": "result",
+              "field": "suppressed",
+              "value": [
+                "doi:10.1000/a.2025.001",
+                "doi:10.1000/old.2019.5",
+                "doi:10.1000/solar.2026.1"
+              ]
+            }
+          ],
+          "status": "supported"
+        },
+        {
+          "claim_id": "claim-6",
+          "claim": "提醒条目（仅本地记录，未发送）",
+          "value": 3,
+          "unit": "alerts",
+          "evidence": [
+            {
+              "source": "result",
+              "field": "notifications",
+              "value": [
+                "alert-retraction:doi:10.1000/a.2025.001",
+                "alert-new_finding:doi:10.1000/pre.2026.77",
+                "alert-new_finding:doi:10.1000/elec.2026.001"
+              ]
+            }
+          ],
+          "status": "supported"
+        },
+        {
+          "claim_id": "claim-7",
+          "claim": "上一次快照已记录键数量",
+          "value": 1,
+          "unit": "entries",
+          "evidence": [
+            {
+              "source": "input",
+              "field": "previous_snapshot",
+              "value": 1
+            }
+          ],
+          "status": "supported"
+        }
+      ],
+      "record_evidence": [
+        {
+          "record_id": "rec-7",
+          "chain_id": "doi:10.1000/a.2025.001",
+          "kind": "retraction",
+          "evidence": [
+            {
+              "record_id": "rec-7",
+              "field": "title",
+              "quote": "Retraction: Interfacial stability of sulfide solid electrolytes: published version"
+            },
+            {
+              "record_id": "rec-7",
+              "field": "date",
+              "quote": "2026-01-28"
+            },
+            {
+              "record_id": "rec-7",
+              "field": "doi",
+              "quote": "10.1000/retr.2026.1"
+            },
+            {
+              "record_id": "rec-7",
+              "field": "source",
+              "quote": "crossref"
+            },
+            {
+              "record_id": "rec-7",
+              "field": "type",
+              "quote": "retraction"
+            },
+            {
+              "record_id": "rec-7",
+              "field": "matched_terms",
+              "quote": "stability, sulfide, solid",
+              "queries": [
+                "q1",
+                "q2"
+              ]
+            },
+            {
+              "record_id": "rec-5",
+              "field": "target_of_update",
+              "quote": "Interfacial stability of sulfide solid electrolytes: published version"
+            }
+          ]
+        },
+        {
+          "record_id": "rec-2",
+          "chain_id": "doi:10.1000/pre.2026.77",
+          "kind": "new_finding",
+          "evidence": [
+            {
+              "record_id": "rec-2",
+              "field": "title",
+              "quote": "Interfacial stability of sulfide solid electrolytes: a preprint study"
+            },
+            {
+              "record_id": "rec-2",
+              "field": "date",
+              "quote": "2026-01-20"
+            },
+            {
+              "record_id": "rec-2",
+              "field": "doi",
+              "quote": "10.1000/pre.2026.77"
+            },
+            {
+              "record_id": "rec-2",
+              "field": "arxiv",
+              "quote": "arXiv:2601.00042v1"
+            },
+            {
+              "record_id": "rec-2",
+              "field": "source",
+              "quote": "arxiv"
+            },
+            {
+              "record_id": "rec-2",
+              "field": "type",
+              "quote": "preprint"
+            },
+            {
+              "record_id": "rec-2",
+              "field": "matched_terms",
+              "quote": "electrolyte, interface, stability, sulfide, solid",
+              "queries": [
+                "q1",
+                "q2"
+              ]
+            }
+          ]
+        },
+        {
+          "record_id": "rec-1",
+          "chain_id": "doi:10.1000/elec.2026.001",
+          "kind": "new_finding",
+          "evidence": [
+            {
+              "record_id": "rec-1",
+              "field": "title",
+              "quote": "Interfacial stability of sulfide solid electrolytes in all-solid-state lithium batteries"
+            },
+            {
+              "record_id": "rec-1",
+              "field": "date",
+              "quote": "2026-01-12"
+            },
+            {
+              "record_id": "rec-1",
+              "field": "doi",
+              "quote": "10.1000/elec.2026.001"
+            },
+            {
+              "record_id": "rec-1",
+              "field": "source",
+              "quote": "crossref"
+            },
+            {
+              "record_id": "rec-1",
+              "field": "type",
+              "quote": "journal-article"
+            },
+            {
+              "record_id": "rec-1",
+              "field": "matched_terms",
+              "quote": "solid-state, electrolyte, interface, stability, sulfide, solid, lithium",
+              "queries": [
+                "q1",
+                "q2",
+                "q3"
+              ]
+            }
+          ]
+        }
+      ],
+      "note": "每条提醒/新增/更新均给出 record_id 与记录字段引文，可按字段回放。"
+    }
+  },
+  "claims": [
+    {
+      "claim_id": "claim-1",
+      "claim": "时间窗 [2025-12-31T16:00:00+00:00, 2026-01-31T16:00:00+00:00)（时区 +08:00）内扫描记录",
+      "value": 6,
+      "unit": "records",
+      "evidence": [
+        {
+          "source": "case.json",
+          "field": "window",
+          "value": {
+            "present": true,
+            "complete": true,
+            "since": "2025-12-31T16:00:00+00:00",
+            "until": "2026-01-31T16:00:00+00:00",
+            "timezone": "+08:00",
+            "start_inclusive": true,
+            "end_inclusive": false,
+            "inclusive_end": false,
+            "source": "case",
+            "rule": "since <= t < until"
+          }
+        },
+        {
+          "source": "records",
+          "field": "in_window",
+          "value": [
+            "rec-1",
+            "rec-2",
+            "rec-3",
+            "rec-5",
+            "rec-6",
+            "rec-7"
+          ]
+        }
+      ],
+      "status": "supported"
+    },
+    {
+      "claim_id": "claim-2",
+      "claim": "新增发现（不在上一快照且落在窗口内）",
+      "value": 2,
+      "unit": "chains",
+      "evidence": [
+        {
+          "source": "records",
+          "field": "new_findings",
+          "record_ids": [
+            "rec-1",
+            "rec-2"
+          ]
+        }
+      ],
+      "status": "supported"
+    },
+    {
+      "claim_id": "claim-3",
+      "claim": "版本更新（预印本→正式版/新版本）",
+      "value": 0,
+      "unit": "chains",
+      "evidence": [
+        {
+          "source": "records",
+          "field": "version_updates",
+          "record_ids": []
+        }
+      ],
+      "status": "supported"
+    },
+    {
+      "claim_id": "claim-4",
+      "claim": "撤稿/更正状态更新",
+      "value": 1,
+      "unit": "chains",
+      "evidence": [
+        {
+          "source": "records",
+          "field": "retractions/corrections",
+          "record_ids": [
+            "rec-7"
+          ]
+        }
+      ],
+      "status": "supported"
+    },
+    {
+      "claim_id": "claim-5",
+      "claim": "被抑制（重复/窗口外/无关/超限等）",
+      "value": 3,
+      "unit": "chains",
+      "evidence": [
+        {
+          "source": "result",
+          "field": "suppressed",
+          "value": [
+            "doi:10.1000/a.2025.001",
+            "doi:10.1000/old.2019.5",
+            "doi:10.1000/solar.2026.1"
+          ]
+        }
+      ],
+      "status": "supported"
+    },
+    {
+      "claim_id": "claim-6",
+      "claim": "提醒条目（仅本地记录，未发送）",
+      "value": 3,
+      "unit": "alerts",
+      "evidence": [
+        {
+          "source": "result",
+          "field": "notifications",
+          "value": [
+            "alert-retraction:doi:10.1000/a.2025.001",
+            "alert-new_finding:doi:10.1000/pre.2026.77",
+            "alert-new_finding:doi:10.1000/elec.2026.001"
+          ]
+        }
+      ],
+      "status": "supported"
+    },
+    {
+      "claim_id": "claim-7",
+      "claim": "上一次快照已记录键数量",
+      "value": 1,
+      "unit": "entries",
+      "evidence": [
+        {
+          "source": "input",
+          "field": "previous_snapshot",
+          "value": 1
+        }
+      ],
+      "status": "supported"
+    }
+  ],
+  "uncertainties": [],
+  "sources": [
+    {
+      "source": "arxiv",
+      "records": 1,
+      "restricted": 0,
+      "provided_by": "input corpus"
+    },
+    {
+      "source": "crossref",
+      "records": 5,
+      "restricted": 0,
+      "provided_by": "input corpus"
+    },
+    {
+      "source": "openalex",
+      "records": 1,
+      "restricted": 0,
+      "provided_by": "input corpus"
+    }
+  ],
+  "change_records": [
+    {
+      "change_id": "change-1",
+      "type": "tracking_run",
+      "description": "执行固定时间窗增量追踪并生成 result.json",
+      "details": {
+        "window": {
+          "present": true,
+          "complete": true,
+          "since": "2025-12-31T16:00:00+00:00",
+          "until": "2026-01-31T16:00:00+00:00",
+          "timezone": "+08:00",
+          "start_inclusive": true,
+          "end_inclusive": false,
+          "inclusive_end": false,
+          "source": "case",
+          "rule": "since <= t < until"
+        },
+        "queries": [
+          "q1",
+          "q2",
+          "q3"
+        ],
+        "records_total": 7,
+        "records_in_window": 6
+      }
+    },
+    {
+      "change_id": "change-2",
+      "type": "dedupe_and_version_chain",
+      "description": "按 DOI/arXiv/PMID/PMCID 规范化与标题+年份归并版本链，并与上一快照比对",
+      "details": {
+        "chains": 5,
+        "duplicates": 1,
+        "snapshot_entries": 1,
+        "title_merge_groups": 0
+      }
+    },
+    {
+      "change_id": "change-3",
+      "type": "alert_rules",
+      "description": "应用提醒合并/抑制规则与上限",
+      "details": {
+        "rules": {
+          "max_per_window": 3,
+          "include_retractions": true,
+          "include_corrections": true,
+          "include_version_updates": true,
+          "dedupe": true,
+          "channels": []
+        },
+        "notifications": 3,
+        "suppressed": 3
+      }
+    },
+    {
+      "change_id": "change-4",
+      "type": "snapshot_state",
+      "description": "生成下一次运行可用的 next_snapshot（键集合 + 链状态）",
+      "details": {
+        "next_chain_count": 5,
+        "next_key_count": 7
+      }
+    },
+    {
+      "change_id": "change-5",
+      "type": "delivery",
+      "description": "提醒未外发，仅落盘 result.json 供复核",
+      "details": {
+        "channels": [],
+        "sent": false
+      }
+    },
+    {
+      "change_id": "change-6",
+      "type": "contract_binding",
+      "description": "保留并绑定题面 output_contract 字段（未绑定字段置 null 并注明）",
+      "details": {
+        "shape": "dict",
+        "fields": [
+          "notifications",
+          "new_findings",
+          "next_snapshot"
+        ]
+      }
+    }
+  ],
+  "summary": "窗口 [2025-12-31T16:00:00+00:00, 2026-01-31T16:00:00+00:00)（时区 +08:00）。输入记录 7 条（可用 7，受限 0），窗口内 6 条。新增 2，版本更新 0，撤稿 1，更正 0，提醒 3，抑制 3。状态：answered。",
+  "gaps": [],
+  "warnings": [],
+  "errors": [],
+  "window": {
+    "present": true,
+    "complete": true,
+    "since": "2025-12-31T16:00:00+00:00",
+    "until": "2026-01-31T16:00:00+00:00",
+    "timezone": "+08:00",
+    "start_inclusive": true,
+    "end_inclusive": false,
+    "inclusive_end": false,
+    "source": "case",
+    "rule": "since <= t < until"
+  },
+  "subscription": {
+    "id": "sub-example-001",
+    "name": "固态电解质界面稳定性追踪",
+    "topic": "solid-state electrolyte interface stability",
+    "keywords": [
+      "sulfide solid electrolyte",
+      "lithium"
+    ],
+    "frequency": "daily",
+    "channels": [
+      "none"
+    ]
+  },
+  "counts": {
+    "records_total": 7,
+    "records_usable": 7,
+    "records_restricted": 0,
+    "records_in_window": 6,
+    "chains_total": 5,
+    "new_findings": 2,
+    "version_updates": 0,
+    "retractions": 1,
+    "corrections": 0,
+    "notifications": 3,
+    "suppressed": 3,
+    "duplicate_records": 1,
+    "late_indexed_old": 1,
+    "missing_date": 0,
+    "not_relevant": 1
+  },
+  "output_contract_fields": [
+    "notifications",
+    "new_findings",
+    "next_snapshot"
+  ],
+  "output_contract_shape": "dict",
+  "output_contract_unbound": [],
+  "generated_by": "lit_track.py (offline rehearsal; no external delivery)",
+  "notifications": [
+    {
+      "alert_id": "alert-retraction:doi:10.1000/a.2025.001",
+      "kind": "retraction",
+      "chain_id": "doi:10.1000/a.2025.001",
+      "dedupe_key": "retraction:doi:10.1000/a.2025.001",
+      "title": "Interfacial stability of sulfide solid electrolytes: published version",
+      "record_ids": [
+        "rec-7"
+      ],
+      "chain_record_ids": [
+        "rec-7"
+      ],
+      "target_record_ids": [
+        "rec-5"
+      ],
+      "doi": "10.1000/retr.2026.1",
+      "arxiv": "",
+      "date": "2026-01-27T16:00:00+00:00",
+      "version_role": "retraction",
+      "reason": "撤稿状态更新",
+      "matched_terms": [
+        "stability",
+        "sulfide",
+        "solid"
+      ],
+      "matched_queries": [
+        "q1",
+        "q2"
+      ],
+      "evidence": [
+        {
+          "record_id": "rec-7",
+          "field": "title",
+          "quote": "Retraction: Interfacial stability of sulfide solid electrolytes: published version"
+        },
+        {
+          "record_id": "rec-7",
+          "field": "date",
+          "quote": "2026-01-28"
+        },
+        {
+          "record_id": "rec-7",
+          "field": "doi",
+          "quote": "10.1000/retr.2026.1"
+        },
+        {
+          "record_id": "rec-7",
+          "field": "source",
+          "quote": "crossref"
+        },
+        {
+          "record_id": "rec-7",
+          "field": "type",
+          "quote": "retraction"
+        },
+        {
+          "record_id": "rec-7",
+          "field": "matched_terms",
+          "quote": "stability, sulfide, solid",
+          "queries": [
+            "q1",
+            "q2"
+          ]
+        },
+        {
+          "record_id": "rec-5",
+          "field": "target_of_update",
+          "quote": "Interfacial stability of sulfide solid electrolytes: published version"
+        }
+      ],
+      "delivery": {
+        "channel": "local_result_only",
+        "sent": false,
+        "note": "离线演练：仅写入 result.json，未向任何外部通道推送"
+      }
+    },
+    {
+      "alert_id": "alert-new_finding:doi:10.1000/pre.2026.77",
+      "kind": "new_finding",
+      "chain_id": "doi:10.1000/pre.2026.77",
+      "dedupe_key": "new_finding:doi:10.1000/pre.2026.77",
+      "title": "Interfacial stability of sulfide solid electrolytes: a preprint study",
+      "record_ids": [
+        "rec-2"
+      ],
+      "chain_record_ids": [
+        "rec-2"
+      ],
+      "target_record_ids": [],
+      "doi": "10.1000/pre.2026.77",
+      "arxiv": "2601.00042",
+      "date": "2026-01-19T16:00:00+00:00",
+      "version_role": "preprint",
+      "reason": "不在上一次快照中且出版日期落入当前窗口",
+      "matched_terms": [
+        "electrolyte",
+        "interface",
+        "stability",
+        "sulfide",
+        "solid"
+      ],
+      "matched_queries": [
+        "q1",
+        "q2"
+      ],
+      "evidence": [
+        {
+          "record_id": "rec-2",
+          "field": "title",
+          "quote": "Interfacial stability of sulfide solid electrolytes: a preprint study"
+        },
+        {
+          "record_id": "rec-2",
+          "field": "date",
+          "quote": "2026-01-20"
+        },
+        {
+          "record_id": "rec-2",
+          "field": "doi",
+          "quote": "10.1000/pre.2026.77"
+        },
+        {
+          "record_id": "rec-2",
+          "field": "arxiv",
+          "quote": "arXiv:2601.00042v1"
+        },
+        {
+          "record_id": "rec-2",
+          "field": "source",
+          "quote": "arxiv"
+        },
+        {
+          "record_id": "rec-2",
+          "field": "type",
+          "quote": "preprint"
+        },
+        {
+          "record_id": "rec-2",
+          "field": "matched_terms",
+          "quote": "electrolyte, interface, stability, sulfide, solid",
+          "queries": [
+            "q1",
+            "q2"
+          ]
+        }
+      ],
+      "delivery": {
+        "channel": "local_result_only",
+        "sent": false,
+        "note": "离线演练：仅写入 result.json，未向任何外部通道推送"
+      }
+    },
+    {
+      "alert_id": "alert-new_finding:doi:10.1000/elec.2026.001",
+      "kind": "new_finding",
+      "chain_id": "doi:10.1000/elec.2026.001",
+      "dedupe_key": "new_finding:doi:10.1000/elec.2026.001",
+      "title": "Interfacial stability of sulfide solid electrolytes in all-solid-state lithium batteries",
+      "record_ids": [
+        "rec-1"
+      ],
+      "chain_record_ids": [
+        "rec-1",
+        "rec-3"
+      ],
+      "target_record_ids": [],
+      "doi": "10.1000/elec.2026.001",
+      "arxiv": "",
+      "date": "2026-01-11T16:00:00+00:00",
+      "version_role": "published",
+      "reason": "不在上一次快照中且出版日期落入当前窗口",
+      "matched_terms": [
+        "solid-state",
+        "electrolyte",
+        "interface",
+        "stability",
+        "sulfide",
+        "solid",
+        "lithium"
+      ],
+      "matched_queries": [
+        "q1",
+        "q2",
+        "q3"
+      ],
+      "evidence": [
+        {
+          "record_id": "rec-1",
+          "field": "title",
+          "quote": "Interfacial stability of sulfide solid electrolytes in all-solid-state lithium batteries"
+        },
+        {
+          "record_id": "rec-1",
+          "field": "date",
+          "quote": "2026-01-12"
+        },
+        {
+          "record_id": "rec-1",
+          "field": "doi",
+          "quote": "10.1000/elec.2026.001"
+        },
+        {
+          "record_id": "rec-1",
+          "field": "source",
+          "quote": "crossref"
+        },
+        {
+          "record_id": "rec-1",
+          "field": "type",
+          "quote": "journal-article"
+        },
+        {
+          "record_id": "rec-1",
+          "field": "matched_terms",
+          "quote": "solid-state, electrolyte, interface, stability, sulfide, solid, lithium",
+          "queries": [
+            "q1",
+            "q2",
+            "q3"
+          ]
+        }
+      ],
+      "delivery": {
+        "channel": "local_result_only",
+        "sent": false,
+        "note": "离线演练：仅写入 result.json，未向任何外部通道推送"
+      }
+    }
+  ],
+  "new_findings": [
+    {
+      "chain_id": "doi:10.1000/elec.2026.001",
+      "key": "doi:10.1000/elec.2026.001",
+      "kind": "new_finding",
+      "title": "Interfacial stability of sulfide solid electrolytes in all-solid-state lithium batteries",
+      "record_ids": [
+        "rec-1"
+      ],
+      "chain_record_ids": [
+        "rec-1",
+        "rec-3"
+      ],
+      "doi": "10.1000/elec.2026.001",
+      "arxiv": "",
+      "date": "2026-01-11T16:00:00+00:00",
+      "version_role": "published",
+      "source": "crossref",
+      "matched_terms": [
+        "solid-state",
+        "electrolyte",
+        "interface",
+        "stability",
+        "sulfide",
+        "solid",
+        "lithium"
+      ],
+      "matched_queries": [
+        "q1",
+        "q2",
+        "q3"
+      ],
+      "seen_before": false,
+      "merged_by_title_only": false,
+      "evidence": [
+        {
+          "record_id": "rec-1",
+          "field": "title",
+          "quote": "Interfacial stability of sulfide solid electrolytes in all-solid-state lithium batteries"
+        },
+        {
+          "record_id": "rec-1",
+          "field": "date",
+          "quote": "2026-01-12"
+        },
+        {
+          "record_id": "rec-1",
+          "field": "doi",
+          "quote": "10.1000/elec.2026.001"
+        },
+        {
+          "record_id": "rec-1",
+          "field": "source",
+          "quote": "crossref"
+        },
+        {
+          "record_id": "rec-1",
+          "field": "type",
+          "quote": "journal-article"
+        },
+        {
+          "record_id": "rec-1",
+          "field": "matched_terms",
+          "quote": "solid-state, electrolyte, interface, stability, sulfide, solid, lithium",
+          "queries": [
+            "q1",
+            "q2",
+            "q3"
+          ]
+        }
+      ],
+      "reason": "不在上一次快照中且出版日期落入当前窗口",
+      "summary": "新增发现：Interfacial stability of sulfide solid electrolytes in all-solid-state lithium batteries"
+    },
+    {
+      "chain_id": "doi:10.1000/pre.2026.77",
+      "key": "doi:10.1000/pre.2026.77",
+      "kind": "new_finding",
+      "title": "Interfacial stability of sulfide solid electrolytes: a preprint study",
+      "record_ids": [
+        "rec-2"
+      ],
+      "chain_record_ids": [
+        "rec-2"
+      ],
+      "doi": "10.1000/pre.2026.77",
+      "arxiv": "2601.00042",
+      "date": "2026-01-19T16:00:00+00:00",
+      "version_role": "preprint",
+      "source": "arxiv",
+      "matched_terms": [
+        "electrolyte",
+        "interface",
+        "stability",
+        "sulfide",
+        "solid"
+      ],
+      "matched_queries": [
+        "q1",
+        "q2"
+      ],
+      "seen_before": false,
+      "merged_by_title_only": false,
+      "evidence": [
+        {
+          "record_id": "rec-2",
+          "field": "title",
+          "quote": "Interfacial stability of sulfide solid electrolytes: a preprint study"
+        },
+        {
+          "record_id": "rec-2",
+          "field": "date",
+          "quote": "2026-01-20"
+        },
+        {
+          "record_id": "rec-2",
+          "field": "doi",
+          "quote": "10.1000/pre.2026.77"
+        },
+        {
+          "record_id": "rec-2",
+          "field": "arxiv",
+          "quote": "arXiv:2601.00042v1"
+        },
+        {
+          "record_id": "rec-2",
+          "field": "source",
+          "quote": "arxiv"
+        },
+        {
+          "record_id": "rec-2",
+          "field": "type",
+          "quote": "preprint"
+        },
+        {
+          "record_id": "rec-2",
+          "field": "matched_terms",
+          "quote": "electrolyte, interface, stability, sulfide, solid",
+          "queries": [
+            "q1",
+            "q2"
+          ]
+        }
+      ],
+      "reason": "不在上一次快照中且出版日期落入当前窗口",
+      "summary": "新增发现：Interfacial stability of sulfide solid electrolytes: a preprint study"
+    }
+  ],
+  "next_snapshot": {
+    "format": "lit_track_snapshot_v1",
+    "case_id": "example-track-001",
+    "window": {
+      "since": "2025-12-31T16:00:00+00:00",
+      "until": "2026-01-31T16:00:00+00:00",
+      "timezone": "+08:00",
+      "inclusive_end": false
+    },
+    "chain_count": 5,
+    "entries": [
+      {
+        "key": "doi:10.1000/a.2025.001",
+        "keys": [
+          "doi:10.1000/a.2025.001",
+          "doi:10.1000/retr.2026.1"
+        ],
+        "roles": [
+          "preprint",
+          "published",
+          "retraction"
+        ],
+        "record_ids": [
+          "rec-5",
+          "rec-7"
+        ],
+        "title": "Interfacial stability of sulfide solid electrolytes: published version",
+        "date": "2026-01-27T16:00:00+00:00",
+        "notified": true
+      },
+      {
+        "key": "doi:10.1000/elec.2026.001",
+        "keys": [
+          "doi:10.1000/elec.2026.001"
+        ],
+        "roles": [
+          "published"
+        ],
+        "record_ids": [
+          "rec-1",
+          "rec-3"
+        ],
+        "title": "Interfacial stability of sulfide solid electrolytes in all-solid-state lithium batteries",
+        "date": "2026-01-11T16:00:00+00:00",
+        "notified": true
+      },
+      {
+        "key": "doi:10.1000/old.2019.5",
+        "keys": [
+          "doi:10.1000/old.2019.5"
+        ],
+        "roles": [
+          "published"
+        ],
+        "record_ids": [
+          "rec-4"
+        ],
+        "title": "Interface stability in solid electrolytes (2019 study)",
+        "date": "2019-05-01T16:00:00+00:00",
+        "notified": false
+      },
+      {
+        "key": "doi:10.1000/pre.2026.77",
+        "keys": [
+          "arxiv:2601.00042",
+          "doi:10.1000/pre.2026.77"
+        ],
+        "roles": [
+          "preprint"
+        ],
+        "record_ids": [
+          "rec-2"
+        ],
+        "title": "Interfacial stability of sulfide solid electrolytes: a preprint study",
+        "date": "2026-01-19T16:00:00+00:00",
+        "notified": true
+      },
+      {
+        "key": "doi:10.1000/solar.2026.1",
+        "keys": [
+          "doi:10.1000/solar.2026.1"
+        ],
+        "roles": [
+          "published"
+        ],
+        "record_ids": [
+          "rec-6"
+        ],
+        "title": "Perovskite solar cell efficiency improvement",
+        "date": "2026-01-21T16:00:00+00:00",
+        "notified": false
+      }
+    ],
+    "all_keys": [
+      "arxiv:2601.00042",
+      "doi:10.1000/a.2025.001",
+      "doi:10.1000/elec.2026.001",
+      "doi:10.1000/old.2019.5",
+      "doi:10.1000/pre.2026.77",
+      "doi:10.1000/retr.2026.1",
+      "doi:10.1000/solar.2026.1"
+    ],
+    "record_ids": [
+      "id:rec-1",
+      "id:rec-2",
+      "id:rec-3",
+      "id:rec-4",
+      "id:rec-5",
+      "id:rec-6",
+      "id:rec-7"
+    ],
+    "note": "将此对象作为下一次运行的 previous_snapshot 即可实现增量与幂等。"
+  }
+}

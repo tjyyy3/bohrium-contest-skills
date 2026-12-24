@@ -1,0 +1,19 @@
+{
+  "case_id": "DEMO-CITE-1",
+  "version": "demo-v1",
+  "text": "结果显示该材料在 27 °C 下强度提升了 32%（C1），且处理组与对照组差异显著（C2）。已有研究通过独立实验支持这一趋势（C3）。此外，样本量 n=12 足以覆盖主要变异（C4）。",
+  "claims": [
+    {"id": "C1", "paragraph": 1, "sentence_index": 1, "sentence": "结果显示该材料在 27 °C 下强度提升了 32%（C1）", "cited_refs": ["R1"], "claim_type": "statistics", "source_ids": []},
+    {"id": "C2", "paragraph": 1, "sentence_index": 2, "sentence": "且处理组与对照组差异显著（C2）", "cited_refs": ["R2"], "claim_type": "statistics", "source_ids": []},
+    {"id": "C3", "paragraph": 1, "sentence_index": 3, "sentence": "已有研究通过独立实验支持这一趋势（C3）", "cited_refs": ["R3"], "claim_type": "citation_support", "source_ids": ["S1"]},
+    {"id": "C4", "paragraph": 1, "sentence_index": 4, "sentence": "此外，样本量 n=12 足以覆盖主要变异（C4）", "cited_refs": ["R9"], "claim_type": "method", "source_ids": []}
+  ],
+  "references": [
+    {"id": "R1", "title": "High-temperature strength of alloy X", "authors": ["A. Author"], "year": 2021, "doi": "10.1000/demo-r1"},
+    {"id": "R2", "title": "Statistical significance in small samples", "authors": ["B. Writer"], "year": 2019, "doi": "10.1000/demo-r2"},
+    {"id": "R3", "title": "Retracted study on alloy X", "authors": ["C. Retracted"], "year": 2018, "doi": "10.1000/demo-r3", "retracted": true}
+  ],
+  "sources": [
+    {"id": "S1", "quote": "对照组与处理组差异不显著（p=0.41）", "claim_ids": ["C1"], "relation": "contradicts"}
+  ]
+}

@@ -1,0 +1,8 @@
+sample_id,site,temp_F,yield_g_m2,concentration_mg_L,status
+S01,N1,68.0,35.2,12 mg/L,ok
+S02,N1,68.9,35.8,12.5,ok
+S03,N2,70.7,37.0,<LOD,ok
+S04,N2,72.5,38.1,13.0,ok
+S01,N1,68.0,35.2,12,ok
+S06,N1,69.8,,13.2,ok
+S07,N2,75.2,39.4,14.0,keep

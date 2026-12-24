@@ -1,0 +1,108 @@
+{
+  "case_id": "example-track-001",
+  "note": "自造公开示例（EXAMPLE ONLY，非平台正式案例）；记录与订阅均为演示用合成数据。",
+  "subscription": {
+    "id": "sub-example-001",
+    "name": "固态电解质界面稳定性追踪",
+    "topic": "solid-state electrolyte interface stability",
+    "keywords": ["sulfide solid electrolyte", "lithium"],
+    "frequency": "daily",
+    "channels": ["none"],
+    "alerts": {
+      "max_per_window": 3,
+      "include_retractions": true,
+      "include_corrections": true,
+      "include_version_updates": true,
+      "dedupe": true
+    }
+  },
+  "window": {
+    "since": "2026-01-01T00:00:00+08:00",
+    "until": "2026-02-01T00:00:00+08:00",
+    "timezone": "+08:00",
+    "inclusive_end": false
+  },
+  "previous_snapshot": {
+    "entries": [
+      {"key": "doi:10.1000/a.2025.001", "version": "preprint", "date": "2025-12-01"}
+    ]
+  },
+  "records": [
+    {
+      "record_id": "rec-1",
+      "title": "Interfacial stability of sulfide solid electrolytes in all-solid-state lithium batteries",
+      "doi": "10.1000/elec.2026.001",
+      "publication_date": "2026-01-12",
+      "type": "journal-article",
+      "journal": "Journal of Power Sources",
+      "source": "crossref",
+      "keywords": ["solid-state electrolyte", "interface stability"],
+      "abstract": "We investigate interfacial stability of sulfide solid electrolytes with lithium metal."
+    },
+    {
+      "record_id": "rec-2",
+      "title": "Interfacial stability of sulfide solid electrolytes: a preprint study",
+      "doi": "10.1000/pre.2026.77",
+      "arxiv": "arXiv:2601.00042v1",
+      "publication_date": "2026-01-20",
+      "type": "preprint",
+      "venue": "arXiv",
+      "source": "arxiv",
+      "keywords": ["solid electrolyte", "interface"],
+      "abstract": "Preprint on interfacial stability of sulfide solid electrolytes."
+    },
+    {
+      "record_id": "rec-3",
+      "title": "Interfacial stability of sulfide solid electrolytes in all-solid-state lithium batteries",
+      "doi": "10.1000/elec.2026.001",
+      "publication_date": "2026-01-12",
+      "type": "journal-article",
+      "journal": "Journal of Power Sources",
+      "source": "openalex",
+      "abstract": "Duplicate metadata record from another index."
+    },
+    {
+      "record_id": "rec-4",
+      "title": "Interface stability in solid electrolytes (2019 study)",
+      "doi": "10.1000/old.2019.5",
+      "publication_date": "2019-05-02",
+      "indexed_date": "2026-01-15",
+      "type": "journal-article",
+      "source": "crossref",
+      "about": "Old article newly indexed."
+    },
+    {
+      "record_id": "rec-5",
+      "title": "Interfacial stability of sulfide solid electrolytes: published version",
+      "doi": "10.1000/a.2025.001",
+      "publication_date": "2026-01-18",
+      "type": "journal-article",
+      "journal": "Advanced Energy Materials",
+      "source": "crossref",
+      "abstract": "Published version of the previously tracked preprint."
+    },
+    {
+      "record_id": "rec-6",
+      "title": "Perovskite solar cell efficiency improvement",
+      "doi": "10.1000/solar.2026.1",
+      "publication_date": "2026-01-22",
+      "type": "journal-article",
+      "abstract": "Perovskite solar cells with improved power conversion efficiency.",
+      "source": "crossref"
+    },
+    {
+      "record_id": "rec-7",
+      "title": "Retraction: Interfacial stability of sulfide solid electrolytes: published version",
+      "doi": "10.1000/retr.2026.1",
+      "publication_date": "2026-01-28",
+      "type": "retraction",
+      "source": "crossref",
+      "relations": {"retracts": "10.1000/a.2025.001"}
+    }
+  ],
+  "output_contract": {
+    "notifications": "提醒列表（含类型、记录、理由与证据）",
+    "new_findings": "相对上一快照的新增发现清单",
+    "next_snapshot": "下一次运行可用的快照状态"
+  }
+}

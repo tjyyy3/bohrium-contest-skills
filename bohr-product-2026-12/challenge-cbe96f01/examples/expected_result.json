@@ -1,0 +1,237 @@
+{
+  "case_id": "DEMO-CITE-1",
+  "result": {
+    "summary": "审查 4 条 claim（3 条 reference、1 条 source），给出 6 条发现；支持关系：完整 0、部分 0、不支持 4、无法判定 0。",
+    "findings": [
+      {
+        "id": "F1",
+        "claim_id": "C1",
+        "location": {
+          "paragraph": 1,
+          "sentence": 1,
+          "char_offset": 0
+        },
+        "quote": "结果显示该材料在 27 °C 下强度提升了 32%（C1）",
+        "judgement": "factual_error",
+        "severity": "high",
+        "type": "statistics",
+        "revision_suggestion": "依据来源 S1 修正该句的事实或数值，并核对引用",
+        "evidence": {
+          "source_id": "S1",
+          "quote": "对照组与处理组差异不显著（p=0.41）",
+          "detail": "source contradicts claim"
+        },
+        "support_level": "none"
+      },
+      {
+        "id": "F2",
+        "claim_id": "C3",
+        "location": {
+          "paragraph": 1,
+          "sentence": 3,
+          "char_offset": 47
+        },
+        "quote": "已有研究通过独立实验支持这一趋势（C3）",
+        "judgement": "compliance_issue",
+        "severity": "high",
+        "type": "ethics",
+        "revision_suggestion": "移除已撤稿文献 R3 并核对结论是否仍成立",
+        "evidence": {
+          "source_id": "R3",
+          "detail": "reference R3 marked retracted"
+        },
+        "support_level": "none"
+      },
+      {
+        "id": "F3",
+        "claim_id": "C4",
+        "location": {
+          "paragraph": 1,
+          "sentence": 4,
+          "char_offset": 68
+        },
+        "quote": "此外，样本量 n=12 足以覆盖主要变异（C4）",
+        "judgement": "compliance_issue",
+        "severity": "high",
+        "type": "citation_support",
+        "revision_suggestion": "补全引用 R9 的完整信息，或删除该引用并调整正文",
+        "evidence": {
+          "detail": "cited reference R9 not found in reference list"
+        },
+        "support_level": "none"
+      },
+      {
+        "id": "F4",
+        "claim_id": "C2",
+        "location": {
+          "paragraph": 1,
+          "sentence": 2,
+          "char_offset": 30
+        },
+        "quote": "且处理组与对照组差异显著（C2）",
+        "judgement": "insufficient_evidence",
+        "severity": "medium",
+        "type": "statistics",
+        "revision_suggestion": "核对引用是否支持该结论；补充支持片段或改为更弱的限定表述",
+        "evidence": {
+          "detail": "cited refs exist but no supporting, partial or contradicting source snippet was provided",
+          "cited_refs": [
+            "R2"
+          ]
+        },
+        "support_level": "none"
+      },
+      {
+        "id": "F5",
+        "claim_id": "C3",
+        "location": {
+          "paragraph": 1,
+          "sentence": 3,
+          "char_offset": 47
+        },
+        "quote": "已有研究通过独立实验支持这一趋势（C3）",
+        "judgement": "insufficient_evidence",
+        "severity": "medium",
+        "type": "citation_support",
+        "revision_suggestion": "核对引用是否支持该结论；补充支持片段或改为更弱的限定表述",
+        "evidence": {
+          "detail": "cited refs exist but no supporting, partial or contradicting source snippet was provided",
+          "cited_refs": [
+            "R3"
+          ]
+        },
+        "support_level": "none"
+      },
+      {
+        "id": "F6",
+        "claim_id": "C4",
+        "location": {
+          "paragraph": 1,
+          "sentence": 4,
+          "char_offset": 68
+        },
+        "quote": "此外，样本量 n=12 足以覆盖主要变异（C4）",
+        "judgement": "insufficient_evidence",
+        "severity": "medium",
+        "type": "method",
+        "revision_suggestion": "核对引用是否支持该结论；补充支持片段或改为更弱的限定表述",
+        "evidence": {
+          "detail": "cited refs exist but no supporting, partial or contradicting source snippet was provided",
+          "cited_refs": [
+            "R9"
+          ]
+        },
+        "support_level": "none"
+      }
+    ],
+    "coverage": {
+      "n_claims": 4,
+      "n_reviewed": 4,
+      "n_findings": 6,
+      "dimensions_checked": [
+        "factual",
+        "citation_support",
+        "ethics"
+      ],
+      "dimensions_not_checked": [
+        {
+          "dimension": "method",
+          "reason": "脚本不审查该类问题，本次运行也没有 Agent 的审读记录（dimension_reviews）"
+        },
+        {
+          "dimension": "statistics",
+          "reason": "脚本不审查该类问题，本次运行也没有 Agent 的审读记录（dimension_reviews）"
+        },
+        {
+          "dimension": "argument",
+          "reason": "脚本不审查该类问题，本次运行也没有 Agent 的审读记录（dimension_reviews）"
+        }
+      ],
+      "dimension_basis": {
+        "factual": "来源片段与 claim 逐条比对（支持 / 部分支持 / 矛盾）",
+        "citation_support": "引用存在性；来源支持关系",
+        "ethics": "仅撤稿标记"
+      },
+      "dimension_reviews": [],
+      "checks_performed": [
+        "claim_structure",
+        "citation_exists",
+        "retraction_status",
+        "source_support",
+        "evidence_coverage"
+      ],
+      "scope_note": "审查范围仅限输入 claims 与提供的 sources；未提供全文/来源的句子未逐条核验",
+      "support_summary": {
+        "full": 0,
+        "partial": 0,
+        "none": 4,
+        "undeterminable": 0
+      },
+      "support_assessments": [
+        {
+          "claim_id": "C1",
+          "support_level": "none",
+          "cited_refs": [
+            "R1"
+          ],
+          "source_ids": [
+            "S1"
+          ],
+          "supporting_source_ids": [],
+          "partial_source_ids": [],
+          "contradicting_source_ids": [
+            "S1"
+          ]
+        },
+        {
+          "claim_id": "C2",
+          "support_level": "none",
+          "cited_refs": [
+            "R2"
+          ],
+          "source_ids": [],
+          "supporting_source_ids": [],
+          "partial_source_ids": [],
+          "contradicting_source_ids": []
+        },
+        {
+          "claim_id": "C3",
+          "support_level": "none",
+          "cited_refs": [
+            "R3"
+          ],
+          "source_ids": [],
+          "supporting_source_ids": [],
+          "partial_source_ids": [],
+          "contradicting_source_ids": []
+        },
+        {
+          "claim_id": "C4",
+          "support_level": "none",
+          "cited_refs": [
+            "R9"
+          ],
+          "source_ids": [],
+          "supporting_source_ids": [],
+          "partial_source_ids": [],
+          "contradicting_source_ids": []
+        }
+      ],
+      "n_references": 3,
+      "n_sources": 1,
+      "text_characters": 93,
+      "text_version": "demo-v1"
+    }
+  },
+  "evidence": [
+    {
+      "material_id": "minimal_config.json",
+      "supports": "claims=4 references=3 sources=1 version=demo-v1"
+    }
+  ],
+  "status": {
+    "code": "success",
+    "reason": "checked 4 claims"
+  },
+  "uncertainties": []
+}
