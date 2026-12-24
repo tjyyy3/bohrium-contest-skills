@@ -67,7 +67,7 @@ python -B -X utf8 scripts/validate_output.py --input /input/case.json --input-di
 }
 ```
 
-- **规则 1 相关≠因果**：方法/结果命中观察性设计（横断面、问卷、队列、回顾性、病例对照）且无随机/干预/实验线索，而作者主张用因果表述 → `causal_overreach`（摘要/结论/讨论 `major`；其余 `minor`）。随机对照/干预/实验设计不报此项；假设句、引用他人观点不报（`attribution` 区分 `author/cited_source/hypothesis`）。`whether`、中文“是否/有无/能否”等疑问从句，`if` 的研究或不确定语境，以及中文“吗”问句只表示待检验问题，不算作者因果断言，无需前置研究动词白名单；同句在 `found/shows/结果显示` 等断言边界后另有真实因果结论时仍须报告，`if` 条件句中的因果结论也不屏蔽。
+- **规则 1 相关≠因果**：方法/结果命中观察性设计（横断面、问卷、队列、回顾性、病例对照）且无随机/干预/实验线索，而作者主张用因果表述 → `causal_overreach`（摘要/结论/讨论 `major`；其余 `minor`）。随机对照/干预/实验设计不报此项；假设句、引用他人观点（含 `et al.` 引文不误拆句）、局限性否定声明（`cannot prove`/`无法证明`）不报（`attribution` 区分 `author/cited_source/hypothesis`）。`whether`、中文“是否/有无/能否”等疑问从句，`if` 的研究或不确定语境，以及中文“吗”问句只表示待检验问题，不算作者因果断言，无需前置研究动词白名单；句首让步从句 `Whether ..., <main clause>`（无论是否带 `or not`）及 `Regardless of whether ..., <main clause>` 仅屏蔽到主句前逗号，同句在 `found/shows/结果显示` 等断言边界后另有真实因果结论时仍须报告，`if` 条件句中的因果结论也不屏蔽。
 - **规则 2 强度无撑**：`首次/唯一/证明/证实/prove/first to/only` 等强断言而正文无引用 → `novelty_or_strength_unsupported`（`evidence_insufficient`）；有引用则记 `uncertainties`（离线无法核被引文献内容），不判为错误。
 - **规则 3 承诺—交付**：引言/摘要中的目的句（旨在/考察/探究）承诺的对象词或机制词（中介/机制/路径）在方法+结果中完全未出现 → `promise_not_delivered`（`minor`，`needs_review=true`，可能为同义表述）。
 - **规则 4 数值一致**：摘要/引言 vs 结果+结论的样本数无交集 → `sample_size_mismatch`（`fact_error`，`major`）；同一指标（准确率/灵敏度/AUC 等）取值不同 → `metric_value_mismatch`（`fact_error`，`major`）。
@@ -89,5 +89,5 @@ python -B -X utf8 scripts/validate_output.py --input /input/case.json --input-di
 ## 7. 自查
 
 ```bash
-python -B -X utf8 tests/run_self_tests.py   # 期望 PASSED=113 FAILED=0
+python -B -X utf8 tests/run_self_tests.py   # 期望 PASSED=127 FAILED=0
 ```

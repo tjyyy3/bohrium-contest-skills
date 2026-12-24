@@ -14,10 +14,10 @@
 
 ## 好效果
 
-- **本地可复现证据**：`python -B -X utf8 tests/run_self_tests.py` 通过 **113 项检查、0 失败**（16 组自造对抗夹具与负向校验矩阵）：
+- **本地可复现证据**：`python -B -X utf8 tests/run_self_tests.py` 通过 **127 项检查、0 失败**（17 组自造对抗夹具与负向校验矩阵）：
   - 对抗论文（横断面设计 + 因果结论 + 首次证实 + 120 vs 118 + 准确率 85 vs 70 + 引用 [3] 缺失 + 承诺“教师支持的中介作用”未交付）命中 9 条 findings/7 条 claims，所有 quote 与字符偏移逐字一致；
-  - 中英文目的/疑问句零因果误报：覆盖研究动词 + whether/if、句首 whether、remains unclear/is unknown/is uncertain/has not been answered、asked/addresses、中文“是否/有无/能否”与“吗”问句；`found/shows that X causes Y` 阳性对照、“研究疑问 + 同句真实因果结论”及 `if` 条件句仍检出；建议文本无 `%s` 残留；
-  - 自动目录扫描跳过 result/audit/claims/structure 等生成物但保留显式材料；8 类损坏结果（空 result、镜像、coverage、source、change_records、claim 枚举/偏移、finding 引用）均被 validator 以 rc=1 拦截；
+  - 中英文目的/疑问句零因果误报，句首让步不漏检：覆盖研究动词 + whether/if、句首 whether、remains unclear/is unknown/is uncertain/has not been answered、asked/addresses、中文“是否/有无/能否”与“吗”问句，以及 `Whether ..., <main clause>`（无 `or not`）与 `Regardless of whether ..., <main clause>` 主句因果越界阳性检出；`cannot prove`/`无法证明` 局限性声明与 `Smith et al.` 引文不误报；建议文本无 `%s` 残留；
+  - 自动目录扫描跳过 result/audit/claims/structure 等生成物但保留显式材料；单一 JSON 材料正常入选主文本；范围引用 `[1-3]` 精确定位并排除参考文献内 `[12]`；等价数值精度（0.85 vs 0.850）不误报；9 类损坏结果（空 result、镜像、coverage、source、change_records、claim 枚举/偏移、finding 引用、布尔偏移）均被 validator 以 rc=1 拦截；
   - 英文论文 + list 形状 output_contract（含未绑定字段）→ `partial`，未绑定字段 `null` 且记录，validator 通过；
   - 随机对照试验不误报 causal_overreach（0 findings）；缺材料 → `insufficient_evidence` 且无编造；非法 JSON / 顶层列表 → `input_error` 无 traceback；无契约 → `partial`；未知契约字段 → `null` + `unbound`；400 句长文 claims=400 不截断；篡改 quote 被 validator 拦截（退出码 1）。
 - **官方对照**：本机只拿到本题题面（`task.md`），未下载到平台固定 3 个案例与白板结果，因此**没有可核验的官方对比数据**，不宣称相对基础 Agent 的质量/效率增益数值；该对照由平台生成，本提交只声明本地自测通过项与失败边界。

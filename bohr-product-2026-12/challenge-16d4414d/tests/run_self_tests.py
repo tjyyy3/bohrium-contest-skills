@@ -328,9 +328,17 @@ Treatment causes improvement.
             "压力是否导致失眠尚不清楚。",
             "尚不清楚压力是否导致失眠。",
             "压力会导致失眠吗？",
+            # 句首 Whether 并列主语从句、让步内部 or 分句、直接疑问与局限性否定不误报为因果断言/强断言。
+            "Whether stress, anxiety, or fatigue causes insomnia remains unclear.",
+            "Whether stress causes insomnia, as noted in prior studies, remains unclear.",
+            "Whether sleep is short, or causes fragmentation, sleep duration varies.",
+            "Whether sleep is restricted, or stress causes insomnia?",
+            "Our cross-sectional design cannot prove that stress causes insomnia.",
+            "横断面设计无法证明压力导致失眠。",
         ]
         purpose_paper = """## Abstract
 %s
+Smith et al. (2020) showed that stress causes insomnia.
 
 ## Methods
 This was a cross-sectional survey of 80 participants.
@@ -356,6 +364,11 @@ Further research is needed.
                   (c["quote"], c["type"]) for c in purpose_claims if c["causal"]])
         causal13 = [f for f in r13["findings"] if f["kind"] == "causal_overreach"]
         check(causal13 == [], "T13 zero causal_overreach false positives: %s" % causal13)
+        strength13 = [f for f in r13["findings"] if f["kind"] == "novelty_or_strength_unsupported"]
+        check(strength13 == [], "T13 zero novelty/strength false positives on cannot prove: %s" % strength13)
+        smith_claims = [c for c in r13["claims"] if "Smith et al." in c["quote"]]
+        check(len(smith_claims) == 1 and smith_claims[0]["attribution"] == "cited_source",
+              "T13 Smith et al. kept intact as cited_source: %s" % smith_claims)
         check(not any(f["severity"] == "major" and not f["needs_review"]
                       and f["kind"] == "causal_overreach" for f in r13["findings"]),
               "T13 no major non-review causal_overreach")
@@ -375,6 +388,11 @@ Further research is needed.
             "Stress causes insomnia if sleep is restricted.",
             "Whether or not sleep is restricted, stress causes insomnia.",
             "Whether sleep is restricted or not, stress causes insomnia.",
+            "Whether sleep is restricted, stress causes insomnia.",
+            "Whether sleep is restricted or sufficient, stress causes insomnia.",
+            "Whether sleep deprivation causes cognitive impairment, stress causes insomnia.",
+            "Whether sleep is short, or causes fragmentation, stress causes insomnia.",
+            "Regardless of whether sleep is restricted, stress causes insomnia.",
             "Whether stress causes insomnia remains unclear, but we found that stress causes it.",
             "我们证实压力导致失眠，但压力会导致失眠吗？",
         ]
@@ -473,6 +491,50 @@ Sleep deprivation causes cognitive impairment.
             d["findings"][0]["claim_id"] = "CLM_NOT_FOUND"
             d["result"]["findings"] = d["findings"]
         reject_tampered("t16_claim_reference", break_claim_reference)
+
+        def break_bool_offset(d):
+            d["findings"][0]["location"]["char_start"] = False
+            d["findings"][0]["location"]["char_end"] = True
+            d["result"]["findings"] = d["findings"]
+        reject_tampered("t16_bool_offset", break_bool_offset)
+
+        # T17 单一 JSON 材料、范围引用定位、等价数值精度及参考文献内数字不误报
+        d17 = work / "t17"
+        paper17 = """# Observational Study Title
+
+## Abstract
+We surveyed 50 participants; accuracy was 0.85.
+
+## Methods
+This was a cross-sectional survey of 50 participants using correlation analysis.
+
+## Results
+We analyzed 50 participants; accuracy was 0.850 (p=0.02) [1-3].
+
+## References
+[1] Ref one. J Med 2024; 10[12]: 1-5.
+[2] Ref two. J Med 2024.
+"""
+        write(d17 / "case.json", json.dumps({
+            "case_id": "edge-001", "materials": [{"path": "paper.json", "type": "paper"}],
+            "output_contract": contract3,
+        }, ensure_ascii=False))
+        write(d17 / "paper.json", json.dumps({"paper_text": paper17}, ensure_ascii=False))
+        out17 = work / "t17_out"
+        rc, so, se = run([str(AUDIT), "review", "--input", str(d17 / "case.json"),
+                          "--input-dir", str(d17), "--outdir", str(out17)])
+        check(rc == 0, "T17 json primary review rc=0 (%s)" % rc)
+        r17 = load(out17 / "result.json")
+        check(r17["status"] == "answered", "T17 single JSON material status=answered (%s)" % r17["status"])
+        check(all(f["kind"] != "metric_value_mismatch" for f in r17["findings"]),
+              "T17 0.85 vs 0.850 not flagged as mismatch")
+        cit17 = [f for f in r17["findings"] if f["kind"] == "citation_reference_missing"]
+        check(len(cit17) == 1 and "[1-3]" in cit17[0]["location"]["quote"]
+              and "[3]" in cit17[0]["reason"] and "[12]" not in cit17[0]["reason"],
+              "T17 range citation [1-3] locates exact sentence and skips refs [12]: %s" % cit17)
+        vrc, vso, vse = run([str(VALIDATE), "--input", str(d17 / "case.json"),
+                             "--input-dir", str(d17), "--result", str(out17 / "result.json")])
+        check(vrc == 0, "T17 validator rc=0 (%s)" % vrc)
 
         # 卫生：未产生 __pycache__
         pycache = list(ROOT.rglob("__pycache__")) + list((ROOT / "scripts").glob("*.pyc"))

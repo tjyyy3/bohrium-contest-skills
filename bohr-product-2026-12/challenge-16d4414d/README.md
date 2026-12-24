@@ -13,7 +13,7 @@ scripts/validate_output.py   结果校验器（退出码 0/1/2）
 examples/example_paper.md    自造对抗论文夹具（中文）
 examples/example_case.json   示例输入 case（8 字段 output_contract）
 examples/example_result.json 示例输出（已标注为示例，非正式案例结果）
-tests/run_self_tests.py      自测（113 项检查，含目的句与 validator 负向回归）
+tests/run_self_tests.py      自测（127 项检查，含目的句、句首 Whether 让步与 validator 负向回归）
 ```
 
 ## 快速开始
@@ -44,7 +44,7 @@ python -B -X utf8 tests/run_self_tests.py
 
 1. 读取 `case.json` 与材料（md/txt/json/csv/html/pdf/docx 可选）；自动目录扫描跳过 `result/audit/claims/paper_structure/structure/inspect/validation_report` 等生成物，显式声明的合法 JSON 材料仍保留。
 2. 结构化分章节—段落—句子，记录每个句子的稳定 ID 与全文偏移；无标题文本记为 `full_text`，不截断。
-3. 抽取主张并区分作者主张、引用他人观点、假设情形（规则见 SKILL.md 第 5 节）；`whether`、中文“是否/有无/能否”等疑问从句、`if` 的研究或不确定语境，以及中文“吗”问句不当作因果断言，无需前置研究动词白名单；同句另有 `found/shows/结果显示` 的真实因果结论仍保留，`if` 条件句中的因果结论也不屏蔽。
+3. 抽取主张并区分作者主张、引用他人观点（含 `et al.` 引文保留整句）、假设情形与局限性否定声明（规则见 SKILL.md 第 5 节）；`whether`、中文“是否/有无/能否”等疑问从句、`if` 的研究或不确定语境，以及中文“吗”问句不当作因果断言，无需前置研究动词白名单；句首让步从句 `Whether ..., <main clause>`（无论是否带 `or not`）在主句前逗号处截断屏蔽，同句另有 `found/shows/结果显示` 的真实因果结论仍保留，`if` 条件句中的因果结论也不屏蔽。
 4. 规则审查：因果越界、强度无撑、承诺—交付、样本量/指标数值不一致、引用—参考文献缺失、统计报告缺失、章节缺失；每条 finding 强制回填原文 `quote` 与偏移。
 5. 逐字段填充 `output_contract`；不可得的字段 `null` + 待复核状态。
 6. 写出结果并用 `validate_output.py` 复核（result 对象与顶层镜像一致、7 项 coverage、sources 与实际材料一致、change_records 完整、claim/finding 枚举和原文偏移一致、契约字段齐全、answered 不得有未解释的空字段）。

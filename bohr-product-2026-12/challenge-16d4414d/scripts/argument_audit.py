@@ -169,6 +169,22 @@ EN_DIRECT_QUESTION_RE = re.compile(
     r"(?:(?:how|why|what|when|where|which|who|whom|whose)\s+)?"
     r"(?P<question>does|do|did|is|are|was|were|can|could|will|would|may|might|should)\b", re.I)
 CN_DIRECT_QUESTION_MARKER_RE = re.compile(r"是否|有无|有没有|能否|会不会|可否|吗")
+NEGATED_CAUSAL_LEAD_RE = re.compile(
+    r"(?:\b(?:can\s*not|cannot|can't|could\s+not|couldn't|does\s+not|doesn't|"
+    r"did\s+not|didn't|do\s+not|don't|unable\s+to|fail(?:s|ed)?\s+to|insufficient\s+to)\s+"
+    r"(?:prove|establish|demonstrate|show|confirm|conclude|infer|imply)\b|"
+    r"无法证明|不能证明|未能证明|无法证实|不能证实|未能证实|不足以证明|不能说明|无法说明)",
+    re.I,
+)
+NEGATED_STRONG_PREFIX_RE = re.compile(
+    r"\b(?:can\s*not|cannot|can't|could\s+not|couldn't|does\s+not|doesn't|"
+    r"did\s+not|didn't|do\s+not|don't|unable\s+to|fail(?:s|ed)?\s+to|insufficient\s+to|not\s+to)\s+$",
+    re.I,
+)
+ABBREV_END_RE = re.compile(
+    r"(?:\b(?P<etal>et\s+al)|\b(?:e\.g|i\.e|vs|etc|ca|approx|Figs?|Eqs?|Tabs?|Refs?|Nos?|Vols?|Dr|Prof|Mr|Mrs|Ms|St))$",
+    re.I,
+)
 ASSERTION_BOUNDARY_RE = re.compile(
     r"([.!?;。！？；]|\b(?:however|nevertheless|yet)\b|"
     r"\b(?:and|but)\s+(?:(?:we|the\s+(?:results?|study|analysis))\s+)?"
@@ -184,7 +200,7 @@ def _question_clause_end(text, start):
 
 
 def _nonassertive_causal_spans(text):
-    """返回研究疑问从句的范围；保留疑问前后由结果动词引出的断言。"""
+    """返回研究疑问或显式否定证明从句的范围；保留疑问前后由结果动词引出的断言。"""
     spans = []
     if text.strip().endswith(("?", "？")):
         # 直接疑问句按疑问从句屏蔽，而非屏蔽整句：例如
@@ -206,14 +222,42 @@ def _nonassertive_causal_spans(text):
         if marker.group(0).lower() == "whether" or EN_RESEARCH_BEFORE_QUESTION_RE.search(prefix):
             end = _question_clause_end(text, marker.end())
             if marker.group(0).lower() == "whether":
+                chunk = text[marker.start():end]
                 # “whether (or not) ..., <主句>”是让步而非疑问，不能屏蔽主句结论。
-                concession = re.search(r"\bor\s+not\b[^.!?;?]*,", text[marker.start():end], re.I)
+                concession = re.search(r"\bor\s+not\b[^.!?;?]*,", chunk, re.I)
                 if concession:
                     end = marker.start() + concession.end() - 1
+                elif (re.search(r"(?:^|[.!?;。！？；])\s*$", text[:marker.start()])
+                      or re.search(r"\b(?:regardless|irrespective)\s+of\s+$", prefix, re.I)):
+                    # 句首“Whether ..., <主句>”（或“Regardless of whether ..., <主句>”）无“or not”时同样是让步从句，
+                    # 需在逗号处结束屏蔽，以免掩盖主句中的因果越界；但并列主语从句（Whether A, B, or C ... remains unclear）除外。
+                    is_list_subject = re.search(
+                        r",\s*(?:or|and)\b[^,]*\b(?:(?:remains?|is|was|are|were|has\s+not\s+been|have\s+not\s+been)\s+"
+                        r"(?:unclear|unknown|uncertain|unanswered|open|debated|controversial|"
+                        r"not\s+(?:known|clear|certain|answered)|answered|resolved|determined|established))\s*[.?!。？！]?$",
+                        chunk, re.I,
+                    )
+                    if not is_list_subject:
+                        comma_pos = chunk.find(",")
+                        while comma_pos != -1:
+                            after_comma = chunk[comma_pos + 1:]
+                            if re.match(r"\s*or\b", after_comma, re.I):
+                                next_comma = chunk.find(",", comma_pos + 1)
+                                if next_comma == -1:
+                                    comma_pos = -1
+                                    break
+                                comma_pos = next_comma
+                                continue
+                            break
+                        if comma_pos != -1:
+                            end = marker.start() + comma_pos
             spans.append((marker.start(), end))
     for marker in CN_QUESTION_MARKER_RE.finditer(text):
         # 是否/有无/能否等本身就是疑问标记，不要求前置研究动词白名单。
         spans.append((marker.start(), _question_clause_end(text, marker.end())))
+    for neg in NEGATED_CAUSAL_LEAD_RE.finditer(text):
+        # 显式局限性声明（如“cannot prove that X causes Y”/“不能证明A导致B”）不是因果断言。
+        spans.append((neg.start(), _question_clause_end(text, neg.end())))
     return spans
 
 
@@ -221,6 +265,15 @@ def _assertive_causal_cues(text):
     spans = _nonassertive_causal_spans(text)
     return [match for match in CAUSAL_RE.finditer(text)
             if not any(start <= match.start() < end for start, end in spans)]
+
+
+def _assertive_strong_match(text):
+    for match in STRENGTH_RE.finditer(text):
+        prefix = text[max(0, match.start() - 32):match.start()]
+        if NEGATED_STRONG_PREFIX_RE.search(prefix):
+            continue
+        return match
+    return None
 
 
 def now_utc() -> str:
@@ -406,14 +459,16 @@ def load_case(case_path: Path, input_dir: Path | None):
 
     # pick primary manuscript
     primary = None
-    cands = [m for m in materials if m["text"].strip() and m["kind"] in ("txt", "md", "pdf", "tex", "inline", "csv")]
+    cands = [m for m in materials if m["text"].strip() and m["kind"] in ("txt", "md", "pdf", "tex", "inline", "csv", "json")]
     if cands:
         def score(m):
             name = (m["path"] + " " + m.get("title", "")).lower()
             bonus = 0
             if re.search(r"(paper|manuscript|article|正文|论文|论文正文|manuscript)", name):
                 bonus += 2
-            if m["kind"] in ("txt", "md", "pdf", "tex", "inline"):
+            if m["kind"] in ("txt", "md", "pdf", "tex", "inline") or (
+                m["kind"] == "json" and "json_text_field_extracted" in m.get("notes", [])
+            ):
                 bonus += 1
             return (bonus, len(m["text"]))
         primary = max(cands, key=score)
@@ -542,7 +597,16 @@ def split_sentences(text: str, base: int):
             boundary = i + 1
         elif ch == "." and (i + 1 == n or text[i + 1] in " \t\r\n\"”’')" or text[i + 1] in "）)】]"):
             if not (i + 1 < n and text[i + 1].isdigit()):
-                boundary = i + 1
+                abbr = ABBREV_END_RE.search(text[start:i])
+                is_abbr = False
+                if abbr and i + 1 < n and text[i + 1] in " \t":
+                    rest = text[i + 1:].lstrip(" \t")
+                    if abbr.group("etal"):
+                        is_abbr = bool(rest) and (rest[0] in "([,;" or rest[0].islower())
+                    else:
+                        is_abbr = bool(rest) and not rest.startswith("\n")
+                if not is_abbr:
+                    boundary = i + 1
         if boundary is not None:
             j = boundary
             while j < n and text[j] in " \t\r\n":
@@ -708,13 +772,14 @@ def extract_claims(structure):
             continue
         cue = marker
         assertive_causal_cues = _assertive_causal_cues(text)
+        strong_match = _assertive_strong_match(text)
         research_question = bool(_nonassertive_causal_spans(text))
         ctype = "assertion"
         if HYPOTHESIS_RE.search(text):
             ctype = "hypothesis"
         elif CITED_RE.search(text) or CITATION_RE.search(text):
             ctype = "cited_source_summary"
-        elif STRENGTH_RE.search(text):
+        elif strong_match:
             ctype = "novelty_or_strong_claim"
         elif assertive_causal_cues:
             ctype = "causal_claim"
@@ -733,7 +798,7 @@ def extract_claims(structure):
             "type": ctype,
             "attribution": ("cited_source" if ctype == "cited_source_summary" else ("hypothesis" if ctype == "hypothesis" else "author")),
             "causal": bool(assertive_causal_cues),
-            "strong": bool(STRENGTH_RE.search(text)),
+            "strong": bool(strong_match),
             "hedged": bool(HEDGE_RE.search(text)),
             "citations": CITATION_RE.findall(text),
             "cue": cue.group(0),
@@ -839,7 +904,7 @@ def run_audit(structure, claims, case_id, task_text, material_id, warnings):
             continue
         sec = sec_by_id.get(sent["section_id"], {})
         sev = "major" if sec.get("kind") in ("abstract", "conclusion") else "minor"
-        strong_match = STRENGTH_RE.search(sent["text"])
+        strong_match = _assertive_strong_match(sent["text"])
         strong_cue = strong_match.group(0) if strong_match else c["cue"]
         add(
             facet="argument_chain", ftype="evidence_insufficient", severity=sev,
@@ -923,7 +988,11 @@ def run_audit(structure, claims, case_id, task_text, material_id, warnings):
                 return None, None
             av, aq = metric_val(abs_text)
             ov, oq = metric_val(other_text)
-            if av is not None and ov is not None and str(av) != str(ov):
+            try:
+                metric_diff = (av is not None and ov is not None and float(av) != float(ov))
+            except ValueError:
+                metric_diff = (av is not None and ov is not None and str(av) != str(ov))
+            if metric_diff:
                 sent = next((s for s in structure["sentences"] if metric in s["text"] and str(av) in s["text"]), None) or structure["sentences"][0]
                 add(
                     facet="cross_section", ftype="fact_error", severity="major",
@@ -934,17 +1003,24 @@ def run_audit(structure, claims, case_id, task_text, material_id, warnings):
                 )
 
     # 5) cited numbers vs references section
-    all_sent_text = all_text
-    cited_nums = set()
-    for m in re.finditer(r"\[(\d+(?:\s*[-,，]\s*\d+)*)\]", all_sent_text):
-        for part in re.split(r"[,，]", m.group(1)):
-            part = part.strip()
-            if "-" in part:
-                a, b = part.split("-", 1)
-                if a.strip().isdigit() and b.strip().isdigit() and int(a) <= int(b) <= 999:
-                    cited_nums.update(range(int(a), int(b) + 1))
-            elif part.isdigit() and int(part) <= 999:
-                cited_nums.add(int(part))
+    def extract_bracket_nums(txt):
+        nums = set()
+        for m in re.finditer(r"\[(\d+(?:\s*[-,，]\s*\d+)*)\]", txt):
+            for part in re.split(r"[,，]", m.group(1)):
+                part = part.strip()
+                if "-" in part:
+                    a, b = part.split("-", 1)
+                    if a.strip().isdigit() and b.strip().isdigit() and int(a) <= int(b) <= 999:
+                        nums.update(range(int(a), int(b) + 1))
+                elif part.isdigit() and int(part) <= 999:
+                    nums.add(int(part))
+        return nums
+
+    ref_sec_ids = {sec["section_id"] for sec in structure["sections"] if sec["kind"] == "references"}
+    body_text = "\n".join(
+        p["text"] for sec in structure["sections"] if sec["kind"] != "references" for p in sec["paragraphs"]
+    )
+    cited_nums = extract_bracket_nums(body_text)
     if cited_nums:
         if refs_text:
             ref_nums = set()
@@ -955,7 +1031,12 @@ def run_audit(structure, claims, case_id, task_text, material_id, warnings):
             if ref_nums:
                 missing = sorted(n for n in cited_nums if n not in ref_nums)
                 if missing:
-                    sent = next((s for s in structure["sentences"] if any(("[%d]" % n) in s["text"] for n in missing)), structure["sentences"][0])
+                    missing_set = set(missing)
+                    sent = next(
+                        (s for s in structure["sentences"]
+                         if s["section_id"] not in ref_sec_ids and (extract_bracket_nums(s["text"]) & missing_set)),
+                        structure["sentences"][0],
+                    )
                     add(
                         facet="citation_support", ftype="fact_error", severity="minor",
                         section_id=sent["section_id"], sent=sent, kind="citation_reference_missing",

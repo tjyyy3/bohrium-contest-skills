@@ -1,0 +1,42 @@
+{
+  "case_id": "EXAMPLE_CASE_ID",
+  "status": "success",
+  "status_reason": "All in-scope segments translated, restored, aligned, and audited with zero critical errors.",
+  "source_language": "en",
+  "target_language": "zh",
+  "sources": [
+    {
+      "path": "/input/paper.pdf",
+      "format": "pdf",
+      "extraction_method": "pymupdf_column_sorted",
+      "pages_total": 1,
+      "ocr_pages": [],
+      "warnings": []
+    }
+  ],
+  "summary": {
+    "segments_total": 0,
+    "segments_in_scope": 0,
+    "segments_translated": 0,
+    "glossary_locked_count": 0,
+    "qa_verdict": "PASS",
+    "metrics": {
+      "completeness_rate": 1.0,
+      "glossary_consistency_rate": 1.0,
+      "numeric_fidelity_rate": 1.0,
+      "formula_fidelity_rate": 1.0,
+      "citation_fidelity_rate": 1.0,
+      "logic_cue_retention_rate": 1.0
+    }
+  },
+  "glossary": [],
+  "aligned_segments": [],
+  "artifacts": {
+    "bilingual_markdown": "/app/output/bilingual.md",
+    "glossary_json": "/app/output/glossary.json",
+    "qa_report_json": "/app/output/qa_report.json",
+    "review_checklist_markdown": "/app/output/review_checklist.md"
+  },
+  "uncertainty": [],
+  "change_records": []
+}

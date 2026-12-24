@@ -1,0 +1,126 @@
+{
+  "schema_version": "1.0",
+  "description": "Reusable cross-disciplinary academic starter glossary (active only when a source term appears in the input document; always overridden by case-specific or user-provided glossaries).",
+  "entries": [
+    {
+      "source_term": "ablation study",
+      "target_term": "消融实验",
+      "aliases": ["消融研究"],
+      "forbidden_variants": ["切除研究"],
+      "category": "methodology",
+      "priority": "starter",
+      "status": "locked",
+      "rationale": "Standard CS/ML/interdisciplinary methodological term."
+    },
+    {
+      "source_term": "null hypothesis",
+      "target_term": "零假设",
+      "aliases": ["原假设"],
+      "forbidden_variants": ["空假设"],
+      "category": "statistics",
+      "priority": "starter",
+      "status": "locked",
+      "rationale": "Standard statistical hypothesis testing term."
+    },
+    {
+      "source_term": "confidence interval",
+      "target_term": "置信区间",
+      "aliases": [],
+      "forbidden_variants": ["可信区间"],
+      "category": "statistics",
+      "priority": "starter",
+      "status": "locked",
+      "rationale": "Distinguish frequentist confidence interval (置信区间) from Bayesian credible interval (可信区间)."
+    },
+    {
+      "source_term": "credible interval",
+      "target_term": "可信区间",
+      "aliases": [],
+      "forbidden_variants": ["置信区间"],
+      "category": "statistics",
+      "priority": "starter",
+      "status": "locked",
+      "rationale": "Bayesian interval distinct from frequentist confidence interval."
+    },
+    {
+      "source_term": "statistically significant",
+      "target_term": "具有统计学显著性",
+      "aliases": ["统计学显著", "在统计学上显著"],
+      "forbidden_variants": ["重要"],
+      "category": "statistics",
+      "priority": "starter",
+      "status": "locked",
+      "rationale": "Preserve statistical significance vs. practical importance."
+    },
+    {
+      "source_term": "false positive rate",
+      "target_term": "假阳性率",
+      "aliases": ["误报率"],
+      "forbidden_variants": ["假阴性率"],
+      "category": "statistics",
+      "priority": "starter",
+      "status": "locked",
+      "rationale": "Avoid polarity inversion between false positive and false negative."
+    },
+    {
+      "source_term": "false negative rate",
+      "target_term": "假阴性率",
+      "aliases": ["漏报率"],
+      "forbidden_variants": ["假阳性率"],
+      "category": "statistics",
+      "priority": "starter",
+      "status": "locked",
+      "rationale": "Avoid polarity inversion between false negative and false positive."
+    },
+    {
+      "source_term": "cross-validation",
+      "target_term": "交叉验证",
+      "aliases": [],
+      "forbidden_variants": ["交叉确认"],
+      "category": "methodology",
+      "priority": "starter",
+      "status": "locked",
+      "rationale": "Standard statistical & ML validation protocol."
+    },
+    {
+      "source_term": "ground truth",
+      "target_term": "真实标签",
+      "aliases": ["真值", "基准真值"],
+      "forbidden_variants": ["地面真相"],
+      "category": "methodology",
+      "priority": "starter",
+      "status": "locked",
+      "rationale": "Avoid literal mistranslation."
+    },
+    {
+      "source_term": "control group",
+      "target_term": "对照组",
+      "aliases": [],
+      "forbidden_variants": ["控制小组"],
+      "category": "experimental",
+      "priority": "starter",
+      "status": "locked",
+      "rationale": "Standard experimental design terminology."
+    },
+    {
+      "source_term": "supplementary information",
+      "target_term": "补充材料",
+      "aliases": ["补充信息"],
+      "forbidden_variants": [],
+      "category": "structure",
+      "priority": "starter",
+      "status": "locked",
+      "rationale": "Standard journal structural reference."
+    },
+    {
+      "source_term": "robustness",
+      "target_term": "鲁棒性",
+      "aliases": ["稳健性"],
+      "forbidden_variants": [],
+      "category": "methodology",
+      "priority": "starter",
+      "status": "locked",
+      "rationale": "Keep uniform choice across entire paper."
+    }
+  ]
+}

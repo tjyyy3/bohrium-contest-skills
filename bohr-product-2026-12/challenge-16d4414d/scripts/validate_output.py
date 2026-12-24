@@ -170,7 +170,7 @@ def validate(input_path: Path, result_path: Path, input_dir: Path | None):
             errors.append("%s_location_quote_empty" % tag)
         elif primary_text and isinstance(quote, str) and quote:
             cs, ce = loc.get("char_start"), loc.get("char_end")
-            if not isinstance(cs, int) or not isinstance(ce, int) or cs < 0 or ce > len(primary_text) or cs >= ce:
+            if type(cs) is not int or type(ce) is not int or cs < 0 or ce > len(primary_text) or cs >= ce:
                 errors.append("%s_char_offsets_invalid: %r,%r (text_len=%d)" % (tag, cs, ce, len(primary_text)))
             else:
                 if primary_text[cs:ce] != quote:

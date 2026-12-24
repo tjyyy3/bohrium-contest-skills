@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0",
+  "description": "Illustrative locked glossary matching examples/sample_input.md (synthetic example only).",
+  "entries": [
+    {
+      "source_term": "density functional theory",
+      "acronym": "DFT",
+      "target_term": "密度泛函理论",
+      "aliases": [],
+      "forbidden_variants": ["密度函数理论"],
+      "category": "acronym_definition",
+      "priority": "user",
+      "status": "locked",
+      "rationale": "Standard computational chemistry/physics term."
+    },
+    {
+      "source_term": "metal-organic framework",
+      "acronym": "MOF",
+      "target_term": "金属有机框架",
+      "aliases": [],
+      "forbidden_variants": ["金属有机骨架材料结构"],
+      "category": "acronym_definition",
+      "priority": "user",
+      "status": "locked",
+      "rationale": "Unified across title, abstract, and equations."
+    },
+    {
+      "source_term": "binding enthalpy",
+      "acronym": "",
+      "target_term": "结合焓",
+      "aliases": [],
+      "forbidden_variants": ["结合热量"],
+      "category": "domain",
+      "priority": "user",
+      "status": "locked",
+      "rationale": "Thermodynamic property term."
+    }
+  ]
+}
