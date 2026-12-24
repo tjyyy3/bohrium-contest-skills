@@ -38,8 +38,8 @@ python -B scripts/scope_check.py examples/minimal_case.json
 ```json
 {
   "case_id": "DEMO-1",
-  "result": {"action": "translate_faithful", "text": "（忠实英文译文全文）"},
-  "evidence": [{"material_id": "source-p01", "supports": "译文对应原文全部内容"}],
+  "result": {"action": "translate_faithful", "target_version": "v2", "text": "（忠实英文译文全文）"},
+  "evidence": [{"material_id": "draft-v2", "supports": "译文逐句对应指定的 draft-v2 全文"}],
   "status": {"code": "success", "reason": ""},
   "uncertainties": []
 }

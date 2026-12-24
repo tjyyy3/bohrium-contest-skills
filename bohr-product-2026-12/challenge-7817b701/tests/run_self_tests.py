@@ -117,6 +117,24 @@ def main():
     rc, data, _ = scope_for(case)
     check("scope_conflicting_actions_clarify", data.get("clarification_recommended") is True, str(data.get("clarification_reason")))
 
+    # 10b. negated edits and noun "判断" must not false-trigger edit/judge_only
+    case = {"case_id": "X8", "task": "请将原稿完整忠实地译成英文，保留全部内容和判断，不要修改或删除任何限定。", "materials": []}
+    rc, data, _ = scope_for(case)
+    acts_x8 = [a["action"] for a in data.get("action_candidates", [])]
+    check("scope_negated_edit_no_false_trigger", rc == 0 and acts_x8 == ["translate_faithful"] and data.get("clarification_recommended") is False, str((acts_x8, data.get("clarification_reason"))))
+
+    # 10c. concept explanation control -> explain_concept only, no edit
+    case = {"case_id": "X9", "task": "请解释原文中提到的正则化参数含义，不要改动原稿。", "materials": [{"id": "source-en.txt", "role": "source", "readonly": True}]}
+    rc, data, _ = scope_for(case)
+    acts_x9 = [a["action"] for a in data.get("action_candidates", [])]
+    check("scope_explain_concept_only", rc == 0 and acts_x9 == ["explain_concept"] and data.get("clarification_recommended") is False, str((acts_x9, data.get("clarification_reason"))))
+
+    # 10d. multi-version without target specified -> clarify; naming target -> no clarify
+    v_mats = [{"id": "draft-v1.txt", "version": "v1"}, {"id": "draft-v2.txt", "version": "v2"}]
+    rc1, dv1, _ = scope_for({"case_id": "X10a", "task": "请把稿子润色一下。", "materials": v_mats})
+    rc2, dv2, _ = scope_for({"case_id": "X10b", "task": "请把 draft-v2.txt 润色一下。", "materials": v_mats})
+    check("scope_multi_version_unnamed_clarify", rc1 == 0 and dv1.get("clarification_recommended") is True and rc2 == 0 and dv2.get("clarification_recommended") is False, str((dv1.get("clarification_reason"), dv2.get("clarification_reason"))))
+
     # 11. validate example passes
     rc, out, _ = run([VALID, os.path.join(ROOT, "examples", "expected_result.json"), "--case", os.path.join(ROOT, "examples", "minimal_case.json")])
     check("validate_example_valid", rc == 0 and "VALID" in out, out.strip().splitlines()[-1] if out.strip() else "")
@@ -185,6 +203,23 @@ def main():
         write(p, clarify)
         rc, out, _ = run([VALID, p])
         check("validate_clarification_turn_valid", rc == 0 and "VALID" in out and "0 errors" in out, out.strip().replace("\n", " | ")[:200])
+
+        # clarification turn with non-null decision -> warning
+        clarify_warn = dict(clarify, result={"text": "请确认用途。", "decision": {"action": "edit"}})
+        pw = os.path.join(td, "clarify_warn.json")
+        write(pw, clarify_warn)
+        rc, out, _ = run([VALID, pw])
+        check("validate_clarification_nonnull_decision_warns", rc == 0 and "result.decision as null" in out, out.strip().replace("\n", " | ")[:200])
+
+        # validate rejects non-dict JSON and invalid evidence item
+        non_dict = os.path.join(td, "list.json")
+        write(non_dict, [1, 2, 3])
+        rc_nd, out_nd, _ = run([VALID, non_dict])
+        bad_ev = dict(base, evidence=[{"material_id": "source.txt", "supports": ""}])
+        pev = os.path.join(td, "bad_ev.json")
+        write(pev, bad_ev)
+        rc_ev, out_ev, _ = run([VALID, pev])
+        check("validate_rejects_nondict_and_empty_supports", rc_nd == 1 and rc_ev == 1, str((rc_nd, rc_ev)))
 
     total = len(PASS) + len(FAIL)
     print("\nSELF-TESTS: %d/%d passed" % (len(PASS), total))

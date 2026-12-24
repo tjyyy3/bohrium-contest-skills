@@ -119,6 +119,8 @@ def main(argv=None):
         for field in contract_fields(case):
             if field not in result and not (isinstance(res, dict) and field in res):
                 warnings.append("output_contract field not present: %s (official contract is authoritative)" % field)
+    if isinstance(st, dict) and st.get("code") == "unable_to_determine" and isinstance(res, dict) and res.get("decision") is not None:
+        warnings.append("unable_to_determine clarification turn should normally keep result.decision as null")
     for w in warnings:
         print("WARNING:", w)
     for e in errors:
