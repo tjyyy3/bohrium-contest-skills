@@ -1,0 +1,200 @@
+#!/usr/bin/env python3
+"""Audit one editable XRD pack and write the three v2 runtime artifacts."""
+import argparse
+import io
+import json
+import math
+import re
+import sys
+from pathlib import Path
+
+from lxml import etree
+from PIL import Image
+try:
+    import pymupdf as mu
+except ImportError:
+    import fitz as mu
+
+from xrdskill.svg import (PLAIN, SUB, colors, formula_indices, parse, put,
+                          read_label, serialize, set_label, size)
+from xrdskill.layout import align
+
+
+def validate(data):
+    if not isinstance(data, dict) or not isinstance(data.get("samples"), list) or not data["samples"]:
+        raise ValueError("Expected a nonempty samples array")
+    if data["width_cm"] != {"single": 8.3, "double": 17.1}[data["column"]]:
+        raise ValueError("column and width_cm disagree")
+    for key in "ab":
+        lo, hi = data["panels"][key]["x_range"]
+        if not (math.isfinite(lo) and math.isfinite(hi) and lo < hi):
+            raise ValueError("Invalid x_range")
+    for sample in data["samples"]:
+        for record in [sample] + ([sample["card"]] if sample.get("card") is not None else []):
+            x, y = record["two_theta"], record["intensity"]
+            if not isinstance(record["name"], str) or not record["name"].strip():
+                raise ValueError("Missing name")
+            if not x or len(x) != len(y) or not all(map(math.isfinite, x + y)):
+                raise ValueError("Invalid two_theta or intensity")
+        if not all(map(math.isfinite, sample["peaks"])):
+            raise ValueError("Invalid peak")
+
+
+def repair(data, raw):
+    validate(data)
+    root, ids = parse(raw)
+    texts = {}
+    for gid, group in ids.items():
+        if re.fullmatch(r"panel-[ab]|[xy]label-[ab]|xtick-[ab]\d+|plabel-\d+-\d+|(?:name|legend|card)-\d+", gid):
+            e = next(group.iter("{*}text"), None)
+            if e is not None:
+                texts[gid] = e
+    if not texts:
+        raise ValueError("No editable XRD labels")
+    issues, changed = {}, set()
+
+    def mark(gid, node, problem, fix):
+        changed.add(node)
+        item = issues.setdefault(gid, dict(element=gid, problem=[], fix=[]))
+        if problem not in item["problem"]:
+            item["problem"].append(problem)
+        if fix not in item["fix"]:
+            item["fix"].append(fix)
+
+    def check(gid, expected, formula=False):
+        if gid not in texts:
+            return
+        e = texts[gid]
+        actual, flags = read_label(e)
+        expected = " ".join(expected.split())
+        plain = expected.translate(PLAIN)
+        indices = formula_indices(plain) if formula else set()
+        indices.update(i for i, c in enumerate(expected) if c in SUB)
+        formatted = "".join(SUB[int(c)] if i in indices else c for i, c in enumerate(plain))
+        problems = []
+        if actual.translate(PLAIN) != plain:
+            problems.append(f"文字 {actual!r} 与应有值 {plain!r} 不符")
+        elif any((i in indices) != (i in flags) for i, c in enumerate(plain) if c.isdigit()):
+            problems.append(f"计量数或编号下标错误（{actual}）")
+        if problems:
+            set_label(e, formatted)
+            mark(gid, e, problems[0], f"改为 {formatted}")
+
+    for i, sample in enumerate(data["samples"], 1):
+        for j, peak in enumerate(sample["peaks"], 1):
+            check(f"plabel-{i}-{j}", f"{peak:.1f}")
+        for prefix in ("name", "legend"):
+            check(f"{prefix}-{i}", sample["name"], True)
+        if sample.get("card"):
+            check(f"card-{i}", sample["card"]["name"], True)
+        colors(ids, i, mark)
+
+    for panel in "ab":
+        check("panel-" + panel, f"({panel})")
+    for gid, e in texts.items():
+        for node in e.iter():
+            if not isinstance(node.tag, str):
+                continue
+            if node is not e:
+                if not (node.text or "").strip() or not re.search(r"[A-Za-z0-9]", node.text):
+                    continue
+                if re.fullmatch(r"[\d.]+", node.text) and read_label(e)[1]:
+                    continue
+            n = size(node)
+            if n is not None and not 6 <= n <= 8:
+                target = min(8, max(6, n))
+                put(node, "font-size", f"{target:g}px")
+                mark(gid, node, f"字号 {n:g} pt 超出 6–8 pt", f"字号改为 {target:g} pt")
+    align(data, root, ids, texts, mark)
+    for item in issues.values():
+        for key in ("problem", "fix"):
+            item[key] = "；".join(item[key])
+    return serialize(raw, root, changed), list(issues.values())
+
+
+def png_problems(src, width):
+    try:
+        with Image.open(src) as img:
+            img.load()
+            if img.format != "PNG":
+                return ["文件不是 PNG"]
+            dpi = img.info.get("dpi")
+            if not dpi or min(dpi) <= 0:
+                return ["PNG 缺少有效的 dpi 元数据"]
+            dx, dy = dpi
+            problems = []
+            # PNG stores integer pixels per metre. Allow half a unit of rounding.
+            if min(dpi) < 300 - .0127:
+                problems.append(f"分辨率 {dx:.2f} × {dy:.2f} dpi 低于 300 dpi")
+            if abs(img.width - width * dx / 2.54) > 1.1:
+                problems.append(f"像素宽度 {img.width} 与 {width} cm 不符")
+            return problems
+    except (OSError, ValueError, SyntaxError):
+        return ["PNG 缺失或损坏"]
+
+
+def render(raw, width, dpi):
+    # Match the supplied exporter without injecting a duplicate XML attribute.
+    root, _ = parse(raw)
+    if "stroke-linejoin" not in root.attrib:
+        root.set("stroke-linejoin", "round")
+    if root.prefix:
+        # MuPDF versions differ in their handling of prefixed SVG tags.
+        clean = etree.Element(root.tag, nsmap={None: etree.QName(root).namespace})
+        clean.attrib.update(root.attrib)
+        clean.extend(root)
+        root = clean
+    with mu.open(stream=etree.tostring(root, encoding="utf-8"), filetype="svg") as doc:
+        page = doc[0]
+        if abs(page.rect.width * dpi / 72 - width * dpi / 2.54) <= .1:
+            pix = page.get_pixmap(dpi=dpi, alpha=False)
+        else:
+            scale = width * dpi / (2.54 * page.rect.width)
+            pix = page.get_pixmap(matrix=mu.Matrix(scale, scale), alpha=False)
+        pix.set_dpi(dpi, dpi)
+        payload = pix.tobytes("png")
+    problems = png_problems(io.BytesIO(payload), width)
+    if problems:
+        raise ValueError("Invalid rendered PNG: " + str(problems))
+    return payload
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("pack_dir", type=Path)
+    parser.add_argument("out_dir", type=Path)
+    parser.add_argument("--dpi", type=int, default=600)
+    parser.add_argument("--quiet", action="store_true")
+    parser.add_argument("--report-only", action="store_true", help="only write issues.json")
+    args = parser.parse_args(argv)
+    if args.dpi < 300:
+        parser.error("--dpi must be >= 300")
+    pack, out = args.pack_dir.resolve(), args.out_dir.resolve()
+    if pack == out:
+        parser.error("Use a separate output directory")
+    try:
+        data = json.loads((pack / "data.json").read_text(encoding="utf-8-sig"))
+        svg, issues = repair(data, (pack / "figure.svg").read_bytes())
+        width = data["width_cm"]
+        problems = png_problems(pack / "figure.png", width)
+        if problems:
+            issues.append(dict(element="figure.png", problem="；".join(problems),
+                               fix=f"按 {width} cm、{args.dpi} dpi 从修复后的 SVG 重新导出"))
+        if not args.report_only:
+            bitmap = render(svg, width, args.dpi)
+        out.mkdir(parents=True, exist_ok=True)
+        if not args.report_only:
+            (out / "figure.svg").write_bytes(svg)
+            (out / "figure.png").write_bytes(bitmap)
+        (out / "issues.json").write_text(json.dumps(issues, ensure_ascii=False, indent=2) + "\n",
+                                         encoding="utf-8")
+        if not args.quiet:
+            print(f"issues={len(issues)}")
+        return 0
+    except Exception as exc:
+        print(f"fix_figure: {exc}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

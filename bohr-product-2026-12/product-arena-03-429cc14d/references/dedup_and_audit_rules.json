@@ -1,0 +1,80 @@
+{
+  "version": "1.0.0",
+  "deduplication": {
+    "version_precedence": [
+      "article",
+      "inproceedings",
+      "book",
+      "incollection",
+      "thesis",
+      "techreport",
+      "standard",
+      "patent",
+      "preprint",
+      "online",
+      "misc"
+    ],
+    "preprint_venue_keywords": [
+      "arxiv",
+      "biorxiv",
+      "medrxiv",
+      "chemrxiv",
+      "ssrn",
+      "preprint",
+      "corr",
+      "research square",
+      "osf preprints",
+      "chinaxiv"
+    ],
+    "thresholds": {
+      "exact_id_merge_confidence": 0.99,
+      "high_title_similarity_merge": 0.88,
+      "preprint_published_title_similarity": 0.78,
+      "ambiguous_title_similarity_floor": 0.70,
+      "max_year_gap_same_work": 3,
+      "max_year_gap_preprint_to_published": 4,
+      "anti_false_merge_title_ceiling": 0.70
+    },
+    "anti_false_merge_guards": [
+      "NEVER merge two records that have two distinct non-preprint DOIs.",
+      "NEVER merge two records solely because they share the same author(s) and year if normalized title similarity < 0.70 and no shared DOI/arXiv/PMID/bilingual title link exists.",
+      "NEVER merge two records with conflicting paper types (e.g., distinct dataset/code release vs full research article) unless explicitly confirmed in overrides.",
+      "When two records share an author and a medium title similarity (0.70-0.87) without an identifier match, emit AMBIGUOUS_DEDUP for human/agent review instead of silent auto-merge."
+    ]
+  },
+  "verification_and_audit": {
+    "doi_regex": "^10\\.\\d{4,9}/[-._;()/:A-Za-z0-9]+$",
+    "suspicious_doi_prefixes": [
+      "10.0000/",
+      "10.1234/",
+      "10.9999/",
+      "10.0001/"
+    ],
+    "valid_year_range": [1800, 2030],
+    "claim_matching": {
+      "auto_insert_threshold": 0.42,
+      "review_queue_threshold": 0.20,
+      "support_threshold": 0.24,
+      "weak_match_threshold": 0.10
+    },
+    "issue_codes": {
+      "GHOST_CITATION": "In-text citation does not map to any record in the provided bibliography or source materials.",
+      "ORPHAN_REFERENCE": "Reference exists in the bibliography but is never cited in the manuscript.",
+      "NUMBERING_GAP": "Sequential citation numbers skip one or more integers.",
+      "NUMBERING_OUT_OF_ORDER": "Sequential citation numbers do not appear in ascending order of first mention.",
+      "STYLE_MISMATCH": "Citation marker or reference entry violates the target citation style rules.",
+      "DUPLICATE_ENTRY": "Two or more bibliography records represent the same underlying work.",
+      "PREPRINT_SUPERSEDED": "A preprint version was merged into or coexists with a formal published version.",
+      "AMBIGUOUS_DEDUP": "Candidate duplicate pair requires manual or semantic confirmation before merging.",
+      "METADATA_CONFLICT": "Merged records or text vs bibliography disagree on year, author, title, venue, volume/pages, or DOI.",
+      "MISSING_REQUIRED_FIELD": "Target style requires a bibliographic field absent from the source material (not fabricated).",
+      "MALFORMED_DOI": "DOI string does not conform to standard 10.xxxx/... syntax or matches a placeholder pattern.",
+      "DOI_UNVERIFIED_OFFLINE": "DOI syntax is valid, but live external DOI registry resolution was not executed offline.",
+      "CLAIM_UNSUPPORTED": "Cited sentence shows very low topical/factual alignment with the cited record's title/abstract/source text.",
+      "CLAIM_CONFLICT": "Cited sentence appears to contradict numeric values or polarity in the cited source text.",
+      "UNVERIFIABLE_NO_ABSTRACT": "Cited record lacks abstract or full-text source; claim-to-source alignment cannot be confirmed.",
+      "CITATION_NEEDED": "Manuscript sentence contains a factual claim or explicit placeholder requiring a grounded citation.",
+      "INPUT_PARSE_WARNING": "An input file was malformed, partially unreadable, or used fallback encoding."
+    }
+  }
+}

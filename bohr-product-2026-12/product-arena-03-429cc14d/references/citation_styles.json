@@ -1,0 +1,157 @@
+{
+  "version": "1.0.0",
+  "default_style": "GB/T 7714-2015",
+  "styles": {
+    "GB/T 7714-2015": {
+      "aliases": ["gbt7714", "gb/t 7714", "gb/t 7714-2015", "gb/t 7714—2015", "gbt", "gb7714", "国标"],
+      "default_mode": "numeric",
+      "supported_modes": ["numeric", "author_year"],
+      "in_text": {
+        "numeric_bracket": "[{n}]",
+        "numeric_superscript": "^[{n}]^",
+        "range_separator": "-",
+        "multi_separator": ",",
+        "compress_ranges_min": 3,
+        "author_year_en": "({authors}, {year})",
+        "author_year_zh": "（{authors}，{year}）"
+      },
+      "list": {
+        "max_authors_before_et_al": 3,
+        "et_al_en": "et al.",
+        "et_al_zh": "等",
+        "uppercase_latin_surname": true,
+        "doc_type_codes": {
+          "article": "[J]",
+          "journal": "[J]",
+          "inproceedings": "[C]",
+          "conference": "[C]",
+          "proceedings": "[C]",
+          "book": "[M]",
+          "incollection": "[M]",
+          "inbook": "[M]",
+          "phdthesis": "[D]",
+          "mastersthesis": "[D]",
+          "thesis": "[D]",
+          "techreport": "[R]",
+          "report": "[R]",
+          "standard": "[S]",
+          "patent": "[P]",
+          "preprint": "[EB/OL]",
+          "online": "[EB/OL]",
+          "misc": "[EB/OL]"
+        },
+        "required_fields_by_type": {
+          "article": ["authors", "title", "venue", "year", "volume", "pages"],
+          "inproceedings": ["authors", "title", "venue", "year", "pages"],
+          "book": ["authors", "title", "publisher", "year"],
+          "thesis": ["authors", "title", "publisher", "year"],
+          "preprint": ["authors", "title", "year", "url_or_doi"]
+        }
+      }
+    },
+    "APA 7": {
+      "aliases": ["apa", "apa7", "apa 7", "apa 7th", "apa-7"],
+      "default_mode": "author_year",
+      "supported_modes": ["author_year"],
+      "in_text": {
+        "author_year_en": "({authors}, {year})",
+        "author_year_zh": "({authors}, {year})",
+        "multi_separator": "; ",
+        "et_al_threshold": 3,
+        "two_author_join": " & ",
+        "narrative_two_author_join": " and "
+      },
+      "list": {
+        "max_authors_before_ellipsis": 20,
+        "doi_prefix": "https://doi.org/",
+        "required_fields_by_type": {
+          "article": ["authors", "year", "title", "venue", "volume", "pages"],
+          "inproceedings": ["authors", "year", "title", "venue", "pages"],
+          "book": ["authors", "year", "title", "publisher"],
+          "preprint": ["authors", "year", "title", "url_or_doi"]
+        }
+      }
+    },
+    "IEEE": {
+      "aliases": ["ieee"],
+      "default_mode": "numeric",
+      "supported_modes": ["numeric"],
+      "in_text": {
+        "numeric_bracket": "[{n}]",
+        "range_separator": "–",
+        "multi_separator": ", ",
+        "compress_ranges_min": 3
+      },
+      "list": {
+        "max_authors_before_et_al": 6,
+        "et_al_en": "et al.",
+        "et_al_zh": "等",
+        "required_fields_by_type": {
+          "article": ["authors", "title", "venue", "volume", "pages", "year"],
+          "inproceedings": ["authors", "title", "venue", "year", "pages"],
+          "book": ["authors", "title", "publisher", "year"],
+          "preprint": ["authors", "title", "year", "url_or_doi"]
+        }
+      }
+    },
+    "Nature": {
+      "aliases": ["nature", "nature-style"],
+      "default_mode": "numeric",
+      "supported_modes": ["numeric"],
+      "in_text": {
+        "numeric_bracket": "^[{n}]^",
+        "numeric_superscript": "^[{n}]^",
+        "range_separator": "–",
+        "multi_separator": ",",
+        "compress_ranges_min": 3
+      },
+      "list": {
+        "max_authors_before_et_al": 5,
+        "et_al_en": "et al.",
+        "et_al_zh": "等",
+        "required_fields_by_type": {
+          "article": ["authors", "title", "venue", "volume", "pages", "year"],
+          "preprint": ["authors", "title", "year", "url_or_doi"]
+        }
+      }
+    },
+    "Vancouver": {
+      "aliases": ["vancouver", "icmje", "nlm"],
+      "default_mode": "numeric",
+      "supported_modes": ["numeric"],
+      "in_text": {
+        "numeric_bracket": "({n})",
+        "range_separator": "-",
+        "multi_separator": ",",
+        "compress_ranges_min": 3
+      },
+      "list": {
+        "max_authors_before_et_al": 6,
+        "et_al_en": "et al.",
+        "et_al_zh": "等",
+        "required_fields_by_type": {
+          "article": ["authors", "title", "venue", "year", "volume", "pages"]
+        }
+      }
+    },
+    "Chicago": {
+      "aliases": ["chicago", "chicago-author-date", "chicago-notes", "footnote"],
+      "default_mode": "footnote",
+      "supported_modes": ["footnote", "author_year"],
+      "in_text": {
+        "footnote_marker": "[^{n}]",
+        "author_year_en": "({authors} {year})",
+        "multi_separator": "; "
+      },
+      "list": {
+        "max_authors_before_et_al": 10,
+        "et_al_en": "et al.",
+        "et_al_zh": "等",
+        "required_fields_by_type": {
+          "article": ["authors", "title", "venue", "volume", "year", "pages"],
+          "book": ["authors", "title", "publisher", "year"]
+        }
+      }
+    }
+  }
+}
