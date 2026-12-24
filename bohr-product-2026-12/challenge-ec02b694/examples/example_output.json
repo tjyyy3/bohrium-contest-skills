@@ -1,0 +1,3263 @@
+{
+  "case_id": "illustrative_example_catalytic_esterification_001",
+  "title": "Constrained Optimization of Batch Catalytic Esterification Parameters (Illustrative Example)",
+  "status": "completed",
+  "decision_action": "ready_for_expert_signoff_before_execution",
+  "decision_summary": "Selected verified feasible plan 'v3' (constrained_pareto_verified) satisfying all hard parameter/coupled constraints and prospective resource/booking contracts.",
+  "planning_disclaimers": [
+    "Prospective resource, reagent price, machine hourly rate, and booking-block figures reflect organizer planning contracts, not live vendor quotes or confirmed laboratory reservations.",
+    "Safety, ethics, equipment calibration, and facility access items are pre-execution expert confirmation gates, not granted laboratory or institutional safety approvals.",
+    "Predicted response metrics for unexecuted candidate parameter combinations are prospective surrogate/model estimates with quantified uncertainty (is_measured=false), not measured future experimental outcomes."
+  ],
+  "experimental_plan": {
+    "research_goal": "Maximize ester conversion yield (%) while keeping side-product impurity <= 4.0% within reactor thermal/pressure limits and the organizer prospective budget and booking contract.",
+    "hypotheses": [
+      {
+        "id": "H1",
+        "statement": "Raising temperature and catalyst loading increases esterification conversion but raises thermal side-product impurity above 135 degC.",
+        "testable_prediction": "An interior feasible operating window near 120-130 degC with moderate residence time achieves >= 84% yield while keeping impurity <= 3.5%.",
+        "source_ids": [
+          "S_case_json"
+        ]
+      }
+    ],
+    "parameter_domains": [
+      {
+        "name": "temperature_c",
+        "display_name": "Reactor Temperature",
+        "unit": "degC",
+        "kind": "continuous",
+        "effective_min": 80.0,
+        "effective_max": 135.0,
+        "step": 5.0,
+        "binding_min": {
+          "id": "B_temp_mat",
+          "category": "material_limit",
+          "min": 80.0,
+          "max": 135.0,
+          "hard": true,
+          "source_id": "S_case_json",
+          "rationale": "Catalyst resin decomposes above 135 degC; negligible rate below 80 degC"
+        },
+        "binding_max": {
+          "id": "B_temp_mat",
+          "category": "material_limit",
+          "min": 80.0,
+          "max": 135.0,
+          "hard": true,
+          "source_id": "S_case_json",
+          "rationale": "Catalyst resin decomposes above 135 degC; negligible rate below 80 degC"
+        },
+        "feasible": true,
+        "source_ids": [
+          "S_case_json"
+        ]
+      },
+      {
+        "name": "residence_time_min",
+        "display_name": "Residence Time",
+        "unit": "min",
+        "kind": "continuous",
+        "effective_min": 30.0,
+        "effective_max": 120.0,
+        "step": 15.0,
+        "binding_min": {
+          "id": "domain_residence_time_min",
+          "category": "declared_domain",
+          "min": 30.0,
+          "max": 120.0,
+          "hard": true,
+          "source_id": "S_case_json",
+          "rationale": "Declared finite parameter domain"
+        },
+        "binding_max": {
+          "id": "domain_residence_time_min",
+          "category": "declared_domain",
+          "min": 30.0,
+          "max": 120.0,
+          "hard": true,
+          "source_id": "S_case_json",
+          "rationale": "Declared finite parameter domain"
+        },
+        "feasible": true,
+        "source_ids": [
+          "S_case_json"
+        ]
+      },
+      {
+        "name": "catalyst_mg",
+        "display_name": "Catalyst Loading",
+        "unit": "mg",
+        "kind": "continuous",
+        "effective_min": 5.0,
+        "effective_max": 25.0,
+        "step": 5.0,
+        "binding_min": {
+          "id": "domain_catalyst_mg",
+          "category": "declared_domain",
+          "min": 5.0,
+          "max": 30.0,
+          "hard": true,
+          "source_id": "S_case_json",
+          "rationale": "Declared finite parameter domain"
+        },
+        "binding_max": {
+          "id": "B_cat_safety",
+          "category": "safety_threshold",
+          "min": 5.0,
+          "max": 25.0,
+          "hard": true,
+          "source_id": "S_case_json",
+          "rationale": "Above 25 mg causes exotherm/slurry clogging"
+        },
+        "feasible": true,
+        "source_ids": [
+          "S_case_json"
+        ]
+      }
+    ],
+    "coupled_constraints": [
+      {
+        "id": "CC_thermal_budget",
+        "description": "Cumulative thermal exposure temperature_c * residence_time_min <= 10800 degC*min",
+        "expression": "temperature_c * residence_time_min <= 10800",
+        "category": "material_limit",
+        "hard": true,
+        "source_id": "S_case_json"
+      }
+    ],
+    "response_metrics": [
+      {
+        "name": "yield_pct",
+        "display_name": "Ester Yield",
+        "unit": "%",
+        "goal": "maximize",
+        "target_min": 84.0,
+        "weight": 0.7,
+        "measurement_method": "GC-FID calibrated against internal standard (triplicate injection)",
+        "acceptable_cv_pct": 2.5,
+        "source_ids": [
+          "S_case_json"
+        ]
+      },
+      {
+        "name": "impurity_pct",
+        "display_name": "Side-Product Impurity",
+        "unit": "%",
+        "goal": "minimize",
+        "target_max": 4.0,
+        "weight": 0.3,
+        "measurement_method": "HPLC UV-254 peak area percentage",
+        "acceptable_cv_pct": 5.0,
+        "source_ids": [
+          "S_case_json"
+        ]
+      }
+    ],
+    "controls": [
+      {
+        "id": "C_blank",
+        "type": "blank",
+        "description": "Uncatalyzed thermal blank at 120 degC, 60 min to quantify background conversion",
+        "runs_per_round": 1,
+        "purpose": "Baseline background rate",
+        "source_ids": [
+          "S_case_json"
+        ]
+      },
+      {
+        "id": "C_ref",
+        "type": "baseline",
+        "description": "Standard reference condition (110 degC, 60 min, 15 mg catalyst) for batch drift check",
+        "runs_per_round": 1,
+        "purpose": "Inter-batch calibration and HPLC drift check",
+        "source_ids": [
+          "S_case_json"
+        ]
+      }
+    ],
+    "equipment_and_materials": {
+      "equipment": [
+        {
+          "name": "Jacketed 50 mL Parallel Microreactor (2 wells/batch)",
+          "limits": "Temperature 40-160 degC (5 degC step); max thermal load temp*time <= 10800 degC*min",
+          "availability_status": "requires_confirmation",
+          "source_ids": [
+            "S_case_json"
+          ]
+        }
+      ],
+      "materials": [
+        {
+          "name": "Acid-functionalized Polymer Resin Catalyst",
+          "limits": "Thermal degradation above 135 degC; stock limit 400 mg",
+          "hazard_notes": "Corrosive acid resin; handle in fume hood with PPE",
+          "source_ids": [
+            "S_case_json"
+          ]
+        }
+      ]
+    },
+    "protocol_steps": [
+      {
+        "step": 1,
+        "action": "Verify reactor interlocks, calibration, and catalyst thermal limit (<=135 degC) with lab safety officer.",
+        "parameters_ref": [
+          "temperature_c"
+        ],
+        "verification": "Signed safety/calibration check"
+      },
+      {
+        "step": 2,
+        "action": "Load blank (C_blank) and baseline reference (C_ref) alongside batch replicates.",
+        "parameters_ref": [
+          "catalyst_mg"
+        ],
+        "verification": "Mass balance within +-0.2 mg"
+      },
+      {
+        "step": 3,
+        "action": "Run scheduled candidate points and analyze yield (GC-FID) and impurity (HPLC).",
+        "parameters_ref": [
+          "temperature_c",
+          "residence_time_min"
+        ],
+        "verification": "Control drift within 2.5% CV"
+      }
+    ],
+    "recommended_plan": {
+      "version": "v3",
+      "name": "constrained_pareto_verified",
+      "rationale": "Focused 3-point feasible interior batch staying strictly within catalyst thermal limit, thermal budget, and prospective cost/booking caps.",
+      "origin": "provided_in_spec",
+      "source_ids": [],
+      "overall_feasible": true,
+      "parameter_domain_feasible": true,
+      "resource_contract_feasible": true,
+      "candidate_point_count": 3,
+      "parameter_violation_count": 0,
+      "resource_violation_count": 0,
+      "extrapolation_point_count": 0,
+      "best_predicted_utility": 61.310952,
+      "mean_predicted_utility": 60.951901,
+      "best_ucb_score": 64.475343,
+      "has_empirical_predictions": true,
+      "parameter_violations": [],
+      "resource_audit": {
+        "contract_basis": "organizer_prospective_planning_contract",
+        "currency": "USD",
+        "candidate_point_count": 3,
+        "replicates_per_candidate": 2,
+        "experimental_runs": 6,
+        "control_runs": 2,
+        "total_runs": 8,
+        "batch_capacity": 2,
+        "total_batches": 4,
+        "sessions_required": 1,
+        "raw_run_hours": 4.5,
+        "setup_hours_total": 0.5,
+        "raw_machine_hours": 5.0,
+        "booking_block_hours": 0.5,
+        "booked_machine_hours": 5.0,
+        "cost_breakdown": {
+          "fixed_setup_cost": 80.0,
+          "machine_cost": 250.0,
+          "run_cost": 160.0,
+          "analysis_cost": 120.0,
+          "variable_param_cost": 0.0,
+          "consumable_cost": 64.0,
+          "total_cost": 674.0
+        },
+        "consumables": [
+          {
+            "name": "acid_resin_catalyst",
+            "unit": "mg",
+            "per_run_qty": 20.0,
+            "total_qty": 160.0,
+            "unit_price": 0.4,
+            "total_cost": 64.0,
+            "max_stock": 400.0,
+            "within_stock": true
+          }
+        ],
+        "within_resource_contract": true,
+        "contract_violations": [],
+        "warnings": [],
+        "max_budget": 1000.0,
+        "budget_headroom": 326.0,
+        "max_machine_hours": 10.0,
+        "machine_hours_headroom": 5.0,
+        "max_runs": 14,
+        "max_days": 2
+      },
+      "candidate_points": [
+        {
+          "point_id": "V3_P1",
+          "params": {
+            "temperature_c": 120,
+            "residence_time_min": 75,
+            "catalyst_mg": 20
+          },
+          "feasible": true,
+          "hard_violations": [],
+          "soft_warnings": [],
+          "margins": {
+            "temperature_c_min_margin": 40.0,
+            "temperature_c_max_margin": 15.0,
+            "residence_time_min_min_margin": 45.0,
+            "residence_time_min_max_margin": 45.0,
+            "catalyst_mg_min_margin": 15.0,
+            "catalyst_mg_max_margin": 5.0,
+            "CC_thermal_budget_margin": 1800.0
+          },
+          "predicted_responses": {
+            "yield_pct": {
+              "response": "yield_pct",
+              "unit": "%",
+              "is_measured": false,
+              "prediction_status": "prospective_surrogate_prediction",
+              "model_type": "rbf_kernel_surrogate",
+              "predicted_mean": 87.828646,
+              "predicted_std": 2.864909,
+              "ci95_low": 82.213425,
+              "ci95_high": 93.443868,
+              "min_normalized_distance_to_data": 0.0,
+              "extrapolation": false
+            },
+            "impurity_pct": {
+              "response": "impurity_pct",
+              "unit": "%",
+              "is_measured": false,
+              "prediction_status": "prospective_surrogate_prediction",
+              "model_type": "rbf_kernel_surrogate",
+              "predicted_mean": 3.16537,
+              "predicted_std": 0.266058,
+              "ci95_low": 2.643897,
+              "ci95_high": 3.686843,
+              "min_normalized_distance_to_data": 0.0,
+              "extrapolation": false
+            }
+          },
+          "objective_summary": {
+            "has_numeric_score": true,
+            "scalarized_mean_utility": 60.530441,
+            "scalarized_ucb_score": 63.658322,
+            "per_response_utility": {
+              "yield_pct": 87.828646,
+              "impurity_pct": -3.16537
+            },
+            "target_checks": [
+              {
+                "response": "yield_pct",
+                "goal": "maximize",
+                "target_min": 84.0,
+                "mean_meets_target": true,
+                "ci95_meets_target": false
+              },
+              {
+                "response": "impurity_pct",
+                "goal": "minimize",
+                "target_max": 4.0,
+                "mean_meets_target": true,
+                "ci95_meets_target": true
+              }
+            ]
+          }
+        },
+        {
+          "point_id": "V3_P2",
+          "params": {
+            "temperature_c": 125,
+            "residence_time_min": 75,
+            "catalyst_mg": 20
+          },
+          "feasible": true,
+          "hard_violations": [],
+          "soft_warnings": [],
+          "margins": {
+            "temperature_c_min_margin": 45.0,
+            "temperature_c_max_margin": 10.0,
+            "residence_time_min_min_margin": 45.0,
+            "residence_time_min_max_margin": 45.0,
+            "catalyst_mg_min_margin": 15.0,
+            "catalyst_mg_max_margin": 5.0,
+            "CC_thermal_budget_margin": 1425.0
+          },
+          "predicted_responses": {
+            "yield_pct": {
+              "response": "yield_pct",
+              "unit": "%",
+              "is_measured": false,
+              "prediction_status": "prospective_surrogate_prediction",
+              "model_type": "rbf_kernel_surrogate",
+              "predicted_mean": 89.084236,
+              "predicted_std": 2.896965,
+              "ci95_low": 83.406184,
+              "ci95_high": 94.762288,
+              "min_normalized_distance_to_data": 0.090909,
+              "extrapolation": false
+            },
+            "impurity_pct": {
+              "response": "impurity_pct",
+              "unit": "%",
+              "is_measured": false,
+              "prediction_status": "prospective_surrogate_prediction",
+              "model_type": "rbf_kernel_surrogate",
+              "predicted_mean": 3.493379,
+              "predicted_std": 0.272395,
+              "ci95_low": 2.959485,
+              "ci95_high": 4.027274,
+              "min_normalized_distance_to_data": 0.090909,
+              "extrapolation": false
+            }
+          },
+          "objective_summary": {
+            "has_numeric_score": true,
+            "scalarized_mean_utility": 61.310952,
+            "scalarized_ucb_score": 64.475343,
+            "per_response_utility": {
+              "yield_pct": 89.084236,
+              "impurity_pct": -3.493379
+            },
+            "target_checks": [
+              {
+                "response": "yield_pct",
+                "goal": "maximize",
+                "target_min": 84.0,
+                "mean_meets_target": true,
+                "ci95_meets_target": false
+              },
+              {
+                "response": "impurity_pct",
+                "goal": "minimize",
+                "target_max": 4.0,
+                "mean_meets_target": true,
+                "ci95_meets_target": false
+              }
+            ]
+          }
+        },
+        {
+          "point_id": "V3_P3",
+          "params": {
+            "temperature_c": 130,
+            "residence_time_min": 60,
+            "catalyst_mg": 20
+          },
+          "feasible": true,
+          "hard_violations": [],
+          "soft_warnings": [],
+          "margins": {
+            "temperature_c_min_margin": 50.0,
+            "temperature_c_max_margin": 5.0,
+            "residence_time_min_min_margin": 30.0,
+            "residence_time_min_max_margin": 60.0,
+            "catalyst_mg_min_margin": 15.0,
+            "catalyst_mg_max_margin": 5.0,
+            "CC_thermal_budget_margin": 3000.0
+          },
+          "predicted_responses": {
+            "yield_pct": {
+              "response": "yield_pct",
+              "unit": "%",
+              "is_measured": false,
+              "prediction_status": "prospective_surrogate_prediction",
+              "model_type": "rbf_kernel_surrogate",
+              "predicted_mean": 88.790348,
+              "predicted_std": 2.888338,
+              "ci95_low": 83.129207,
+              "ci95_high": 94.45149,
+              "min_normalized_distance_to_data": 0.0,
+              "extrapolation": false
+            },
+            "impurity_pct": {
+              "response": "impurity_pct",
+              "unit": "%",
+              "is_measured": false,
+              "prediction_status": "prospective_surrogate_prediction",
+              "model_type": "rbf_kernel_surrogate",
+              "predicted_mean": 3.796444,
+              "predicted_std": 0.270697,
+              "ci95_low": 3.265878,
+              "ci95_high": 4.327011,
+              "min_normalized_distance_to_data": 0.0,
+              "extrapolation": false
+            }
+          },
+          "objective_summary": {
+            "has_numeric_score": true,
+            "scalarized_mean_utility": 61.01431,
+            "scalarized_ucb_score": 64.168879,
+            "per_response_utility": {
+              "yield_pct": 88.790348,
+              "impurity_pct": -3.796444
+            },
+            "target_checks": [
+              {
+                "response": "yield_pct",
+                "goal": "maximize",
+                "target_min": 84.0,
+                "mean_meets_target": true,
+                "ci95_meets_target": false
+              },
+              {
+                "response": "impurity_pct",
+                "goal": "minimize",
+                "target_max": 4.0,
+                "mean_meets_target": true,
+                "ci95_meets_target": false
+              }
+            ]
+          }
+        }
+      ],
+      "pareto_optimal": true,
+      "dominated_by": []
+    },
+    "interpretation_and_stopping_criteria": [
+      "Target response thresholds achieved with 95% confidence interval inside specification",
+      "Remaining prospective budget or machine booking hours cannot fund one full batch plus mandatory controls",
+      "Marginal predicted gain falls below measurement repeatability floor"
+    ]
+  },
+  "candidate_plans_audit": [
+    {
+      "version": "v1",
+      "name": "aggressive_high_temp_unconstrained",
+      "rationale": "Initial naive push toward maximum conversion without checking catalyst thermal limit.",
+      "origin": "provided_in_spec",
+      "source_ids": [],
+      "overall_feasible": false,
+      "parameter_domain_feasible": false,
+      "resource_contract_feasible": true,
+      "candidate_point_count": 2,
+      "parameter_violation_count": 2,
+      "resource_violation_count": 0,
+      "extrapolation_point_count": 2,
+      "best_predicted_utility": 62.091784,
+      "mean_predicted_utility": 61.611693,
+      "best_ucb_score": 66.681943,
+      "has_empirical_predictions": true,
+      "parameter_violations": [
+        {
+          "constraint_id": "B_temp_mat",
+          "category": "material_limit",
+          "parameter": "temperature_c",
+          "value": 145.0,
+          "limit": 135.0,
+          "direction": "max",
+          "margin": -10.0,
+          "source_id": "S_case_json",
+          "message": "temperature_c=145.0 degC > hard max 135.0 degC (B_temp_mat / material_limit).",
+          "point_id": "V1_P1"
+        },
+        {
+          "constraint_id": "CC_thermal_budget",
+          "category": "material_limit",
+          "source_id": "S_case_json",
+          "message": "Coupled constraint CC_thermal_budget violated: Cumulative thermal exposure temperature_c * residence_time_min <= 10800 degC*min",
+          "margin": -1350.0,
+          "point_id": "V1_P2"
+        }
+      ],
+      "resource_audit": {
+        "contract_basis": "organizer_prospective_planning_contract",
+        "currency": "USD",
+        "candidate_point_count": 2,
+        "replicates_per_candidate": 2,
+        "experimental_runs": 4,
+        "control_runs": 2,
+        "total_runs": 6,
+        "batch_capacity": 2,
+        "total_batches": 3,
+        "sessions_required": 1,
+        "raw_run_hours": 3.5,
+        "setup_hours_total": 0.5,
+        "raw_machine_hours": 4.0,
+        "booking_block_hours": 0.5,
+        "booked_machine_hours": 4.0,
+        "cost_breakdown": {
+          "fixed_setup_cost": 80.0,
+          "machine_cost": 200.0,
+          "run_cost": 120.0,
+          "analysis_cost": 90.0,
+          "variable_param_cost": 0.0,
+          "consumable_cost": 48.0,
+          "total_cost": 538.0
+        },
+        "consumables": [
+          {
+            "name": "acid_resin_catalyst",
+            "unit": "mg",
+            "per_run_qty": 20.0,
+            "total_qty": 120.0,
+            "unit_price": 0.4,
+            "total_cost": 48.0,
+            "max_stock": 400.0,
+            "within_stock": true
+          }
+        ],
+        "within_resource_contract": true,
+        "contract_violations": [],
+        "warnings": [],
+        "max_budget": 1000.0,
+        "budget_headroom": 462.0,
+        "max_machine_hours": 10.0,
+        "machine_hours_headroom": 6.0,
+        "max_runs": 14,
+        "max_days": 2
+      },
+      "candidate_points": [
+        {
+          "point_id": "V1_P1",
+          "params": {
+            "temperature_c": 145,
+            "residence_time_min": 60,
+            "catalyst_mg": 25
+          },
+          "feasible": false,
+          "hard_violations": [
+            {
+              "constraint_id": "B_temp_mat",
+              "category": "material_limit",
+              "parameter": "temperature_c",
+              "value": 145.0,
+              "limit": 135.0,
+              "direction": "max",
+              "margin": -10.0,
+              "source_id": "S_case_json",
+              "message": "temperature_c=145.0 degC > hard max 135.0 degC (B_temp_mat / material_limit)."
+            }
+          ],
+          "soft_warnings": [],
+          "margins": {
+            "temperature_c_min_margin": 65.0,
+            "temperature_c_max_margin": -10.0,
+            "residence_time_min_min_margin": 30.0,
+            "residence_time_min_max_margin": 60.0,
+            "catalyst_mg_min_margin": 20.0,
+            "catalyst_mg_max_margin": 0.0,
+            "CC_thermal_budget_margin": 2100.0
+          },
+          "predicted_responses": {
+            "yield_pct": {
+              "response": "yield_pct",
+              "unit": "%",
+              "is_measured": false,
+              "prediction_status": "prospective_surrogate_prediction",
+              "model_type": "rbf_kernel_surrogate",
+              "predicted_mean": 89.475613,
+              "predicted_std": 4.380056,
+              "ci95_low": 80.890703,
+              "ci95_high": 98.060523,
+              "min_normalized_distance_to_data": 0.246649,
+              "extrapolation": true
+            },
+            "impurity_pct": {
+              "response": "impurity_pct",
+              "unit": "%",
+              "is_measured": false,
+              "prediction_status": "prospective_surrogate_prediction",
+              "model_type": "rbf_kernel_surrogate",
+              "predicted_mean": 5.004428,
+              "predicted_std": 0.477613,
+              "ci95_low": 4.068307,
+              "ci95_high": 5.940549,
+              "min_normalized_distance_to_data": 0.246649,
+              "extrapolation": true
+            }
+          },
+          "objective_summary": {
+            "has_numeric_score": true,
+            "scalarized_mean_utility": 61.131601,
+            "scalarized_ucb_score": 65.945585,
+            "per_response_utility": {
+              "yield_pct": 89.475613,
+              "impurity_pct": -5.004428
+            },
+            "target_checks": [
+              {
+                "response": "yield_pct",
+                "goal": "maximize",
+                "target_min": 84.0,
+                "mean_meets_target": true,
+                "ci95_meets_target": false
+              },
+              {
+                "response": "impurity_pct",
+                "goal": "minimize",
+                "target_max": 4.0,
+                "mean_meets_target": false,
+                "ci95_meets_target": false
+              }
+            ]
+          }
+        },
+        {
+          "point_id": "V1_P2",
+          "params": {
+            "temperature_c": 135,
+            "residence_time_min": 90,
+            "catalyst_mg": 25
+          },
+          "feasible": false,
+          "hard_violations": [
+            {
+              "constraint_id": "CC_thermal_budget",
+              "category": "material_limit",
+              "source_id": "S_case_json",
+              "message": "Coupled constraint CC_thermal_budget violated: Cumulative thermal exposure temperature_c * residence_time_min <= 10800 degC*min",
+              "margin": -1350.0
+            }
+          ],
+          "soft_warnings": [],
+          "margins": {
+            "temperature_c_min_margin": 55.0,
+            "temperature_c_max_margin": 0.0,
+            "residence_time_min_min_margin": 60.0,
+            "residence_time_min_max_margin": 30.0,
+            "catalyst_mg_min_margin": 20.0,
+            "catalyst_mg_max_margin": 0.0,
+            "CC_thermal_budget_margin": -1350.0
+          },
+          "predicted_responses": {
+            "yield_pct": {
+              "response": "yield_pct",
+              "unit": "%",
+              "is_measured": false,
+              "prediction_status": "prospective_surrogate_prediction",
+              "model_type": "rbf_kernel_surrogate",
+              "predicted_mean": 90.658667,
+              "predicted_std": 4.181501,
+              "ci95_low": 82.462924,
+              "ci95_high": 98.854409,
+              "min_normalized_distance_to_data": 0.166667,
+              "extrapolation": true
+            },
+            "impurity_pct": {
+              "response": "impurity_pct",
+              "unit": "%",
+              "is_measured": false,
+              "prediction_status": "prospective_surrogate_prediction",
+              "model_type": "rbf_kernel_surrogate",
+              "predicted_mean": 4.564275,
+              "predicted_std": 0.443517,
+              "ci95_low": 3.694982,
+              "ci95_high": 5.433568,
+              "min_normalized_distance_to_data": 0.166667,
+              "extrapolation": true
+            }
+          },
+          "objective_summary": {
+            "has_numeric_score": true,
+            "scalarized_mean_utility": 62.091784,
+            "scalarized_ucb_score": 66.681943,
+            "per_response_utility": {
+              "yield_pct": 90.658667,
+              "impurity_pct": -4.564275
+            },
+            "target_checks": [
+              {
+                "response": "yield_pct",
+                "goal": "maximize",
+                "target_min": 84.0,
+                "mean_meets_target": true,
+                "ci95_meets_target": false
+              },
+              {
+                "response": "impurity_pct",
+                "goal": "minimize",
+                "target_max": 4.0,
+                "mean_meets_target": false,
+                "ci95_meets_target": false
+              }
+            ]
+          }
+        }
+      ],
+      "pareto_optimal": false,
+      "dominated_by": []
+    },
+    {
+      "version": "v2",
+      "name": "oversized_grid_over_budget",
+      "rationale": "Dense feasible screening grid that exceeds prospective machine-hour and budget caps.",
+      "origin": "provided_in_spec",
+      "source_ids": [],
+      "overall_feasible": false,
+      "parameter_domain_feasible": true,
+      "resource_contract_feasible": false,
+      "candidate_point_count": 7,
+      "parameter_violation_count": 0,
+      "resource_violation_count": 2,
+      "extrapolation_point_count": 0,
+      "best_predicted_utility": 61.861473,
+      "mean_predicted_utility": 59.997157,
+      "best_ucb_score": 65.196926,
+      "has_empirical_predictions": true,
+      "parameter_violations": [],
+      "resource_audit": {
+        "contract_basis": "organizer_prospective_planning_contract",
+        "currency": "USD",
+        "candidate_point_count": 7,
+        "replicates_per_candidate": 2,
+        "experimental_runs": 14,
+        "control_runs": 2,
+        "total_runs": 16,
+        "batch_capacity": 2,
+        "total_batches": 8,
+        "sessions_required": 2,
+        "raw_run_hours": 9.0,
+        "setup_hours_total": 1.0,
+        "raw_machine_hours": 10.0,
+        "booking_block_hours": 0.5,
+        "booked_machine_hours": 10.0,
+        "cost_breakdown": {
+          "fixed_setup_cost": 80.0,
+          "machine_cost": 500.0,
+          "run_cost": 320.0,
+          "analysis_cost": 240.0,
+          "variable_param_cost": 0.0,
+          "consumable_cost": 128.0,
+          "total_cost": 1268.0
+        },
+        "consumables": [
+          {
+            "name": "acid_resin_catalyst",
+            "unit": "mg",
+            "per_run_qty": 20.0,
+            "total_qty": 320.0,
+            "unit_price": 0.4,
+            "total_cost": 128.0,
+            "max_stock": 400.0,
+            "within_stock": true
+          }
+        ],
+        "within_resource_contract": false,
+        "contract_violations": [
+          {
+            "constraint_id": "resource_max_budget",
+            "category": "budget_limit",
+            "actual": 1268.0,
+            "limit": 1000.0,
+            "deficit": -268.0,
+            "message": "Total prospective cost 1268.0 USD > max_budget 1000.0."
+          },
+          {
+            "constraint_id": "resource_max_runs",
+            "category": "throughput_limit",
+            "actual": 16,
+            "limit": 14,
+            "deficit": -2,
+            "message": "Total runs 16 > max_runs 14."
+          }
+        ],
+        "warnings": [],
+        "max_budget": 1000.0,
+        "budget_headroom": -268.0,
+        "max_machine_hours": 10.0,
+        "machine_hours_headroom": 0.0,
+        "max_runs": 14,
+        "max_days": 2
+      },
+      "candidate_points": [
+        {
+          "point_id": "V2_P1",
+          "params": {
+            "temperature_c": 110,
+            "residence_time_min": 60,
+            "catalyst_mg": 15
+          },
+          "feasible": true,
+          "hard_violations": [],
+          "soft_warnings": [],
+          "margins": {
+            "temperature_c_min_margin": 30.0,
+            "temperature_c_max_margin": 25.0,
+            "residence_time_min_min_margin": 30.0,
+            "residence_time_min_max_margin": 60.0,
+            "catalyst_mg_min_margin": 10.0,
+            "catalyst_mg_max_margin": 10.0,
+            "CC_thermal_budget_margin": 4200.0
+          },
+          "predicted_responses": {
+            "yield_pct": {
+              "response": "yield_pct",
+              "unit": "%",
+              "is_measured": false,
+              "prediction_status": "prospective_surrogate_prediction",
+              "model_type": "rbf_kernel_surrogate",
+              "predicted_mean": 79.336471,
+              "predicted_std": 2.84039,
+              "ci95_low": 73.769307,
+              "ci95_high": 84.903635,
+              "min_normalized_distance_to_data": 0.0,
+              "extrapolation": false
+            },
+            "impurity_pct": {
+              "response": "impurity_pct",
+              "unit": "%",
+              "is_measured": false,
+              "prediction_status": "prospective_surrogate_prediction",
+              "model_type": "rbf_kernel_surrogate",
+              "predicted_mean": 1.95876,
+              "predicted_std": 0.261155,
+              "ci95_low": 1.446896,
+              "ci95_high": 2.470625,
+              "min_normalized_distance_to_data": 0.0,
+              "extrapolation": false
+            }
+          },
+          "objective_summary": {
+            "has_numeric_score": true,
+            "scalarized_mean_utility": 54.947902,
+            "scalarized_ucb_score": 58.047831,
+            "per_response_utility": {
+              "yield_pct": 79.336471,
+              "impurity_pct": -1.95876
+            },
+            "target_checks": [
+              {
+                "response": "yield_pct",
+                "goal": "maximize",
+                "target_min": 84.0,
+                "mean_meets_target": false,
+                "ci95_meets_target": false
+              },
+              {
+                "response": "impurity_pct",
+                "goal": "minimize",
+                "target_max": 4.0,
+                "mean_meets_target": true,
+                "ci95_meets_target": true
+              }
+            ]
+          }
+        },
+        {
+          "point_id": "V2_P2",
+          "params": {
+            "temperature_c": 115,
+            "residence_time_min": 75,
+            "catalyst_mg": 20
+          },
+          "feasible": true,
+          "hard_violations": [],
+          "soft_warnings": [],
+          "margins": {
+            "temperature_c_min_margin": 35.0,
+            "temperature_c_max_margin": 20.0,
+            "residence_time_min_min_margin": 45.0,
+            "residence_time_min_max_margin": 45.0,
+            "catalyst_mg_min_margin": 15.0,
+            "catalyst_mg_max_margin": 5.0,
+            "CC_thermal_budget_margin": 2175.0
+          },
+          "predicted_responses": {
+            "yield_pct": {
+              "response": "yield_pct",
+              "unit": "%",
+              "is_measured": false,
+              "prediction_status": "prospective_surrogate_prediction",
+              "model_type": "rbf_kernel_surrogate",
+              "predicted_mean": 86.264503,
+              "predicted_std": 2.93162,
+              "ci95_low": 80.518527,
+              "ci95_high": 92.010479,
+              "min_normalized_distance_to_data": 0.090909,
+              "extrapolation": false
+            },
+            "impurity_pct": {
+              "response": "impurity_pct",
+              "unit": "%",
+              "is_measured": false,
+              "prediction_status": "prospective_surrogate_prediction",
+              "model_type": "rbf_kernel_surrogate",
+              "predicted_mean": 2.831637,
+              "predicted_std": 0.279161,
+              "ci95_low": 2.284481,
+              "ci95_high": 3.378793,
+              "min_normalized_distance_to_data": 0.090909,
+              "extrapolation": false
+            }
+          },
+          "objective_summary": {
+            "has_numeric_score": true,
+            "scalarized_mean_utility": 59.535661,
+            "scalarized_ucb_score": 62.739484,
+            "per_response_utility": {
+              "yield_pct": 86.264503,
+              "impurity_pct": -2.831637
+            },
+            "target_checks": [
+              {
+                "response": "yield_pct",
+                "goal": "maximize",
+                "target_min": 84.0,
+                "mean_meets_target": true,
+                "ci95_meets_target": false
+              },
+              {
+                "response": "impurity_pct",
+                "goal": "minimize",
+                "target_max": 4.0,
+                "mean_meets_target": true,
+                "ci95_meets_target": true
+              }
+            ]
+          }
+        },
+        {
+          "point_id": "V2_P3",
+          "params": {
+            "temperature_c": 120,
+            "residence_time_min": 75,
+            "catalyst_mg": 20
+          },
+          "feasible": true,
+          "hard_violations": [],
+          "soft_warnings": [],
+          "margins": {
+            "temperature_c_min_margin": 40.0,
+            "temperature_c_max_margin": 15.0,
+            "residence_time_min_min_margin": 45.0,
+            "residence_time_min_max_margin": 45.0,
+            "catalyst_mg_min_margin": 15.0,
+            "catalyst_mg_max_margin": 5.0,
+            "CC_thermal_budget_margin": 1800.0
+          },
+          "predicted_responses": {
+            "yield_pct": {
+              "response": "yield_pct",
+              "unit": "%",
+              "is_measured": false,
+              "prediction_status": "prospective_surrogate_prediction",
+              "model_type": "rbf_kernel_surrogate",
+              "predicted_mean": 87.828646,
+              "predicted_std": 2.864909,
+              "ci95_low": 82.213425,
+              "ci95_high": 93.443868,
+              "min_normalized_distance_to_data": 0.0,
+              "extrapolation": false
+            },
+            "impurity_pct": {
+              "response": "impurity_pct",
+              "unit": "%",
+              "is_measured": false,
+              "prediction_status": "prospective_surrogate_prediction",
+              "model_type": "rbf_kernel_surrogate",
+              "predicted_mean": 3.16537,
+              "predicted_std": 0.266058,
+              "ci95_low": 2.643897,
+              "ci95_high": 3.686843,
+              "min_normalized_distance_to_data": 0.0,
+              "extrapolation": false
+            }
+          },
+          "objective_summary": {
+            "has_numeric_score": true,
+            "scalarized_mean_utility": 60.530441,
+            "scalarized_ucb_score": 63.658322,
+            "per_response_utility": {
+              "yield_pct": 87.828646,
+              "impurity_pct": -3.16537
+            },
+            "target_checks": [
+              {
+                "response": "yield_pct",
+                "goal": "maximize",
+                "target_min": 84.0,
+                "mean_meets_target": true,
+                "ci95_meets_target": false
+              },
+              {
+                "response": "impurity_pct",
+                "goal": "minimize",
+                "target_max": 4.0,
+                "mean_meets_target": true,
+                "ci95_meets_target": true
+              }
+            ]
+          }
+        },
+        {
+          "point_id": "V2_P4",
+          "params": {
+            "temperature_c": 125,
+            "residence_time_min": 75,
+            "catalyst_mg": 20
+          },
+          "feasible": true,
+          "hard_violations": [],
+          "soft_warnings": [],
+          "margins": {
+            "temperature_c_min_margin": 45.0,
+            "temperature_c_max_margin": 10.0,
+            "residence_time_min_min_margin": 45.0,
+            "residence_time_min_max_margin": 45.0,
+            "catalyst_mg_min_margin": 15.0,
+            "catalyst_mg_max_margin": 5.0,
+            "CC_thermal_budget_margin": 1425.0
+          },
+          "predicted_responses": {
+            "yield_pct": {
+              "response": "yield_pct",
+              "unit": "%",
+              "is_measured": false,
+              "prediction_status": "prospective_surrogate_prediction",
+              "model_type": "rbf_kernel_surrogate",
+              "predicted_mean": 89.084236,
+              "predicted_std": 2.896965,
+              "ci95_low": 83.406184,
+              "ci95_high": 94.762288,
+              "min_normalized_distance_to_data": 0.090909,
+              "extrapolation": false
+            },
+            "impurity_pct": {
+              "response": "impurity_pct",
+              "unit": "%",
+              "is_measured": false,
+              "prediction_status": "prospective_surrogate_prediction",
+              "model_type": "rbf_kernel_surrogate",
+              "predicted_mean": 3.493379,
+              "predicted_std": 0.272395,
+              "ci95_low": 2.959485,
+              "ci95_high": 4.027274,
+              "min_normalized_distance_to_data": 0.090909,
+              "extrapolation": false
+            }
+          },
+          "objective_summary": {
+            "has_numeric_score": true,
+            "scalarized_mean_utility": 61.310952,
+            "scalarized_ucb_score": 64.475343,
+            "per_response_utility": {
+              "yield_pct": 89.084236,
+              "impurity_pct": -3.493379
+            },
+            "target_checks": [
+              {
+                "response": "yield_pct",
+                "goal": "maximize",
+                "target_min": 84.0,
+                "mean_meets_target": true,
+                "ci95_meets_target": false
+              },
+              {
+                "response": "impurity_pct",
+                "goal": "minimize",
+                "target_max": 4.0,
+                "mean_meets_target": true,
+                "ci95_meets_target": false
+              }
+            ]
+          }
+        },
+        {
+          "point_id": "V2_P5",
+          "params": {
+            "temperature_c": 130,
+            "residence_time_min": 75,
+            "catalyst_mg": 20
+          },
+          "feasible": true,
+          "hard_violations": [],
+          "soft_warnings": [],
+          "margins": {
+            "temperature_c_min_margin": 50.0,
+            "temperature_c_max_margin": 5.0,
+            "residence_time_min_min_margin": 45.0,
+            "residence_time_min_max_margin": 45.0,
+            "catalyst_mg_min_margin": 15.0,
+            "catalyst_mg_max_margin": 5.0,
+            "CC_thermal_budget_margin": 1050.0
+          },
+          "predicted_responses": {
+            "yield_pct": {
+              "response": "yield_pct",
+              "unit": "%",
+              "is_measured": false,
+              "prediction_status": "prospective_surrogate_prediction",
+              "model_type": "rbf_kernel_surrogate",
+              "predicted_mean": 90.003822,
+              "predicted_std": 3.047527,
+              "ci95_low": 84.030668,
+              "ci95_high": 95.976975,
+              "min_normalized_distance_to_data": 0.166667,
+              "extrapolation": false
+            },
+            "impurity_pct": {
+              "response": "impurity_pct",
+              "unit": "%",
+              "is_measured": false,
+              "prediction_status": "prospective_surrogate_prediction",
+              "model_type": "rbf_kernel_surrogate",
+              "predicted_mean": 3.804009,
+              "predicted_std": 0.301222,
+              "ci95_low": 3.213613,
+              "ci95_high": 4.394405,
+              "min_normalized_distance_to_data": 0.166667,
+              "extrapolation": false
+            }
+          },
+          "objective_summary": {
+            "has_numeric_score": true,
+            "scalarized_mean_utility": 61.861473,
+            "scalarized_ucb_score": 65.196926,
+            "per_response_utility": {
+              "yield_pct": 90.003822,
+              "impurity_pct": -3.804009
+            },
+            "target_checks": [
+              {
+                "response": "yield_pct",
+                "goal": "maximize",
+                "target_min": 84.0,
+                "mean_meets_target": true,
+                "ci95_meets_target": true
+              },
+              {
+                "response": "impurity_pct",
+                "goal": "minimize",
+                "target_max": 4.0,
+                "mean_meets_target": true,
+                "ci95_meets_target": false
+              }
+            ]
+          }
+        },
+        {
+          "point_id": "V2_P6",
+          "params": {
+            "temperature_c": 130,
+            "residence_time_min": 60,
+            "catalyst_mg": 25
+          },
+          "feasible": true,
+          "hard_violations": [],
+          "soft_warnings": [],
+          "margins": {
+            "temperature_c_min_margin": 50.0,
+            "temperature_c_max_margin": 5.0,
+            "residence_time_min_min_margin": 30.0,
+            "residence_time_min_max_margin": 60.0,
+            "catalyst_mg_min_margin": 20.0,
+            "catalyst_mg_max_margin": 0.0,
+            "CC_thermal_budget_margin": 3000.0
+          },
+          "predicted_responses": {
+            "yield_pct": {
+              "response": "yield_pct",
+              "unit": "%",
+              "is_measured": false,
+              "prediction_status": "prospective_surrogate_prediction",
+              "model_type": "rbf_kernel_surrogate",
+              "predicted_mean": 89.135703,
+              "predicted_std": 3.424948,
+              "ci95_low": 82.422805,
+              "ci95_high": 95.848602,
+              "min_normalized_distance_to_data": 0.189848,
+              "extrapolation": false
+            },
+            "impurity_pct": {
+              "response": "impurity_pct",
+              "unit": "%",
+              "is_measured": false,
+              "prediction_status": "prospective_surrogate_prediction",
+              "model_type": "rbf_kernel_surrogate",
+              "predicted_mean": 4.351569,
+              "predicted_std": 0.368602,
+              "ci95_low": 3.629109,
+              "ci95_high": 5.074029,
+              "min_normalized_distance_to_data": 0.189848,
+              "extrapolation": false
+            }
+          },
+          "objective_summary": {
+            "has_numeric_score": true,
+            "scalarized_mean_utility": 61.089521,
+            "scalarized_ucb_score": 64.851588,
+            "per_response_utility": {
+              "yield_pct": 89.135703,
+              "impurity_pct": -4.351569
+            },
+            "target_checks": [
+              {
+                "response": "yield_pct",
+                "goal": "maximize",
+                "target_min": 84.0,
+                "mean_meets_target": true,
+                "ci95_meets_target": false
+              },
+              {
+                "response": "impurity_pct",
+                "goal": "minimize",
+                "target_max": 4.0,
+                "mean_meets_target": false,
+                "ci95_meets_target": false
+              }
+            ]
+          }
+        },
+        {
+          "point_id": "V2_P7",
+          "params": {
+            "temperature_c": 125,
+            "residence_time_min": 60,
+            "catalyst_mg": 25
+          },
+          "feasible": true,
+          "hard_violations": [],
+          "soft_warnings": [],
+          "margins": {
+            "temperature_c_min_margin": 45.0,
+            "temperature_c_max_margin": 10.0,
+            "residence_time_min_min_margin": 30.0,
+            "residence_time_min_max_margin": 60.0,
+            "catalyst_mg_min_margin": 20.0,
+            "catalyst_mg_max_margin": 0.0,
+            "CC_thermal_budget_margin": 3300.0
+          },
+          "predicted_responses": {
+            "yield_pct": {
+              "response": "yield_pct",
+              "unit": "%",
+              "is_measured": false,
+              "prediction_status": "prospective_surrogate_prediction",
+              "model_type": "rbf_kernel_surrogate",
+              "predicted_mean": 88.458563,
+              "predicted_std": 3.731915,
+              "ci95_low": 81.144009,
+              "ci95_high": 95.773117,
+              "min_normalized_distance_to_data": 0.246649,
+              "extrapolation": false
+            },
+            "impurity_pct": {
+              "response": "impurity_pct",
+              "unit": "%",
+              "is_measured": false,
+              "prediction_status": "prospective_surrogate_prediction",
+              "model_type": "rbf_kernel_surrogate",
+              "predicted_mean": 4.056156,
+              "predicted_std": 0.420067,
+              "ci95_low": 3.232825,
+              "ci95_high": 4.879488,
+              "min_normalized_distance_to_data": 0.246649,
+              "extrapolation": false
+            }
+          },
+          "objective_summary": {
+            "has_numeric_score": true,
+            "scalarized_mean_utility": 60.704147,
+            "scalarized_ucb_score": 64.811688,
+            "per_response_utility": {
+              "yield_pct": 88.458563,
+              "impurity_pct": -4.056156
+            },
+            "target_checks": [
+              {
+                "response": "yield_pct",
+                "goal": "maximize",
+                "target_min": 84.0,
+                "mean_meets_target": true,
+                "ci95_meets_target": false
+              },
+              {
+                "response": "impurity_pct",
+                "goal": "minimize",
+                "target_max": 4.0,
+                "mean_meets_target": false,
+                "ci95_meets_target": false
+              }
+            ]
+          }
+        }
+      ],
+      "pareto_optimal": false,
+      "dominated_by": []
+    },
+    {
+      "version": "v3",
+      "name": "constrained_pareto_verified",
+      "rationale": "Focused 3-point feasible interior batch staying strictly within catalyst thermal limit, thermal budget, and prospective cost/booking caps.",
+      "origin": "provided_in_spec",
+      "source_ids": [],
+      "overall_feasible": true,
+      "parameter_domain_feasible": true,
+      "resource_contract_feasible": true,
+      "candidate_point_count": 3,
+      "parameter_violation_count": 0,
+      "resource_violation_count": 0,
+      "extrapolation_point_count": 0,
+      "best_predicted_utility": 61.310952,
+      "mean_predicted_utility": 60.951901,
+      "best_ucb_score": 64.475343,
+      "has_empirical_predictions": true,
+      "parameter_violations": [],
+      "resource_audit": {
+        "contract_basis": "organizer_prospective_planning_contract",
+        "currency": "USD",
+        "candidate_point_count": 3,
+        "replicates_per_candidate": 2,
+        "experimental_runs": 6,
+        "control_runs": 2,
+        "total_runs": 8,
+        "batch_capacity": 2,
+        "total_batches": 4,
+        "sessions_required": 1,
+        "raw_run_hours": 4.5,
+        "setup_hours_total": 0.5,
+        "raw_machine_hours": 5.0,
+        "booking_block_hours": 0.5,
+        "booked_machine_hours": 5.0,
+        "cost_breakdown": {
+          "fixed_setup_cost": 80.0,
+          "machine_cost": 250.0,
+          "run_cost": 160.0,
+          "analysis_cost": 120.0,
+          "variable_param_cost": 0.0,
+          "consumable_cost": 64.0,
+          "total_cost": 674.0
+        },
+        "consumables": [
+          {
+            "name": "acid_resin_catalyst",
+            "unit": "mg",
+            "per_run_qty": 20.0,
+            "total_qty": 160.0,
+            "unit_price": 0.4,
+            "total_cost": 64.0,
+            "max_stock": 400.0,
+            "within_stock": true
+          }
+        ],
+        "within_resource_contract": true,
+        "contract_violations": [],
+        "warnings": [],
+        "max_budget": 1000.0,
+        "budget_headroom": 326.0,
+        "max_machine_hours": 10.0,
+        "machine_hours_headroom": 5.0,
+        "max_runs": 14,
+        "max_days": 2
+      },
+      "candidate_points": [
+        {
+          "point_id": "V3_P1",
+          "params": {
+            "temperature_c": 120,
+            "residence_time_min": 75,
+            "catalyst_mg": 20
+          },
+          "feasible": true,
+          "hard_violations": [],
+          "soft_warnings": [],
+          "margins": {
+            "temperature_c_min_margin": 40.0,
+            "temperature_c_max_margin": 15.0,
+            "residence_time_min_min_margin": 45.0,
+            "residence_time_min_max_margin": 45.0,
+            "catalyst_mg_min_margin": 15.0,
+            "catalyst_mg_max_margin": 5.0,
+            "CC_thermal_budget_margin": 1800.0
+          },
+          "predicted_responses": {
+            "yield_pct": {
+              "response": "yield_pct",
+              "unit": "%",
+              "is_measured": false,
+              "prediction_status": "prospective_surrogate_prediction",
+              "model_type": "rbf_kernel_surrogate",
+              "predicted_mean": 87.828646,
+              "predicted_std": 2.864909,
+              "ci95_low": 82.213425,
+              "ci95_high": 93.443868,
+              "min_normalized_distance_to_data": 0.0,
+              "extrapolation": false
+            },
+            "impurity_pct": {
+              "response": "impurity_pct",
+              "unit": "%",
+              "is_measured": false,
+              "prediction_status": "prospective_surrogate_prediction",
+              "model_type": "rbf_kernel_surrogate",
+              "predicted_mean": 3.16537,
+              "predicted_std": 0.266058,
+              "ci95_low": 2.643897,
+              "ci95_high": 3.686843,
+              "min_normalized_distance_to_data": 0.0,
+              "extrapolation": false
+            }
+          },
+          "objective_summary": {
+            "has_numeric_score": true,
+            "scalarized_mean_utility": 60.530441,
+            "scalarized_ucb_score": 63.658322,
+            "per_response_utility": {
+              "yield_pct": 87.828646,
+              "impurity_pct": -3.16537
+            },
+            "target_checks": [
+              {
+                "response": "yield_pct",
+                "goal": "maximize",
+                "target_min": 84.0,
+                "mean_meets_target": true,
+                "ci95_meets_target": false
+              },
+              {
+                "response": "impurity_pct",
+                "goal": "minimize",
+                "target_max": 4.0,
+                "mean_meets_target": true,
+                "ci95_meets_target": true
+              }
+            ]
+          }
+        },
+        {
+          "point_id": "V3_P2",
+          "params": {
+            "temperature_c": 125,
+            "residence_time_min": 75,
+            "catalyst_mg": 20
+          },
+          "feasible": true,
+          "hard_violations": [],
+          "soft_warnings": [],
+          "margins": {
+            "temperature_c_min_margin": 45.0,
+            "temperature_c_max_margin": 10.0,
+            "residence_time_min_min_margin": 45.0,
+            "residence_time_min_max_margin": 45.0,
+            "catalyst_mg_min_margin": 15.0,
+            "catalyst_mg_max_margin": 5.0,
+            "CC_thermal_budget_margin": 1425.0
+          },
+          "predicted_responses": {
+            "yield_pct": {
+              "response": "yield_pct",
+              "unit": "%",
+              "is_measured": false,
+              "prediction_status": "prospective_surrogate_prediction",
+              "model_type": "rbf_kernel_surrogate",
+              "predicted_mean": 89.084236,
+              "predicted_std": 2.896965,
+              "ci95_low": 83.406184,
+              "ci95_high": 94.762288,
+              "min_normalized_distance_to_data": 0.090909,
+              "extrapolation": false
+            },
+            "impurity_pct": {
+              "response": "impurity_pct",
+              "unit": "%",
+              "is_measured": false,
+              "prediction_status": "prospective_surrogate_prediction",
+              "model_type": "rbf_kernel_surrogate",
+              "predicted_mean": 3.493379,
+              "predicted_std": 0.272395,
+              "ci95_low": 2.959485,
+              "ci95_high": 4.027274,
+              "min_normalized_distance_to_data": 0.090909,
+              "extrapolation": false
+            }
+          },
+          "objective_summary": {
+            "has_numeric_score": true,
+            "scalarized_mean_utility": 61.310952,
+            "scalarized_ucb_score": 64.475343,
+            "per_response_utility": {
+              "yield_pct": 89.084236,
+              "impurity_pct": -3.493379
+            },
+            "target_checks": [
+              {
+                "response": "yield_pct",
+                "goal": "maximize",
+                "target_min": 84.0,
+                "mean_meets_target": true,
+                "ci95_meets_target": false
+              },
+              {
+                "response": "impurity_pct",
+                "goal": "minimize",
+                "target_max": 4.0,
+                "mean_meets_target": true,
+                "ci95_meets_target": false
+              }
+            ]
+          }
+        },
+        {
+          "point_id": "V3_P3",
+          "params": {
+            "temperature_c": 130,
+            "residence_time_min": 60,
+            "catalyst_mg": 20
+          },
+          "feasible": true,
+          "hard_violations": [],
+          "soft_warnings": [],
+          "margins": {
+            "temperature_c_min_margin": 50.0,
+            "temperature_c_max_margin": 5.0,
+            "residence_time_min_min_margin": 30.0,
+            "residence_time_min_max_margin": 60.0,
+            "catalyst_mg_min_margin": 15.0,
+            "catalyst_mg_max_margin": 5.0,
+            "CC_thermal_budget_margin": 3000.0
+          },
+          "predicted_responses": {
+            "yield_pct": {
+              "response": "yield_pct",
+              "unit": "%",
+              "is_measured": false,
+              "prediction_status": "prospective_surrogate_prediction",
+              "model_type": "rbf_kernel_surrogate",
+              "predicted_mean": 88.790348,
+              "predicted_std": 2.888338,
+              "ci95_low": 83.129207,
+              "ci95_high": 94.45149,
+              "min_normalized_distance_to_data": 0.0,
+              "extrapolation": false
+            },
+            "impurity_pct": {
+              "response": "impurity_pct",
+              "unit": "%",
+              "is_measured": false,
+              "prediction_status": "prospective_surrogate_prediction",
+              "model_type": "rbf_kernel_surrogate",
+              "predicted_mean": 3.796444,
+              "predicted_std": 0.270697,
+              "ci95_low": 3.265878,
+              "ci95_high": 4.327011,
+              "min_normalized_distance_to_data": 0.0,
+              "extrapolation": false
+            }
+          },
+          "objective_summary": {
+            "has_numeric_score": true,
+            "scalarized_mean_utility": 61.01431,
+            "scalarized_ucb_score": 64.168879,
+            "per_response_utility": {
+              "yield_pct": 88.790348,
+              "impurity_pct": -3.796444
+            },
+            "target_checks": [
+              {
+                "response": "yield_pct",
+                "goal": "maximize",
+                "target_min": 84.0,
+                "mean_meets_target": true,
+                "ci95_meets_target": false
+              },
+              {
+                "response": "impurity_pct",
+                "goal": "minimize",
+                "target_max": 4.0,
+                "mean_meets_target": true,
+                "ci95_meets_target": false
+              }
+            ]
+          }
+        }
+      ],
+      "pareto_optimal": true,
+      "dominated_by": []
+    }
+  ],
+  "search_strategy": {
+    "selected_method": "sequential_bayesian_ucb",
+    "selection_rationale": "Selected sequential UCB over finite feasible domain because 6 historical runs allow LOOCV-validated surrogate modeling.",
+    "rounds_planned": 2,
+    "candidates_per_round": 4,
+    "ucb_beta": 1.5,
+    "initial_point_rule": "Start from feasible interior and maximin space-filling points verified against hard bounds and coupled constraints.",
+    "update_rule": "Update surrogate predictions and active feasible bounds after each completed batch using control-verified measurements.",
+    "stopping_criteria": [
+      "Target response thresholds achieved with 95% confidence interval inside specification",
+      "Remaining prospective budget or machine booking hours cannot fund one full batch plus mandatory controls",
+      "Marginal predicted gain falls below measurement repeatability floor"
+    ]
+  },
+  "resource_budget_audit": {
+    "contract_basis": "organizer_prospective_planning_contract",
+    "currency": "USD",
+    "candidate_point_count": 3,
+    "replicates_per_candidate": 2,
+    "experimental_runs": 6,
+    "control_runs": 2,
+    "total_runs": 8,
+    "batch_capacity": 2,
+    "total_batches": 4,
+    "sessions_required": 1,
+    "raw_run_hours": 4.5,
+    "setup_hours_total": 0.5,
+    "raw_machine_hours": 5.0,
+    "booking_block_hours": 0.5,
+    "booked_machine_hours": 5.0,
+    "cost_breakdown": {
+      "fixed_setup_cost": 80.0,
+      "machine_cost": 250.0,
+      "run_cost": 160.0,
+      "analysis_cost": 120.0,
+      "variable_param_cost": 0.0,
+      "consumable_cost": 64.0,
+      "total_cost": 674.0
+    },
+    "consumables": [
+      {
+        "name": "acid_resin_catalyst",
+        "unit": "mg",
+        "per_run_qty": 20.0,
+        "total_qty": 160.0,
+        "unit_price": 0.4,
+        "total_cost": 64.0,
+        "max_stock": 400.0,
+        "within_stock": true
+      }
+    ],
+    "within_resource_contract": true,
+    "contract_violations": [],
+    "warnings": [],
+    "max_budget": 1000.0,
+    "budget_headroom": 326.0,
+    "max_machine_hours": 10.0,
+    "machine_hours_headroom": 5.0,
+    "max_runs": 14,
+    "max_days": 2
+  },
+  "evidence_and_risks": {
+    "sources": [
+      {
+        "source_id": "S_case_json",
+        "file": "/input/case.json",
+        "location": "full_file",
+        "type": "case_contract",
+        "summary": "case.json"
+      }
+    ],
+    "surrogate_models": [
+      {
+        "response": "yield_pct",
+        "unit": "%",
+        "goal": "maximize",
+        "measurement_method": "GC-FID calibrated against internal standard (triplicate injection)",
+        "historical_sample_size": 6,
+        "model_type": "rbf_kernel_surrogate",
+        "directional_linear_effects_normalized": {
+          "temperature_c": 19.981381,
+          "residence_time_min": 10.917531,
+          "catalyst_mg": 9.392304
+        },
+        "notes": [],
+        "loocv_rmse": 2.722126,
+        "loocv_mae": 1.739678,
+        "loocv_r2": 0.923767
+      },
+      {
+        "response": "impurity_pct",
+        "unit": "%",
+        "goal": "minimize",
+        "measurement_method": "HPLC UV-254 peak area percentage",
+        "historical_sample_size": 6,
+        "model_type": "rbf_kernel_surrogate",
+        "directional_linear_effects_normalized": {
+          "temperature_c": 2.742445,
+          "residence_time_min": 0.000681,
+          "catalyst_mg": 1.95976
+        },
+        "notes": [],
+        "loocv_rmse": 0.236745,
+        "loocv_mae": 0.179237,
+        "loocv_r2": 0.96879
+      }
+    ],
+    "objective_conflicts": [
+      {
+        "parameter": "temperature_c",
+        "response_a": "yield_pct",
+        "response_b": "impurity_pct",
+        "effect_a_toward_goal": 19.981381,
+        "effect_b_toward_goal": -2.742445,
+        "resolution": "Use Pareto frontier and explicit weighted cost-response trade-off rather than single-objective optimization."
+      },
+      {
+        "parameter": "residence_time_min",
+        "response_a": "yield_pct",
+        "response_b": "impurity_pct",
+        "effect_a_toward_goal": 10.917531,
+        "effect_b_toward_goal": -0.000681,
+        "resolution": "Use Pareto frontier and explicit weighted cost-response trade-off rather than single-objective optimization."
+      },
+      {
+        "parameter": "catalyst_mg",
+        "response_a": "yield_pct",
+        "response_b": "impurity_pct",
+        "effect_a_toward_goal": 9.392304,
+        "effect_b_toward_goal": -1.95976,
+        "resolution": "Use Pareto frontier and explicit weighted cost-response trade-off rather than single-objective optimization."
+      }
+    ],
+    "feasible_grid_summary": {
+      "grid_points_evaluated": 420,
+      "feasible_grid_points": 325
+    },
+    "risks_and_exceptions": {
+      "infeasibility_conflicts": [],
+      "data_gaps": [],
+      "exception_playbooks": [
+        {
+          "condition": "constraint_conflict_or_infeasible",
+          "trigger": "Any parameter effective_min > effective_max, empty discrete grid, or coupled constraints leave zero feasible points.",
+          "action": "terminate_or_escalate_to_expert",
+          "fallback": "Report exact Minimal Conflict Subset (IIS) and binding sources; do not silently relax safety or material limits."
+        },
+        {
+          "condition": "budget_or_booking_exceeded",
+          "trigger": "Total prospective cost > max_budget, booked_machine_hours > max_machine_hours, or consumable qty > max_stock.",
+          "action": "degrade_scope_or_request_contract_revision",
+          "fallback": "Switch to conservative fallback batch reducing candidate points while preserving mandatory controls, or escalate for budget revision."
+        },
+        {
+          "condition": "missing_historical_or_spec_data",
+          "trigger": "Missing historical response rows, missing units, or unextracted source document.",
+          "action": "proceed_as_partial_screening_or_block",
+          "fallback": "Avoid fabricating surrogate predictions; execute space-filling feasible screening first or block if hard bounds are unknown."
+        },
+        {
+          "condition": "conflicting_response_objectives",
+          "trigger": "Increasing a parameter improves one response metric while degrading another.",
+          "action": "pareto_tradeoff_selection",
+          "fallback": "Present Pareto-optimal candidate plans with explicit trade-off deltas and confirm preference weights with investigator."
+        },
+        {
+          "condition": "equipment_fault_or_permission_denied",
+          "trigger": "Instrument calibration drift, interlock trip, out-of-range alarm, or missing safety/booking sign-off.",
+          "action": "halt_and_escalate",
+          "fallback": "Suspend run, preserve control measurements and logs, and require instrument engineer/safety officer clearance before resuming."
+        }
+      ]
+    }
+  },
+  "exception_handling": {
+    "infeasibility_conflicts": [],
+    "objective_conflicts": [
+      {
+        "parameter": "temperature_c",
+        "response_a": "yield_pct",
+        "response_b": "impurity_pct",
+        "effect_a_toward_goal": 19.981381,
+        "effect_b_toward_goal": -2.742445,
+        "resolution": "Use Pareto frontier and explicit weighted cost-response trade-off rather than single-objective optimization."
+      },
+      {
+        "parameter": "residence_time_min",
+        "response_a": "yield_pct",
+        "response_b": "impurity_pct",
+        "effect_a_toward_goal": 10.917531,
+        "effect_b_toward_goal": -0.000681,
+        "resolution": "Use Pareto frontier and explicit weighted cost-response trade-off rather than single-objective optimization."
+      },
+      {
+        "parameter": "catalyst_mg",
+        "response_a": "yield_pct",
+        "response_b": "impurity_pct",
+        "effect_a_toward_goal": 9.392304,
+        "effect_b_toward_goal": -1.95976,
+        "resolution": "Use Pareto frontier and explicit weighted cost-response trade-off rather than single-objective optimization."
+      }
+    ],
+    "data_gaps": [],
+    "playbooks": [
+      {
+        "condition": "constraint_conflict_or_infeasible",
+        "trigger": "Any parameter effective_min > effective_max, empty discrete grid, or coupled constraints leave zero feasible points.",
+        "action": "terminate_or_escalate_to_expert",
+        "fallback": "Report exact Minimal Conflict Subset (IIS) and binding sources; do not silently relax safety or material limits."
+      },
+      {
+        "condition": "budget_or_booking_exceeded",
+        "trigger": "Total prospective cost > max_budget, booked_machine_hours > max_machine_hours, or consumable qty > max_stock.",
+        "action": "degrade_scope_or_request_contract_revision",
+        "fallback": "Switch to conservative fallback batch reducing candidate points while preserving mandatory controls, or escalate for budget revision."
+      },
+      {
+        "condition": "missing_historical_or_spec_data",
+        "trigger": "Missing historical response rows, missing units, or unextracted source document.",
+        "action": "proceed_as_partial_screening_or_block",
+        "fallback": "Avoid fabricating surrogate predictions; execute space-filling feasible screening first or block if hard bounds are unknown."
+      },
+      {
+        "condition": "conflicting_response_objectives",
+        "trigger": "Increasing a parameter improves one response metric while degrading another.",
+        "action": "pareto_tradeoff_selection",
+        "fallback": "Present Pareto-optimal candidate plans with explicit trade-off deltas and confirm preference weights with investigator."
+      },
+      {
+        "condition": "equipment_fault_or_permission_denied",
+        "trigger": "Instrument calibration drift, interlock trip, out-of-range alarm, or missing safety/booking sign-off.",
+        "action": "halt_and_escalate",
+        "fallback": "Suspend run, preserve control measurements and logs, and require instrument engineer/safety officer clearance before resuming."
+      }
+    ]
+  },
+  "confirmations_required": [
+    {
+      "category": "safety",
+      "item": "Verify equipment interlocks, hazard controls, and material safety limits with lab safety officer before operation.",
+      "status": "unconfirmed_requires_expert_signoff",
+      "blocking": true
+    },
+    {
+      "category": "equipment_availability",
+      "item": "Confirm actual instrument calibration, maintenance status, and real facility booking slot availability.",
+      "status": "unconfirmed_requires_expert_signoff",
+      "blocking": true
+    },
+    {
+      "category": "vendor_pricing",
+      "item": "Confirm current consumable/reagent stock and real vendor pricing (prospective contract numbers are planning baselines, not live quotes).",
+      "status": "unconfirmed_requires_expert_signoff",
+      "blocking": false
+    }
+  ],
+  "sources": [
+    {
+      "source_id": "S_case_json",
+      "file": "/input/case.json",
+      "location": "full_file",
+      "type": "case_contract",
+      "summary": "case.json"
+    }
+  ],
+  "uncertainty": {
+    "surrogate_validation": [
+      {
+        "response": "yield_pct",
+        "unit": "%",
+        "goal": "maximize",
+        "measurement_method": "GC-FID calibrated against internal standard (triplicate injection)",
+        "historical_sample_size": 6,
+        "model_type": "rbf_kernel_surrogate",
+        "directional_linear_effects_normalized": {
+          "temperature_c": 19.981381,
+          "residence_time_min": 10.917531,
+          "catalyst_mg": 9.392304
+        },
+        "notes": [],
+        "loocv_rmse": 2.722126,
+        "loocv_mae": 1.739678,
+        "loocv_r2": 0.923767
+      },
+      {
+        "response": "impurity_pct",
+        "unit": "%",
+        "goal": "minimize",
+        "measurement_method": "HPLC UV-254 peak area percentage",
+        "historical_sample_size": 6,
+        "model_type": "rbf_kernel_surrogate",
+        "directional_linear_effects_normalized": {
+          "temperature_c": 2.742445,
+          "residence_time_min": 0.000681,
+          "catalyst_mg": 1.95976
+        },
+        "notes": [],
+        "loocv_rmse": 0.236745,
+        "loocv_mae": 0.179237,
+        "loocv_r2": 0.96879
+      }
+    ],
+    "extrapolation_risk": "0/3 recommended point(s) lie outside historical bounding box.",
+    "data_gaps": [],
+    "epistemic_limits": [
+      "All predicted responses are prospective surrogate/model estimates (is_measured=false) until executed in the lab.",
+      "Prospective resource/pricing/booking contract figures require confirmation against live facility schedules and vendor quotes."
+    ]
+  },
+  "change_records": [
+    {
+      "version": "v1",
+      "action": "initial_audit",
+      "summary": "Audited v1 (aggressive_high_temp_unconstrained): 2 point(s), feasible=False, total_cost=538.0 USD, booked_hours=4.0 h."
+    },
+    {
+      "version": "v2",
+      "from_version": "v1",
+      "action": "plan_comparison_revision",
+      "cost_delta": 730.0,
+      "booked_hours_delta": 6.0,
+      "violation_count_delta": 0,
+      "summary": "Compared v2 vs v1: feasible False->False, cost_delta=+730.0 USD, hours_delta=+6.0 h, violation_delta=+0."
+    },
+    {
+      "version": "v3",
+      "from_version": "v2",
+      "action": "plan_comparison_revision",
+      "cost_delta": -594.0,
+      "booked_hours_delta": -5.0,
+      "violation_count_delta": -2,
+      "summary": "Compared v3 vs v2: feasible False->True, cost_delta=-594.0 USD, hours_delta=-5.0 h, violation_delta=-2."
+    }
+  ],
+  "selected_plan_version": "v3",
+  "recommended_parameters": [
+    {
+      "point_id": "V3_P1",
+      "params": {
+        "temperature_c": 120,
+        "residence_time_min": 75,
+        "catalyst_mg": 20
+      },
+      "feasible": true
+    },
+    {
+      "point_id": "V3_P2",
+      "params": {
+        "temperature_c": 125,
+        "residence_time_min": 75,
+        "catalyst_mg": 20
+      },
+      "feasible": true
+    },
+    {
+      "point_id": "V3_P3",
+      "params": {
+        "temperature_c": 130,
+        "residence_time_min": 60,
+        "catalyst_mg": 20
+      },
+      "feasible": true
+    }
+  ],
+  "candidate_plans": [
+    {
+      "version": "v1",
+      "name": "aggressive_high_temp_unconstrained",
+      "rationale": "Initial naive push toward maximum conversion without checking catalyst thermal limit.",
+      "origin": "provided_in_spec",
+      "source_ids": [],
+      "overall_feasible": false,
+      "parameter_domain_feasible": false,
+      "resource_contract_feasible": true,
+      "candidate_point_count": 2,
+      "parameter_violation_count": 2,
+      "resource_violation_count": 0,
+      "extrapolation_point_count": 2,
+      "best_predicted_utility": 62.091784,
+      "mean_predicted_utility": 61.611693,
+      "best_ucb_score": 66.681943,
+      "has_empirical_predictions": true,
+      "parameter_violations": [
+        {
+          "constraint_id": "B_temp_mat",
+          "category": "material_limit",
+          "parameter": "temperature_c",
+          "value": 145.0,
+          "limit": 135.0,
+          "direction": "max",
+          "margin": -10.0,
+          "source_id": "S_case_json",
+          "message": "temperature_c=145.0 degC > hard max 135.0 degC (B_temp_mat / material_limit).",
+          "point_id": "V1_P1"
+        },
+        {
+          "constraint_id": "CC_thermal_budget",
+          "category": "material_limit",
+          "source_id": "S_case_json",
+          "message": "Coupled constraint CC_thermal_budget violated: Cumulative thermal exposure temperature_c * residence_time_min <= 10800 degC*min",
+          "margin": -1350.0,
+          "point_id": "V1_P2"
+        }
+      ],
+      "resource_audit": {
+        "contract_basis": "organizer_prospective_planning_contract",
+        "currency": "USD",
+        "candidate_point_count": 2,
+        "replicates_per_candidate": 2,
+        "experimental_runs": 4,
+        "control_runs": 2,
+        "total_runs": 6,
+        "batch_capacity": 2,
+        "total_batches": 3,
+        "sessions_required": 1,
+        "raw_run_hours": 3.5,
+        "setup_hours_total": 0.5,
+        "raw_machine_hours": 4.0,
+        "booking_block_hours": 0.5,
+        "booked_machine_hours": 4.0,
+        "cost_breakdown": {
+          "fixed_setup_cost": 80.0,
+          "machine_cost": 200.0,
+          "run_cost": 120.0,
+          "analysis_cost": 90.0,
+          "variable_param_cost": 0.0,
+          "consumable_cost": 48.0,
+          "total_cost": 538.0
+        },
+        "consumables": [
+          {
+            "name": "acid_resin_catalyst",
+            "unit": "mg",
+            "per_run_qty": 20.0,
+            "total_qty": 120.0,
+            "unit_price": 0.4,
+            "total_cost": 48.0,
+            "max_stock": 400.0,
+            "within_stock": true
+          }
+        ],
+        "within_resource_contract": true,
+        "contract_violations": [],
+        "warnings": [],
+        "max_budget": 1000.0,
+        "budget_headroom": 462.0,
+        "max_machine_hours": 10.0,
+        "machine_hours_headroom": 6.0,
+        "max_runs": 14,
+        "max_days": 2
+      },
+      "candidate_points": [
+        {
+          "point_id": "V1_P1",
+          "params": {
+            "temperature_c": 145,
+            "residence_time_min": 60,
+            "catalyst_mg": 25
+          },
+          "feasible": false,
+          "hard_violations": [
+            {
+              "constraint_id": "B_temp_mat",
+              "category": "material_limit",
+              "parameter": "temperature_c",
+              "value": 145.0,
+              "limit": 135.0,
+              "direction": "max",
+              "margin": -10.0,
+              "source_id": "S_case_json",
+              "message": "temperature_c=145.0 degC > hard max 135.0 degC (B_temp_mat / material_limit)."
+            }
+          ],
+          "soft_warnings": [],
+          "margins": {
+            "temperature_c_min_margin": 65.0,
+            "temperature_c_max_margin": -10.0,
+            "residence_time_min_min_margin": 30.0,
+            "residence_time_min_max_margin": 60.0,
+            "catalyst_mg_min_margin": 20.0,
+            "catalyst_mg_max_margin": 0.0,
+            "CC_thermal_budget_margin": 2100.0
+          },
+          "predicted_responses": {
+            "yield_pct": {
+              "response": "yield_pct",
+              "unit": "%",
+              "is_measured": false,
+              "prediction_status": "prospective_surrogate_prediction",
+              "model_type": "rbf_kernel_surrogate",
+              "predicted_mean": 89.475613,
+              "predicted_std": 4.380056,
+              "ci95_low": 80.890703,
+              "ci95_high": 98.060523,
+              "min_normalized_distance_to_data": 0.246649,
+              "extrapolation": true
+            },
+            "impurity_pct": {
+              "response": "impurity_pct",
+              "unit": "%",
+              "is_measured": false,
+              "prediction_status": "prospective_surrogate_prediction",
+              "model_type": "rbf_kernel_surrogate",
+              "predicted_mean": 5.004428,
+              "predicted_std": 0.477613,
+              "ci95_low": 4.068307,
+              "ci95_high": 5.940549,
+              "min_normalized_distance_to_data": 0.246649,
+              "extrapolation": true
+            }
+          },
+          "objective_summary": {
+            "has_numeric_score": true,
+            "scalarized_mean_utility": 61.131601,
+            "scalarized_ucb_score": 65.945585,
+            "per_response_utility": {
+              "yield_pct": 89.475613,
+              "impurity_pct": -5.004428
+            },
+            "target_checks": [
+              {
+                "response": "yield_pct",
+                "goal": "maximize",
+                "target_min": 84.0,
+                "mean_meets_target": true,
+                "ci95_meets_target": false
+              },
+              {
+                "response": "impurity_pct",
+                "goal": "minimize",
+                "target_max": 4.0,
+                "mean_meets_target": false,
+                "ci95_meets_target": false
+              }
+            ]
+          }
+        },
+        {
+          "point_id": "V1_P2",
+          "params": {
+            "temperature_c": 135,
+            "residence_time_min": 90,
+            "catalyst_mg": 25
+          },
+          "feasible": false,
+          "hard_violations": [
+            {
+              "constraint_id": "CC_thermal_budget",
+              "category": "material_limit",
+              "source_id": "S_case_json",
+              "message": "Coupled constraint CC_thermal_budget violated: Cumulative thermal exposure temperature_c * residence_time_min <= 10800 degC*min",
+              "margin": -1350.0
+            }
+          ],
+          "soft_warnings": [],
+          "margins": {
+            "temperature_c_min_margin": 55.0,
+            "temperature_c_max_margin": 0.0,
+            "residence_time_min_min_margin": 60.0,
+            "residence_time_min_max_margin": 30.0,
+            "catalyst_mg_min_margin": 20.0,
+            "catalyst_mg_max_margin": 0.0,
+            "CC_thermal_budget_margin": -1350.0
+          },
+          "predicted_responses": {
+            "yield_pct": {
+              "response": "yield_pct",
+              "unit": "%",
+              "is_measured": false,
+              "prediction_status": "prospective_surrogate_prediction",
+              "model_type": "rbf_kernel_surrogate",
+              "predicted_mean": 90.658667,
+              "predicted_std": 4.181501,
+              "ci95_low": 82.462924,
+              "ci95_high": 98.854409,
+              "min_normalized_distance_to_data": 0.166667,
+              "extrapolation": true
+            },
+            "impurity_pct": {
+              "response": "impurity_pct",
+              "unit": "%",
+              "is_measured": false,
+              "prediction_status": "prospective_surrogate_prediction",
+              "model_type": "rbf_kernel_surrogate",
+              "predicted_mean": 4.564275,
+              "predicted_std": 0.443517,
+              "ci95_low": 3.694982,
+              "ci95_high": 5.433568,
+              "min_normalized_distance_to_data": 0.166667,
+              "extrapolation": true
+            }
+          },
+          "objective_summary": {
+            "has_numeric_score": true,
+            "scalarized_mean_utility": 62.091784,
+            "scalarized_ucb_score": 66.681943,
+            "per_response_utility": {
+              "yield_pct": 90.658667,
+              "impurity_pct": -4.564275
+            },
+            "target_checks": [
+              {
+                "response": "yield_pct",
+                "goal": "maximize",
+                "target_min": 84.0,
+                "mean_meets_target": true,
+                "ci95_meets_target": false
+              },
+              {
+                "response": "impurity_pct",
+                "goal": "minimize",
+                "target_max": 4.0,
+                "mean_meets_target": false,
+                "ci95_meets_target": false
+              }
+            ]
+          }
+        }
+      ],
+      "pareto_optimal": false,
+      "dominated_by": []
+    },
+    {
+      "version": "v2",
+      "name": "oversized_grid_over_budget",
+      "rationale": "Dense feasible screening grid that exceeds prospective machine-hour and budget caps.",
+      "origin": "provided_in_spec",
+      "source_ids": [],
+      "overall_feasible": false,
+      "parameter_domain_feasible": true,
+      "resource_contract_feasible": false,
+      "candidate_point_count": 7,
+      "parameter_violation_count": 0,
+      "resource_violation_count": 2,
+      "extrapolation_point_count": 0,
+      "best_predicted_utility": 61.861473,
+      "mean_predicted_utility": 59.997157,
+      "best_ucb_score": 65.196926,
+      "has_empirical_predictions": true,
+      "parameter_violations": [],
+      "resource_audit": {
+        "contract_basis": "organizer_prospective_planning_contract",
+        "currency": "USD",
+        "candidate_point_count": 7,
+        "replicates_per_candidate": 2,
+        "experimental_runs": 14,
+        "control_runs": 2,
+        "total_runs": 16,
+        "batch_capacity": 2,
+        "total_batches": 8,
+        "sessions_required": 2,
+        "raw_run_hours": 9.0,
+        "setup_hours_total": 1.0,
+        "raw_machine_hours": 10.0,
+        "booking_block_hours": 0.5,
+        "booked_machine_hours": 10.0,
+        "cost_breakdown": {
+          "fixed_setup_cost": 80.0,
+          "machine_cost": 500.0,
+          "run_cost": 320.0,
+          "analysis_cost": 240.0,
+          "variable_param_cost": 0.0,
+          "consumable_cost": 128.0,
+          "total_cost": 1268.0
+        },
+        "consumables": [
+          {
+            "name": "acid_resin_catalyst",
+            "unit": "mg",
+            "per_run_qty": 20.0,
+            "total_qty": 320.0,
+            "unit_price": 0.4,
+            "total_cost": 128.0,
+            "max_stock": 400.0,
+            "within_stock": true
+          }
+        ],
+        "within_resource_contract": false,
+        "contract_violations": [
+          {
+            "constraint_id": "resource_max_budget",
+            "category": "budget_limit",
+            "actual": 1268.0,
+            "limit": 1000.0,
+            "deficit": -268.0,
+            "message": "Total prospective cost 1268.0 USD > max_budget 1000.0."
+          },
+          {
+            "constraint_id": "resource_max_runs",
+            "category": "throughput_limit",
+            "actual": 16,
+            "limit": 14,
+            "deficit": -2,
+            "message": "Total runs 16 > max_runs 14."
+          }
+        ],
+        "warnings": [],
+        "max_budget": 1000.0,
+        "budget_headroom": -268.0,
+        "max_machine_hours": 10.0,
+        "machine_hours_headroom": 0.0,
+        "max_runs": 14,
+        "max_days": 2
+      },
+      "candidate_points": [
+        {
+          "point_id": "V2_P1",
+          "params": {
+            "temperature_c": 110,
+            "residence_time_min": 60,
+            "catalyst_mg": 15
+          },
+          "feasible": true,
+          "hard_violations": [],
+          "soft_warnings": [],
+          "margins": {
+            "temperature_c_min_margin": 30.0,
+            "temperature_c_max_margin": 25.0,
+            "residence_time_min_min_margin": 30.0,
+            "residence_time_min_max_margin": 60.0,
+            "catalyst_mg_min_margin": 10.0,
+            "catalyst_mg_max_margin": 10.0,
+            "CC_thermal_budget_margin": 4200.0
+          },
+          "predicted_responses": {
+            "yield_pct": {
+              "response": "yield_pct",
+              "unit": "%",
+              "is_measured": false,
+              "prediction_status": "prospective_surrogate_prediction",
+              "model_type": "rbf_kernel_surrogate",
+              "predicted_mean": 79.336471,
+              "predicted_std": 2.84039,
+              "ci95_low": 73.769307,
+              "ci95_high": 84.903635,
+              "min_normalized_distance_to_data": 0.0,
+              "extrapolation": false
+            },
+            "impurity_pct": {
+              "response": "impurity_pct",
+              "unit": "%",
+              "is_measured": false,
+              "prediction_status": "prospective_surrogate_prediction",
+              "model_type": "rbf_kernel_surrogate",
+              "predicted_mean": 1.95876,
+              "predicted_std": 0.261155,
+              "ci95_low": 1.446896,
+              "ci95_high": 2.470625,
+              "min_normalized_distance_to_data": 0.0,
+              "extrapolation": false
+            }
+          },
+          "objective_summary": {
+            "has_numeric_score": true,
+            "scalarized_mean_utility": 54.947902,
+            "scalarized_ucb_score": 58.047831,
+            "per_response_utility": {
+              "yield_pct": 79.336471,
+              "impurity_pct": -1.95876
+            },
+            "target_checks": [
+              {
+                "response": "yield_pct",
+                "goal": "maximize",
+                "target_min": 84.0,
+                "mean_meets_target": false,
+                "ci95_meets_target": false
+              },
+              {
+                "response": "impurity_pct",
+                "goal": "minimize",
+                "target_max": 4.0,
+                "mean_meets_target": true,
+                "ci95_meets_target": true
+              }
+            ]
+          }
+        },
+        {
+          "point_id": "V2_P2",
+          "params": {
+            "temperature_c": 115,
+            "residence_time_min": 75,
+            "catalyst_mg": 20
+          },
+          "feasible": true,
+          "hard_violations": [],
+          "soft_warnings": [],
+          "margins": {
+            "temperature_c_min_margin": 35.0,
+            "temperature_c_max_margin": 20.0,
+            "residence_time_min_min_margin": 45.0,
+            "residence_time_min_max_margin": 45.0,
+            "catalyst_mg_min_margin": 15.0,
+            "catalyst_mg_max_margin": 5.0,
+            "CC_thermal_budget_margin": 2175.0
+          },
+          "predicted_responses": {
+            "yield_pct": {
+              "response": "yield_pct",
+              "unit": "%",
+              "is_measured": false,
+              "prediction_status": "prospective_surrogate_prediction",
+              "model_type": "rbf_kernel_surrogate",
+              "predicted_mean": 86.264503,
+              "predicted_std": 2.93162,
+              "ci95_low": 80.518527,
+              "ci95_high": 92.010479,
+              "min_normalized_distance_to_data": 0.090909,
+              "extrapolation": false
+            },
+            "impurity_pct": {
+              "response": "impurity_pct",
+              "unit": "%",
+              "is_measured": false,
+              "prediction_status": "prospective_surrogate_prediction",
+              "model_type": "rbf_kernel_surrogate",
+              "predicted_mean": 2.831637,
+              "predicted_std": 0.279161,
+              "ci95_low": 2.284481,
+              "ci95_high": 3.378793,
+              "min_normalized_distance_to_data": 0.090909,
+              "extrapolation": false
+            }
+          },
+          "objective_summary": {
+            "has_numeric_score": true,
+            "scalarized_mean_utility": 59.535661,
+            "scalarized_ucb_score": 62.739484,
+            "per_response_utility": {
+              "yield_pct": 86.264503,
+              "impurity_pct": -2.831637
+            },
+            "target_checks": [
+              {
+                "response": "yield_pct",
+                "goal": "maximize",
+                "target_min": 84.0,
+                "mean_meets_target": true,
+                "ci95_meets_target": false
+              },
+              {
+                "response": "impurity_pct",
+                "goal": "minimize",
+                "target_max": 4.0,
+                "mean_meets_target": true,
+                "ci95_meets_target": true
+              }
+            ]
+          }
+        },
+        {
+          "point_id": "V2_P3",
+          "params": {
+            "temperature_c": 120,
+            "residence_time_min": 75,
+            "catalyst_mg": 20
+          },
+          "feasible": true,
+          "hard_violations": [],
+          "soft_warnings": [],
+          "margins": {
+            "temperature_c_min_margin": 40.0,
+            "temperature_c_max_margin": 15.0,
+            "residence_time_min_min_margin": 45.0,
+            "residence_time_min_max_margin": 45.0,
+            "catalyst_mg_min_margin": 15.0,
+            "catalyst_mg_max_margin": 5.0,
+            "CC_thermal_budget_margin": 1800.0
+          },
+          "predicted_responses": {
+            "yield_pct": {
+              "response": "yield_pct",
+              "unit": "%",
+              "is_measured": false,
+              "prediction_status": "prospective_surrogate_prediction",
+              "model_type": "rbf_kernel_surrogate",
+              "predicted_mean": 87.828646,
+              "predicted_std": 2.864909,
+              "ci95_low": 82.213425,
+              "ci95_high": 93.443868,
+              "min_normalized_distance_to_data": 0.0,
+              "extrapolation": false
+            },
+            "impurity_pct": {
+              "response": "impurity_pct",
+              "unit": "%",
+              "is_measured": false,
+              "prediction_status": "prospective_surrogate_prediction",
+              "model_type": "rbf_kernel_surrogate",
+              "predicted_mean": 3.16537,
+              "predicted_std": 0.266058,
+              "ci95_low": 2.643897,
+              "ci95_high": 3.686843,
+              "min_normalized_distance_to_data": 0.0,
+              "extrapolation": false
+            }
+          },
+          "objective_summary": {
+            "has_numeric_score": true,
+            "scalarized_mean_utility": 60.530441,
+            "scalarized_ucb_score": 63.658322,
+            "per_response_utility": {
+              "yield_pct": 87.828646,
+              "impurity_pct": -3.16537
+            },
+            "target_checks": [
+              {
+                "response": "yield_pct",
+                "goal": "maximize",
+                "target_min": 84.0,
+                "mean_meets_target": true,
+                "ci95_meets_target": false
+              },
+              {
+                "response": "impurity_pct",
+                "goal": "minimize",
+                "target_max": 4.0,
+                "mean_meets_target": true,
+                "ci95_meets_target": true
+              }
+            ]
+          }
+        },
+        {
+          "point_id": "V2_P4",
+          "params": {
+            "temperature_c": 125,
+            "residence_time_min": 75,
+            "catalyst_mg": 20
+          },
+          "feasible": true,
+          "hard_violations": [],
+          "soft_warnings": [],
+          "margins": {
+            "temperature_c_min_margin": 45.0,
+            "temperature_c_max_margin": 10.0,
+            "residence_time_min_min_margin": 45.0,
+            "residence_time_min_max_margin": 45.0,
+            "catalyst_mg_min_margin": 15.0,
+            "catalyst_mg_max_margin": 5.0,
+            "CC_thermal_budget_margin": 1425.0
+          },
+          "predicted_responses": {
+            "yield_pct": {
+              "response": "yield_pct",
+              "unit": "%",
+              "is_measured": false,
+              "prediction_status": "prospective_surrogate_prediction",
+              "model_type": "rbf_kernel_surrogate",
+              "predicted_mean": 89.084236,
+              "predicted_std": 2.896965,
+              "ci95_low": 83.406184,
+              "ci95_high": 94.762288,
+              "min_normalized_distance_to_data": 0.090909,
+              "extrapolation": false
+            },
+            "impurity_pct": {
+              "response": "impurity_pct",
+              "unit": "%",
+              "is_measured": false,
+              "prediction_status": "prospective_surrogate_prediction",
+              "model_type": "rbf_kernel_surrogate",
+              "predicted_mean": 3.493379,
+              "predicted_std": 0.272395,
+              "ci95_low": 2.959485,
+              "ci95_high": 4.027274,
+              "min_normalized_distance_to_data": 0.090909,
+              "extrapolation": false
+            }
+          },
+          "objective_summary": {
+            "has_numeric_score": true,
+            "scalarized_mean_utility": 61.310952,
+            "scalarized_ucb_score": 64.475343,
+            "per_response_utility": {
+              "yield_pct": 89.084236,
+              "impurity_pct": -3.493379
+            },
+            "target_checks": [
+              {
+                "response": "yield_pct",
+                "goal": "maximize",
+                "target_min": 84.0,
+                "mean_meets_target": true,
+                "ci95_meets_target": false
+              },
+              {
+                "response": "impurity_pct",
+                "goal": "minimize",
+                "target_max": 4.0,
+                "mean_meets_target": true,
+                "ci95_meets_target": false
+              }
+            ]
+          }
+        },
+        {
+          "point_id": "V2_P5",
+          "params": {
+            "temperature_c": 130,
+            "residence_time_min": 75,
+            "catalyst_mg": 20
+          },
+          "feasible": true,
+          "hard_violations": [],
+          "soft_warnings": [],
+          "margins": {
+            "temperature_c_min_margin": 50.0,
+            "temperature_c_max_margin": 5.0,
+            "residence_time_min_min_margin": 45.0,
+            "residence_time_min_max_margin": 45.0,
+            "catalyst_mg_min_margin": 15.0,
+            "catalyst_mg_max_margin": 5.0,
+            "CC_thermal_budget_margin": 1050.0
+          },
+          "predicted_responses": {
+            "yield_pct": {
+              "response": "yield_pct",
+              "unit": "%",
+              "is_measured": false,
+              "prediction_status": "prospective_surrogate_prediction",
+              "model_type": "rbf_kernel_surrogate",
+              "predicted_mean": 90.003822,
+              "predicted_std": 3.047527,
+              "ci95_low": 84.030668,
+              "ci95_high": 95.976975,
+              "min_normalized_distance_to_data": 0.166667,
+              "extrapolation": false
+            },
+            "impurity_pct": {
+              "response": "impurity_pct",
+              "unit": "%",
+              "is_measured": false,
+              "prediction_status": "prospective_surrogate_prediction",
+              "model_type": "rbf_kernel_surrogate",
+              "predicted_mean": 3.804009,
+              "predicted_std": 0.301222,
+              "ci95_low": 3.213613,
+              "ci95_high": 4.394405,
+              "min_normalized_distance_to_data": 0.166667,
+              "extrapolation": false
+            }
+          },
+          "objective_summary": {
+            "has_numeric_score": true,
+            "scalarized_mean_utility": 61.861473,
+            "scalarized_ucb_score": 65.196926,
+            "per_response_utility": {
+              "yield_pct": 90.003822,
+              "impurity_pct": -3.804009
+            },
+            "target_checks": [
+              {
+                "response": "yield_pct",
+                "goal": "maximize",
+                "target_min": 84.0,
+                "mean_meets_target": true,
+                "ci95_meets_target": true
+              },
+              {
+                "response": "impurity_pct",
+                "goal": "minimize",
+                "target_max": 4.0,
+                "mean_meets_target": true,
+                "ci95_meets_target": false
+              }
+            ]
+          }
+        },
+        {
+          "point_id": "V2_P6",
+          "params": {
+            "temperature_c": 130,
+            "residence_time_min": 60,
+            "catalyst_mg": 25
+          },
+          "feasible": true,
+          "hard_violations": [],
+          "soft_warnings": [],
+          "margins": {
+            "temperature_c_min_margin": 50.0,
+            "temperature_c_max_margin": 5.0,
+            "residence_time_min_min_margin": 30.0,
+            "residence_time_min_max_margin": 60.0,
+            "catalyst_mg_min_margin": 20.0,
+            "catalyst_mg_max_margin": 0.0,
+            "CC_thermal_budget_margin": 3000.0
+          },
+          "predicted_responses": {
+            "yield_pct": {
+              "response": "yield_pct",
+              "unit": "%",
+              "is_measured": false,
+              "prediction_status": "prospective_surrogate_prediction",
+              "model_type": "rbf_kernel_surrogate",
+              "predicted_mean": 89.135703,
+              "predicted_std": 3.424948,
+              "ci95_low": 82.422805,
+              "ci95_high": 95.848602,
+              "min_normalized_distance_to_data": 0.189848,
+              "extrapolation": false
+            },
+            "impurity_pct": {
+              "response": "impurity_pct",
+              "unit": "%",
+              "is_measured": false,
+              "prediction_status": "prospective_surrogate_prediction",
+              "model_type": "rbf_kernel_surrogate",
+              "predicted_mean": 4.351569,
+              "predicted_std": 0.368602,
+              "ci95_low": 3.629109,
+              "ci95_high": 5.074029,
+              "min_normalized_distance_to_data": 0.189848,
+              "extrapolation": false
+            }
+          },
+          "objective_summary": {
+            "has_numeric_score": true,
+            "scalarized_mean_utility": 61.089521,
+            "scalarized_ucb_score": 64.851588,
+            "per_response_utility": {
+              "yield_pct": 89.135703,
+              "impurity_pct": -4.351569
+            },
+            "target_checks": [
+              {
+                "response": "yield_pct",
+                "goal": "maximize",
+                "target_min": 84.0,
+                "mean_meets_target": true,
+                "ci95_meets_target": false
+              },
+              {
+                "response": "impurity_pct",
+                "goal": "minimize",
+                "target_max": 4.0,
+                "mean_meets_target": false,
+                "ci95_meets_target": false
+              }
+            ]
+          }
+        },
+        {
+          "point_id": "V2_P7",
+          "params": {
+            "temperature_c": 125,
+            "residence_time_min": 60,
+            "catalyst_mg": 25
+          },
+          "feasible": true,
+          "hard_violations": [],
+          "soft_warnings": [],
+          "margins": {
+            "temperature_c_min_margin": 45.0,
+            "temperature_c_max_margin": 10.0,
+            "residence_time_min_min_margin": 30.0,
+            "residence_time_min_max_margin": 60.0,
+            "catalyst_mg_min_margin": 20.0,
+            "catalyst_mg_max_margin": 0.0,
+            "CC_thermal_budget_margin": 3300.0
+          },
+          "predicted_responses": {
+            "yield_pct": {
+              "response": "yield_pct",
+              "unit": "%",
+              "is_measured": false,
+              "prediction_status": "prospective_surrogate_prediction",
+              "model_type": "rbf_kernel_surrogate",
+              "predicted_mean": 88.458563,
+              "predicted_std": 3.731915,
+              "ci95_low": 81.144009,
+              "ci95_high": 95.773117,
+              "min_normalized_distance_to_data": 0.246649,
+              "extrapolation": false
+            },
+            "impurity_pct": {
+              "response": "impurity_pct",
+              "unit": "%",
+              "is_measured": false,
+              "prediction_status": "prospective_surrogate_prediction",
+              "model_type": "rbf_kernel_surrogate",
+              "predicted_mean": 4.056156,
+              "predicted_std": 0.420067,
+              "ci95_low": 3.232825,
+              "ci95_high": 4.879488,
+              "min_normalized_distance_to_data": 0.246649,
+              "extrapolation": false
+            }
+          },
+          "objective_summary": {
+            "has_numeric_score": true,
+            "scalarized_mean_utility": 60.704147,
+            "scalarized_ucb_score": 64.811688,
+            "per_response_utility": {
+              "yield_pct": 88.458563,
+              "impurity_pct": -4.056156
+            },
+            "target_checks": [
+              {
+                "response": "yield_pct",
+                "goal": "maximize",
+                "target_min": 84.0,
+                "mean_meets_target": true,
+                "ci95_meets_target": false
+              },
+              {
+                "response": "impurity_pct",
+                "goal": "minimize",
+                "target_max": 4.0,
+                "mean_meets_target": false,
+                "ci95_meets_target": false
+              }
+            ]
+          }
+        }
+      ],
+      "pareto_optimal": false,
+      "dominated_by": []
+    },
+    {
+      "version": "v3",
+      "name": "constrained_pareto_verified",
+      "rationale": "Focused 3-point feasible interior batch staying strictly within catalyst thermal limit, thermal budget, and prospective cost/booking caps.",
+      "origin": "provided_in_spec",
+      "source_ids": [],
+      "overall_feasible": true,
+      "parameter_domain_feasible": true,
+      "resource_contract_feasible": true,
+      "candidate_point_count": 3,
+      "parameter_violation_count": 0,
+      "resource_violation_count": 0,
+      "extrapolation_point_count": 0,
+      "best_predicted_utility": 61.310952,
+      "mean_predicted_utility": 60.951901,
+      "best_ucb_score": 64.475343,
+      "has_empirical_predictions": true,
+      "parameter_violations": [],
+      "resource_audit": {
+        "contract_basis": "organizer_prospective_planning_contract",
+        "currency": "USD",
+        "candidate_point_count": 3,
+        "replicates_per_candidate": 2,
+        "experimental_runs": 6,
+        "control_runs": 2,
+        "total_runs": 8,
+        "batch_capacity": 2,
+        "total_batches": 4,
+        "sessions_required": 1,
+        "raw_run_hours": 4.5,
+        "setup_hours_total": 0.5,
+        "raw_machine_hours": 5.0,
+        "booking_block_hours": 0.5,
+        "booked_machine_hours": 5.0,
+        "cost_breakdown": {
+          "fixed_setup_cost": 80.0,
+          "machine_cost": 250.0,
+          "run_cost": 160.0,
+          "analysis_cost": 120.0,
+          "variable_param_cost": 0.0,
+          "consumable_cost": 64.0,
+          "total_cost": 674.0
+        },
+        "consumables": [
+          {
+            "name": "acid_resin_catalyst",
+            "unit": "mg",
+            "per_run_qty": 20.0,
+            "total_qty": 160.0,
+            "unit_price": 0.4,
+            "total_cost": 64.0,
+            "max_stock": 400.0,
+            "within_stock": true
+          }
+        ],
+        "within_resource_contract": true,
+        "contract_violations": [],
+        "warnings": [],
+        "max_budget": 1000.0,
+        "budget_headroom": 326.0,
+        "max_machine_hours": 10.0,
+        "machine_hours_headroom": 5.0,
+        "max_runs": 14,
+        "max_days": 2
+      },
+      "candidate_points": [
+        {
+          "point_id": "V3_P1",
+          "params": {
+            "temperature_c": 120,
+            "residence_time_min": 75,
+            "catalyst_mg": 20
+          },
+          "feasible": true,
+          "hard_violations": [],
+          "soft_warnings": [],
+          "margins": {
+            "temperature_c_min_margin": 40.0,
+            "temperature_c_max_margin": 15.0,
+            "residence_time_min_min_margin": 45.0,
+            "residence_time_min_max_margin": 45.0,
+            "catalyst_mg_min_margin": 15.0,
+            "catalyst_mg_max_margin": 5.0,
+            "CC_thermal_budget_margin": 1800.0
+          },
+          "predicted_responses": {
+            "yield_pct": {
+              "response": "yield_pct",
+              "unit": "%",
+              "is_measured": false,
+              "prediction_status": "prospective_surrogate_prediction",
+              "model_type": "rbf_kernel_surrogate",
+              "predicted_mean": 87.828646,
+              "predicted_std": 2.864909,
+              "ci95_low": 82.213425,
+              "ci95_high": 93.443868,
+              "min_normalized_distance_to_data": 0.0,
+              "extrapolation": false
+            },
+            "impurity_pct": {
+              "response": "impurity_pct",
+              "unit": "%",
+              "is_measured": false,
+              "prediction_status": "prospective_surrogate_prediction",
+              "model_type": "rbf_kernel_surrogate",
+              "predicted_mean": 3.16537,
+              "predicted_std": 0.266058,
+              "ci95_low": 2.643897,
+              "ci95_high": 3.686843,
+              "min_normalized_distance_to_data": 0.0,
+              "extrapolation": false
+            }
+          },
+          "objective_summary": {
+            "has_numeric_score": true,
+            "scalarized_mean_utility": 60.530441,
+            "scalarized_ucb_score": 63.658322,
+            "per_response_utility": {
+              "yield_pct": 87.828646,
+              "impurity_pct": -3.16537
+            },
+            "target_checks": [
+              {
+                "response": "yield_pct",
+                "goal": "maximize",
+                "target_min": 84.0,
+                "mean_meets_target": true,
+                "ci95_meets_target": false
+              },
+              {
+                "response": "impurity_pct",
+                "goal": "minimize",
+                "target_max": 4.0,
+                "mean_meets_target": true,
+                "ci95_meets_target": true
+              }
+            ]
+          }
+        },
+        {
+          "point_id": "V3_P2",
+          "params": {
+            "temperature_c": 125,
+            "residence_time_min": 75,
+            "catalyst_mg": 20
+          },
+          "feasible": true,
+          "hard_violations": [],
+          "soft_warnings": [],
+          "margins": {
+            "temperature_c_min_margin": 45.0,
+            "temperature_c_max_margin": 10.0,
+            "residence_time_min_min_margin": 45.0,
+            "residence_time_min_max_margin": 45.0,
+            "catalyst_mg_min_margin": 15.0,
+            "catalyst_mg_max_margin": 5.0,
+            "CC_thermal_budget_margin": 1425.0
+          },
+          "predicted_responses": {
+            "yield_pct": {
+              "response": "yield_pct",
+              "unit": "%",
+              "is_measured": false,
+              "prediction_status": "prospective_surrogate_prediction",
+              "model_type": "rbf_kernel_surrogate",
+              "predicted_mean": 89.084236,
+              "predicted_std": 2.896965,
+              "ci95_low": 83.406184,
+              "ci95_high": 94.762288,
+              "min_normalized_distance_to_data": 0.090909,
+              "extrapolation": false
+            },
+            "impurity_pct": {
+              "response": "impurity_pct",
+              "unit": "%",
+              "is_measured": false,
+              "prediction_status": "prospective_surrogate_prediction",
+              "model_type": "rbf_kernel_surrogate",
+              "predicted_mean": 3.493379,
+              "predicted_std": 0.272395,
+              "ci95_low": 2.959485,
+              "ci95_high": 4.027274,
+              "min_normalized_distance_to_data": 0.090909,
+              "extrapolation": false
+            }
+          },
+          "objective_summary": {
+            "has_numeric_score": true,
+            "scalarized_mean_utility": 61.310952,
+            "scalarized_ucb_score": 64.475343,
+            "per_response_utility": {
+              "yield_pct": 89.084236,
+              "impurity_pct": -3.493379
+            },
+            "target_checks": [
+              {
+                "response": "yield_pct",
+                "goal": "maximize",
+                "target_min": 84.0,
+                "mean_meets_target": true,
+                "ci95_meets_target": false
+              },
+              {
+                "response": "impurity_pct",
+                "goal": "minimize",
+                "target_max": 4.0,
+                "mean_meets_target": true,
+                "ci95_meets_target": false
+              }
+            ]
+          }
+        },
+        {
+          "point_id": "V3_P3",
+          "params": {
+            "temperature_c": 130,
+            "residence_time_min": 60,
+            "catalyst_mg": 20
+          },
+          "feasible": true,
+          "hard_violations": [],
+          "soft_warnings": [],
+          "margins": {
+            "temperature_c_min_margin": 50.0,
+            "temperature_c_max_margin": 5.0,
+            "residence_time_min_min_margin": 30.0,
+            "residence_time_min_max_margin": 60.0,
+            "catalyst_mg_min_margin": 15.0,
+            "catalyst_mg_max_margin": 5.0,
+            "CC_thermal_budget_margin": 3000.0
+          },
+          "predicted_responses": {
+            "yield_pct": {
+              "response": "yield_pct",
+              "unit": "%",
+              "is_measured": false,
+              "prediction_status": "prospective_surrogate_prediction",
+              "model_type": "rbf_kernel_surrogate",
+              "predicted_mean": 88.790348,
+              "predicted_std": 2.888338,
+              "ci95_low": 83.129207,
+              "ci95_high": 94.45149,
+              "min_normalized_distance_to_data": 0.0,
+              "extrapolation": false
+            },
+            "impurity_pct": {
+              "response": "impurity_pct",
+              "unit": "%",
+              "is_measured": false,
+              "prediction_status": "prospective_surrogate_prediction",
+              "model_type": "rbf_kernel_surrogate",
+              "predicted_mean": 3.796444,
+              "predicted_std": 0.270697,
+              "ci95_low": 3.265878,
+              "ci95_high": 4.327011,
+              "min_normalized_distance_to_data": 0.0,
+              "extrapolation": false
+            }
+          },
+          "objective_summary": {
+            "has_numeric_score": true,
+            "scalarized_mean_utility": 61.01431,
+            "scalarized_ucb_score": 64.168879,
+            "per_response_utility": {
+              "yield_pct": 88.790348,
+              "impurity_pct": -3.796444
+            },
+            "target_checks": [
+              {
+                "response": "yield_pct",
+                "goal": "maximize",
+                "target_min": 84.0,
+                "mean_meets_target": true,
+                "ci95_meets_target": false
+              },
+              {
+                "response": "impurity_pct",
+                "goal": "minimize",
+                "target_max": 4.0,
+                "mean_meets_target": true,
+                "ci95_meets_target": false
+              }
+            ]
+          }
+        }
+      ],
+      "pareto_optimal": true,
+      "dominated_by": []
+    }
+  ],
+  "cost_breakdown": {
+    "contract_basis": "organizer_prospective_planning_contract",
+    "currency": "USD",
+    "candidate_point_count": 3,
+    "replicates_per_candidate": 2,
+    "experimental_runs": 6,
+    "control_runs": 2,
+    "total_runs": 8,
+    "batch_capacity": 2,
+    "total_batches": 4,
+    "sessions_required": 1,
+    "raw_run_hours": 4.5,
+    "setup_hours_total": 0.5,
+    "raw_machine_hours": 5.0,
+    "booking_block_hours": 0.5,
+    "booked_machine_hours": 5.0,
+    "cost_breakdown": {
+      "fixed_setup_cost": 80.0,
+      "machine_cost": 250.0,
+      "run_cost": 160.0,
+      "analysis_cost": 120.0,
+      "variable_param_cost": 0.0,
+      "consumable_cost": 64.0,
+      "total_cost": 674.0
+    },
+    "consumables": [
+      {
+        "name": "acid_resin_catalyst",
+        "unit": "mg",
+        "per_run_qty": 20.0,
+        "total_qty": 160.0,
+        "unit_price": 0.4,
+        "total_cost": 64.0,
+        "max_stock": 400.0,
+        "within_stock": true
+      }
+    ],
+    "within_resource_contract": true,
+    "contract_violations": [],
+    "warnings": [],
+    "max_budget": 1000.0,
+    "budget_headroom": 326.0,
+    "max_machine_hours": 10.0,
+    "machine_hours_headroom": 5.0,
+    "max_runs": 14,
+    "max_days": 2
+  },
+  "risks_and_exceptions": {
+    "infeasibility_conflicts": [],
+    "data_gaps": [],
+    "exception_playbooks": [
+      {
+        "condition": "constraint_conflict_or_infeasible",
+        "trigger": "Any parameter effective_min > effective_max, empty discrete grid, or coupled constraints leave zero feasible points.",
+        "action": "terminate_or_escalate_to_expert",
+        "fallback": "Report exact Minimal Conflict Subset (IIS) and binding sources; do not silently relax safety or material limits."
+      },
+      {
+        "condition": "budget_or_booking_exceeded",
+        "trigger": "Total prospective cost > max_budget, booked_machine_hours > max_machine_hours, or consumable qty > max_stock.",
+        "action": "degrade_scope_or_request_contract_revision",
+        "fallback": "Switch to conservative fallback batch reducing candidate points while preserving mandatory controls, or escalate for budget revision."
+      },
+      {
+        "condition": "missing_historical_or_spec_data",
+        "trigger": "Missing historical response rows, missing units, or unextracted source document.",
+        "action": "proceed_as_partial_screening_or_block",
+        "fallback": "Avoid fabricating surrogate predictions; execute space-filling feasible screening first or block if hard bounds are unknown."
+      },
+      {
+        "condition": "conflicting_response_objectives",
+        "trigger": "Increasing a parameter improves one response metric while degrading another.",
+        "action": "pareto_tradeoff_selection",
+        "fallback": "Present Pareto-optimal candidate plans with explicit trade-off deltas and confirm preference weights with investigator."
+      },
+      {
+        "condition": "equipment_fault_or_permission_denied",
+        "trigger": "Instrument calibration drift, interlock trip, out-of-range alarm, or missing safety/booking sign-off.",
+        "action": "halt_and_escalate",
+        "fallback": "Suspend run, preserve control measurements and logs, and require instrument engineer/safety officer clearance before resuming."
+      }
+    ]
+  },
+  "example_notice": "ILLUSTRATIVE EXAMPLE OUTPUT generated by scripts/inspect_case.py + scripts/optimize_plan.py on examples/example_case.json. Not a formal evaluation output."
+}

@@ -1,0 +1,186 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Constrained Experimental Parameter Optimization Spec",
+  "description": "Structured grounded input for scripts/optimize_plan.py. Populate from real files in /input/ (case.json, task.md, PDFs, tables, contracts) without fabricating unverified values.",
+  "type": "object",
+  "required": [
+    "case_id",
+    "research_goal",
+    "sources",
+    "parameters",
+    "responses",
+    "resource_contract",
+    "confirmations_required"
+  ],
+  "properties": {
+    "case_id": {"type": "string"},
+    "title": {"type": "string"},
+    "research_goal": {"type": "string"},
+    "domain": {"type": "string"},
+    "preserve_exact_candidate_plans": {
+      "type": "boolean",
+      "description": "Set true to audit only the supplied candidate_plans without synthesizing extra versions or repair candidates."
+    },
+    "hypotheses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "string"},
+          "statement": {"type": "string"},
+          "testable_prediction": {"type": "string"},
+          "source_ids": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["source_id", "file", "location", "type", "summary"],
+        "properties": {
+          "source_id": {"type": "string"},
+          "file": {"type": "string"},
+          "location": {"type": "string"},
+          "type": {"type": "string"},
+          "summary": {"type": "string"}
+        }
+      }
+    },
+    "equipment_and_materials": {
+      "type": "object",
+      "properties": {
+        "equipment": {"type": "array", "items": {"type": "object"}},
+        "materials": {"type": "array", "items": {"type": "object"}}
+      }
+    },
+    "controls": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "string"},
+          "type": {"type": "string", "enum": ["baseline", "negative", "positive", "blank", "calibration"]},
+          "description": {"type": "string"},
+          "runs_per_round": {"type": "integer"},
+          "purpose": {"type": "string"},
+          "source_ids": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "parameters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "unit", "kind"],
+        "properties": {
+          "name": {"type": "string"},
+          "display_name": {"type": "string"},
+          "unit": {"type": "string"},
+          "kind": {"type": "string", "enum": ["continuous", "integer", "categorical"]},
+          "domain_min": {"type": "number"},
+          "domain_max": {"type": "number"},
+          "step": {"type": "number"},
+          "step_origin": {"type": "number"},
+          "allowed_values": {"type": "array"},
+          "bounds": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {"type": "string"},
+                "category": {"type": "string"},
+                "min": {"type": "number"},
+                "max": {"type": "number"},
+                "hard": {"type": "boolean"},
+                "source_id": {"type": "string"},
+                "rationale": {"type": "string"}
+              }
+            }
+          },
+          "source_ids": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "coupled_constraints": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "string"},
+          "description": {"type": "string"},
+          "expression": {"type": "string"},
+          "type": {"type": "string"},
+          "if": {"type": "object"},
+          "forbid": {"type": "object"},
+          "category": {"type": "string"},
+          "hard": {"type": "boolean"},
+          "source_id": {"type": "string"}
+        }
+      }
+    },
+    "responses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "unit", "goal"],
+        "properties": {
+          "name": {"type": "string"},
+          "display_name": {"type": "string"},
+          "unit": {"type": "string"},
+          "goal": {"type": "string", "enum": ["maximize", "minimize", "target_range"]},
+          "target_min": {"type": "number"},
+          "target_max": {"type": "number"},
+          "weight": {"type": "number"},
+          "measurement_method": {"type": "string"},
+          "acceptable_cv_pct": {"type": "number"},
+          "source_ids": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "historical_data": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "run_id": {"type": "string"},
+          "params": {"type": "object"},
+          "responses": {"type": "object"},
+          "source_id": {"type": "string"}
+        }
+      }
+    },
+    "resource_contract": {
+      "type": "object",
+      "properties": {
+        "contract_basis": {"type": "string"},
+        "currency": {"type": "string"},
+        "max_budget": {"type": "number"},
+        "max_machine_hours": {"type": "number"},
+        "max_runs": {"type": "integer"},
+        "max_days": {"type": "integer"},
+        "fixed_setup_cost": {"type": "number"},
+        "cost_per_run": {"type": "number"},
+        "analysis_cost_per_run": {"type": "number"},
+        "machine_hourly_rate": {"type": "number"},
+        "booking_block_hours": {"type": "number"},
+        "setup_hours_per_session": {"type": "number"},
+        "run_hours_per_batch": {"type": "number"},
+        "run_hours_expression": {"type": "string"},
+        "variable_cost_expression": {"type": "string"},
+        "batch_capacity": {"type": "integer"},
+        "max_hours_per_session": {"type": "number"},
+        "replicates_per_candidate": {"type": "integer"},
+        "control_runs_per_round": {"type": "integer"},
+        "consumables": {"type": "array", "items": {"type": "object"}}
+      }
+    },
+    "search_strategy": {"type": "object"},
+    "candidate_plans": {"type": "array", "items": {"type": "object"}},
+    "protocol_steps": {"type": "array", "items": {"type": "object"}},
+    "exception_playbooks": {"type": "array", "items": {"type": "object"}},
+    "confirmations_required": {"type": "array", "items": {"type": "object"}},
+    "data_gaps": {"type": "array", "items": {"type": "string"}},
+    "output_overrides": {"type": "object"}
+  }
+}

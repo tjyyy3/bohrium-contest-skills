@@ -1,0 +1,229 @@
+{
+  "case_id": "illustrative_example_catalytic_esterification_001",
+  "note": "ILLUSTRATIVE SYNTHETIC EXAMPLE ONLY — demonstrates interface, 3-version plan audit, surrogate LOOCV, and prospective resource arithmetic. Not a formal evaluation case.",
+  "title": "Constrained Optimization of Batch Catalytic Esterification Parameters (Illustrative Example)",
+  "research_goal": "Maximize ester conversion yield (%) while keeping side-product impurity <= 4.0% within reactor thermal/pressure limits and the organizer prospective budget and booking contract.",
+  "domain": "chemical_process_engineering",
+  "output_contract": {
+    "required_fields": [
+      "case_id",
+      "status",
+      "selected_plan_version",
+      "recommended_parameters",
+      "candidate_plans",
+      "cost_breakdown",
+      "search_strategy",
+      "risks_and_exceptions",
+      "confirmations_required",
+      "sources",
+      "uncertainty",
+      "change_records"
+    ]
+  },
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "Raising temperature and catalyst loading increases esterification conversion but raises thermal side-product impurity above 135 degC.",
+      "testable_prediction": "An interior feasible operating window near 120-130 degC with moderate residence time achieves >= 84% yield while keeping impurity <= 3.5%.",
+      "source_ids": ["S_case_json"]
+    }
+  ],
+  "equipment_and_materials": {
+    "equipment": [
+      {
+        "name": "Jacketed 50 mL Parallel Microreactor (2 wells/batch)",
+        "limits": "Temperature 40-160 degC (5 degC step); max thermal load temp*time <= 10800 degC*min",
+        "availability_status": "requires_confirmation",
+        "source_ids": ["S_case_json"]
+      }
+    ],
+    "materials": [
+      {
+        "name": "Acid-functionalized Polymer Resin Catalyst",
+        "limits": "Thermal degradation above 135 degC; stock limit 400 mg",
+        "hazard_notes": "Corrosive acid resin; handle in fume hood with PPE",
+        "source_ids": ["S_case_json"]
+      }
+    ]
+  },
+  "controls": [
+    {
+      "id": "C_blank",
+      "type": "blank",
+      "description": "Uncatalyzed thermal blank at 120 degC, 60 min to quantify background conversion",
+      "runs_per_round": 1,
+      "purpose": "Baseline background rate",
+      "source_ids": ["S_case_json"]
+    },
+    {
+      "id": "C_ref",
+      "type": "baseline",
+      "description": "Standard reference condition (110 degC, 60 min, 15 mg catalyst) for batch drift check",
+      "runs_per_round": 1,
+      "purpose": "Inter-batch calibration and HPLC drift check",
+      "source_ids": ["S_case_json"]
+    }
+  ],
+  "parameters": [
+    {
+      "name": "temperature_c",
+      "display_name": "Reactor Temperature",
+      "unit": "degC",
+      "kind": "continuous",
+      "domain_min": 40.0,
+      "domain_max": 160.0,
+      "step": 5.0,
+      "step_origin": 40.0,
+      "bounds": [
+        {"id": "B_temp_equip", "category": "equipment_range", "min": 40.0, "max": 160.0, "hard": true, "source_id": "S_case_json", "rationale": "Microreactor jacket controller range"},
+        {"id": "B_temp_mat", "category": "material_limit", "min": 80.0, "max": 135.0, "hard": true, "source_id": "S_case_json", "rationale": "Catalyst resin decomposes above 135 degC; negligible rate below 80 degC"}
+      ],
+      "source_ids": ["S_case_json"]
+    },
+    {
+      "name": "residence_time_min",
+      "display_name": "Residence Time",
+      "unit": "min",
+      "kind": "continuous",
+      "domain_min": 30.0,
+      "domain_max": 120.0,
+      "step": 15.0,
+      "step_origin": 30.0,
+      "bounds": [
+        {"id": "B_time_protocol", "category": "protocol_bound", "min": 30.0, "max": 120.0, "hard": true, "source_id": "S_case_json", "rationale": "Minimum mixing equilibration 30 min; session cap 120 min"}
+      ],
+      "source_ids": ["S_case_json"]
+    },
+    {
+      "name": "catalyst_mg",
+      "display_name": "Catalyst Loading",
+      "unit": "mg",
+      "kind": "continuous",
+      "domain_min": 5.0,
+      "domain_max": 30.0,
+      "step": 5.0,
+      "step_origin": 5.0,
+      "bounds": [
+        {"id": "B_cat_safety", "category": "safety_threshold", "min": 5.0, "max": 25.0, "hard": true, "source_id": "S_case_json", "rationale": "Above 25 mg causes exotherm/slurry clogging"}
+      ],
+      "source_ids": ["S_case_json"]
+    }
+  ],
+  "coupled_constraints": [
+    {
+      "id": "CC_thermal_budget",
+      "description": "Cumulative thermal exposure temperature_c * residence_time_min <= 10800 degC*min",
+      "expression": "temperature_c * residence_time_min <= 10800",
+      "category": "material_limit",
+      "hard": true,
+      "source_id": "S_case_json"
+    }
+  ],
+  "responses": [
+    {
+      "name": "yield_pct",
+      "display_name": "Ester Yield",
+      "unit": "%",
+      "goal": "maximize",
+      "target_min": 84.0,
+      "weight": 0.7,
+      "measurement_method": "GC-FID calibrated against internal standard (triplicate injection)",
+      "acceptable_cv_pct": 2.5,
+      "source_ids": ["S_case_json"]
+    },
+    {
+      "name": "impurity_pct",
+      "display_name": "Side-Product Impurity",
+      "unit": "%",
+      "goal": "minimize",
+      "target_max": 4.0,
+      "weight": 0.3,
+      "measurement_method": "HPLC UV-254 peak area percentage",
+      "acceptable_cv_pct": 5.0,
+      "source_ids": ["S_case_json"]
+    }
+  ],
+  "historical_data": [
+    {"run_id": "H01", "params": {"temperature_c": 90, "residence_time_min": 45, "catalyst_mg": 10}, "responses": {"yield_pct": 62.5, "impurity_pct": 0.9}, "source_id": "S_case_json"},
+    {"run_id": "H02", "params": {"temperature_c": 100, "residence_time_min": 60, "catalyst_mg": 15}, "responses": {"yield_pct": 74.0, "impurity_pct": 1.4}, "source_id": "S_case_json"},
+    {"run_id": "H03", "params": {"temperature_c": 110, "residence_time_min": 60, "catalyst_mg": 15}, "responses": {"yield_pct": 80.2, "impurity_pct": 2.0}, "source_id": "S_case_json"},
+    {"run_id": "H04", "params": {"temperature_c": 120, "residence_time_min": 75, "catalyst_mg": 20}, "responses": {"yield_pct": 87.8, "impurity_pct": 3.1}, "source_id": "S_case_json"},
+    {"run_id": "H05", "params": {"temperature_c": 130, "residence_time_min": 60, "catalyst_mg": 20}, "responses": {"yield_pct": 88.6, "impurity_pct": 3.8}, "source_id": "S_case_json"},
+    {"run_id": "H06", "params": {"temperature_c": 135, "residence_time_min": 75, "catalyst_mg": 25}, "responses": {"yield_pct": 90.4, "impurity_pct": 4.7}, "source_id": "S_case_json"}
+  ],
+  "resource_contract": {
+    "contract_basis": "organizer_prospective_planning_contract",
+    "currency": "USD",
+    "max_budget": 1000.0,
+    "max_machine_hours": 10.0,
+    "max_runs": 14,
+    "max_days": 2,
+    "fixed_setup_cost": 80.0,
+    "cost_per_run": 20.0,
+    "analysis_cost_per_run": 15.0,
+    "machine_hourly_rate": 50.0,
+    "booking_block_hours": 0.5,
+    "setup_hours_per_session": 0.5,
+    "run_hours_per_batch": 1.0,
+    "run_hours_expression": "residence_time_min / 60.0",
+    "batch_capacity": 2,
+    "max_hours_per_session": 8.0,
+    "replicates_per_candidate": 2,
+    "control_runs_per_round": 2,
+    "consumables": [
+      {"name": "acid_resin_catalyst", "unit": "mg", "per_run_qty": 20.0, "unit_price": 0.4, "max_stock": 400.0}
+    ]
+  },
+  "candidate_plans": [
+    {
+      "version": "v1",
+      "name": "aggressive_high_temp_unconstrained",
+      "rationale": "Initial naive push toward maximum conversion without checking catalyst thermal limit.",
+      "replicates": 2,
+      "control_runs": 2,
+      "rounds": 1,
+      "sessions": 1,
+      "candidate_points": [
+        {"point_id": "V1_P1", "params": {"temperature_c": 145, "residence_time_min": 60, "catalyst_mg": 25}},
+        {"point_id": "V1_P2", "params": {"temperature_c": 135, "residence_time_min": 90, "catalyst_mg": 25}}
+      ]
+    },
+    {
+      "version": "v2",
+      "name": "oversized_grid_over_budget",
+      "rationale": "Dense feasible screening grid that exceeds prospective machine-hour and budget caps.",
+      "replicates": 2,
+      "control_runs": 2,
+      "rounds": 1,
+      "sessions": 2,
+      "candidate_points": [
+        {"point_id": "V2_P1", "params": {"temperature_c": 110, "residence_time_min": 60, "catalyst_mg": 15}},
+        {"point_id": "V2_P2", "params": {"temperature_c": 115, "residence_time_min": 75, "catalyst_mg": 20}},
+        {"point_id": "V2_P3", "params": {"temperature_c": 120, "residence_time_min": 75, "catalyst_mg": 20}},
+        {"point_id": "V2_P4", "params": {"temperature_c": 125, "residence_time_min": 75, "catalyst_mg": 20}},
+        {"point_id": "V2_P5", "params": {"temperature_c": 130, "residence_time_min": 75, "catalyst_mg": 20}},
+        {"point_id": "V2_P6", "params": {"temperature_c": 130, "residence_time_min": 60, "catalyst_mg": 25}},
+        {"point_id": "V2_P7", "params": {"temperature_c": 125, "residence_time_min": 60, "catalyst_mg": 25}}
+      ]
+    },
+    {
+      "version": "v3",
+      "name": "constrained_pareto_verified",
+      "rationale": "Focused 3-point feasible interior batch staying strictly within catalyst thermal limit, thermal budget, and prospective cost/booking caps.",
+      "replicates": 2,
+      "control_runs": 2,
+      "rounds": 1,
+      "sessions": 1,
+      "candidate_points": [
+        {"point_id": "V3_P1", "params": {"temperature_c": 120, "residence_time_min": 75, "catalyst_mg": 20}},
+        {"point_id": "V3_P2", "params": {"temperature_c": 125, "residence_time_min": 75, "catalyst_mg": 20}},
+        {"point_id": "V3_P3", "params": {"temperature_c": 130, "residence_time_min": 60, "catalyst_mg": 20}}
+      ]
+    }
+  ],
+  "protocol_steps": [
+    {"step": 1, "action": "Verify reactor interlocks, calibration, and catalyst thermal limit (<=135 degC) with lab safety officer.", "parameters_ref": ["temperature_c"], "verification": "Signed safety/calibration check"},
+    {"step": 2, "action": "Load blank (C_blank) and baseline reference (C_ref) alongside batch replicates.", "parameters_ref": ["catalyst_mg"], "verification": "Mass balance within +-0.2 mg"},
+    {"step": 3, "action": "Run scheduled candidate points and analyze yield (GC-FID) and impurity (HPLC).", "parameters_ref": ["temperature_c", "residence_time_min"], "verification": "Control drift within 2.5% CV"}
+  ]
+}
