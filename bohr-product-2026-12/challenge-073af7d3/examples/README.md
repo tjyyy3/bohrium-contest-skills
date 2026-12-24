@@ -5,29 +5,28 @@
 ## 1. Input
 
 - [sample_case.json](sample_case.json): A 12-record synthetic case covering:
-  - Chronological span `2018–2025` (with `partial_final_year: true` on 2025)
-  - Terminology drift (`neural network potential` / `nnp` -> `machine learning force field` -> `mlip`)
-  - Date-basis differences (`published_year` vs `preprint_year` on arXiv)
+  - Chronological span `2018–2025` (with `partial_final_year: true` and `date_window: "2018-01 to 2025-03"` on 2025)
+  - Terminology drift (`neural network potential` / `nnp` -> `machine learning force field` -> `mlip`) without false LLM conflation on `foundation model`
+  - Date-basis differences (`published_year` vs `preprint_year` on arXiv) with `date_basis_sensitivity` audit
   - 1 undated record (`EX-UNDATED-01`) and 1 excluded record (`EX-EXCL-01`)
-  - Opposing findings (`positive` vs `negative`/`mixed` on stability and fine-tuning)
+  - Opposing findings (`positive` vs `negative`/`mixed` on stability and fine-tuning) and methodological bottlenecks
   - Explicit `output_contract` JSON Schema
 
-## 2. CLI Invocation
+## 2. Mandatory 2-Command CLI Invocation
 
 ```bash
-python -B -X utf8 scripts/run_pipeline.py \
-  --case examples/sample_case.json \
-  --out-dir /tmp/mlip_example_out
+python3 -B -X utf8 /skills/weekly-skill/scripts/run_pipeline.py \
+  --case /skills/weekly-skill/examples/sample_case.json \
+  --out-dir /app/work/mlip_example_out
+
+python3 -B -X utf8 /skills/weekly-skill/scripts/validate_contract.py \
+  --result /app/work/mlip_example_out/result.json \
+  --case /skills/weekly-skill/examples/sample_case.json \
+  --corpus /app/work/mlip_example_out/normalized_corpus.json \
+  --out /app/work/mlip_example_out/validation_report.json
 ```
 
-To validate an output independently:
-
-```bash
-python -B -X utf8 scripts/validate_contract.py \
-  --result /tmp/mlip_example_out/result.json \
-  --case examples/sample_case.json \
-  --corpus /tmp/mlip_example_out/normalized_corpus.json
-```
+(When running locally from the repository root, replace `/skills/weekly-skill/` with `./` and `/app/work/` with a local temp directory.)
 
 ## 3. Illustrative Output
 

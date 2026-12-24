@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Rigorous temporal bibliometrics, topic evolution, method-shift, representative
-work selection, conflict detection, and evidence-anchored gap analyzer.
+work selection, conflict/bottleneck detection, and evidence-anchored gap analyzer.
 """
 
 from __future__ import annotations
@@ -14,11 +14,15 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple
 
+sys.dont_write_bytecode = True
+
 SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 from common import (  # noqa: E402
+    extract_verbatim_sentence,
+    extract_year_month,
     read_json,
     safe_round,
     tokenize_terms,
@@ -27,6 +31,20 @@ from common import (  # noqa: E402
 
 DEFAULT_TAXONOMY_PATH = SCRIPT_DIR.parent / "references" / "default-taxonomy-aliases.json"
 
+POSITIVE_TEXT_CUES = [
+    r"\boutperforms?\b", r"\bimproves?\b", r"\bachieves?\b", r"\baccurate\b",
+    r"\breduces?\s+(?:error|rmse|mae|cost)\b", r"\bstate-of-the-art\b",
+    r"\bcompetitive\s+accuracy\b", r"\bextends?\s+stable\b", r"\bmatches?\b",
+    r"显著提升", r"优于", r"高精度",
+]
+
+NEGATIVE_TEXT_CUES = [
+    r"\bfails?\b", r"\bfailure\b", r"\bdegrades?\b", r"\bstruggles?\b",
+    r"\bcontrary\s+to\b", r"\binconsistent\b", r"\bunphysical\b", r"\bcollapses?\b",
+    r"\bno\s+significant\s+improvement\b", r"\bworse\s+than\b", r"\bcatastrophic\s+forgetting\b",
+    r"\benergy\s+drift\b", r"退化", r"失效", r"崩溃", r"矛盾", r"不如",
+]
+
 
 def load_taxonomy(custom_path: Optional[Path], case_meta: Dict[str, Any]) -> Dict[str, Any]:
     """Load baseline alias taxonomy and merge case-specific overrides."""
@@ -34,6 +52,7 @@ def load_taxonomy(custom_path: Optional[Path], case_meta: Dict[str, Any]) -> Dic
         "topic_aliases": {},
         "method_aliases": {},
         "gap_and_limitation_cues": [],
+        "bottleneck_cues": [],
         "conflict_cues": [],
     }
     if DEFAULT_TAXONOMY_PATH.exists():
@@ -50,7 +69,7 @@ def load_taxonomy(custom_path: Optional[Path], case_meta: Dict[str, Any]) -> Dic
                     existing = set(base[map_key].get(canon, []))
                     existing.update(syns if isinstance(syns, list) else [syns])
                     base[map_key][canon] = sorted(existing)
-        for list_key in ("gap_and_limitation_cues", "conflict_cues"):
+        for list_key in ("gap_and_limitation_cues", "bottleneck_cues", "conflict_cues"):
             if isinstance(custom.get(list_key), list):
                 base[list_key] = sorted(set(base[list_key]) | set(custom[list_key]))
 
@@ -114,14 +133,22 @@ def extract_record_concepts(
             raw_topics.append(canon)
             surface_to_canon[canon].append(surface)
 
-    # 3. Fallback if record had no keywords and no dictionary matches: top title/abstract bigrams/tokens
-    tokens = tokenize_terms(" ".join([rec.get("title") or "", rec.get("abstract") or ""]))
+    # 3. Context tokens from title + abstract + findings + keywords
+    tokens = tokenize_terms(
+        " ".join(
+            [
+                rec.get("title") or "",
+                rec.get("abstract") or "",
+                rec.get("findings") or "",
+                " ".join(rec.get("keywords") or []),
+            ]
+        )
+    )
     if not raw_topics:
         freq = Counter(tokens)
         for tok, _ in freq.most_common(4):
             raw_topics.append(topic_lookup.get(tok, tok))
 
-    # Deduplicate preserving order
     seen_t: Set[str] = set()
     canon_topics: List[str] = []
     for t in raw_topics:
@@ -153,11 +180,52 @@ def extract_record_concepts(
     return canon_topics, canon_methods, clean_surface_map, set(tokens)
 
 
+def _detect_cutoff_partial_year(
+    max_y: int,
+    dated: List[Dict[str, Any]],
+    case_meta: Dict[str, Any],
+    search_scope: Any,
+) -> List[str]:
+    """Detect partial final-year truncation from explicit metadata, date windows, and observed months."""
+    reasons: List[str] = []
+    if case_meta.get("partial_final_year"):
+        reasons.append("explicit_case_flag")
+
+    # Parse date_window / cutoff_date / as_of (e.g. "2018-01 to 2025-03")
+    probe_strings: List[str] = []
+    for key in ("cutoff_date", "as_of", "search_date", "date_window"):
+        if case_meta.get(key):
+            probe_strings.append(str(case_meta[key]))
+    if isinstance(search_scope, dict):
+        for key in ("date_window", "cutoff_date", "as_of", "end_date", "search_date"):
+            if search_scope.get(key):
+                probe_strings.append(str(search_scope[key]))
+
+    for s in probe_strings:
+        matches = re.findall(r"\b(19\d{2}|20[0-3]\d)[-/.](0?[1-9]|1[0-2])\b", s)
+        if matches:
+            end_y, end_m = int(matches[-1][0]), int(matches[-1][1])
+            if end_y == max_y and end_m < 11:
+                reasons.append(f"declared_window_cutoff:{end_y}-{end_m:02d}")
+                break
+
+    # Check observed publication months in max_year
+    max_y_months = [
+        int(r["observed_month"])
+        for r in dated
+        if r.get("year") == max_y and r.get("observed_month") is not None
+    ]
+    if len(max_y_months) >= 2 and max(max_y_months) <= 9:
+        reasons.append(f"observed_months_end_at_{max_y}-{max(max_y_months):02d}")
+    return reasons
+
+
 def compute_temporal_trends(
     records: List[Dict[str, Any]],
     case_meta: Dict[str, Any],
+    search_scope: Any = None,
 ) -> Dict[str, Any]:
-    """Compute annual distribution, shares, growth rates, bursts, turning points, and date-basis audit."""
+    """Compute annual distribution, shares, growth rates, bursts, turning points, and date-basis sensitivity."""
     n_total = len(records)
     dated = [r for r in records if r.get("year") is not None]
     missing_year_records = [r for r in records if r.get("year") is None]
@@ -177,6 +245,7 @@ def compute_temporal_trends(
             "burst_years": [],
             "turning_points": [],
             "partial_final_year_flagged": False,
+            "partial_final_year_reasons": [],
             "warnings": ["empty_corpus:no_records_available_for_temporal_analysis"],
         }
 
@@ -192,6 +261,7 @@ def compute_temporal_trends(
             "burst_years": [],
             "turning_points": [],
             "partial_final_year_flagged": False,
+            "partial_final_year_reasons": [],
             "warnings": ["no_valid_years:cannot_compute_temporal_trends_without_publication_years"],
         }
 
@@ -245,7 +315,6 @@ def compute_temporal_trends(
             f"sparse_temporal_coverage:{n_dated}_dated_records_across_{len(distinct_years)}_years;interpret_slopes_cautiously"
         )
 
-    # Date-basis sensitivity check (preprint vs published)
     preprint_count = year_basis_counts.get("preprint_year", 0)
     if preprint_count > 0:
         warnings.append(
@@ -256,35 +325,41 @@ def compute_temporal_trends(
             f"date_basis_spread_detected:{len(date_conflict_recs)}_records_have_multiple_date_bases"
         )
 
-    # Partial final-year truncation check
-    partial_flagged = bool(case_meta.get("partial_final_year"))
+    # Multi-signal partial final-year truncation guard
+    partial_reasons = _detect_cutoff_partial_year(max_y, dated, case_meta, search_scope)
     if len(annual_series) >= 3:
         last_c = annual_series[-1]["count"]
         prev_avg = (annual_series[-2]["count"] + annual_series[-3]["count"]) / 2.0
         if prev_avg >= 2.0 and last_c < 0.6 * prev_avg:
-            partial_flagged = True
+            partial_reasons.append(
+                f"empirical_final_year_drop:{last_c}_vs_prior_2yr_avg_{safe_round(prev_avg, 2)}"
+            )
+    partial_flagged = len(partial_reasons) > 0
     if partial_flagged:
+        annual_series[-1]["is_partial_year"] = True
         warnings.append(
             f"partial_final_year_warning:year_{max_y}_count_may_reflect_indexing_cutoff_rather_than_field_decline"
         )
 
-    # Burst z-scores & turning points (only if adequacy in ("adequate", "sparse") and >=3 years span)
+    # Burst z-scores & turning points (compute baseline over complete years when final year is partial)
     burst_years: List[Dict[str, Any]] = []
     turning_points: List[Dict[str, Any]] = []
 
     if len(annual_series) >= 3 and adequacy != "single_year":
-        vals = [row["count"] for row in annual_series]
-        mean_c = sum(vals) / len(vals)
-        var_c = sum((v - mean_c) ** 2 for v in vals) / len(vals)
+        baseline_rows = annual_series[:-1] if (partial_flagged and len(annual_series) >= 4) else annual_series
+        base_vals = [row["count"] for row in baseline_rows]
+        mean_c = sum(base_vals) / len(base_vals)
+        var_c = sum((v - mean_c) ** 2 for v in base_vals) / len(base_vals)
         std_c = math.sqrt(var_c)
 
         for idx, row in enumerate(annual_series):
             z = ((row["count"] - mean_c) / std_c) if std_c > 0 else 0.0
             row["burst_z_score"] = safe_round(z, 6)
+            if row.get("is_partial_year"):
+                continue
             if z >= 1.25 and row["count"] >= 2:
-                # Check if sustained (next year also above mean or final year)
                 sustained = (
-                    (idx + 1 < len(annual_series) and annual_series[idx + 1]["count"] >= mean_c)
+                    (idx + 1 < len(annual_series) and not annual_series[idx + 1].get("is_partial_year") and annual_series[idx + 1]["count"] >= mean_c)
                     or (idx > 0 and annual_series[idx - 1]["count"] >= mean_c)
                 )
                 burst_years.append({
@@ -295,7 +370,6 @@ def compute_temporal_trends(
                     "interpretation": "sustained_surge" if sustained else "isolated_spike_or_boundary",
                 })
 
-        # Inflection / turning points via local slope change
         for idx in range(1, len(annual_series) - 1):
             slope_before = annual_series[idx]["count"] - annual_series[idx - 1]["count"]
             slope_after = annual_series[idx + 1]["count"] - annual_series[idx]["count"]
@@ -319,6 +393,34 @@ def compute_temporal_trends(
                     "delta_slope": delta,
                 })
 
+    # Date-basis sensitivity audit (primary vs earliest observed candidate year)
+    earliest_counts: Counter[int] = Counter()
+    lags: List[int] = []
+    for r in dated:
+        py = int(r["year"])
+        cands = list((r.get("date_candidates") or {}).values())
+        ey = min(cands) if cands else py
+        earliest_counts[ey] += 1
+        if ey < py:
+            lags.append(py - ey)
+
+    primary_peak_year = max(counts_by_year.items(), key=lambda kv: (kv[1], kv[0]))[0]
+    earliest_peak_year = max(earliest_counts.items(), key=lambda kv: (kv[1], kv[0]))[0]
+    date_basis_sensitivity = {
+        "shifted_records_count": len(lags),
+        "mean_lag_years": safe_round(sum(lags) / len(lags), 4) if lags else 0.0,
+        "max_lag_years": max(lags) if lags else 0,
+        "primary_peak_year": primary_peak_year,
+        "earliest_basis_peak_year": earliest_peak_year,
+        "peak_year_shifted": primary_peak_year != earliest_peak_year,
+        "sensitivity_note": (
+            f"{len(lags)} record(s) have an earlier online/preprint date than their primary published year "
+            f"(mean lag={safe_round(sum(lags) / len(lags), 2)} yr; peak year {'shifts' if primary_peak_year != earliest_peak_year else 'unchanged'})."
+            if lags
+            else "No multi-basis date lag observed within provided record metadata."
+        ),
+    }
+
     result: Dict[str, Any] = {
         "temporal_adequacy": adequacy,
         "total_records": n_total,
@@ -329,7 +431,9 @@ def compute_temporal_trends(
         "distinct_years_count": len(distinct_years),
         "year_basis_breakdown": dict(year_basis_counts),
         "date_conflicts_count": len(date_conflict_recs),
+        "date_basis_sensitivity": date_basis_sensitivity,
         "partial_final_year_flagged": partial_flagged,
+        "partial_final_year_reasons": partial_reasons,
         "annual_series": annual_series,
         "burst_years": burst_years,
         "turning_points": turning_points,
@@ -386,12 +490,80 @@ def assign_phase(year: Optional[int], phases: List[Dict[str, Any]]) -> str:
     return phases[-1]["phase_id"]
 
 
+def _detect_two_cluster_homonyms(
+    topic_records: Dict[str, List[Dict[str, Any]]],
+    topic_contexts: Dict[str, List[Set[str]]],
+) -> List[Dict[str, Any]]:
+    """Flag genuine polysemy/homonymy only when records form two internally cohesive, mutually disjoint clusters."""
+    warnings: List[Dict[str, Any]] = []
+    for topic, ctx_list in sorted(topic_contexts.items()):
+        n = len(ctx_list)
+        if n < 4:
+            continue
+        topic_words = set(tokenize_terms(topic))
+        cleaned = [c - topic_words for c in ctx_list]
+        if sum(1 for c in cleaned if len(c) >= 3) < 4:
+            continue
+
+        def jaccard(a: Set[str], b: Set[str]) -> float:
+            if not a or not b:
+                return 0.0
+            return len(a & b) / len(a | b)
+
+        # Find best pair of mutually disjoint cohesive clusters
+        found_split: Optional[Tuple[List[int], List[int], float]] = None
+        for seed_a in range(n):
+            if len(cleaned[seed_a]) < 3:
+                continue
+            cluster_a = [
+                i for i in range(n)
+                if i == seed_a or (jaccard(cleaned[seed_a], cleaned[i]) >= 0.08 or len(cleaned[seed_a] & cleaned[i]) >= 2)
+            ]
+            if len(cluster_a) < 2 or len(cluster_a) > n - 2:
+                continue
+            rem = [i for i in range(n) if i not in cluster_a]
+            # Check if remainder contains a cohesive cluster B disjoint from cluster A
+            union_a = set().union(*(cleaned[i] for i in cluster_a))
+            for seed_b in rem:
+                if len(cleaned[seed_b]) < 3:
+                    continue
+                cluster_b = [
+                    j for j in rem
+                    if j == seed_b or (jaccard(cleaned[seed_b], cleaned[j]) >= 0.08 or len(cleaned[seed_b] & cleaned[j]) >= 2)
+                ]
+                if len(cluster_b) < 2:
+                    continue
+                union_b = set().union(*(cleaned[j] for j in cluster_b))
+                cross_j = jaccard(union_a, union_b)
+                if cross_j < 0.03:
+                    found_split = (cluster_a, cluster_b, cross_j)
+                    break
+            if found_split is not None:
+                break
+
+        if found_split is not None:
+            ca, cb, cross_j = found_split
+            recs_for_t = topic_records[topic]
+            sample_a = [recs_for_t[i]["record_id"] for i in ca[:3]]
+            sample_b = [recs_for_t[i]["record_id"] for i in cb[:3]]
+            warnings.append({
+                "topic": topic,
+                "record_count": n,
+                "cluster_a_record_ids": sample_a,
+                "cluster_b_record_ids": sample_b,
+                "cross_cluster_jaccard": safe_round(cross_j, 6),
+                "sample_record_ids": sample_a + sample_b,
+                "note": "Term partitions into two internally cohesive but mutually disjoint domain clusters; verify polysemy or homonymy before aggregating counts.",
+            })
+    return warnings
+
+
 def analyze_topics_and_evolution(
     records: List[Dict[str, Any]],
     temporal: Dict[str, Any],
     taxonomy: Dict[str, Any],
 ) -> Dict[str, Any]:
-    """Track topic lifecycles, terminology drift, homonyms, merges/splits, and method shifts."""
+    """Track topic lifecycles, momentum, terminology drift, homonyms, merges/splits, and method shifts."""
     topic_lookup = build_alias_lookup(taxonomy.get("topic_aliases", {}))
     method_lookup = build_alias_lookup(taxonomy.get("method_aliases", {}))
 
@@ -423,13 +595,12 @@ def analyze_topics_and_evolution(
         }
         for t in topics:
             topic_records[t].append(rec)
-            topic_contexts[t].append(ctx_tokens - {t})
+            topic_contexts[t].append(ctx_tokens)
             for s in surf_map.get(t, []):
                 topic_surfaces[t].add(s)
         for m in methods:
             method_records[m].append(rec)
 
-    # Enrich phase summaries
     phase_summaries: List[Dict[str, Any]] = []
     for ph in phases:
         pid = ph["phase_id"]
@@ -444,7 +615,7 @@ def analyze_topics_and_evolution(
             "top_methods": [{"method": k, "count": v} for k, v in m_counts.most_common(5)],
         })
 
-    # Topic trajectories & lifecycle classification
+    # Topic trajectories, lifecycle classification, and momentum
     topic_trajectories: List[Dict[str, Any]] = []
     for topic, recs in sorted(topic_records.items(), key=lambda kv: (-len(kv[1]), kv[0])):
         years = sorted(int(r["year"]) for r in recs if r.get("year") is not None)
@@ -454,28 +625,43 @@ def analyze_topics_and_evolution(
             for ph in phases
         }
         lifecycle = "undated_or_single_phase"
+        share_delta = 0.0
+        momentum = 0.0
+        growth_label: Any = "single_phase"
         if len(phases) >= 2:
             first_sh = ph_shares[phases[0]["phase_id"]]
             last_sh = ph_shares[phases[-1]["phase_id"]]
             mid_sh = ph_shares[phases[1]["phase_id"]] if len(phases) == 3 else first_sh
+            share_delta = safe_round(last_sh - first_sh, 6)
+            momentum = safe_round(share_delta / max(1, len(phases) - 1), 6)
+            if first_sh > 0:
+                growth_label = safe_round((last_sh - first_sh) / first_sh, 6)
+            elif last_sh > 0:
+                growth_label = "emerging_from_zero"
+            else:
+                growth_label = "zero_endpoints"
+
             if first_sh == 0.0 and last_sh > 0.0:
                 lifecycle = "emerging"
+            elif len(phases) == 3 and first_sh == 0.0 and mid_sh > 0.0 and last_sh == 0.0:
+                lifecycle = "transient_mid_phase"
             elif last_sh >= first_sh + 0.15 or (first_sh > 0 and last_sh >= 1.5 * first_sh):
                 lifecycle = "growing"
-            elif last_sh == 0.0 and first_sh > 0.0:
+            elif first_sh > 0 and (last_sh == 0.0 or last_sh <= 0.6 * first_sh):
                 lifecycle = "declining"
-            elif first_sh > 0 and last_sh <= 0.6 * first_sh:
-                lifecycle = "declining"
-            elif len(phases) == 3 and mid_sh > first_sh and last_sh <= mid_sh and last_sh >= first_sh:
+            elif len(phases) == 3 and mid_sh > first_sh and last_sh <= mid_sh and last_sh > first_sh:
                 lifecycle = "plateauing"
             else:
-                lifecycle = "stable"
+                lifecycle = "mature_stable"
 
         traj_entry: Dict[str, Any] = {
             "topic": topic,
             "total_records": len(recs),
             "phase_counts": {ph["phase_id"]: ph_counts[ph["phase_id"]] for ph in phases},
             "phase_shares": ph_shares,
+            "phase_share_delta": share_delta,
+            "momentum_score": momentum,
+            "growth_rate_first_to_last": growth_label,
             "lifecycle": lifecycle,
             "observed_surface_variants": sorted(topic_surfaces.get(topic, set())),
             "evidence_record_ids": [r["record_id"] for r in recs],
@@ -487,9 +673,7 @@ def analyze_topics_and_evolution(
             traj_entry["year_span_status"] = "undated"
         topic_trajectories.append(traj_entry)
 
-    # Terminology drift detection:
-    # 1) Canonical terms with multiple observed surface forms across time
-    # 2) Unlabeled early-vs-late surface pairs with high context Jaccard similarity
+    # Terminology drift detection
     terminology_drift: List[Dict[str, Any]] = []
     for canon, variants in sorted(topic_surfaces.items()):
         if len(variants) >= 2:
@@ -513,9 +697,11 @@ def analyze_topics_and_evolution(
             if t["phase_counts"].get(late_pid, 0) > 0 and t["phase_counts"].get(early_pid, 0) == 0
         ]
         for et in early_only[:12]:
-            e_ctx = set().union(*topic_contexts[et["topic"]]) if topic_contexts[et["topic"]] else set()
+            et_words = set(tokenize_terms(et["topic"]))
+            e_ctx = (set().union(*topic_contexts[et["topic"]]) - et_words) if topic_contexts[et["topic"]] else set()
             for lt in late_only[:12]:
-                l_ctx = set().union(*topic_contexts[lt["topic"]]) if topic_contexts[lt["topic"]] else set()
+                lt_words = set(tokenize_terms(lt["topic"]))
+                l_ctx = (set().union(*topic_contexts[lt["topic"]]) - lt_words) if topic_contexts[lt["topic"]] else set()
                 if not e_ctx or not l_ctx:
                     continue
                 jaccard = len(e_ctx & l_ctx) / len(e_ctx | l_ctx)
@@ -530,26 +716,7 @@ def analyze_topics_and_evolution(
                         "note": "Early and late terms share strong methodological/domain context; verify whether terminology shifted rather than a new topic emerging.",
                     })
 
-    # Homonym / polysemy warnings: a topic appearing in >= 4 records whose record contexts split cleanly
-    homonym_warnings: List[Dict[str, Any]] = []
-    for topic, ctx_list in sorted(topic_contexts.items()):
-        if len(ctx_list) < 4:
-            continue
-        # Compare first record's context with others; check if >=2 records have zero overlap with first
-        base_ctx = ctx_list[0]
-        disjoint_indices = [
-            idx for idx, c in enumerate(ctx_list[1:], start=1)
-            if base_ctx and c and (len(base_ctx & c) / len(base_ctx | c)) < 0.05
-        ]
-        if len(disjoint_indices) >= 2:
-            recs_for_t = topic_records[topic]
-            homonym_warnings.append({
-                "topic": topic,
-                "record_count": len(recs_for_t),
-                "disjoint_context_count": len(disjoint_indices),
-                "sample_record_ids": [recs_for_t[0]["record_id"]] + [recs_for_t[i]["record_id"] for i in disjoint_indices[:3]],
-                "note": "Term co-occurs with nearly disjoint vocabularies across papers; check for polysemy or cross-domain homonymy.",
-            })
+    homonym_warnings = _detect_two_cluster_homonyms(topic_records, topic_contexts)
 
     # Merge / split transition events across consecutive phases
     merge_split_events: List[Dict[str, Any]] = []
@@ -560,7 +727,6 @@ def analyze_topics_and_evolution(
             prev_recs = [r for r in records if rec_annotations[r["record_id"]]["phase_id"] == p_prev]
             next_recs = [r for r in records if rec_annotations[r["record_id"]]["phase_id"] == p_next]
 
-            # Look for pairs of distinct p_prev topics that frequently co-occur in p_next -> merge
             prev_top = [t["topic"] for t in topic_trajectories if t["phase_counts"].get(p_prev, 0) >= 1][:10]
             for a_idx in range(len(prev_top)):
                 for b_idx in range(a_idx + 1, len(prev_top)):
@@ -577,7 +743,6 @@ def analyze_topics_and_evolution(
                             "evidence_record_ids": [r["record_id"] for r in co_next_recs],
                         })
 
-            # Look for a topic in p_prev that diversifies into >=2 newly appearing subtopics in p_next -> split
             for tp in prev_top:
                 sub_counts: Counter[str] = Counter()
                 sub_recs: Dict[str, List[str]] = defaultdict(list)
@@ -669,11 +834,22 @@ def select_representative_works(
     selected: List[Dict[str, Any]] = []
     seen_pairs: Set[Tuple[str, str]] = set()
 
+    def age_and_velocity(rec: Dict[str, Any]) -> Tuple[Optional[int], Optional[float]]:
+        yr = rec.get("year")
+        if yr is None:
+            return None, None
+        age = max(1, int(ref_year) - int(yr) + 1)
+        cites = rec.get("citations")
+        if cites is None:
+            return age, None
+        return age, safe_round(cites / age, 4)
+
     def add_work(rec: Dict[str, Any], phase_id: str, role: str, basis: str, coverage: str) -> None:
         key = (rec["record_id"], role)
         if key in seen_pairs:
             return
         seen_pairs.add(key)
+        age, vel = age_and_velocity(rec)
         work_entry: Dict[str, Any] = {
             "record_id": rec["record_id"],
             "title": rec["title"],
@@ -691,11 +867,15 @@ def select_representative_works(
         }
         if rec.get("year") is not None:
             work_entry["year"] = rec["year"]
+            if age is not None:
+                work_entry["age_years"] = age
         else:
             work_entry["year_status"] = "missing"
+        if vel is not None:
+            work_entry["citations_per_year"] = vel
         selected.append(work_entry)
 
-    # 1. Methodological / pioneer originators (earliest record per top topic/method or pioneer hint)
+    # 1. Foundational pioneers
     dated_sorted = sorted(
         records,
         key=lambda r: (r.get("year") if r.get("year") is not None else 9999, -(r.get("citations") or 0), r["record_id"]),
@@ -711,7 +891,7 @@ def select_representative_works(
                 f"Topics: {', '.join(ann[rec['record_id']]['topics'][:3]) or 'general'}",
             )
 
-    # Ensure earliest work of top 2 topics is represented if not already covered
+    # Ensure earliest work of top 2 topics is represented (long-tail originator protection)
     for traj in evolution["topic_trajectories"][:2]:
         t_recs = [rec_by_id[rid] for rid in traj["evidence_record_ids"] if rid in rec_by_id]
         t_recs.sort(key=lambda r: (r.get("year") if r.get("year") is not None else 9999, r["record_id"]))
@@ -725,21 +905,20 @@ def select_representative_works(
                 f"Topic anchor for '{traj['topic']}'",
             )
 
-    # 2. Per-phase representatives (age-normalized velocity + cross-topic bridge + recent exemplar)
-    for ph in phases:
+    # 2. Per-phase representatives (age-normalized velocity + cross-topic bridge + citation-free fallback)
+    for ph_idx, ph in enumerate(phases):
         pid = ph["phase_id"]
         ph_recs = [r for r in records if ann[r["record_id"]]["phase_id"] == pid]
         if not ph_recs:
             continue
 
-        # Age-normalized citation velocity
         with_cites = [r for r in ph_recs if r.get("citations") is not None]
         if with_cites:
             def velocity(r: Dict[str, Any]) -> float:
                 age = max(1, ref_year - (r.get("year") or ref_year) + 1)
                 return (r["citations"] or 0) / age
 
-            top_vel = max(with_cites, key=velocity)
+            top_vel = max(with_cites, key=lambda r: (velocity(r), r.get("year") or 0, r["record_id"]))
             vel_val = safe_round(velocity(top_vel), 4)
             add_work(
                 top_vel,
@@ -749,10 +928,9 @@ def select_representative_works(
                 f"Phase {pid} ({ph['start_year']}-{ph['end_year']})",
             )
 
-        # Cross-topic / method bridge
         bridge = max(
             ph_recs,
-            key=lambda r: (len(ann[r["record_id"]]["topics"]) + len(ann[r["record_id"]]["methods"]), r.get("citations") or 0),
+            key=lambda r: (len(ann[r["record_id"]]["topics"]) + len(ann[r["record_id"]]["methods"]), r.get("citations") or 0, r["record_id"]),
         )
         add_work(
             bridge,
@@ -762,10 +940,40 @@ def select_representative_works(
             f"Phase {pid} cross-cutting synthesis",
         )
 
+        # Latest-phase exemplar ensures recent breakthroughs are represented even with low/missing citations
+        if ph_idx == len(phases) - 1:
+            newest = max(ph_recs, key=lambda r: (r.get("year") or 0, len(r.get("abstract") or "") + len(r.get("findings") or ""), r["record_id"]))
+            add_work(
+                newest,
+                pid,
+                "recent_phase_exemplar",
+                f"Most recent frontier-phase work in {pid} ({newest.get('year', 'undated')}); retained regardless of citation lag.",
+                f"Frontier snapshot in {pid} ({ph['start_year']}-{ph['end_year']})",
+            )
+
     return {
-        "selection_methodology": "Multi-criteria selection combining foundational/topic originators, age-normalized citation velocity, and cross-topic bridging per phase; avoids raw total-citation sorting bias.",
+        "selection_methodology": "Multi-criteria selection combining foundational/topic originators, age-normalized citation velocity (citations / publication_age), cross-topic bridging, and recent-phase exemplars; avoids raw total-citation sorting bias.",
+        "reference_year_for_age_normalization": ref_year,
         "works": selected,
     }
+
+
+def _infer_record_polarity(rec: Dict[str, Any]) -> str:
+    """Resolve explicit stance or infer soft empirical polarity from findings/abstract/limitations."""
+    st = (rec.get("stance") or "").strip().lower()
+    if st in ("positive", "effective", "supports", "promising", "rising"):
+        return "positive"
+    if st in ("negative", "ineffective", "mixed", "limited", "fails", "contradicts"):
+        return "negative_or_limiting"
+
+    probe = " ".join([rec.get("findings") or "", rec.get("abstract") or ""])
+    has_pos = any(re.search(pat, probe, re.I) for pat in POSITIVE_TEXT_CUES)
+    has_neg = any(re.search(pat, probe, re.I) for pat in NEGATIVE_TEXT_CUES)
+    if has_neg:
+        return "negative_or_limiting"
+    if has_pos:
+        return "positive"
+    return "neutral"
 
 
 def detect_conflicts_and_gaps(
@@ -775,7 +983,7 @@ def detect_conflicts_and_gaps(
     taxonomy: Dict[str, Any],
     case_info: Dict[str, Any],
 ) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
-    """Detect opposing trends/claims and evidence-anchored research gaps."""
+    """Detect cross-paper contradictions, methodological bottlenecks, and evidence-anchored research gaps."""
     conflicts: List[Dict[str, Any]] = []
     gaps: List[Dict[str, Any]] = []
     ann = evolution["rec_annotations"]
@@ -784,26 +992,31 @@ def detect_conflicts_and_gaps(
     if not records:
         return [], []
 
-    # 1. Stance conflicts within the same canonical topic
+    # 1. Cross-paper opposing findings within the same canonical topic (explicit stance OR inferred text polarity)
     for traj in evolution["topic_trajectories"]:
         pos_ids: List[str] = []
         neg_ids: List[str] = []
+        explicit_stance_used = False
         for rid in traj["evidence_record_ids"]:
-            st = (rec_by_id[rid].get("stance") or "").lower()
-            if st in ("positive", "effective", "supports", "promising", "rising"):
+            r = rec_by_id[rid]
+            if (r.get("stance") or "").strip():
+                explicit_stance_used = True
+            pol = _infer_record_polarity(r)
+            if pol == "positive":
                 pos_ids.append(rid)
-            elif st in ("negative", "ineffective", "mixed", "limited", "fails", "contradicts"):
+            elif pol == "negative_or_limiting":
                 neg_ids.append(rid)
         if pos_ids and neg_ids:
             conflicts.append({
                 "conflict_type": "opposing_findings_within_topic",
                 "topic": traj["topic"],
+                "detection_basis": "explicit_stance_and_text" if explicit_stance_used else "inferred_empirical_polarity",
                 "supporting_record_ids": pos_ids,
                 "contradicting_or_limiting_record_ids": neg_ids,
                 "summary": f"Within topic '{traj['topic']}', {len(pos_ids)} record(s) report positive/supporting evidence while {len(neg_ids)} record(s) report negative, mixed, or failing evidence.",
             })
 
-    # 2. Sub-corpus directional conflict (e.g. corpus_subset A rising vs subset B declining)
+    # 2. Sub-corpus directional conflict
     subsets = sorted({r.get("corpus_subset") or "default" for r in records})
     if len(subsets) >= 2 and len(evolution["phases"]) >= 2:
         p_first = evolution["phases"][0]["phase_id"]
@@ -825,18 +1038,25 @@ def detect_conflicts_and_gaps(
                 "summary": f"Sub-corpora show opposing temporal trajectories between {p_first} and {p_last}: rising={rising}, declining={falling}.",
             })
 
-    # 3. Textual contradiction cues
+    # 3. Textual contradiction cues (with exact verbatim sentence excerpts)
     conflict_cues = taxonomy.get("conflict_cues", [])
     cue_hits: List[Dict[str, Any]] = []
     for rec in records:
-        text = " ".join([rec.get("findings") or "", rec.get("limitations") or "", rec.get("abstract") or ""])
+        text = " ".join([
+            rec.get("findings") or "",
+            rec.get("limitations") or "",
+            rec.get("abstract") or "",
+            (rec.get("full_text") or "")[:4000],
+        ])
         for cue in conflict_cues:
             if re.search(cue, text, re.I):
+                verbatim = extract_verbatim_sentence(text, [cue], max_len=240)
                 cue_hits.append({
                     "record_id": rec["record_id"],
                     "cue": cue,
-                    "excerpt": (rec.get("findings") or rec.get("limitations") or rec.get("abstract") or "")[:220],
-                    "locator": rec.get("locator"),
+                    "excerpt": verbatim,
+                    "source_file": rec.get("source_file") or "",
+                    "locator": rec.get("locator") or "",
                 })
                 break
     if cue_hits:
@@ -847,42 +1067,71 @@ def detect_conflicts_and_gaps(
             "summary": f"{len(cue_hits)} record(s) contain explicit contradiction or mixed-evidence language.",
         })
 
-    # 4. Research gaps from explicit limitations / failures (positive evidence!)
+    # 4. Research gaps & methodological bottlenecks from positive source evidence
     gap_cues = taxonomy.get("gap_and_limitation_cues", [])
+    bottleneck_cues = taxonomy.get("bottleneck_cues", [])
     limitation_records: List[Dict[str, Any]] = []
     for rec in records:
         lim_text = (rec.get("limitations") or "").strip()
-        full_probe = " ".join([lim_text, rec.get("findings") or "", rec.get("abstract") or ""])
+        full_probe = " ".join([
+            lim_text,
+            rec.get("findings") or "",
+            rec.get("abstract") or "",
+            (rec.get("full_text") or "")[:4000],
+        ])
         matched_cues = [c for c in gap_cues if c.lower() in full_probe.lower()]
-        if lim_text or matched_cues:
-            snippet = lim_text if lim_text else full_probe[:240]
+        matched_bn = [c for c in bottleneck_cues if c.lower() in full_probe.lower()]
+        if lim_text or matched_cues or matched_bn:
+            if lim_text:
+                snippet = lim_text[:260]
+            else:
+                snippet = extract_verbatim_sentence(
+                    full_probe, [re.escape(c) for c in (matched_bn + matched_cues)[:6]], max_len=260
+                )
             limitation_records.append({
                 "record_id": rec["record_id"],
                 "year": rec.get("year"),
                 "topics": ann[rec["record_id"]]["topics"],
                 "matched_cues": matched_cues[:5],
-                "snippet": snippet[:260],
-                "source_file": rec.get("source_file"),
-                "locator": rec.get("locator"),
+                "matched_bottlenecks": matched_bn[:5],
+                "snippet": snippet,
+                "source_file": rec.get("source_file") or "",
+                "locator": rec.get("locator") or "",
             })
 
     search_scope_desc = json.dumps(case_info.get("search_scope") or {"scope": "provided_corpus"}, ensure_ascii=False)
     exclusion_desc = ", ".join(case_info.get("exclusion_rules") or []) or "none_explicitly_declared"
 
     if limitation_records:
-        # Group recurring limitation topics
         topic_lim_map: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
         for lr in limitation_records:
             for t in (lr["topics"][:2] or ["general"]):
                 topic_lim_map[t].append(lr)
 
-        for topic, items in sorted(topic_lim_map.items(), key=lambda kv: -len(kv[1])):
-            gap_type = "recurring_unsolved_problem" if len(items) >= 2 else "documented_method_or_regime_limitation"
+        for topic, items in sorted(topic_lim_map.items(), key=lambda kv: (-len(kv[1]), kv[0])):
+            bn_items = [it for it in items if it["matched_bottlenecks"]]
+            if len(bn_items) >= 2:
+                gap_type = "methodological_bottleneck"
+                bn_labels = sorted({c for it in bn_items for c in it["matched_bottlenecks"]})[:4]
+                claim = (
+                    f"Recurring methodological bottleneck in '{topic}' ({', '.join(bn_labels)}) "
+                    f"documented across {len(items)} source record(s)."
+                )
+            elif len(items) >= 2:
+                gap_type = "recurring_unsolved_problem"
+                claim = f"Documented unresolved limitation/failure around '{topic}' across {len(items)} source record(s)."
+            elif bn_items:
+                gap_type = "methodological_bottleneck"
+                claim = f"Documented methodological bottleneck ({', '.join(bn_items[0]['matched_bottlenecks'][:3])}) in '{topic}'."
+            else:
+                gap_type = "documented_method_or_regime_limitation"
+                claim = f"Documented unresolved limitation/failure around '{topic}' in source evidence."
+
             gaps.append({
                 "gap_id": f"GAP-{len(gaps)+1:02d}",
                 "gap_type": gap_type,
                 "topic": topic,
-                "claim": f"Documented unresolved limitation/failure around '{topic}' across {len(items)} source record(s).",
+                "claim": claim,
                 "evidence_record_ids": [it["record_id"] for it in items],
                 "evidence_refs": [
                     {
@@ -895,7 +1144,7 @@ def detect_conflicts_and_gaps(
                 ],
                 "search_scope_checked": search_scope_desc,
                 "exclusion_boundaries": exclusion_desc,
-                "verification_needed": "Confirm whether newer external work outside the declared search scope resolves this failure mode.",
+                "verification_needed": "Confirm whether newer external work outside the declared search scope resolves this failure mode or bottleneck.",
             })
 
     # Convert unresolved conflicts into explicit conflict-anchored research gaps
@@ -913,7 +1162,7 @@ def detect_conflicts_and_gaps(
                         "record_id": rid,
                         "source_file": rec_by_id[rid]["source_file"],
                         "locator": rec_by_id[rid]["locator"],
-                        "snippet": (rec_by_id[rid].get("findings") or rec_by_id[rid].get("abstract") or "")[:200],
+                        "snippet": (rec_by_id[rid].get("findings") or rec_by_id[rid].get("abstract") or "")[:220],
                     }
                     for rid in rids[:4]
                 ],
@@ -922,7 +1171,7 @@ def detect_conflicts_and_gaps(
                 "verification_needed": "Reconcile experimental regimes, metrics, and dataset assumptions across conflicting studies.",
             })
 
-    # 5. Bounded coverage matrix (topic x scale/object) - explicitly labeled as candidate unaddressed cells
+    # 5. Bounded coverage matrix (topic x scale/object)
     observed_scales = sorted({sc.lower() for r in records for sc in (r.get("scales_or_objects") or [])})
     top_topics = [t["topic"] for t in evolution["topic_trajectories"][:4]]
     if len(top_topics) >= 2 and len(observed_scales) >= 2:
@@ -943,12 +1192,12 @@ def detect_conflicts_and_gaps(
                 "gap_id": f"GAP-{len(gaps)+1:02d}",
                 "gap_type": "bounded_matrix_unexplored_cell",
                 "topic": "cross_topic_scale_coverage",
-                "claim": f"Within the declared corpus scope, {len(missing_cells)} topic×scale/object cell(s) have zero observed coverage (candidate gap only; NOT proof of global non-existence).",
+                "claim": f"Within the declared corpus scope, {len(missing_cells)} topic x scale/object cell(s) have zero observed coverage (candidate gap only; NOT proof of global non-existence).",
                 "unaddressed_cells": missing_cells[:8],
                 "evidence_record_ids": [r["record_id"] for r in records[:4]],
                 "search_scope_checked": search_scope_desc,
                 "exclusion_boundaries": exclusion_desc,
-                "verification_needed": "Perform targeted query expansion on the missing topic×scale combinations before claiming an absolute literature void.",
+                "verification_needed": "Perform targeted query expansion on the missing topic x scale combinations before claiming an absolute literature void.",
             })
 
     return conflicts, gaps
@@ -992,7 +1241,6 @@ def build_conclusion_boundaries(
                 "evidence_record_ids": top_t["evidence_record_ids"],
             })
 
-    # Bounded inferences
     if temporal["temporal_adequacy"] == "adequate":
         emerging = [t for t in evolution["topic_trajectories"] if t["lifecycle"] in ("emerging", "growing")]
         if emerging:
@@ -1015,7 +1263,6 @@ def build_conclusion_boundaries(
             "evidence_record_ids": [r["record_id"] for r in records[:5]],
         })
 
-    # Indeterminate / uncertainty items
     for w in temporal.get("warnings", []):
         indeterminate_items.append({"category": "temporal_or_date_basis", "detail": w})
     for w in ingestion_audit.get("warnings", []):
@@ -1023,7 +1270,7 @@ def build_conclusion_boundaries(
     for hw in evolution.get("homonym_warnings", []):
         indeterminate_items.append({
             "category": "potential_homonym_or_polysemy",
-            "detail": f"Topic '{hw['topic']}' appears in disjoint context clusters across records {hw['sample_record_ids']}.",
+            "detail": f"Topic '{hw['topic']}' splits into disjoint context clusters: A={hw['cluster_a_record_ids']} vs B={hw['cluster_b_record_ids']}.",
         })
     for conf in conflicts:
         indeterminate_items.append({
@@ -1035,6 +1282,7 @@ def build_conclusion_boundaries(
         "Do not extrapolate annual growth rates or burst scores beyond the observed corpus cutoff without accounting for partial-year indexing lag.",
         "Do not equate zero coverage in bounded_matrix_unexplored_cell with global research absence outside the declared search_scope.",
         "Preprint-dated records may lead peer-reviewed journal counts by 1-2 years; separate date bases before claiming publication acceleration.",
+        "Normalize citations by publication age (citations_per_year) so recent breakthroughs are not masked by cumulative citation lag.",
     ]
 
     return {
@@ -1045,26 +1293,51 @@ def build_conclusion_boundaries(
     }
 
 
+def _calibrate_status(
+    records: List[Dict[str, Any]],
+    temporal: Dict[str, Any],
+    ingestion_audit: Dict[str, Any],
+) -> str:
+    """Honest status calibration reflecting data completeness and extraction fidelity."""
+    if not records:
+        return "insufficient_data"
+    if temporal["temporal_adequacy"] in ("no_valid_years", "single_year", "sparse"):
+        return "partial_with_warnings"
+    if temporal.get("records_missing_year", 0) > 0 or temporal.get("partial_final_year_flagged"):
+        return "partial_with_warnings"
+    if ingestion_audit.get("skipped_malformed_records", 0) > 0:
+        return "partial_with_warnings"
+    degrading_prefixes = (
+        "pdf_empty_or_scanned_needs_ocr",
+        "pdf_extractor_unavailable",
+        "file_ingest_error",
+        "file_read_error",
+        "missing_input_file",
+        "malformed_",
+        "unresolved_file_reference",
+    )
+    for w in ingestion_audit.get("warnings") or []:
+        if any(str(w).startswith(p) for p in degrading_prefixes):
+            return "partial_with_warnings"
+    return "completed"
+
+
 def analyze_corpus(corpus: Dict[str, Any], custom_taxonomy_path: Optional[Path] = None) -> Dict[str, Any]:
-    """Run full trend, frontier, representative, conflict, and gap analysis."""
+    """Run full trend, frontier, representative, conflict, bottleneck, and gap analysis."""
     records = corpus.get("records") or []
     case_meta = corpus.get("case_metadata") or {}
+    search_scope = corpus.get("search_scope") or {}
     taxonomy = load_taxonomy(custom_taxonomy_path, case_meta)
 
-    temporal = compute_temporal_trends(records, case_meta)
+    temporal = compute_temporal_trends(records, case_meta, search_scope=search_scope)
     evolution = analyze_topics_and_evolution(records, temporal, taxonomy)
     reps = select_representative_works(records, evolution, temporal)
     conflicts, gaps = detect_conflicts_and_gaps(records, evolution, temporal, taxonomy, corpus)
+    ingestion_audit = corpus.get("ingestion_audit", {})
     boundaries = build_conclusion_boundaries(
-        records, temporal, evolution, reps, conflicts, gaps, corpus.get("ingestion_audit", {})
+        records, temporal, evolution, reps, conflicts, gaps, ingestion_audit
     )
-
-    if not records:
-        status = "insufficient_data"
-    elif temporal["temporal_adequacy"] in ("no_valid_years", "single_year") or corpus.get("ingestion_audit", {}).get("warnings"):
-        status = "partial_with_warnings"
-    else:
-        status = "completed"
+    status = _calibrate_status(records, temporal, ingestion_audit)
 
     return {
         "case_id": corpus.get("case_id", "standalone_case"),

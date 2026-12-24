@@ -2,7 +2,8 @@
 """Strict output-contract and scientific provenance validator.
 
 Supports arbitrary `output_contract` definitions:
-  1. JSON Schema objects (`type`, `required`, `properties`, `items`, `enum`, `minItems`, etc.)
+  1. JSON Schema objects (`type`, `required`, `properties`, `items`, `enum`, `minItems`,
+     `maxItems`, `minimum`, `maximum`, `minLength`, `additionalProperties`)
   2. Template-dict contracts (nested dicts/lists defining expected keys and value types)
   3. List-of-fields contracts (`["case_id", ...]` or `[{"name": "...", "type": "..."}]`)
   4. Default Harbor scientific Skill contract when `output_contract` is omitted
@@ -10,8 +11,9 @@ Supports arbitrary `output_contract` definitions:
 Also enforces:
   - Zero NaN / Inf / null values in deliverable outputs
   - Exact `case_id` match
+  - Honest status calibration (rejects `completed` on empty corpus)
   - Citation grounding (every referenced `record_id` exists in `sources` / `evidence_matrix` / corpus)
-  - Research gap provenance (every gap claim cites evidence or explicit search scope)
+  - Research gap provenance (every gap claim cites evidence AND explicit search scope)
 """
 
 from __future__ import annotations
@@ -21,6 +23,8 @@ import json
 import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set
+
+sys.dont_write_bytecode = True
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
@@ -97,6 +101,12 @@ def validate_against_json_schema(val: Any, schema: Dict[str, Any], path: str = "
     if "enum" in schema and val not in schema["enum"]:
         errors.append(f"{path}: value {val!r} not in enum {schema['enum']!r}")
 
+    if isinstance(val, (int, float)) and not isinstance(val, bool):
+        if "minimum" in schema and val < schema["minimum"]:
+            errors.append(f"{path}: value {val} < minimum {schema['minimum']}")
+        if "maximum" in schema and val > schema["maximum"]:
+            errors.append(f"{path}: value {val} > maximum {schema['maximum']}")
+
     if isinstance(val, dict):
         for req_key in schema.get("required", []):
             if req_key not in val:
@@ -114,6 +124,9 @@ def validate_against_json_schema(val: Any, schema: Dict[str, Any], path: str = "
         min_items = schema.get("minItems")
         if isinstance(min_items, int) and len(val) < min_items:
             errors.append(f"{path}: expected at least {min_items} items, got {len(val)}")
+        max_items = schema.get("maxItems")
+        if isinstance(max_items, int) and len(val) > max_items:
+            errors.append(f"{path}: expected at most {max_items} items, got {len(val)}")
         items_schema = schema.get("items")
         if isinstance(items_schema, dict):
             for idx, item in enumerate(val):
@@ -193,6 +206,8 @@ def collect_referenced_record_ids(obj: Any, found: Optional[Set[str]] = None) ->
                 "supporting_record_ids",
                 "contradicting_or_limiting_record_ids",
                 "sample_record_ids",
+                "cluster_a_record_ids",
+                "cluster_b_record_ids",
                 "record_ids",
             ) and isinstance(v, list):
                 for rid in v:
@@ -215,7 +230,7 @@ def validate_result(
     known_record_ids: Optional[Set[str]] = None,
     forbid_nulls: bool = True,
 ) -> Dict[str, Any]:
-    """Validate result payload against contract, finiteness, nulls, and citation grounding."""
+    """Validate result payload against contract, finiteness, nulls, honesty, and citation grounding."""
     errors: List[str] = []
     warnings: List[str] = []
 
@@ -237,7 +252,16 @@ def validate_result(
     if expected_case_id and result.get("case_id") != expected_case_id:
         errors.append(f"$.case_id: expected {expected_case_id!r}, got {result.get('case_id')!r}")
 
-    # 4. Contract validation
+    # 4. Honest status guard
+    t_trends = result.get("temporal_trends")
+    if not isinstance(t_trends, dict) and isinstance(result.get("research_product"), dict):
+        t_trends = result["research_product"].get("temporal_trends")
+    if isinstance(t_trends, dict):
+        adequacy = t_trends.get("temporal_adequacy")
+        if adequacy == "empty" and result.get("status") == "completed":
+            errors.append("dishonest_status_on_empty_corpus:status_cannot_be_completed_when_temporal_adequacy_is_empty")
+
+    # 5. Contract validation
     if contract is None:
         errors.extend(validate_against_field_list(result, DEFAULT_REQUIRED_FIELDS))
     elif is_json_schema_contract(contract):
@@ -250,7 +274,7 @@ def validate_result(
         warnings.append(f"unrecognized_contract_shape:{type(contract).__name__};applied_default_checks")
         errors.extend(validate_against_field_list(result, DEFAULT_REQUIRED_FIELDS))
 
-    # 5. Citation grounding check
+    # 6. Citation grounding check
     valid_ids: Set[str] = set(known_record_ids or set())
     for key in ("sources", "evidence_matrix"):
         src_val = result.get(key)
@@ -259,7 +283,6 @@ def validate_result(
                 if isinstance(item, dict) and item.get("record_id"):
                     valid_ids.add(str(item["record_id"]).strip())
 
-    # Collect IDs from analytical sections (exclude sources/evidence_matrix themselves)
     analytical_view = {
         k: v for k, v in result.items() if k not in ("sources", "evidence_matrix", "change_records")
     }
@@ -271,7 +294,7 @@ def validate_result(
     elif cited_ids:
         warnings.append("no_known_record_ids_available_to_verify_citations")
 
-    # 6. Research gap provenance check
+    # 7. Research gap provenance check
     gaps = None
     if isinstance(result.get("research_gaps"), list):
         gaps = result["research_gaps"]

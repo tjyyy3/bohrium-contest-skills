@@ -2,7 +2,9 @@
 """Multi-format literature corpus ingestor, normalizer, and provenance auditor.
 
 Supports:
-  - Harbor /input/case.json (and attached/referenced files under --input-dir)
+  - Harbor /input/case.json (flat or nested layouts, attached/referenced files under --input-dir)
+  - Raw API JSON dumps: Crossref (message.items), OpenAlex (results + abstract_inverted_index),
+    EuropePMC (resultList.result)
   - Standalone JSON / JSONL / NDJSON / CSV / TSV / BibTeX (.bib) / RIS (.ris) /
     Markdown (.md) / TXT (.txt) / PDF (.pdf via pdftotext or optional libs)
 
@@ -18,7 +20,9 @@ import json
 import re
 import sys
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Set, Tuple
+
+sys.dont_write_bytecode = True
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
@@ -32,8 +36,11 @@ from common import (  # noqa: E402
     parse_year_with_basis,
     read_json,
     read_text_utf8,
+    reconstruct_openalex_abstract,
+    resolve_observed_month,
     safe_float,
     safe_int,
+    strip_markup,
     write_json,
 )
 
@@ -49,7 +56,31 @@ RECORD_LIST_KEYS = (
     "corpus",
     "entries",
     "references",
+    "results",
+    "works",
+    "materials",
+    "attachments",
+    "evidence_files",
 )
+
+NESTED_CONTAINER_KEYS = (
+    "inputs",
+    "input",
+    "data",
+    "corpus",
+    "dataset",
+    "bundle",
+    "message",
+    "resultList",
+)
+
+HARNESS_ROOT_SKIP_FILES = {
+    "task.md",
+    "readme.md",
+    "config.json",
+    "challenge.json",
+    "rubric.md",
+}
 
 
 def parse_bibtex(text: str, source_file: str) -> Tuple[List[Dict[str, Any]], List[str]]:
@@ -76,7 +107,6 @@ def parse_bibtex(text: str, source_file: str) -> Tuple[List[Dict[str, Any]], Lis
             "entry_type": entry_type,
             "_locator": f"{source_file}#{cite_key}",
         }
-        # Match key = {val} or key = "val" or key = 2023
         pattern = re.compile(
             r"([A-Za-z0-9_\-]+)\s*=\s*(?:\{((?:[^{}]|\{[^{}]*\})*)\}|\"([^\"]*)\"|(\d{4}))",
             re.S,
@@ -85,7 +115,7 @@ def parse_bibtex(text: str, source_file: str) -> Tuple[List[Dict[str, Any]], Lis
             k = m.group(1).strip().lower()
             v = m.group(2) if m.group(2) is not None else (m.group(3) if m.group(3) is not None else m.group(4))
             v = " ".join((v or "").split())
-            if k == "journal" or k == "booktitle":
+            if k in ("journal", "booktitle"):
                 fields["venue"] = v
             elif k == "author":
                 fields["authors"] = [a.strip() for a in re.split(r"\s+and\s+", v) if a.strip()]
@@ -192,12 +222,15 @@ def parse_text_or_markdown_doc(path: Path, content: str, extraction_note: str = 
     """Turn a standalone Markdown/TXT/PDF document into a structured literature record."""
     lines = [ln.strip() for ln in content.splitlines() if ln.strip()]
     title = path.stem
-    for ln in lines[:12]:
+    title_line = 1
+    for i, ln in enumerate(lines[:12], start=1):
         if ln.startswith("#"):
             title = ln.lstrip("#").strip()
+            title_line = i
             break
         if len(ln) > 12 and not ln.lower().startswith(("abstract", "doi:", "http")):
             title = ln[:220]
+            title_line = i
             break
 
     doi_match = re.search(r"\b10\.\d{4,9}/[-._;()/:A-Za-z0-9]+\b", content[:4000])
@@ -206,13 +239,96 @@ def parse_text_or_markdown_doc(path: Path, content: str, extraction_note: str = 
         "title": title,
         "full_text": content,
         "abstract": "\n".join(lines[:25])[:2000],
-        "_locator": f"{path.name}:L1",
+        "_locator": f"{path.name}:L{title_line}",
+        "source_file": path.name,
     }
     if doi_match:
-        rec["doi"] = doi_match.group(0)
+        rec["doi"] = doi_match.group(0).rstrip(".,;)")
     if extraction_note:
         rec["_extraction_note"] = extraction_note
     return rec
+
+
+def _extract_title_string(raw: Dict[str, Any]) -> str:
+    """Handle scalar or Crossref list titles and OpenAlex display_name."""
+    for key in ("title", "display_name", "paper_title", "article_title", "name"):
+        val = raw.get(key)
+        if not val:
+            continue
+        if isinstance(val, list):
+            joined = " ".join(strip_markup(x) for x in val if x)
+            if joined:
+                return joined
+        else:
+            cleaned = strip_markup(val)
+            if cleaned:
+                return cleaned
+    return ""
+
+
+def _extract_venue_string(raw: Dict[str, Any]) -> str:
+    """Resolve venue across standard, Crossref, OpenAlex, and EuropePMC schemas."""
+    for key in ("venue", "journal", "journalTitle", "booktitle", "source"):
+        val = raw.get(key)
+        if isinstance(val, str) and val.strip():
+            return val.strip()
+        if isinstance(val, list) and val:
+            return strip_markup(val[0])
+    container = raw.get("container-title") or raw.get("short-container-title")
+    if isinstance(container, list) and container:
+        return strip_markup(container[0])
+    if isinstance(container, str) and container.strip():
+        return strip_markup(container)
+    # OpenAlex primary_location / host_venue
+    for loc_key in ("primary_location", "host_venue"):
+        loc = raw.get(loc_key)
+        if isinstance(loc, dict):
+            src = loc.get("source") if isinstance(loc.get("source"), dict) else loc
+            if isinstance(src, dict) and src.get("display_name"):
+                return str(src["display_name"]).strip()
+    return ""
+
+
+def _extract_abstract_string(raw: Dict[str, Any]) -> str:
+    """Resolve abstract across standard, JATS XML Crossref, EuropePMC, and OpenAlex inverted index."""
+    for key in ("abstract", "abstractText", "summary", "description"):
+        val = raw.get(key)
+        if isinstance(val, str) and val.strip():
+            return strip_markup(val)
+    if isinstance(raw.get("abstract_inverted_index"), dict):
+        return reconstruct_openalex_abstract(raw["abstract_inverted_index"])
+    return ""
+
+
+def _extract_citations_int(raw: Dict[str, Any]) -> Optional[int]:
+    """Resolve citation count across standard, Crossref, OpenAlex, and EuropePMC fields."""
+    for key in (
+        "citations",
+        "citation_count",
+        "cited_by",
+        "cited_by_count",
+        "is-referenced-by-count",
+        "citedByCount",
+    ):
+        if raw.get(key) is not None and raw.get(key) != "":
+            val = safe_int(raw.get(key))
+            if val is not None:
+                return val
+    return None
+
+
+def _extract_record_id(raw: Dict[str, Any], fallback_idx: int) -> str:
+    """Resolve stable record_id across standard, Crossref, OpenAlex, and EuropePMC."""
+    for key in ("record_id", "paper_id", "cite_key", "pmid", "pmcid", "id", "DOI", "doi"):
+        val = raw.get(key)
+        if val is not None and str(val).strip():
+            s = str(val).strip()
+            # Shorten OpenAlex URL IDs (https://openalex.org/W12345 -> W12345)
+            m_oa = re.match(r"^https?://openalex\.org/([A-Za-z0-9]+)$", s)
+            if m_oa:
+                return m_oa.group(1)
+            return s
+    return f"rec_{fallback_idx:04d}"
 
 
 def normalize_record(
@@ -220,6 +336,7 @@ def normalize_record(
     default_source_file: str,
     fallback_idx: int,
     input_root: Optional[Path] = None,
+    ingested_file_paths: Optional[Set[Path]] = None,
 ) -> Tuple[Optional[Dict[str, Any]], List[str]]:
     """Normalize a single heterogeneous literature record into canonical schema."""
     warnings: List[str] = []
@@ -240,12 +357,14 @@ def normalize_record(
         if not candidate.is_absolute() and input_root is not None:
             candidate = input_root / candidate
         if candidate.exists() and candidate.is_file():
+            if ingested_file_paths is not None:
+                ingested_file_paths.add(candidate.resolve())
             source_file = str(pval)
             suf = candidate.suffix.lower()
             if suf == ".pdf":
                 attached_text, note = extract_pdf_text(candidate)
                 extraction_note = note
-                if note != "ok_pdftotext" and not note.startswith("ok_"):
+                if not note.startswith("ok_"):
                     warnings.append(f"{note}:{candidate.name}")
             elif suf in (".md", ".txt", ".rst", ".tex"):
                 try:
@@ -255,46 +374,49 @@ def normalize_record(
                     warnings.append(f"file_read_error:{candidate.name}:{exc}")
             break
 
-    title = str(rec.get("title") or rec.get("paper_title") or rec.get("name") or "").strip()
-    abstract = str(rec.get("abstract") or rec.get("summary") or rec.get("description") or "").strip()
+    title = _extract_title_string(rec)
+    abstract = _extract_abstract_string(rec)
     full_text = str(rec.get("full_text") or rec.get("body") or rec.get("text") or attached_text or "").strip()
-    findings = str(rec.get("findings") or rec.get("conclusions") or rec.get("key_claims") or "").strip()
-    limitations = str(rec.get("limitations") or rec.get("gaps") or rec.get("open_problems") or "").strip()
+    findings = strip_markup(rec.get("findings") or rec.get("conclusions") or rec.get("key_claims") or "")
+    limitations = strip_markup(rec.get("limitations") or rec.get("gaps") or rec.get("open_problems") or "")
 
     if not any([title, abstract, full_text, findings]):
         return None, [f"empty_or_unusable_record:{source_file}:idx_{fallback_idx}"]
 
     raw_text_for_year = " ".join([title, abstract[:500], full_text[:1000]])
     year, year_basis, date_candidates = parse_year_with_basis(rec, raw_text=raw_text_for_year)
+    observed_month = resolve_observed_month(rec, year)
+
+    rid = _extract_record_id(rec, fallback_idx)
 
     date_conflict_note = ""
     distinct_years = sorted(set(date_candidates.values()))
     if len(distinct_years) > 1:
-        date_conflict_note = (
-            f"multiple_date_bases:{date_candidates}"
-        )
-        warnings.append(f"date_basis_spread:{rec.get('record_id') or fallback_idx}:{date_candidates}")
+        date_conflict_note = f"multiple_date_bases:{date_candidates}"
+        warnings.append(f"date_basis_spread:{rid}:{date_candidates}")
 
     if year is None:
         warnings.append(f"missing_year:{source_file}:{title[:40] or fallback_idx}")
 
-    citations = safe_int(
-        rec.get("citations")
-        if rec.get("citations") is not None
-        else (rec.get("citation_count") if rec.get("citation_count") is not None else rec.get("cited_by"))
+    citations = _extract_citations_int(rec)
+    doi = normalize_doi(rec.get("doi") or rec.get("DOI"))
+    authors = normalize_list_field(
+        rec.get("authors") or rec.get("author") or rec.get("authorships") or rec.get("authorString")
     )
 
-    rid = str(
-        rec.get("record_id")
-        or rec.get("id")
-        or rec.get("paper_id")
-        or rec.get("cite_key")
-        or f"rec_{fallback_idx:04d}"
-    ).strip()
+    keywords_raw: List[str] = []
+    for kw_key in ("keywords", "topics", "tags", "subject", "keywordList", "concepts"):
+        if rec.get(kw_key):
+            keywords_raw.extend(normalize_list_field(rec.get(kw_key)))
+    # Preserve order while deduplicating case-insensitively
+    seen_kw: Set[str] = set()
+    keywords: List[str] = []
+    for kw in keywords_raw:
+        low = kw.lower()
+        if low not in seen_kw:
+            seen_kw.add(low)
+            keywords.append(kw)
 
-    doi = normalize_doi(rec.get("doi"))
-    authors = normalize_list_field(rec.get("authors") or rec.get("author"))
-    keywords = normalize_list_field(rec.get("keywords") or rec.get("topics") or rec.get("tags"))
     methods = normalize_list_field(rec.get("methods") or rec.get("methodology") or rec.get("techniques"))
     scales_or_objects = normalize_list_field(
         rec.get("scales") or rec.get("objects") or rec.get("regimes") or rec.get("domain_objects")
@@ -303,7 +425,15 @@ def normalize_record(
     screening_status = str(rec.get("screening_status") or "included").strip().lower()
     exclusion_reason = str(rec.get("exclusion_reason") or "").strip()
 
-    norm = {
+    pub_types = rec.get("pubTypeList")
+    src_type = rec.get("source_type") or rec.get("entry_type") or rec.get("type")
+    if not src_type and isinstance(pub_types, dict):
+        pt = pub_types.get("pubType")
+        if isinstance(pt, list) and pt:
+            src_type = str(pt[0])
+    source_type_str = str(src_type or "unknown").strip()
+
+    norm: Dict[str, Any] = {
         "record_id": rid,
         "title": title or f"Untitled ({rid})",
         "normalized_title": normalize_title(title),
@@ -313,8 +443,8 @@ def normalize_record(
         "date_candidates": date_candidates,
         "date_conflict_note": date_conflict_note,
         "authors": authors,
-        "venue": str(rec.get("venue") or rec.get("journal") or rec.get("source") or "").strip(),
-        "source_type": str(rec.get("source_type") or rec.get("entry_type") or "unknown").strip(),
+        "venue": _extract_venue_string(rec),
+        "source_type": source_type_str,
         "citations": citations,
         "keywords": keywords,
         "methods": methods,
@@ -333,32 +463,137 @@ def normalize_record(
         "corpus_subset": str(rec.get("subset") or rec.get("corpus_subset") or rec.get("source_corpus") or "default").strip(),
         "relevance_score": safe_float(rec.get("relevance_score")),
     }
+    if observed_month is not None:
+        norm["observed_month"] = observed_month
     return norm, warnings
 
 
+def _extract_json_records_recursive(
+    data: Any,
+    source_name: str,
+    input_root: Optional[Path],
+    ingested_file_paths: Set[Path],
+    depth: int = 0,
+) -> Tuple[List[Dict[str, Any]], List[str]]:
+    """Extract raw record dicts from flat, nested case.json, Crossref, OpenAlex, or EuropePMC JSON."""
+    if depth > 4:
+        return [], []
+    raw_list: List[Dict[str, Any]] = []
+    warnings: List[str] = []
+
+    if isinstance(data, list):
+        for item in data:
+            if isinstance(item, dict):
+                raw_list.append(item)
+            elif isinstance(item, str) and input_root is not None:
+                # Handle string file references such as "sources": ["paper1.pdf", "notes.md"]
+                cand = Path(item)
+                if not cand.is_absolute():
+                    cand = input_root / cand
+                if cand.exists() and cand.is_file():
+                    res = cand.resolve()
+                    if res not in ingested_file_paths:
+                        ingested_file_paths.add(res)
+                        sub_recs, _, sub_w = load_records_from_file(cand, input_root=input_root, ingested_file_paths=ingested_file_paths)
+                        raw_list.extend(sub_recs)
+                        warnings.extend(sub_w)
+                else:
+                    warnings.append(f"unresolved_file_reference:{source_name}:{item}")
+        return raw_list, warnings
+
+    if not isinstance(data, dict):
+        return [], [f"unexpected_json_root_type:{source_name}"]
+
+    # EuropePMC: {"resultList": {"result": [...]}}
+    if isinstance(data.get("resultList"), dict) and isinstance(data["resultList"].get("result"), list):
+        for item in data["resultList"]["result"]:
+            if isinstance(item, dict):
+                raw_list.append(item)
+        return raw_list, warnings
+
+    # Crossref: {"message": {"items": [...]}} or single work {"message": {"DOI": ...}}
+    if isinstance(data.get("message"), dict):
+        msg = data["message"]
+        if isinstance(msg.get("items"), list):
+            for item in msg["items"]:
+                if isinstance(item, dict):
+                    raw_list.append(item)
+            return raw_list, warnings
+        if any(k in msg for k in ("DOI", "title")):
+            return [msg], warnings
+
+    # Standard / OpenAlex / case.json list keys
+    found_any_list = False
+    for key in RECORD_LIST_KEYS:
+        val = data.get(key)
+        if isinstance(val, list):
+            found_any_list = True
+            sub_recs, sub_w = _extract_json_records_recursive(
+                val, source_name, input_root, ingested_file_paths, depth=depth + 1
+            )
+            raw_list.extend(sub_recs)
+            warnings.extend(sub_w)
+
+    # Nested container dicts (e.g., {"inputs": {"records": [...]}} or {"corpus": {"papers": [...]}})
+    for ckey in NESTED_CONTAINER_KEYS:
+        cval = data.get(ckey)
+        if isinstance(cval, dict) and ckey not in ("message", "resultList"):
+            sub_recs, sub_w = _extract_json_records_recursive(
+                cval, source_name, input_root, ingested_file_paths, depth=depth + 1
+            )
+            if sub_recs or sub_w:
+                found_any_list = True
+                raw_list.extend(sub_recs)
+                warnings.extend(sub_w)
+
+    if not found_any_list and not raw_list:
+        if any(k in data for k in ("title", "display_name", "abstract", "abstract_inverted_index", "full_text")):
+            raw_list = [data]
+
+    return raw_list, warnings
+
+
 def load_records_from_file(
-    path: Path, input_root: Optional[Path] = None
+    path: Path,
+    input_root: Optional[Path] = None,
+    ingested_file_paths: Optional[Set[Path]] = None,
 ) -> Tuple[List[Dict[str, Any]], Dict[str, Any], List[str]]:
     """Load raw records and optional case metadata from a single file."""
     suf = path.suffix.lower()
     meta: Dict[str, Any] = {}
     raw_list: List[Dict[str, Any]] = []
     warnings: List[str] = []
+    seen_paths = ingested_file_paths if ingested_file_paths is not None else set()
 
     try:
         if suf == ".json":
             data = read_json(path)
-            if isinstance(data, list):
-                raw_list = data
-            elif isinstance(data, dict):
-                meta = {k: v for k, v in data.items() if k not in RECORD_LIST_KEYS}
-                for key in RECORD_LIST_KEYS:
-                    if isinstance(data.get(key), list):
-                        raw_list.extend(data[key])
-                if not raw_list and any(k in data for k in ("title", "abstract", "full_text")):
-                    raw_list = [data]
-            else:
-                warnings.append(f"unexpected_json_root_type:{path.name}")
+            if isinstance(data, dict):
+                skip_meta = set(RECORD_LIST_KEYS) | {"resultList", "message"}
+                meta = {k: v for k, v in data.items() if k not in skip_meta}
+                # Lift nested protocol/meta fields if top-level lacks them
+                for nest_key in ("protocol", "meta", "metadata", "constraints"):
+                    nest = data.get(nest_key)
+                    if isinstance(nest, dict):
+                        for mk in (
+                            "research_question",
+                            "search_scope",
+                            "inclusion_rules",
+                            "inclusion_criteria",
+                            "exclusion_rules",
+                            "exclusion_criteria",
+                            "output_contract",
+                            "topic_aliases",
+                            "partial_final_year",
+                            "cutoff_date",
+                            "date_window",
+                        ):
+                            if mk in nest and mk not in meta:
+                                meta[mk] = nest[mk]
+            raw_list, w = _extract_json_records_recursive(
+                data, path.name, input_root or path.parent, seen_paths
+            )
+            warnings.extend(w)
 
         elif suf in (".jsonl", ".ndjson"):
             for ln_no, line in enumerate(read_text_utf8(path).splitlines(), start=1):
@@ -396,7 +631,7 @@ def load_records_from_file(
 
         elif suf == ".pdf":
             txt, note = extract_pdf_text(path)
-            if note != "ok_pdftotext" and not note.startswith("ok_"):
+            if not note.startswith("ok_"):
                 warnings.append(f"{note}:{path.name}")
             raw_list = [parse_text_or_markdown_doc(path, txt, note)]
 
@@ -406,6 +641,34 @@ def load_records_from_file(
     return raw_list, meta, warnings
 
 
+def _merge_duplicate_fields(winner: Dict[str, Any], donor: Dict[str, Any]) -> None:
+    """Merge complementary metadata from a deduplicated donor record into the kept record."""
+    for field in ("keywords", "methods", "authors", "scales_or_objects"):
+        w_vals = winner.get(field) or []
+        d_vals = donor.get(field) or []
+        if d_vals:
+            seen = {str(x).lower() for x in w_vals}
+            for x in d_vals:
+                if str(x).lower() not in seen:
+                    w_vals.append(x)
+                    seen.add(str(x).lower())
+            winner[field] = w_vals
+    for text_field in ("abstract", "findings", "limitations", "full_text", "venue", "doi", "stance"):
+        if not winner.get(text_field) and donor.get(text_field):
+            winner[text_field] = donor[text_field]
+    if winner.get("citations") is None and donor.get("citations") is not None:
+        winner["citations"] = donor["citations"]
+    if donor.get("is_pioneer_hint"):
+        winner["is_pioneer_hint"] = True
+    # Merge date candidates so preprint + published duplicates expose exact publication lag
+    merged_dates = dict(winner.get("date_candidates") or {})
+    for dk, dv in (donor.get("date_candidates") or {}).items():
+        merged_dates.setdefault(dk, dv)
+    winner["date_candidates"] = merged_dates
+    if len(set(merged_dates.values())) > 1 and not winner.get("date_conflict_note"):
+        winner["date_conflict_note"] = f"multiple_date_bases:{merged_dates}"
+
+
 def deduplicate_records(records: List[Dict[str, Any]]) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
     """Deduplicate by DOI then normalized title, retaining richer metadata and audit trail."""
     kept: List[Dict[str, Any]] = []
@@ -413,10 +676,11 @@ def deduplicate_records(records: List[Dict[str, Any]]) -> Tuple[List[Dict[str, A
     by_title: Dict[str, int] = {}
     dedup_log: List[Dict[str, Any]] = []
 
-    def richness(r: Dict[str, Any]) -> Tuple[int, int, int]:
+    def richness(r: Dict[str, Any]) -> Tuple[int, int, int, int]:
         return (
             1 if r.get("year") is not None else 0,
-            len(r.get("full_text") or "") + len(r.get("abstract") or ""),
+            1 if r.get("year_basis") == "published_year" else 0,
+            len(r.get("full_text") or "") + len(r.get("abstract") or "") + len(r.get("findings") or ""),
             len(r.get("keywords") or []) + (1 if r.get("doi") else 0),
         )
 
@@ -443,12 +707,7 @@ def deduplicate_records(records: List[Dict[str, Any]]) -> Tuple[List[Dict[str, A
         else:
             existing = kept[dup_idx]
             if richness(rec) > richness(existing):
-                # Merge missing fields from existing into rec
-                for field in ("keywords", "methods", "authors", "scales_or_objects"):
-                    if not rec.get(field) and existing.get(field):
-                        rec[field] = existing[field]
-                if rec.get("citations") is None and existing.get("citations") is not None:
-                    rec["citations"] = existing["citations"]
+                _merge_duplicate_fields(rec, existing)
                 dedup_log.append({
                     "dropped_record_id": existing["record_id"],
                     "kept_record_id": rec["record_id"],
@@ -457,11 +716,7 @@ def deduplicate_records(records: List[Dict[str, Any]]) -> Tuple[List[Dict[str, A
                 })
                 kept[dup_idx] = rec
             else:
-                for field in ("keywords", "methods", "authors", "scales_or_objects"):
-                    if not existing.get(field) and rec.get(field):
-                        existing[field] = rec[field]
-                if existing.get("citations") is None and rec.get("citations") is not None:
-                    existing["citations"] = rec["citations"]
+                _merge_duplicate_fields(existing, rec)
                 dedup_log.append({
                     "dropped_record_id": rec["record_id"],
                     "kept_record_id": existing["record_id"],
@@ -481,60 +736,94 @@ def ingest_corpus(
     all_raw: List[Tuple[Dict[str, Any], str]] = []
     warnings: List[str] = []
     scanned_files: List[str] = []
+    ingested_file_paths: Set[Path] = set()
 
     input_root = input_dir or (case_path.parent if case_path else None)
 
     if case_path and case_path.exists():
-        raw_list, meta, w = load_records_from_file(case_path, input_root=input_root)
+        ingested_file_paths.add(case_path.resolve())
+        raw_list, meta, w = load_records_from_file(
+            case_path, input_root=input_root, ingested_file_paths=ingested_file_paths
+        )
         case_meta.update(meta)
         warnings.extend(w)
         scanned_files.append(str(case_path))
         for item in raw_list:
-            all_raw.append((item, case_path.name))
+            src_label = str(item.get("source_file") or case_path.name)
+            all_raw.append((item, src_label))
 
-    if input_dir and input_dir.exists():
-        supported_ext = {".json", ".jsonl", ".ndjson", ".csv", ".tsv", ".bib", ".ris", ".md", ".txt", ".pdf"}
-        for p in sorted(input_dir.rglob("*")):
-            if not p.is_file():
-                continue
-            if case_path and p.resolve() == case_path.resolve():
-                continue
-            if p.name.lower() in ("task.md", "readme.md") and p.parent == input_dir:
-                # Preserve task.md text as context if present, do not treat prompt as a literature paper
-                if p.name.lower() == "task.md":
-                    case_meta.setdefault("task_md_excerpt", read_text_utf8(p)[:3000])
-                continue
-            if p.suffix.lower() not in supported_ext:
-                continue
-            raw_list, meta, w = load_records_from_file(p, input_root=input_dir)
-            warnings.extend(w)
-            scanned_files.append(str(p))
-            for item in raw_list:
-                all_raw.append((item, p.name))
-
-    if files:
-        for p in files:
-            if not p.exists():
-                warnings.append(f"missing_input_file:{p}")
-                continue
-            raw_list, meta, w = load_records_from_file(p, input_root=p.parent)
-            if not case_meta and meta:
-                case_meta.update(meta)
-            warnings.extend(w)
-            scanned_files.append(str(p))
-            for item in raw_list:
-                all_raw.append((item, p.name))
-
+    # Normalize case-level records first so any referenced local files are registered in ingested_file_paths
     normalized: List[Dict[str, Any]] = []
     skipped_malformed = 0
-    for idx, (raw_rec, src_name) in enumerate(all_raw, start=1):
-        norm, w = normalize_record(raw_rec, src_name, idx, input_root=input_root)
+    idx_counter = 0
+
+    for raw_rec, src_name in all_raw:
+        idx_counter += 1
+        norm, w = normalize_record(
+            raw_rec, src_name, idx_counter, input_root=input_root, ingested_file_paths=ingested_file_paths
+        )
         warnings.extend(w)
         if norm is None:
             skipped_malformed += 1
         else:
             normalized.append(norm)
 
+    extra_raw: List[Tuple[Dict[str, Any], str]] = []
+
+    if input_dir and input_dir.exists():
+        supported_ext = {".json", ".jsonl", ".ndjson", ".csv", ".tsv", ".bib", ".ris", ".md", ".txt", ".pdf"}
+        for p in sorted(input_dir.rglob("*")):
+            if not p.is_file():
+                continue
+            resolved = p.resolve()
+            if resolved in ingested_file_paths:
+                continue
+            if p.parent == input_dir and p.name.lower() in HARNESS_ROOT_SKIP_FILES:
+                if p.name.lower() == "task.md":
+                    case_meta.setdefault("task_md_excerpt", read_text_utf8(p)[:3000])
+                continue
+            if p.suffix.lower() not in supported_ext:
+                continue
+            ingested_file_paths.add(resolved)
+            raw_list, meta, w = load_records_from_file(
+                p, input_root=input_dir, ingested_file_paths=ingested_file_paths
+            )
+            warnings.extend(w)
+            scanned_files.append(str(p))
+            for item in raw_list:
+                extra_raw.append((item, p.name))
+
+    if files:
+        for p in files:
+            if not p.exists():
+                warnings.append(f"missing_input_file:{p}")
+                continue
+            resolved = p.resolve()
+            if resolved in ingested_file_paths:
+                continue
+            ingested_file_paths.add(resolved)
+            raw_list, meta, w = load_records_from_file(
+                p, input_root=p.parent, ingested_file_paths=ingested_file_paths
+            )
+            if not case_meta and meta:
+                case_meta.update(meta)
+            warnings.extend(w)
+            scanned_files.append(str(p))
+            for item in raw_list:
+                extra_raw.append((item, p.name))
+
+    for raw_rec, src_name in extra_raw:
+        idx_counter += 1
+        norm, w = normalize_record(
+            raw_rec, src_name, idx_counter, input_root=input_root, ingested_file_paths=ingested_file_paths
+        )
+        warnings.extend(w)
+        if norm is None:
+            skipped_malformed += 1
+        else:
+            normalized.append(norm)
+
+    total_raw_seen = len(all_raw) + len(extra_raw)
     deduped, dedup_log = deduplicate_records(normalized)
 
     included = [r for r in deduped if r.get("screening_status", "included") != "excluded"]
@@ -561,7 +850,7 @@ def ingest_corpus(
         "case_metadata": case_meta,
         "ingestion_audit": {
             "scanned_files": scanned_files,
-            "raw_records_seen": len(all_raw),
+            "raw_records_seen": total_raw_seen,
             "normalized_records": len(normalized),
             "skipped_malformed_records": skipped_malformed,
             "deduplicated_records": len(deduped),

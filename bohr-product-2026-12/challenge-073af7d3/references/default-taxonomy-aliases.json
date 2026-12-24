@@ -1,13 +1,14 @@
 {
   "metadata": {
-    "description": "Reusable baseline scientific terminology-drift and method-alias dictionary for trend analysis. Case-specific taxonomy in case.json always overrides or extends these entries.",
-    "version": "1.0.0"
+    "description": "Reusable baseline scientific terminology-drift, method-alias, bottleneck, and conflict dictionary for trend analysis. Case-specific taxonomy in case.json always overrides or extends these entries.",
+    "version": "1.1.0"
   },
   "topic_aliases": {
     "graph neural network": ["gnn", "gnns", "graph neural networks", "message passing neural network", "mpnn", "graph convolutional network", "gcn"],
-    "large language model": ["llm", "llms", "large language models", "foundation model", "foundation models", "pretrained language model", "plm"],
+    "large language model": ["llm", "llms", "large language models", "pretrained language model", "plm"],
+    "foundation model": ["foundation models", "universal pretrained model", "general-purpose pretrained model"],
     "retrieval augmented generation": ["rag", "retrieval-augmented generation", "retrieval augmented", "knowledge-grounded generation"],
-    "diffusion model": ["diffusion models", "denoising diffusion", "ddpm", "score-based generative model", "flow matching"],
+    "diffusion model": ["diffusion models", "denoising diffusion", "ddpm", "score-based generative model"],
     "machine learning interatomic potential": ["mlip", "mlips", "neural network potential", "nnp", "machine learning force field", "mlff", "deep potential"],
     "chain of thought": ["cot", "chain-of-thought", "step-by-step reasoning", "test-time reasoning", "reasoning trace"],
     "reinforcement learning from human feedback": ["rlhf", "preference optimization", "dpo", "direct preference optimization"],
@@ -18,22 +19,29 @@
   "method_aliases": {
     "fine-tuning": ["sft", "supervised fine-tuning", "lora", "parameter-efficient fine-tuning", "peft", "instruction tuning"],
     "prompting": ["zero-shot", "few-shot", "in-context learning", "chain-of-thought", "cot"],
-    "molecular dynamics": ["md", "ab initio molecular dynamics", "aimd", "nvt", "npt"],
+    "molecular dynamics": ["ab initio molecular dynamics", "aimd", "nvt", "npt"],
     "density functional theory": ["dft", "kohn-sham", "ab initio calculation"],
     "retrieval-augmented": ["rag", "bm25", "dense retrieval", "vector search"],
-    "reinforcement learning": ["rl", "ppo", "grpo", "rlhf", "dpo"],
+    "reinforcement learning": ["ppo", "grpo", "rlhf", "dpo"],
     "benchmarking": ["ablation", "controlled evaluation", "cross-validation", "out-of-distribution test"]
   },
   "gap_and_limitation_cues": [
-    "limitation", "limitations", "fail", "fails", "failed", "failure", "struggle",
-    "unsolved", "open problem", "open question", "future work", "remains unclear",
+    "limitation", "limitations", "fail", "fails", "failed", "failure", "struggle", "struggles",
+    "unsolved", "open problem", "open question", "future work", "remains unclear", "remains open",
     "bottleneck", "high cost", "scalability", "out-of-distribution", "poor generalization",
-    "bias", "sparse", "lack of", "insufficient", "contradict", "inconsistent",
+    "bias", "sparse", "lack of", "insufficient", "contradict", "inconsistent", "unexplored",
     "局限", "不足", "失效", "尚未解决", "开放问题", "瓶颈", "泛化能力差", "矛盾", "缺乏", "仍待验证"
   ],
+  "bottleneck_cues": [
+    "bottleneck", "scalability", "high cost", "quadratic", "memory footprint", "inference latency",
+    "computational cost", "sample efficiency", "data scarcity", "out-of-distribution",
+    "poor generalization", "catastrophic forgetting", "convergence", "energy drift", "instability",
+    "瓶颈", "可扩展性", "算力开销", "内存开销", "泛化能力差", "收敛困难", "灾难性遗忘", "不稳定"
+  ],
   "conflict_cues": [
-    "however", "contrary to", "in contrast", "inconsistent with", "contradict",
-    "outperforms .* degrades", "fails on", "mixed results", "discrepancy",
+    "however", "contrary to", "in contrast", "inconsistent with", "contradict", "contradicts",
+    "outperforms .* degrades", "fails on", "mixed results", "discrepancy", "refutes",
+    "no significant improvement", "degrades",
     "相反", "矛盾", "不一致", "争议", "退化", "失效"
   ]
 }

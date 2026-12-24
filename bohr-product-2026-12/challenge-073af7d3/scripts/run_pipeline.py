@@ -2,9 +2,12 @@
 """End-to-end offline orchestrator for Research Frontier & Trend Analysis.
 
 Runs:
-  1. Multi-format corpus ingestion & normalization
-  2. Temporal bibliometrics, topic evolution, method-shift, representative works & gaps
-  3. Contract-aligned result assembly (preserving case_id, status, sources, uncertainty, change_records)
+  1. Multi-format corpus ingestion & normalization (case.json, Crossref, OpenAlex,
+     EuropePMC, CSV/TSV, JSON/JSONL, BibTeX, RIS, Markdown/TXT, PDF)
+  2. Temporal bibliometrics, date-basis sensitivity, topic evolution, method-shift,
+     citation-lag normalized representative works, conflicts, bottlenecks & gaps
+  3. Contract-aligned result assembly (supporting arbitrary nested JSON Schema,
+     template dicts, and field-list output_contracts)
   4. Human-readable Markdown report & evidence matrix generation
   5. Strict output-contract & citation-grounding validation
 """
@@ -16,16 +19,18 @@ import datetime as dt
 import json
 import sys
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
+
+sys.dont_write_bytecode = True
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 from analyze_trends import analyze_corpus  # noqa: E402
-from common import read_json, write_json, write_text_utf8  # noqa: E402
+from common import safe_round, write_json, write_text_utf8  # noqa: E402
 from ingest_corpus import ingest_corpus  # noqa: E402
-from validate_contract import is_json_schema_contract, validate_result  # noqa: E402
+from validate_contract import check_type_name, is_json_schema_contract, validate_result  # noqa: E402
 
 
 def strip_nulls(obj: Any) -> Any:
@@ -40,10 +45,12 @@ def strip_nulls(obj: Any) -> Any:
 def build_evidence_matrix(corpus: Dict[str, Any], analysis: Dict[str, Any]) -> List[Dict[str, Any]]:
     """Build compact, source-grounded evidence matrix for all included and excluded records."""
     ann = analysis["topic_evolution"]["rec_annotations"]
+    ref_year = analysis["temporal_trends"].get("max_year")
     rows: List[Dict[str, Any]] = []
     for rec in corpus.get("records") or []:
         rid = rec["record_id"]
         rec_ann = ann.get(rid, {"topics": [], "methods": [], "phase_id": "undated"})
+        cites_known = rec.get("citations") is not None
         row: Dict[str, Any] = {
             "record_id": rid,
             "title": rec["title"],
@@ -54,7 +61,8 @@ def build_evidence_matrix(corpus: Dict[str, Any], analysis: Dict[str, Any]) -> L
             "inclusion_rationale": "Matched case scope and passed format/content normalization.",
             "topics": rec_ann["topics"],
             "methods": rec_ann["methods"],
-            "citations": rec.get("citations") if rec.get("citations") is not None else 0,
+            "citations": rec.get("citations") if cites_known else 0,
+            "citations_known": cites_known,
             "findings_excerpt": (rec.get("findings") or rec.get("abstract") or "")[:240],
             "limitations_excerpt": (rec.get("limitations") or "")[:240],
             "source_file": rec.get("source_file") or "",
@@ -62,6 +70,11 @@ def build_evidence_matrix(corpus: Dict[str, Any], analysis: Dict[str, Any]) -> L
         }
         if rec.get("year") is not None:
             row["year"] = rec["year"]
+            if ref_year is not None:
+                age = max(1, int(ref_year) - int(rec["year"]) + 1)
+                row["age_years"] = age
+                if cites_known:
+                    row["citations_per_year"] = safe_round((rec["citations"] or 0) / age, 4)
         else:
             row["year_status"] = "missing"
         if rec.get("doi"):
@@ -105,52 +118,126 @@ def build_sources_list(corpus: Dict[str, Any]) -> List[Dict[str, Any]]:
     return sources
 
 
-def default_value_for_schema(schema: Dict[str, Any], canonical: Dict[str, Any], field_name: str) -> Any:
-    """Resolve an arbitrary contract property from canonical analysis or safe schema default."""
+CONTRACT_ALIAS_MAP = {
+    "temporal_analysis": "temporal_trends",
+    "trends": "temporal_trends",
+    "time_trends": "temporal_trends",
+    "annual_trends": "temporal_trends",
+    "evolution": "topic_evolution",
+    "topics": "topic_evolution",
+    "topic_trends": "topic_evolution",
+    "method_shifts": "method_evolution",
+    "representatives": "representative_works",
+    "key_papers": "representative_works",
+    "seminal_works": "representative_works",
+    "gaps": "research_gaps",
+    "open_questions": "research_gaps",
+    "bottlenecks": "research_gaps",
+    "conflicts": "conflicting_evidence",
+    "contradictions": "conflicting_evidence",
+    "boundaries": "conclusion_boundaries",
+    "limitations": "uncertainty",
+    "uncertainties": "uncertainty",
+    "summary": "executive_summary",
+    "report": "executive_summary",
+}
+
+
+def _lookup_canonical_candidate(field_name: str, canonical: Dict[str, Any]) -> Tuple[bool, Any]:
+    """Find a canonical value by exact or aliased field name."""
     if field_name in canonical:
-        return canonical[field_name]
-
-    alias_map = {
-        "temporal_analysis": "temporal_trends",
-        "trends": "temporal_trends",
-        "time_trends": "temporal_trends",
-        "evolution": "topic_evolution",
-        "topics": "topic_evolution",
-        "method_shifts": "method_evolution",
-        "representatives": "representative_works",
-        "key_papers": "representative_works",
-        "gaps": "research_gaps",
-        "open_questions": "research_gaps",
-        "conflicts": "conflicting_evidence",
-        "boundaries": "conclusion_boundaries",
-        "limitations": "uncertainty",
-        "uncertainties": "uncertainty",
-        "summary": "executive_summary",
-        "report": "executive_summary",
-    }
-    mapped = alias_map.get(field_name.lower())
+        return True, canonical[field_name]
+    low = field_name.lower()
+    if low == "method_evolution":
+        return True, canonical["research_product"]["topic_evolution"]["method_evolution"]
+    if low == "annual_series":
+        return True, canonical["temporal_trends"]["annual_series"]
+    if low == "topic_trajectories":
+        return True, canonical["topic_evolution"]["topic_trajectories"]
+    if low == "phases":
+        return True, canonical["topic_evolution"]["phases"]
+    mapped = CONTRACT_ALIAS_MAP.get(low)
     if mapped and mapped in canonical:
-        return canonical[mapped]
-    if field_name.lower() in ("method_evolution",):
-        return canonical["research_product"]["topic_evolution"]["method_evolution"]
+        return True, canonical[mapped]
+    return False, None
 
-    t = schema.get("type")
-    if t == "string":
-        return canonical.get("executive_summary", "") if "summary" in field_name.lower() else "not_applicable_in_corpus"
-    if t == "array":
-        return []
-    if t == "object":
+
+def default_value_for_schema(schema: Dict[str, Any], canonical: Dict[str, Any], field_name: str) -> Any:
+    """Resolve an arbitrary nested JSON Schema property from canonical analysis or safe schema default."""
+    expected_type = schema.get("type")
+    found, cand = _lookup_canonical_candidate(field_name, canonical)
+    if found and (expected_type is None or check_type_name(cand, expected_type)):
+        if "enum" not in schema or cand in schema["enum"]:
+            if expected_type == "object" and isinstance(cand, dict) and isinstance(schema.get("properties"), dict):
+                merged = dict(cand)
+                for req_k in schema.get("required", []):
+                    if req_k not in merged:
+                        sub = schema["properties"].get(req_k, {})
+                        merged[req_k] = default_value_for_schema(sub if isinstance(sub, dict) else {}, canonical, req_k)
+                for prop_k, sub in schema["properties"].items():
+                    if prop_k not in merged and isinstance(sub, dict):
+                        merged[prop_k] = default_value_for_schema(sub, canonical, prop_k)
+                if schema.get("additionalProperties") is False:
+                    merged = {k: merged[k] for k in schema["properties"] if k in merged}
+                return merged
+            return cand
+
+    if "enum" in schema and isinstance(schema["enum"], list) and schema["enum"]:
+        return schema["enum"][0]
+
+    t = expected_type[0] if isinstance(expected_type, list) and expected_type else expected_type
+    if t == "object" or isinstance(schema.get("properties"), dict) or isinstance(schema.get("required"), list):
         out: Dict[str, Any] = {}
-        for k, sub in schema.get("properties", {}).items():
+        props = schema.get("properties", {}) if isinstance(schema.get("properties"), dict) else {}
+        for k, sub in props.items():
             if isinstance(sub, dict):
                 out[k] = default_value_for_schema(sub, canonical, k)
+        for req_k in schema.get("required", []):
+            if req_k not in out:
+                out[req_k] = default_value_for_schema({}, canonical, req_k)
         return out
+    if t == "array":
+        min_items = schema.get("minItems")
+        items_schema = schema.get("items")
+        if isinstance(min_items, int) and min_items > 0 and isinstance(items_schema, dict):
+            return [default_value_for_schema(items_schema, canonical, f"{field_name}_item") for _ in range(min_items)]
+        return []
     if t == "integer":
-        return 0
+        return int(schema.get("minimum", 0))
     if t == "number":
-        return 0.0
+        return float(schema.get("minimum", 0.0))
     if t == "boolean":
         return False
+    if t == "string" or t is None:
+        return canonical.get("executive_summary", "") if "summary" in field_name.lower() else "not_applicable_in_corpus"
+    return ""
+
+
+def populate_from_template(template: Any, canonical: Dict[str, Any], field_name: str = "") -> Any:
+    """Recursively align a value with a nested template-dict output_contract."""
+    found, cand = _lookup_canonical_candidate(field_name, canonical) if field_name else (False, None)
+    if isinstance(template, dict):
+        base = dict(cand) if (found and isinstance(cand, dict)) else {}
+        for k, sub_tpl in template.items():
+            if k in base:
+                base[k] = populate_from_template(sub_tpl, canonical, k) if isinstance(sub_tpl, dict) else base[k]
+            else:
+                base[k] = populate_from_template(sub_tpl, canonical, k)
+        return base
+    if isinstance(template, list):
+        if found and isinstance(cand, list):
+            return cand
+        return []
+    if isinstance(template, bool):
+        return bool(cand) if (found and isinstance(cand, bool)) else False
+    if isinstance(template, int):
+        return int(cand) if (found and isinstance(cand, int) and not isinstance(cand, bool)) else 0
+    if isinstance(template, float):
+        return float(cand) if (found and isinstance(cand, (int, float)) and not isinstance(cand, bool)) else 0.0
+    if isinstance(template, str):
+        if found and isinstance(cand, str):
+            return cand
+        return canonical.get("executive_summary", "") if "summary" in field_name.lower() else "not_applicable_in_corpus"
     return ""
 
 
@@ -243,25 +330,33 @@ def assemble_result_payload(
 
     contract = corpus.get("output_contract")
     if is_json_schema_contract(contract):
-        props = contract.get("properties", {})
+        props = contract.get("properties", {}) if isinstance(contract.get("properties"), dict) else {}
         for k, sub in props.items():
-            if k not in canonical and isinstance(sub, dict):
-                canonical[k] = default_value_for_schema(sub, canonical, k)
+            if isinstance(sub, dict):
+                if k not in canonical:
+                    canonical[k] = default_value_for_schema(sub, canonical, k)
+                elif "type" in sub and not check_type_name(canonical[k], sub["type"]):
+                    canonical[k] = default_value_for_schema(sub, canonical, k)
+                elif sub.get("type") == "object" and isinstance(canonical[k], dict) and isinstance(sub.get("properties"), dict):
+                    canonical[k] = default_value_for_schema(sub, canonical, k)
+        for req_k in contract.get("required", []):
+            if req_k not in canonical:
+                sub = props.get(req_k, {})
+                canonical[req_k] = default_value_for_schema(sub if isinstance(sub, dict) else {}, canonical, req_k)
         if contract.get("additionalProperties") is False and props:
             canonical = {k: canonical[k] for k in props if k in canonical}
     elif isinstance(contract, dict):
         for k, tpl in contract.items():
             if k not in canonical:
-                canonical[k] = default_value_for_schema(
-                    {"type": "object" if isinstance(tpl, dict) else ("array" if isinstance(tpl, list) else "string")},
-                    canonical,
-                    k,
-                )
+                canonical[k] = populate_from_template(tpl, canonical, k)
+            elif isinstance(tpl, dict) and isinstance(canonical[k], dict):
+                canonical[k] = populate_from_template(tpl, canonical, k)
     elif isinstance(contract, list):
         for item in contract:
-            fname = item if isinstance(item, str) else (item.get("name") if isinstance(item, dict) else None)
+            fname = item if isinstance(item, str) else (item.get("name") or item.get("field") if isinstance(item, dict) else None)
             if fname and fname not in canonical:
-                canonical[fname] = default_value_for_schema({}, canonical, fname)
+                ftype = item.get("type") if isinstance(item, dict) else None
+                canonical[fname] = default_value_for_schema({"type": ftype} if ftype else {}, canonical, fname)
 
     return strip_nulls(canonical)
 
@@ -282,28 +377,37 @@ def render_markdown_report(corpus: Dict[str, Any], analysis: Dict[str, Any]) -> 
         f"- **Corpus Summary**: {t['total_records']} included records ({t['records_with_year']} dated, {t['records_missing_year']} undated), duplicates merged = {corpus['ingestion_audit']['duplicates_merged']}",
         f"- **Year Basis Breakdown**: `{json.dumps(t['year_basis_breakdown'], ensure_ascii=False)}`",
         "",
-        "## 1. Temporal Trends & Inflections",
+        "## 1. Temporal Trends, Partial-Year Guard & Date-Basis Sensitivity",
         "",
     ]
 
     if t["annual_series"]:
-        lines.append("| Year | Count | Cumulative | Share | YoY Growth | Burst Z-Score |")
-        lines.append("|---:|---:|---:|---:|---:|---:|")
+        lines.append("| Year | Count | Cumulative | Share | YoY Growth | Burst Z-Score | Partial Year |")
+        lines.append("|---:|---:|---:|---:|---:|---:|:---:|")
         for row in t["annual_series"]:
             yoy = f"{row['yoy_growth_rate']:+.2%}" if "yoy_growth_rate" in row else row["yoy_status"]
             z = f"{row['burst_z_score']:.2f}" if "burst_z_score" in row else "n/a"
+            pflag = "YES (cutoff)" if row.get("is_partial_year") else "no"
             lines.append(
-                f"| {row['year']} | {row['count']} | {row['cumulative_count']} | {row['share_of_dated_corpus']:.2%} | {yoy} | {z} |"
+                f"| {row['year']} | {row['count']} | {row['cumulative_count']} | {row['share_of_dated_corpus']:.2%} | {yoy} | {z} | {pflag} |"
             )
     else:
         lines.append("_No annual distribution available (empty or undated corpus)._")
+
+    dbs = t.get("date_basis_sensitivity")
+    if isinstance(dbs, dict):
+        lines.extend([
+            "",
+            f"**Date-Basis Sensitivity**: {dbs['sensitivity_note']} "
+            f"(primary peak={dbs['primary_peak_year']}, earliest-basis peak={dbs['earliest_basis_peak_year']}).",
+        ])
 
     if t.get("warnings"):
         lines.extend(["", "**Temporal & Date-Basis Warnings:**"])
         for w in t["warnings"]:
             lines.append(f"- `{w}`")
 
-    lines.extend(["", "## 2. Phase Segmentation & Topic Evolution", ""])
+    lines.extend(["", "## 2. Phase Segmentation, Momentum & Topic Evolution", ""])
     if evo["phases"]:
         for ph in evo["phases"]:
             top_t = ", ".join(f"{x['topic']} ({x['count']})" for x in ph["top_topics"]) or "none"
@@ -312,27 +416,41 @@ def render_markdown_report(corpus: Dict[str, Any], analysis: Dict[str, Any]) -> 
                 f"- **{ph['phase_id']} — {ph['label']}**: {ph['record_count']} records ({ph['share_of_corpus']:.1%}); top topics: {top_t}; top methods: {top_m}"
             )
 
+    if evo["topic_trajectories"]:
+        lines.extend(["", "| Canonical Topic | Records | Lifecycle | Share Delta | Momentum | Variants |", "|---|---:|---|---:|---:|---|"])
+        for traj in evo["topic_trajectories"][:12]:
+            variants = ", ".join(traj["observed_surface_variants"][:4]) or "-"
+            lines.append(
+                f"| {traj['topic']} | {traj['total_records']} | `{traj['lifecycle']}` | {traj['phase_share_delta']:+.2f} | {traj['momentum_score']:+.2f} | {variants} |"
+            )
+
     if evo["terminology_drift"]:
         lines.extend(["", "**Terminology Drift & Alias Consolidation:**"])
         for td in evo["terminology_drift"]:
             lines.append(f"- `{td['drift_type']}`: {json.dumps(td, ensure_ascii=False)}")
+
+    if evo["homonym_warnings"]:
+        lines.extend(["", "**Homonym / Polysemy Warnings:**"])
+        for hw in evo["homonym_warnings"]:
+            lines.append(f"- `{hw['topic']}`: cluster_a={hw['cluster_a_record_ids']} vs cluster_b={hw['cluster_b_record_ids']} (cross_jaccard={hw['cross_cluster_jaccard']})")
 
     if evo["merge_split_events"]:
         lines.extend(["", "**Topic Merge / Split Events:**"])
         for ev in evo["merge_split_events"]:
             lines.append(f"- `{ev['event_type']}` ({ev['from_phase']} -> {ev['to_phase']}): evidence={ev['evidence_record_ids']}")
 
-    lines.extend(["", "## 3. Representative Works (Multi-Criteria)", ""])
+    lines.extend(["", "## 3. Representative Works (Multi-Criteria, Age-Normalized)", ""])
     if reps:
         for w in reps:
             yr = w.get("year", w.get("year_status", "missing"))
+            vel_str = f", velocity={w['citations_per_year']} cites/yr" if "citations_per_year" in w else ""
             lines.append(
-                f"- **`{w['record_id']}`** ({yr}, `{w['year_basis']}`, {w['phase_id']}, role=`{w['role']}`): {w['title']} — {w['selection_basis']} [source: `{w['locator']}`]"
+                f"- **`{w['record_id']}`** ({yr}, `{w['year_basis']}`, {w['phase_id']}, role=`{w['role']}`{vel_str}): {w['title']} — {w['selection_basis']} [source: `{w['locator']}`]"
             )
     else:
         lines.append("_No representative works selected._")
 
-    lines.extend(["", "## 4. Conflicting Evidence & Research Gaps", ""])
+    lines.extend(["", "## 4. Conflicting Evidence, Bottlenecks & Research Gaps", ""])
     if analysis["conflicting_evidence"]:
         for c in analysis["conflicting_evidence"]:
             lines.append(f"- **Conflict (`{c['conflict_type']}`)**: {c['summary']}")
