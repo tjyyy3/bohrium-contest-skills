@@ -1,31 +1,38 @@
 # Harbor Runtime Contract & Multi-Source Ingestion Guide
 
-When evaluated by the official Harbor harness, the Skill is installed at `/skills/weekly-skill` and executed against fixed concrete multi-source cases.
+When evaluated by the official Harbor harness (DeepSeek Harness, 64 turns / 900s budget), the Skill is mounted at `/skills/weekly-skill` while commands execute from `/app/work`.
 
-## 1. Filesystem Layout
+## 1. Filesystem Layout & Absolute Invocation
 
-- **Skill root**: `/skills/weekly-skill` (invoke scripts via relative path from skill root or absolute `/skills/weekly-skill/scripts/...`)
+- **Skill root**: `/skills/weekly-skill` (ALWAYS invoke scripts via absolute `/skills/weekly-skill/scripts/...` and `python3 -B -X utf8`).
 - **Input directory**: `/input`
-  - `/input/case.json`: Contains `case_id`, `output_contract`, research question/proposal, constraints, and references to source materials.
+  - `/input/case.json`: `case_id`, dynamic `output_contract`, research question/proposal (arbitrary nested or flat layouts), constraints, and embedded or referenced source materials.
   - `/input/task.md`: Case-specific instructions and evaluation constraints.
-  - Additional source materials (JSON/JSONL records, Markdown/text excerpts, CSV/TSV tables, or raw PDF files).
-- **Working directory**: `/app/work` (intermediate parsed texts, normalized `case_normalized.json`, `corpus_normalized.json`, `analysis.json`).
+  - Multi-format literature/source files: `.json`, `.jsonl`, `.ndjson`, `.csv`, `.tsv`, `.bib`, `.md`, `.txt`, `.pdf`, Crossref (`message.items`), and EuropePMC (`resultList.result`).
+- **Working directory**: `/app/work` (`inspection.json`, `/app/work/extracted/*.txt`, optional `agent_review.json`).
 - **Output directory**: `/app/output`
-  - Must contain `/app/output/result.json` with `case_id`, `status`, `sources`, `uncertainty`, `change_records`, and **every key declared in `output_contract`**.
-  - Must contain every deliverable file named by `output_contract` (e.g., Markdown report, evidence matrix JSON/CSV, uncertainty summary).
+  - Must contain `/app/output/result.json` with `case_id`, honest `status`, `sources`, `uncertainty`, `change_records`, and **every required top-level/nested field and deliverable file declared in `output_contract`**.
 
-## 2. Reading Actual Sources (Never Infer from Filenames)
+## 2. Mandatory 2-Command Execution Loop
 
-1. Run `inspect_case.py --input-dir /input --out /app/work/inspection.json` first to list all files, `case_id`, `output_contract`, and PDF extraction capability.
-2. For `.pdf` materials, extract actual text (e.g., via `pdftotext`, `pypdf`, or `fitz`) into `/app/work/extracted/` and read the real sections/pages before citing any locator. Never fabricate page numbers or quotes from file titles.
-3. For multi-source JSON/Markdown records, preserve each source's exact `source_id`, `locator` (section/page/table/record index), and verbatim `quote_snippet`.
+1. **Command 1 (Inspect + Ingest + Analyze + Emit)**:
+   ```bash
+   python3 -B -X utf8 /skills/weekly-skill/scripts/score_topic.py \
+     --input-dir /input --work-dir /app/work --out-dir /app/output
+   ```
+   - Extracts all readable `.pdf` and text sources into `/app/work/extracted/` and writes `/app/work/inspection.json`.
+   - Emits an immediate contract-compliant baseline `/app/output/result.json` + `topic_assessment.md` + `output_contract` files.
+   - Read `/app/work/inspection.json`, `/input/task.md`, and real extracted texts under `/app/work/extracted/` (never infer content from filenames). When deeper scientific synthesis is needed, write verified refinements to `/app/work/agent_review.json` and re-run Command 1 with `--overrides /app/work/agent_review.json`.
+2. **Command 2 (Validate Contract & Epistemic Hygiene)**:
+   ```bash
+   python3 -B -X utf8 /skills/weekly-skill/scripts/validate_output.py \
+     --out-dir /app/output --case /input/case.json
+   ```
+   - Checks dynamic `output_contract` (JSON Schema `properties`/`required`/nested dot-paths, file maps, structured contracts), finite JSON (`allow_nan=False`), zero dangling citations, zero fabricated live-web claims, zero placeholders, and epistemic anti-overclaiming.
 
-## 3. Handling Missing Materials, Conflicts, and Failures
+## 3. Honest Status & Failure Calibration
 
-- If the input corpus is empty or extraction fails for key PDFs:
-  - Set `corpus_completeness` to `"empty"` or `"severely_incomplete"`.
-  - Never claim `global_novelty_claimed: true` or `GO`.
-  - Record exact extraction/access failures in `uncertainty.corpus_gaps` and `uncertainty.cannot_determine_items`.
-- If `case.json` is malformed or unreadable:
-  - Emit a valid `/app/output/result.json` with `status: "failed"` and exact diagnostic message in `gate_reasons` and `uncertainty.cannot_determine_items` rather than crashing silently.
-- Before exiting, always run `validate_output.py --out-dir /app/output --case /input/case.json` to ensure zero `NaN`/`Inf`/`null`/placeholder values and 100% `output_contract` compliance.
+- `complete`: All inputs and available sources read cleanly; full assessment delivered (including `CONDITIONAL_GO`, `REFRAME_NEEDED`, and `NO_GO` verdicts).
+- `partial`: Some attached files failed extraction (`extraction_unavailable`), documented explicitly in `uncertainty.corpus_gaps` and `uncertainty.cannot_determine_items`.
+- `insufficient_evidence`: `0` included prior-art records or severely under-specified proposal (`< 3/8` spec elements); never emits `GO` or `global_novelty_claimed: true`.
+- `failed`: `case.json` missing or unparseable; writes an honest diagnostic `result.json` with exit code 1.
