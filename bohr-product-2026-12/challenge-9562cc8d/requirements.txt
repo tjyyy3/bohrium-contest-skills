@@ -1,0 +1,7 @@
+# Runtime dependencies (Python 3.12)
+# Locally validated versions: numpy 2.5.1, pandas 2.3.3, scipy 1.17.0, matplotlib 3.10.8
+numpy
+pandas
+scipy
+matplotlib
+# Optional: openpyxl (only needed when the input contains .xlsx workbooks)

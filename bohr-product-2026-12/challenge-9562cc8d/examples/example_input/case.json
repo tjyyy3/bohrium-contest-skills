@@ -1,0 +1,22 @@
+{
+  "case_id": "example-viz",
+  "title": "合成示例：温度与产量的出版级图件",
+  "note": "本目录数据为教学用合成示例，不是正式比赛案例或参考答案。",
+  "primary_table": "data.csv",
+  "target": "yield",
+  "output_contract": {
+    "output_dir": "/app/output",
+    "result_json": "result.json",
+    "result_json_fields": [
+      "figures",
+      "figure_manifest",
+      "data_profile",
+      "report",
+      "validation",
+      "limitations",
+      "error_handling",
+      "sources",
+      "files"
+    ]
+  }
+}
