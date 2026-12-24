@@ -1,0 +1,340 @@
+{
+  "version": "1.0.0",
+  "description": "Structured study-type quality evaluation scales with 4 mandatory dimension categories, verbatim evidence requirements, 4-level bias taxonomy, abstention triggers, explainable aggregation thresholds, and human adjudication rules.",
+  "bias_taxonomy": [
+    {
+      "code": "明确存在",
+      "en": "confirmed_present",
+      "meaning": "Direct verbatim evidence in the document demonstrates a methodological flaw or source of bias."
+    },
+    {
+      "code": "可能存在",
+      "en": "possible_concern",
+      "meaning": "Partial reporting or ambiguous design details raise plausible bias concern; requires human adjudication."
+    },
+    {
+      "code": "未见迹象",
+      "en": "no_indication",
+      "meaning": "Explicit positive methodological safeguards are reported verbatim in the source text."
+    },
+    {
+      "code": "证据不足",
+      "en": "insufficient_evidence",
+      "meaning": "Full text is unavailable or the source omits the required methodological detail; abstention is mandatory."
+    }
+  ],
+  "overall_grades": [
+    {
+      "grade": "high_quality_low_risk",
+      "label_zh": "高质量 / 低偏倚风险",
+      "criteria": "Full text available; >= 80% of applicable checkpoints adequately supported; zero critical bias domains rated 明确存在; at most 1 non-critical domain rated 可能存在; zero critical checkpoints rated 证据不足."
+    },
+    {
+      "grade": "moderate_quality_some_concerns",
+      "label_zh": "中等质量 / 存在一定偏倚风险",
+      "criteria": "Full text available; >= 50% of applicable checkpoints supported; zero critical bias domains rated 明确存在 (or <= 1 critical domain rated 可能存在); any missing items are non-critical or clearly bounded."
+    },
+    {
+      "grade": "low_quality_high_risk",
+      "label_zh": "低质量 / 高偏倚风险",
+      "criteria": ">= 1 critical bias domain rated 明确存在, OR >= 2 domains rated 可能存在 with inadequate design/statistical support, OR major internal contradictions."
+    },
+    {
+      "grade": "indeterminate_insufficient_evidence",
+      "label_zh": "证据不足 / 不可完整评价",
+      "criteria": "Full text unavailable (abstract-only or metadata-only), OR >= 50% of critical checkpoints rated 证据不足. Must NOT be upgraded to high_quality_low_risk."
+    }
+  ],
+  "human_review_triggers": [
+    "Any checkpoint or bias domain rated 可能存在 (possible_concern)",
+    "Any critical checkpoint rated 证据不足 (insufficient_evidence)",
+    "Full text unavailable (abstract_only / metadata_only / pending_import / restricted)",
+    "Metadata or numerical discrepancy detected across Crossref/EuropePMC/publisher/text sources",
+    "Borderline overall grade where 1 checkpoint flip changes the aggregated tier"
+  ],
+  "scales": {
+    "rct": {
+      "scale_id": "scale_rct_v1",
+      "display_name": "Randomized Controlled Trial (CONSORT / RoB-2 aligned)",
+      "reference_frameworks": ["CONSORT 2010", "Cochrane RoB 2"],
+      "applicable_study_types": ["randomized controlled trial", "rct", "clinical trial", "crossover trial"],
+      "checkpoints": [
+        {
+          "checkpoint_id": "RCT-SD-01",
+          "category": "研究设计",
+          "name": "Random sequence generation & allocation concealment",
+          "required_evidence": "Verbatim description of random allocation method (e.g., computer-generated, block randomization) and allocation concealment (e.g., central randomization, sealed opaque envelopes).",
+          "abstention_condition": "Methods section missing, abstract-only, or states 'randomly assigned' without sequence/concealment details -> mark allocation detail as 证据不足.",
+          "critical": true,
+          "evidence_keywords": ["random", "randomiz", "allocation", "conceal", "sequence", "block", "stratifi", "随机", "分配隐藏", "随机序列"]
+        },
+        {
+          "checkpoint_id": "RCT-SD-02",
+          "category": "研究设计",
+          "name": "Baseline comparability & control condition",
+          "required_evidence": "Baseline table or text comparing intervention vs control arms and defining comparator/placebo/standard care.",
+          "abstention_condition": "No baseline table or comparator description available -> 证据不足.",
+          "critical": false,
+          "evidence_keywords": ["baseline", "table 1", "control", "placebo", "comparator", "arm", "基线", "对照组", "安慰剂"]
+        },
+        {
+          "checkpoint_id": "RCT-ES-01",
+          "category": "证据充分性",
+          "name": "Sample size justification & statistical power",
+          "required_evidence": "A priori sample size / power calculation with target effect size, alpha, power, or actual enrolled/analyzed N.",
+          "abstention_condition": "No power calculation or sample size rationale reported -> note actual N if present, mark power rationale as 证据不足.",
+          "critical": true,
+          "evidence_keywords": ["sample size", "power", "alpha", "enrolled", "participants", "n =", "样本量", "检验效能", "把握度"]
+        },
+        {
+          "checkpoint_id": "RCT-ES-02",
+          "category": "证据充分性",
+          "name": "Primary outcome measurement & statistical analysis",
+          "required_evidence": "Prespecified primary endpoint, effect estimate with confidence interval / p-value, and intention-to-treat (ITT) vs per-protocol specification.",
+          "abstention_condition": "Outcome definition or statistical test/uncertainty missing -> 证据不足.",
+          "critical": true,
+          "evidence_keywords": ["primary outcome", "endpoint", "intention-to-treat", "itt", "per-protocol", "confidence interval", "95% ci", "p <", "p =", "主要结局", "意向性"]
+        },
+        {
+          "checkpoint_id": "RCT-BR-01",
+          "category": "偏倚风险",
+          "name": "Blinding (participants, personnel, outcome assessors)",
+          "required_evidence": "Explicit statement of who was blinded (double-blind, assessor-blinded, open-label) and impact on outcome subjectivity.",
+          "abstention_condition": "Blinding status not reported -> 证据不足.",
+          "critical": true,
+          "evidence_keywords": ["blind", "mask", "open-label", "double-blind", "single-blind", "assessor", "盲法", "双盲", "开放标签"]
+        },
+        {
+          "checkpoint_id": "RCT-BR-02",
+          "category": "偏倚风险",
+          "name": "Attrition, missing outcome data & selective reporting",
+          "required_evidence": "Participant flow/CONSORT numbers, dropout rates per arm, missing data handling, and trial registration/protocol match.",
+          "abstention_condition": "Flow numbers or protocol/registration unreported -> 证据不足.",
+          "critical": true,
+          "evidence_keywords": ["dropout", "attrition", "lost to follow", "missing data", "consort", "nct", "register", "protocol", "脱落", "失访", "注册号"]
+        },
+        {
+          "checkpoint_id": "RCT-RC-01",
+          "category": "报告完整性",
+          "name": "Ethics, funding, COI & data availability",
+          "required_evidence": "IRB/ethics approval, funding source, conflict of interest statement, and data/code availability.",
+          "abstention_condition": "Declarations omitted -> 证据不足.",
+          "critical": false,
+          "evidence_keywords": ["ethic", "irb", "consent", "funding", "conflict of interest", "competing interest", "data availability", "伦理", "资助", "利益冲突", "数据可用"]
+        }
+      ]
+    },
+    "observational": {
+      "scale_id": "scale_observational_v1",
+      "display_name": "Observational / Cohort / Case-Control / Cross-Sectional (STROBE / ROBINS-I aligned)",
+      "reference_frameworks": ["STROBE", "ROBINS-I", "Newcastle-Ottawa Scale"],
+      "applicable_study_types": ["cohort", "case-control", "cross-sectional", "observational", "retrospective", "prospective", "longitudinal"],
+      "checkpoints": [
+        {
+          "checkpoint_id": "OBS-SD-01",
+          "category": "研究设计",
+          "name": "Study setting, eligibility criteria & cohort selection",
+          "required_evidence": "Clear definition of target population, inclusion/exclusion criteria, recruitment window, and cohort/comparison group origin.",
+          "abstention_condition": "Eligibility or cohort source omitted -> 证据不足.",
+          "critical": true,
+          "evidence_keywords": ["cohort", "case-control", "cross-sectional", "inclusion", "exclusion", "eligibility", "retrospective", "prospective", "队列", "病例对照", "横断面", "纳入标准"]
+        },
+        {
+          "checkpoint_id": "OBS-ES-01",
+          "category": "证据充分性",
+          "name": "Sample size, follow-up duration & event counts",
+          "required_evidence": "Analyzed sample size, follow-up period or person-years, and outcome event counts.",
+          "abstention_condition": "Sample size or follow-up metrics absent -> 证据不足.",
+          "critical": true,
+          "evidence_keywords": ["sample", "follow-up", "person-years", "median", "events", "participants", "n =", "随访", "样本量", "例数"]
+        },
+        {
+          "checkpoint_id": "OBS-ES-02",
+          "category": "证据充分性",
+          "name": "Exposure/outcome definition & statistical modeling",
+          "required_evidence": "Operational definitions of exposure and outcome, statistical model (e.g., Cox, logistic, regression), effect estimates and CI.",
+          "abstention_condition": "Exposure/outcome definition or model specification absent -> 证据不足.",
+          "critical": true,
+          "evidence_keywords": ["exposure", "outcome", "odds ratio", "hazard ratio", "regression", "95% ci", "model", "暴露", "结局", "回归", "风险比", "比值比"]
+        },
+        {
+          "checkpoint_id": "OBS-BR-01",
+          "category": "偏倚风险",
+          "name": "Confounding control & sensitivity analyses",
+          "required_evidence": "List of adjusted confounders, adjustment method (multivariable, propensity score, stratification), and sensitivity checks.",
+          "abstention_condition": "Confounder adjustment not reported -> 证据不足 (or 明确存在 if crude unadjusted causal claims made).",
+          "critical": true,
+          "evidence_keywords": ["confound", "adjust", "multivari", "propensity", "sensitivity", "stratifi", "混杂", "校正", "倾向性评分", "敏感性分析"]
+        },
+        {
+          "checkpoint_id": "OBS-BR-02",
+          "category": "偏倚风险",
+          "name": "Selection, information/recall & missing-data bias",
+          "required_evidence": "Handling of missing covariates/outcomes, blinding of ascertainment if applicable, or non-response/loss-to-follow-up rates.",
+          "abstention_condition": "Missingness or ascertainment details unreported -> 证据不足.",
+          "critical": true,
+          "evidence_keywords": ["missing", "imput", "complete-case", "recall bias", "selection bias", "attrition", "缺失", "插补", "选择偏倚", "回忆偏倚"]
+        },
+        {
+          "checkpoint_id": "OBS-RC-01",
+          "category": "报告完整性",
+          "name": "STROBE checklist items, limitations & declarations",
+          "required_evidence": "Explicit limitations discussion, funding/COI, ethics approval, and data/code availability.",
+          "abstention_condition": "Limitations or declarations omitted -> 证据不足.",
+          "critical": false,
+          "evidence_keywords": ["limitation", "funding", "conflict", "ethic", "strobe", "data availability", "局限", "资助", "利益冲突"]
+        }
+      ]
+    },
+    "systematic_review": {
+      "scale_id": "scale_sr_ma_v1",
+      "display_name": "Systematic Review / Meta-Analysis (PRISMA / AMSTAR-2 aligned)",
+      "reference_frameworks": ["PRISMA 2020", "AMSTAR 2"],
+      "applicable_study_types": ["systematic review", "meta-analysis", "scoping review", "evidence synthesis"],
+      "checkpoints": [
+        {
+          "checkpoint_id": "SR-SD-01",
+          "category": "研究设计",
+          "name": "Protocol registration & explicit eligibility (PICO)",
+          "required_evidence": "Pre-registered protocol (e.g., PROSPERO/OSF) and explicit inclusion/exclusion criteria.",
+          "abstention_condition": "Registration or eligibility criteria omitted -> 证据不足.",
+          "critical": true,
+          "evidence_keywords": ["prospero", "protocol", "pico", "eligibility", "inclusion", "exclusion", "prisma", "方案注册", "纳入标准", "排除标准"]
+        },
+        {
+          "checkpoint_id": "SR-ES-01",
+          "category": "证据充分性",
+          "name": "Comprehensive multi-database search & screening transparency",
+          "required_evidence": "Databases searched, search dates, search strings/keywords, and PRISMA flow counts (identified, screened, excluded with reasons).",
+          "abstention_condition": "Database list, dates, or screening counts missing -> 证据不足.",
+          "critical": true,
+          "evidence_keywords": ["pubmed", "embase", "scopus", "web of science", "cochrane", "search strategy", "screened", "excluded", "数据库", "检索策略", "筛选"]
+        },
+        {
+          "checkpoint_id": "SR-ES-02",
+          "category": "证据充分性",
+          "name": "Synthesis model, heterogeneity & certainty assessment",
+          "required_evidence": "Fixed/random-effects model specification, heterogeneity metrics (I^2, tau^2, Q), and certainty grading (e.g., GRADE) if applicable.",
+          "abstention_condition": "Pooling method or heterogeneity unreported -> 证据不足.",
+          "critical": true,
+          "evidence_keywords": ["random-effects", "fixed-effect", "heterogeneity", "i2", "i^2", "grade", "forest plot", "异质性", "随机效应", "森林图"]
+        },
+        {
+          "checkpoint_id": "SR-BR-01",
+          "category": "偏倚风险",
+          "name": "Duplicate screening/extraction & included-study RoB appraisal",
+          "required_evidence": "Whether >=2 independent reviewers screened/extracted data, and which RoB tool (RoB 2, ROBINS-I, NOS) assessed primary studies.",
+          "abstention_condition": "Reviewer count or primary-study RoB tool unreported -> 证据不足.",
+          "critical": true,
+          "evidence_keywords": ["two reviewers", "independently", "disagreement", "risk of bias", "rob", "amstar", "nos", "两位评价", "独立筛选", "偏倚风险"]
+        },
+        {
+          "checkpoint_id": "SR-BR-02",
+          "category": "偏倚风险",
+          "name": "Publication bias & subgroup/sensitivity investigation",
+          "required_evidence": "Funnel plot, Egger's test, or sensitivity/leave-one-out checks (or explicit reason why <10 studies precluded testing).",
+          "abstention_condition": "Publication bias or sensitivity checks omitted -> 证据不足.",
+          "critical": false,
+          "evidence_keywords": ["publication bias", "funnel", "egger", "sensitivity", "subgroup", "发表偏倚", "漏斗图", "敏感性"]
+        },
+        {
+          "checkpoint_id": "SR-RC-01",
+          "category": "报告完整性",
+          "name": "Funding/COI of review & included studies, data/code availability",
+          "required_evidence": "Review funding/COI disclosure and extracted dataset/supplementary availability.",
+          "abstention_condition": "Declarations omitted -> 证据不足.",
+          "critical": false,
+          "evidence_keywords": ["funding", "conflict", "supplement", "data availability", "资助", "利益冲突", "补充材料"]
+        }
+      ]
+    },
+    "diagnostic_benchmark": {
+      "scale_id": "scale_diag_bench_v1",
+      "display_name": "Diagnostic / Prediction Model / Computational Benchmark (STARD / TRIPOD / Reproducibility aligned)",
+      "reference_frameworks": ["STARD", "TRIPOD", "CLAIM / ML Reproducibility"],
+      "applicable_study_types": ["diagnostic", "prediction", "benchmark", "machine learning", "deep learning", "algorithm", "model evaluation"],
+      "checkpoints": [
+        {
+          "checkpoint_id": "DB-SD-01",
+          "category": "研究设计",
+          "name": "Dataset provenance, reference standard & split isolation",
+          "required_evidence": "Dataset source/size, ground-truth/reference standard definition, and strict train/validation/test or external split.",
+          "abstention_condition": "Split strategy or ground-truth provenance missing -> 证据不足.",
+          "critical": true,
+          "evidence_keywords": ["dataset", "benchmark", "reference standard", "gold standard", "train", "validation", "test set", "external validation", "数据集", "金标准", "测试集", "外部验证"]
+        },
+        {
+          "checkpoint_id": "DB-ES-01",
+          "category": "证据充分性",
+          "name": "Baseline comparison, statistical uncertainty & metrics",
+          "required_evidence": "Appropriate baselines, discrimination/calibration/error metrics with confidence intervals, seeds, or significance tests.",
+          "abstention_condition": "Variability/CI or baseline comparison missing -> 证据不足.",
+          "critical": true,
+          "evidence_keywords": ["baseline", "auc", "roc", "f1", "accuracy", "calibration", "confidence interval", "standard deviation", "ablation", "基线", "置信区间", "消融"]
+        },
+        {
+          "checkpoint_id": "DB-BR-01",
+          "category": "偏倚风险",
+          "name": "Data leakage, spectrum bias & circular evaluation",
+          "required_evidence": "Safeguards against patient/sample leakage across splits, domain shift, or label/threshold tuning on test data.",
+          "abstention_condition": "Leakage prevention or split independence unreported -> 证据不足.",
+          "critical": true,
+          "evidence_keywords": ["leakage", "patient-level", "cross-validation", "overfit", "spectrum", "held-out", "泄露", "过拟合", "交叉验证"]
+        },
+        {
+          "checkpoint_id": "DB-RC-01",
+          "category": "报告完整性",
+          "name": "Hyperparameters, compute, code/weights & error analysis",
+          "required_evidence": "Reproducibility artifacts (code/repo, hyperparameters, software versions) and failure/error analysis.",
+          "abstention_condition": "Code/parameter details omitted -> 证据不足.",
+          "critical": false,
+          "evidence_keywords": ["github", "code", "reproduc", "hyperparameter", "limitation", "error analysis", "代码", "超参数", "可复现", "局限性"]
+        }
+      ]
+    },
+    "general_empirical": {
+      "scale_id": "scale_general_empirical_v1",
+      "display_name": "General Empirical / Experimental / Mixed-Methods Appraisal",
+      "reference_frameworks": ["Structured Evidence-Anchored Appraisal"],
+      "applicable_study_types": ["experimental", "empirical", "qualitative", "mixed methods", "preprint", "abstract_only", "other"],
+      "checkpoints": [
+        {
+          "checkpoint_id": "GEN-SD-01",
+          "category": "研究设计",
+          "name": "Research objective, design & comparator appropriateness",
+          "required_evidence": "Explicit research question/hypothesis, study design, and control/comparison framework.",
+          "abstention_condition": "Design or hypothesis cannot be verified from available text -> 证据不足.",
+          "critical": true,
+          "evidence_keywords": ["objective", "hypothesis", "design", "method", "control", "experimental", "目的", "假设", "研究设计", "实验"]
+        },
+        {
+          "checkpoint_id": "GEN-ES-01",
+          "category": "证据充分性",
+          "name": "Sample/material adequacy & statistical/analytical rigor",
+          "required_evidence": "Sample size or material scope, measurement instruments, and quantitative/qualitative analytical procedure.",
+          "abstention_condition": "Sample or analytical details missing (e.g., abstract-only) -> 证据不足.",
+          "critical": true,
+          "evidence_keywords": ["sample", "n =", "measurement", "statistic", "analysis", "significant", "样本", "统计", "测量", "分析"]
+        },
+        {
+          "checkpoint_id": "GEN-BR-01",
+          "category": "偏倚风险",
+          "name": "Validity threats, confounding & selective reporting",
+          "required_evidence": "Controls for confounding, blinding/independence where applicable, and completeness of reported outcomes.",
+          "abstention_condition": "Internal validity safeguards unreported -> 证据不足.",
+          "critical": true,
+          "evidence_keywords": ["bias", "confound", "blind", "valid", "reliability", "dropout", "偏倚", "混杂", "信度", "效度"]
+        },
+        {
+          "checkpoint_id": "GEN-RC-01",
+          "category": "报告完整性",
+          "name": "Limitations, provenance, ethics & reproducibility disclosures",
+          "required_evidence": "Author-acknowledged limitations, funding/COI, ethics/preprint status, and data/code availability.",
+          "abstention_condition": "Limitations or declarations missing -> 证据不足.",
+          "critical": false,
+          "evidence_keywords": ["limitation", "preprint", "funding", "conflict", "ethic", "availability", "局限", "预印本", "资助", "利益冲突"]
+        }
+      ]
+    }
+  }
+}

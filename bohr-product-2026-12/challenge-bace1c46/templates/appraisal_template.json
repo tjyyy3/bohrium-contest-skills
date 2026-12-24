@@ -1,0 +1,82 @@
+{
+  "template_version": "1.0.0",
+  "note": "Reusable template for evidence-anchored literature quality appraisal, source-bound screening, retained reference graph, incremental import state, and human adjudication.",
+  "case_id": "<CASE_ID>",
+  "status": "completed | partial | blocked",
+  "search_scope": {
+    "research_question": "<Explicit research question or evaluation prompt>",
+    "corpus_mode": "offline_local_source_bound",
+    "live_remote_coverage": false,
+    "included_sources": [],
+    "exclusion_criteria": [],
+    "coverage_gaps_and_omissions": []
+  },
+  "import_state_summary": {
+    "imported": 0,
+    "pending": 0,
+    "failed": 0,
+    "abstract_only": 0,
+    "restricted": 0,
+    "details": []
+  },
+  "retrieval_candidates": [
+    {
+      "doc_id": "<DOC_ID>",
+      "title": "<TITLE>",
+      "identifiers": {"doi": null, "pmid": null, "pmcid": null},
+      "screening_decision": "include | exclude | pending_fulltext",
+      "relevance_score": 0.0,
+      "relevance_rationale": "<Why included/excluded with matched query terms>",
+      "source_provenance": {"source_path": "<PATH>", "source_pointer": "<POINTER>"},
+      "fulltext_status": "full_text | abstract_only | metadata_only | pending_import | restricted"
+    }
+  ],
+  "reference_graph": {
+    "nodes": [],
+    "edges": [],
+    "unresolved_external_refs": 0
+  },
+  "quality_appraisals": [
+    {
+      "doc_id": "<DOC_ID>",
+      "title": "<TITLE>",
+      "detected_study_type": "<rct | observational | systematic_review | diagnostic_benchmark | general_empirical>",
+      "scale_id": "<SCALE_ID>",
+      "fulltext_status": "<full_text | abstract_only | metadata_only>",
+      "evaluation_table": [
+        {
+          "checkpoint_id": "<ID>",
+          "dimension": "研究设计 | 证据充分性 | 偏倚风险 | 报告完整性",
+          "checkpoint_name": "<NAME>",
+          "judgment": "<Supported / Partially Supported / Deficient / 证据不足>",
+          "bias_or_risk_level": "未见迹象 | 可能存在 | 明确存在 | 证据不足",
+          "evidence_quote": "<Exact verbatim quote from source, or null when 证据不足>",
+          "evidence_location": {
+            "source_path": "<PATH>",
+            "page": null,
+            "section": "<SECTION>",
+            "paragraph_or_table": "<PARA_OR_TABLE_ID>"
+          },
+          "rationale": "<Concise explanation linking quote to judgment>",
+          "needs_human_review": false
+        }
+      ],
+      "overall_grade": "high_quality_low_risk | moderate_quality_some_concerns | low_quality_high_risk | indeterminate_insufficient_evidence",
+      "aggregation_rationale": "<Explicit threshold calculation explaining how checkpoints aggregate to overall_grade>",
+      "abstention_items": [],
+      "review_adjudication": {
+        "flagged_items": [],
+        "reviewer_override_template": {
+          "checkpoint_id": "<ID>",
+          "original_judgment": "<...>",
+          "reviewer_judgment": "<...>",
+          "adjudication_reason": "<...>",
+          "scale_rule_update_proposal": "<...>"
+        }
+      }
+    }
+  ],
+  "sources": [],
+  "uncertainty": [],
+  "change_records": []
+}
