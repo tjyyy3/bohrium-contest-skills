@@ -2,7 +2,7 @@
 
 面向「专利与技术文献检索」题：把输入提供的专利/技术文献记录（case.json 内联语料或材料目录中的 JSON/JSONL/CSV/TSV/TXT/MD/PDF）按号码与主题检索，输出**可追溯候选（含字段级证据引文）**、**专利族归并**、**观察到的法律状态转述**、**gaps/uncertainties/限制**，并原样保留题面 `output_contract` 要求的全部字段（dict/list/文本三种形状均支持，未绑定字段置 `null` 并降级状态）。
 
-核心仅依赖 Python 标准库且无需联网；PDF 文本提取是可选能力，依次尝试 PyMuPDF（`fitz`）、`pypdf`、系统 `pdftotext`。不可用时记 `pdf_parser_unavailable`，扫描件/无文本层记 `pdf_no_text_layer`，部分空文本页记 `pdf_pages_without_text`；绝不把 PDF 容器字节交给 generic 文本路径。
+核心仅依赖 Python 标准库且无需联网；PDF 文本提取是可选能力，依次尝试 PyMuPDF（`fitz`）、`pypdf`、系统 `pdftotext`。不可用时记 `pdf_parser_unavailable`，加密/需密码 PDF 记 `pdf_encrypted`，扫描件/无文本层记 `pdf_no_text_layer`，部分空文本页记 `pdf_pages_without_text`；绝不把 PDF 容器字节交给 generic 文本路径。
 
 ## 包结构
 
@@ -18,7 +18,7 @@ challenge-ad3e9357/
 │  ├─ case-example.json         # 自造示例（EXAMPLE ONLY，非平台正式案例）
 │  └─ example-result.json       # 示例输出（带 EXAMPLE ONLY note）
 └─ tests/
-   └─ run_self_tests.py         # 18 组本地自测（公开示例 + 对抗夹具 + PDF 回归）
+   └─ run_self_tests.py         # 21 组本地自测（公开示例 + 对抗夹具 + IPC/CPC + 权利要求对照 + PDF 回归）
 ```
 
 ## 安装与运行（平台假设）
@@ -32,14 +32,14 @@ python -B /skills/weekly-skill/scripts/patent_search.py search  --input /input/c
 python -B /skills/weekly-skill/scripts/patent_search.py validate --result /app/output/result.json --input /input/case.json --strict
 ```
 
-3. 本地自测：`python -B tests/run_self_tests.py`（只用 Python 标准库，不联网）。
+3. 本地自测：`python -B -X utf8 tests/run_self_tests.py`（只用 Python 标准库，不联网）。
 
 ## 输出契约
 
-- 顶层必有：`case_id`、`status`（`answered|partial|insufficient_evidence|input_error`）、`result`、`sources`、`uncertainties`、`change_records`、`queries`、`candidates`、`families`、`legal_status_checks`、`coverage`、`limitations`、`gaps`、`summary`、`counts`、`warnings`、`errors`、`output_contract_fields`、`output_contract_unbound`、`result` 中的 `evidence`。
+- 顶层必有：`case_id`、`status`（`answered|partial|insufficient_evidence|input_error`）、`result`、`sources`、`uncertainties`、`change_records`、`queries`、`candidates`、`families`、`claim_mappings`、`legal_status_checks`、`coverage`、`limitations`、`gaps`、`summary`、`counts`、`warnings`、`errors`、`output_contract_fields`、`output_contract_unbound`、`result` 中的 `evidence`。
 - 契约字段：`output_contract` 为 dict（字段名→说明）、list（字段名/对象）或文本说明时，都会抽取字段名并逐个出现在顶层；能映射到的字段绑定真实结果，映射不到的字段置 `null`、记入 `output_contract_unbound`、加 `output_contract_field_unbound` uncertainty，并将 status 降为 `partial`。
-- 候选：每条含 `record_id`、`publication_number`、`normalized_number`、`title`、`query_id`、`query_ids`、`match_modes`、`matched_terms`、`score`、`family_id`、`evidence`（`field`+`quote`，引文直接取自记录字段）。PDF 候选及证据另含 `source_location={material_id,page,char_start,char_end}`，偏移指向实际提取页文本。
-- 号码归一化：US/EP/CN/WO/JP/KR/DE/... 国家码 + 号码 + 可选种类码（A1/B2/C...），等价形式（带/不带国家码、空格、逗号、连字符、种类码、中文前缀）匹配到同一记录。
+- 候选与权利要求要素对照：每条候选含 `record_id`、`publication_number`、`normalized_number`、`title`、`query_id`、`query_ids`、`match_modes`、`matched_terms`、`score`、`family_id`、`evidence`（`field`+`quote`，引文直接取自记录字段）。`claim_mappings` 列出独立/从属权利要求拆解与技术要素对齐；缺权利要求文本时记 `claims_text_missing`。PDF 候选及证据另含 `source_location={material_id,page,char_start,char_end}`，偏移指向实际提取页文本。
+- 号码与分类号归一化：US/EP/CN/WO/JP/KR/DE/... 国家码 + 号码 + 可选种类码（A1/B2/C...），等价形式匹配到同一记录并保留 US 千分位逗号优先权号（如 `US 62/100,001`）；含年份/单位的主题检索不会被误判为号码；IPC/CPC（如 `H01M 10/0562`、`Y02E 60/10`）支持空白归一化与前缀过滤。
 - 专利族：`basis` ∈ {`explicit_family_id`,`shared_application_number`,`shared_priority_number`,`single_record`}；`scope_note` 声明仅为观察到的关联，不是完整专利族或权利要求范围等价。
 - 法律状态：`legal_status_checks` 每项 `basis=record_reported`、`verified_now=false`；缺来源/日期写 uncertainties；同族冲突写 `legal_status_conflict` 并保留并列；未知写 `legal_status_unknown` gap。
 
@@ -63,4 +63,4 @@ python -B /skills/weekly-skill/scripts/patent_search.py validate --result /app/o
 
 ## 自测
 
-`tests/run_self_tests.py`：18 组（T1 公开示例；T2 号码变体；T3 同族法律状态冲突；T4 受限来源；T5 法律状态缺失；T6 dict 契约+未映射字段；T7 list 契约；T8 文本契约；T9 无记录无契约；T10 非法 JSON；T11 顶层列表；T12 重复 record_id；T13 中文查询；T14 号码查询过滤；T15 材料文件与缺失；T16 无查询不得 answered；T17 临时自造文本层 PDF 的号码/主题命中与页内来源偏移；T18 临时自造无文本层 PDF 的诚实降级）。本地运行结果：18/18 通过（`python -B tests/run_self_tests.py`，exit 0）。PDF 两个用例均额外通过 strict validator；未使用正式案例答案。
+`tests/run_self_tests.py`：21 组（T1 公开示例；T2 号码变体；T3 同族法律状态冲突；T4 受限来源；T5 法律状态缺失；T6 dict 契约+未映射字段；T7 list 契约；T8 文本契约；T9 无记录无契约；T10 非法 JSON；T11 顶层列表；T12 重复 record_id；T13 中文查询；T14 号码查询过滤；T15 材料文件与缺失；T16 无查询不得 answered；T17 临时自造文本层 PDF 的号码/主题命中与页内来源偏移；T18 临时自造无文本层 PDF 的诚实降级；T19 IPC/CPC 规范化与含年份主题不误判；T20 独立/从属权利要求要素对照与缺失诚实记录；T21 USPTO 式无 `Key: value` 前缀 PDF 提取与 strict 校验）。本地运行结果：21/21 通过（`python -B -X utf8 tests/run_self_tests.py`，exit 0）；未使用正式案例答案。

@@ -1,0 +1,38 @@
+{
+  "case_id": "example-handoff-001",
+  "root": "files",
+  "layout": "project/year/type",
+  "options": {
+    "dedupe": "keep_all",
+    "archive": true,
+    "unpack_archives": false,
+    "normalize_names": false,
+    "retention_policy": "5_years",
+    "access_scope": "project_team"
+  },
+  "aliases": {
+    "legacy_report_draft.md": "report_v1.md"
+  },
+  "queries": [
+    {
+      "id": "q1",
+      "type": "latest_version",
+      "target": "report"
+    },
+    {
+      "id": "q2",
+      "type": "search",
+      "keyword": "catalyst"
+    }
+  ],
+  "output_contract": {
+    "case_id": "string",
+    "status": "string",
+    "collection_summary": "object",
+    "duplicates": "array",
+    "version_chains": "array",
+    "broken_links": "array",
+    "recovery": "object",
+    "risk_flags": "array"
+  }
+}

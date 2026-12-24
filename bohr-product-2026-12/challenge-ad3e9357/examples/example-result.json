@@ -1,5 +1,5 @@
 {
-  "note": "EXAMPLE ONLY — 由 examples/case-example.json 使用 patent_search.py 1.1.0 在本地重新生成，非平台正式案例结果；查询/候选/族均来自示例数据；18/18 自测通过且本结果通过 strict validator。",
+  "note": "EXAMPLE ONLY — 由 examples/case-example.json 使用 patent_search.py 1.2.0 在本地重新生成，非平台正式案例结果；查询/候选/族/权利要求要素对照均来自示例数据；自测通过且本结果通过 strict validator。",
   "result": {
     "summary": "在 3 条可用记录（0 条受限未纳入）上执行 2 个查询，候选命中 2 条，族 2 个，法律状态转述 2 条，gaps 0 条；状态 answered。",
     "queries": [
@@ -298,11 +298,10 @@
           "rec-2"
         ],
         "numbers": [
-          "001",
           "us10123456b2",
           "us15123456",
           "us20160123456a1",
-          "us62100"
+          "us62100001"
         ],
         "primary_record_id": "rec-1",
         "primary_number": "US 10,123,456 B2",
@@ -323,6 +322,62 @@
         "primary_record_id": "rec-3",
         "primary_number": "",
         "scope_note": "observed links only; not a complete patent family or claim-scope equivalence"
+      }
+    ],
+    "claim_mappings": [
+      {
+        "record_id": "rec-1",
+        "publication_number": "US 10,123,456 B2",
+        "family_id": "F1",
+        "claim_number": "1",
+        "claim_type": "independent",
+        "depends_on": [],
+        "source_field": "claims",
+        "matched_terms": [
+          "solid",
+          "electrolyte",
+          "dendrite"
+        ],
+        "element_alignments": [
+          {
+            "element_index": 1,
+            "element_text": "A solid electrolyte for suppressing lithium dendrites",
+            "matched_terms": [
+              "solid",
+              "electrolyte",
+              "dendrite"
+            ],
+            "quote": "A solid electrolyte for suppressing lithium dendrites"
+          }
+        ],
+        "scope_note": "textual alignment to source-reported claim version only; not an infringement, validity, or FTO conclusion"
+      },
+      {
+        "record_id": "rec-1",
+        "publication_number": "US 10,123,456 B2",
+        "family_id": "F1",
+        "claim_number": "2",
+        "claim_type": "dependent",
+        "depends_on": [
+          "1"
+        ],
+        "source_field": "claims",
+        "matched_terms": [
+          "solid",
+          "electrolyte"
+        ],
+        "element_alignments": [
+          {
+            "element_index": 1,
+            "element_text": "The solid electrolyte of claim 1",
+            "matched_terms": [
+              "solid",
+              "electrolyte"
+            ],
+            "quote": "The solid electrolyte of claim 1"
+          }
+        ],
+        "scope_note": "textual alignment to source-reported claim version only; not an infringement, validity, or FTO conclusion"
       }
     ],
     "legal_status_checks": [
@@ -369,7 +424,7 @@
       {
         "facet": "claims_and_scope",
         "status": "checked",
-        "note": "按记录所载权利要求；不作范围等价声明"
+        "note": "按记录所载权利要求进行要素对照（映射 2 条）；不作范围等价声明"
       }
     ],
     "evidence": [
@@ -465,6 +520,7 @@
       "只检索输入提供的专利/文献记录与材料；不联网、不访问付费数据库，不保证外部最新覆盖。",
       "法律状态按记录所载 observed 值与日期转述；当前官方法律状态未核验，不构成法律意见或 FTO 结论。",
       "family/links 基于已提供记录与显式 family_id/申请号/优先权号；非完整族、非权利要求范围等价。",
+      "claim_mappings 仅做基于记录原文的权利要求要素文本对照，不构成侵权、有效性或 FTO 结论。",
       "WO 合并 OCR 记录的字符/段落边界可能不自洽；如存在将保留提示。"
     ]
   },
@@ -766,11 +822,10 @@
           "rec-2"
         ],
         "numbers": [
-          "001",
           "us10123456b2",
           "us15123456",
           "us20160123456a1",
-          "us62100"
+          "us62100001"
         ],
         "primary_record_id": "rec-1",
         "primary_number": "US 10,123,456 B2",
@@ -791,6 +846,62 @@
         "primary_record_id": "rec-3",
         "primary_number": "",
         "scope_note": "observed links only; not a complete patent family or claim-scope equivalence"
+      }
+    ],
+    "claim_mappings": [
+      {
+        "record_id": "rec-1",
+        "publication_number": "US 10,123,456 B2",
+        "family_id": "F1",
+        "claim_number": "1",
+        "claim_type": "independent",
+        "depends_on": [],
+        "source_field": "claims",
+        "matched_terms": [
+          "solid",
+          "electrolyte",
+          "dendrite"
+        ],
+        "element_alignments": [
+          {
+            "element_index": 1,
+            "element_text": "A solid electrolyte for suppressing lithium dendrites",
+            "matched_terms": [
+              "solid",
+              "electrolyte",
+              "dendrite"
+            ],
+            "quote": "A solid electrolyte for suppressing lithium dendrites"
+          }
+        ],
+        "scope_note": "textual alignment to source-reported claim version only; not an infringement, validity, or FTO conclusion"
+      },
+      {
+        "record_id": "rec-1",
+        "publication_number": "US 10,123,456 B2",
+        "family_id": "F1",
+        "claim_number": "2",
+        "claim_type": "dependent",
+        "depends_on": [
+          "1"
+        ],
+        "source_field": "claims",
+        "matched_terms": [
+          "solid",
+          "electrolyte"
+        ],
+        "element_alignments": [
+          {
+            "element_index": 1,
+            "element_text": "The solid electrolyte of claim 1",
+            "matched_terms": [
+              "solid",
+              "electrolyte"
+            ],
+            "quote": "The solid electrolyte of claim 1"
+          }
+        ],
+        "scope_note": "textual alignment to source-reported claim version only; not an infringement, validity, or FTO conclusion"
       }
     ],
     "legal_status_checks": [
@@ -837,7 +948,7 @@
       {
         "facet": "claims_and_scope",
         "status": "checked",
-        "note": "按记录所载权利要求；不作范围等价声明"
+        "note": "按记录所载权利要求进行要素对照（映射 2 条）；不作范围等价声明"
       }
     ],
     "evidence": [
@@ -933,6 +1044,7 @@
       "只检索输入提供的专利/文献记录与材料；不联网、不访问付费数据库，不保证外部最新覆盖。",
       "法律状态按记录所载 observed 值与日期转述；当前官方法律状态未核验，不构成法律意见或 FTO 结论。",
       "family/links 基于已提供记录与显式 family_id/申请号/优先权号；非完整族、非权利要求范围等价。",
+      "claim_mappings 仅做基于记录原文的权利要求要素文本对照，不构成侵权、有效性或 FTO 结论。",
       "WO 合并 OCR 记录的字符/段落边界可能不自洽；如存在将保留提示。"
     ]
   },
@@ -985,25 +1097,25 @@
       "step": "load_case",
       "action": "loaded",
       "detail": "records=3 usable=3 blocked=0 queries=2",
-      "time": "2026-12-24T07:07:43Z"
+      "time": "2026-12-24T18:44:27Z"
     },
     {
       "step": "normalize",
       "action": "done",
       "detail": "normalized publication/application numbers; families=2",
-      "time": "2026-12-24T07:07:43Z"
+      "time": "2026-12-24T18:44:27Z"
     },
     {
       "step": "search",
       "action": "done",
       "detail": "query_results=2 gaps=0",
-      "time": "2026-12-24T07:07:43Z"
+      "time": "2026-12-24T18:44:27Z"
     },
     {
       "step": "legal_status",
       "action": "checked",
       "detail": "checks=2 uncertainties=2 (observed only)",
-      "time": "2026-12-24T07:07:43Z"
+      "time": "2026-12-24T18:44:27Z"
     }
   ],
   "queries": [
@@ -1302,11 +1414,10 @@
         "rec-2"
       ],
       "numbers": [
-        "001",
         "us10123456b2",
         "us15123456",
         "us20160123456a1",
-        "us62100"
+        "us62100001"
       ],
       "primary_record_id": "rec-1",
       "primary_number": "US 10,123,456 B2",
@@ -1327,6 +1438,62 @@
       "primary_record_id": "rec-3",
       "primary_number": "",
       "scope_note": "observed links only; not a complete patent family or claim-scope equivalence"
+    }
+  ],
+  "claim_mappings": [
+    {
+      "record_id": "rec-1",
+      "publication_number": "US 10,123,456 B2",
+      "family_id": "F1",
+      "claim_number": "1",
+      "claim_type": "independent",
+      "depends_on": [],
+      "source_field": "claims",
+      "matched_terms": [
+        "solid",
+        "electrolyte",
+        "dendrite"
+      ],
+      "element_alignments": [
+        {
+          "element_index": 1,
+          "element_text": "A solid electrolyte for suppressing lithium dendrites",
+          "matched_terms": [
+            "solid",
+            "electrolyte",
+            "dendrite"
+          ],
+          "quote": "A solid electrolyte for suppressing lithium dendrites"
+        }
+      ],
+      "scope_note": "textual alignment to source-reported claim version only; not an infringement, validity, or FTO conclusion"
+    },
+    {
+      "record_id": "rec-1",
+      "publication_number": "US 10,123,456 B2",
+      "family_id": "F1",
+      "claim_number": "2",
+      "claim_type": "dependent",
+      "depends_on": [
+        "1"
+      ],
+      "source_field": "claims",
+      "matched_terms": [
+        "solid",
+        "electrolyte"
+      ],
+      "element_alignments": [
+        {
+          "element_index": 1,
+          "element_text": "The solid electrolyte of claim 1",
+          "matched_terms": [
+            "solid",
+            "electrolyte"
+          ],
+          "quote": "The solid electrolyte of claim 1"
+        }
+      ],
+      "scope_note": "textual alignment to source-reported claim version only; not an infringement, validity, or FTO conclusion"
     }
   ],
   "legal_status_checks": [
@@ -1373,13 +1540,14 @@
     {
       "facet": "claims_and_scope",
       "status": "checked",
-      "note": "按记录所载权利要求；不作范围等价声明"
+      "note": "按记录所载权利要求进行要素对照（映射 2 条）；不作范围等价声明"
     }
   ],
   "limitations": [
     "只检索输入提供的专利/文献记录与材料；不联网、不访问付费数据库，不保证外部最新覆盖。",
     "法律状态按记录所载 observed 值与日期转述；当前官方法律状态未核验，不构成法律意见或 FTO 结论。",
     "family/links 基于已提供记录与显式 family_id/申请号/优先权号；非完整族、非权利要求范围等价。",
+    "claim_mappings 仅做基于记录原文的权利要求要素文本对照，不构成侵权、有效性或 FTO 结论。",
     "WO 合并 OCR 记录的字符/段落边界可能不自洽；如存在将保留提示。"
   ],
   "gaps": [],
@@ -1391,6 +1559,7 @@
     "queries": 2,
     "candidates": 2,
     "families": 2,
+    "claim_mappings": 2,
     "legal_status_checks": 2,
     "gaps": 0,
     "uncertainties": 2
@@ -1405,8 +1574,8 @@
   "output_contract_unbound": [],
   "run_info": {
     "tool": "patent_search.py",
-    "version": "1.1.0",
-    "time": "2026-12-24T07:07:43Z",
+    "version": "1.2.0",
+    "time": "2026-12-24T18:44:27Z",
     "mode": "offline"
   }
 }

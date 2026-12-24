@@ -28,8 +28,10 @@ import sys
 import unicodedata
 from pathlib import Path
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 STATUSES = {"answered", "partial", "insufficient_evidence", "input_error"}
+PATENT_RECORD_TYPES = ("patent", "grant", "publication", "application", "design", "utility",
+                       "patent_grant", "patent_application", "utility_model", "pct", "invention")
 BLOCKED_ACCESS = {"auth_required", "rate_limited", "restricted", "login_required",
                   "failed", "error", "paywalled", "forbidden", "unauthorized",
                   "not_authorized", "timeout"}
@@ -219,15 +221,55 @@ def normalize_patent_number(raw):
     return result
 
 
+_CLASS_CODE_RE = re.compile(r"\b([A-HY]\d{2}[A-Z])\s*(\d{1,4})\s*/\s*(\d{2,6})\b", re.IGNORECASE)
+_CLASS_SUBCLASS_RE = re.compile(r"\b([A-HY]\d{2}[A-Z])\b")
+
+
+def extract_classification_codes(text: str):
+    """抽取并规范化 IPC/CPC 分类号，返回 [{raw, compact, spaced, group, subclass}]。"""
+    s = unicodedata.normalize("NFKC", str(text or "")).upper()
+    out = []
+    seen = set()
+    for m in _CLASS_CODE_RE.finditer(s):
+        sub, grp, subgrp = m.group(1), m.group(2), m.group(3)
+        compact = "%s%s/%s" % (sub, grp, subgrp)
+        spaced = "%s %s/%s" % (sub, grp, subgrp)
+        group = "%s%s/" % (sub, grp)
+        if compact not in seen:
+            seen.add(compact)
+            out.append({"raw": m.group(0), "compact": compact, "spaced": spaced,
+                        "group": group, "subclass": sub})
+    for m in _CLASS_SUBCLASS_RE.finditer(s):
+        sub = m.group(1)
+        if not any(x["subclass"] == sub for x in out) and sub not in seen:
+            seen.add(sub)
+            out.append({"raw": sub, "compact": sub, "spaced": sub, "group": sub, "subclass": sub})
+    return out
+
+
+def looks_like_classification(text: str) -> bool:
+    s = unicodedata.normalize("NFKC", str(text or "")).strip().upper()
+    s = re.sub(r"^(?:IPC|CPC|分类号|主分类号)\s*[:：]?\s*", "", s)
+    return bool(re.fullmatch(r"[A-HY]\d{2}[A-Z](?:\s*\d{1,4}\s*/\s*\d{2,6})?", s))
+
+
 def looks_like_number(text: str) -> bool:
+    if looks_like_classification(text):
+        return False
     s = _strip_prefix(text)
     if not s:
         return False
-    if re.match(r"^(?:%s)" % "|".join(COUNTRIES), s) and re.search(r"\d", s):
+    if re.match(r"^PCT/[A-Z]{2}\d{2,4}/\d{3,}$", s):
         return True
-    if re.search(r"(?:PCT/|WO\d|US\s*\d{4}/|US\s*\d{1,3},\d{3},\d{3}|\b\d{7,}(?:\s*[A-Z]\d?)?\b)", s):
+    if re.match(r"^(?:%s)[\s\-_/]*\d[\d\s,./\-]*(?:[A-Z]\d?)?$" % "|".join(COUNTRIES), s):
         return True
-    return bool(re.match(r"^[A-Z]{2}\s*[0-9][0-9\s,./\-A-Z]*$", s))
+    if re.match(r"^\d{1,3}(?:,\d{3}){2,}(?:\s*[A-Z]\d?)?$", s):
+        return True
+    if re.match(r"^\d{7,}(?:\s*[A-Z]\d?)?$", s):
+        return True
+    if re.match(r"^\d{2}/\d{3},\d{3}$", s) or re.match(r"^\d{2}/\d{6}$", s):
+        return True
+    return False
 
 
 # ---------------------------------------------------------------------------
@@ -275,7 +317,8 @@ def _list_vals(v, out=None):
     if v is None:
         return out
     if isinstance(v, str):
-        for x in re.split(r"[,;，；、\n]+", v):
+        # 避免把 US 千分位逗号（如 US 10,123,456 B2 / US 62/100,001）误拆成多条
+        for x in re.split(r"(?:,\s+|(?<!\d),|,(?!\d))|[;；、\n]+", v):
             x = x.strip()
             if x:
                 out.append(x)
@@ -395,8 +438,96 @@ def _parse_csv(text, source_meta, warnings, delim=None):
     return out
 
 
-def _parse_text_records(text, source_meta, warnings):
-    """支持 'Key: value' 区块记录，块间用空行或 --- 分隔。"""
+KNOWN_TEXT_RECORD_KEYS = {
+    "record_id", "id", "uid", "key", "paper_id", "work_id", "doc_id",
+    "record_type", "type", "kind", "doc_type", "publication_type",
+    "title", "name", "paper_title", "abstract", "summary", "claims", "claim_text",
+    "text", "full_text", "description", "body", "content", "ocr_text",
+    "assignee", "applicant", "assignees", "applicants", "organization",
+    "inventors", "authors", "author", "inventor",
+    "ipc", "ipc_codes", "cpc", "cpc_codes", "keywords", "index_terms",
+    "publication_date", "date", "published", "published_date", "pub_date",
+    "filing_date", "application_date", "filed",
+    "priority_date", "earliest_priority_date",
+    "priority_numbers", "priorities", "priority_number",
+    "application_number", "app_number", "application", "application_no",
+    "publication_number", "pub_number", "publication_no", "number",
+    "patent_number", "grant_number", "doc_number", "source_id",
+    "family_id", "simple_family", "docdb_family", "family", "patent_family",
+    "links", "related_numbers", "cited", "references",
+    "legal_status", "status", "legal_status_text",
+    "status_date", "legal_status_date", "as_of", "status_as_of",
+    "status_source", "legal_status_source", "status_authority",
+    "access_status", "access", "access_state", "license", "licence", "rights",
+    "notes", "note", "remarks", "ocr_notes", "source",
+}
+SINGLE_LINE_META_KEYS = {
+    "record_id", "id", "uid", "key", "record_type", "type", "kind",
+    "title", "name", "paper_title", "assignee", "applicant", "inventors", "authors",
+    "ipc", "cpc", "publication_date", "date", "filing_date", "priority_date",
+    "application_number", "publication_number", "pub_number", "number", "patent_number",
+    "grant_number", "family_id", "legal_status", "status", "status_date", "status_source",
+    "access_status", "license", "source",
+}
+_PDF_PATENT_RE = re.compile(
+    r"\b(?:"
+    r"US\s*(?:\d{1,2},\d{3},\d{3}\s*[A-Z]\d?|\d{4}/\d{7}\s*[A-Z]\d?|\d{2}/\d{3},\d{3})"
+    r"|WO\s*\d{4}/\d{6}\s*[A-Z]\d?"
+    r"|EP\s*\d{6,8}\s*[A-Z]\d?"
+    r"|CN\s*\d{9,13}(?:\.\d|\.[Xx]|[A-Z]\d?)?"
+    r"|JP\s*\d{4}-\d{6}\s*[A-Z]?"
+    r"|KR\s*\d{4}-\d{7}\s*[A-Z]?"
+    r")\b",
+    re.IGNORECASE,
+)
+
+
+def _clean_pdf_text(text: str) -> str:
+    if not text:
+        return ""
+    return "".join(ch for ch in text.replace("\x00", "") if ch in ("\n", "\r", "\t") or ord(ch) >= 32)
+
+
+def _detect_pdf_metadata(block: str, cur: dict) -> None:
+    """从非 Key:value 结构的真实专利/文献 PDF 页文本中保守抽取编号，绝不捏造缺失字段。"""
+    if not cur.get("publication_number") and not cur.get("number"):
+        m_pub = re.search(
+            r"(?:\(10\)\s*Patent\s*No\.?|\(11\)\s*(?:Pub\.?\s*No\.?|Publication\s*(?:Number|No\.?))|"
+            r"Patent\s*No\.?|Publication\s*Number)\s*[:：]?\s*([A-Z]{2}\s*[0-9A-Z,./\- ]{5,28})",
+            block, re.IGNORECASE,
+        )
+        if m_pub:
+            cand = m_pub.group(1).strip().splitlines()[0].strip()
+            if looks_like_number(cand):
+                cur["publication_number"] = cand
+    if not cur.get("application_number"):
+        m_app = re.search(
+            r"(?:\(21\)\s*Appl\.?\s*No\.?|Appl\.?\s*No\.?|Application\s*(?:Number|No\.?))\s*[:：]?\s*"
+            r"((?:US\s*)?\d{2}/\d{3},\d{3}|PCT/[A-Z]{2}\d{2,4}/\d{4,}|[A-Z]{2}\s*\d{6,}(?:\.\d)?)",
+            block, re.IGNORECASE,
+        )
+        if m_app:
+            cand = m_app.group(1).strip().splitlines()[0].strip()
+            if looks_like_number(cand):
+                cur["application_number"] = cand
+    found_nums = []
+    for m in _PDF_PATENT_RE.finditer(block):
+        val = re.sub(r"\s+", " ", m.group(0)).strip()
+        if val not in found_nums:
+            found_nums.append(val)
+    if found_nums:
+        if not cur.get("publication_number") and not cur.get("number"):
+            cur["publication_number"] = found_nums[0]
+        existing_links = _list_vals(cur.get("links"))
+        for num in found_nums:
+            if num not in existing_links:
+                existing_links.append(num)
+        if existing_links:
+            cur["links"] = existing_links
+
+
+def _parse_text_records(text, source_meta, warnings, in_pdf=False):
+    """支持 'Key: value' 区块记录，块间用 --- 或 === 分隔；PDF 模式避免未知冒号行吞并正文。"""
     out = []
     blocks = re.split(r"\n\s*(?:---+|===+)\s*\n", text)
     for bi, block in enumerate(blocks):
@@ -408,12 +539,17 @@ def _parse_text_records(text, source_meta, warnings):
             m = re.match(r"^\s*([A-Za-z_ ]+?)\s*[:：]\s*(.*)$", line)
             if m:
                 key = m.group(1).strip().lower().replace(" ", "_")
-                cur[key] = m.group(2).strip()
-                last = key
-            elif last and line.strip():
+                if key in KNOWN_TEXT_RECORD_KEYS:
+                    cur[key] = m.group(2).strip()
+                    last = None if key in SINGLE_LINE_META_KEYS else key
+                    continue
+            if last and line.strip():
                 cur[last] = cur.get(last, "") + "\n" + line.strip()
-            else:
-                cur["text"] = cur.get("text", "") + "\n" + line.strip()
+            elif line.strip():
+                last = None
+                cur["text"] = (cur.get("text", "") + "\n" + line.strip()).strip()
+        if in_pdf:
+            _detect_pdf_metadata(block, cur)
         if cur and any(k in cur for k in ("title", "number", "publication_number", "record_id", "id", "text")):
             rec = normalize_record(cur, bi, source_meta)
             if rec:
@@ -425,22 +561,28 @@ def _extract_pdf_pages(path: Path, raw_bytes: bytes):
     """按 PyMuPDF → pypdf → pdftotext 顺序提取页面文本。
 
     返回 (pages, parse_method, error)。pages 只含解析器实际提取的文本，
-    绝不回退到 PDF 容器字节。解析成功但页面为空由调用方记为无文本层。
+    绝不回退到 PDF 容器字节。加密/需密码 PDF 返回明确 error；解析成功但页面为空由调用方记为无文本层。
     """
     import shutil
     import subprocess
 
     errors = []
     attempted = False
+    empty_fallback = None
     try:
         import fitz  # type: ignore
         attempted = True
         doc = None
         try:
             doc = fitz.open(stream=raw_bytes, filetype="pdf")
-            pages = [{"page": i + 1, "text": doc.load_page(i).get_text("text") or ""}
+            if getattr(doc, "needs_pass", False):
+                if not doc.authenticate(""):
+                    return [], "pymupdf", "pdf_encrypted"
+            pages = [{"page": i + 1, "text": _clean_pdf_text(doc.load_page(i).get_text("text") or "")}
                      for i in range(len(doc))]
-            return pages, "pymupdf", ""
+            if any(p["text"].strip() for p in pages):
+                return pages, "pymupdf", ""
+            empty_fallback = (pages, "pymupdf")
         finally:
             if doc is not None:
                 doc.close()
@@ -451,9 +593,17 @@ def _extract_pdf_pages(path: Path, raw_bytes: bytes):
         from pypdf import PdfReader  # type: ignore
         attempted = True
         reader = PdfReader(io.BytesIO(raw_bytes))
-        pages = [{"page": i + 1, "text": page.extract_text() or ""}
+        if getattr(reader, "is_encrypted", False):
+            try:
+                ok = reader.decrypt("")
+                if not ok:
+                    return [], "pypdf", "pdf_encrypted"
+            except Exception:  # noqa: BLE001
+                return [], "pypdf", "pdf_encrypted"
+        pages = [{"page": i + 1, "text": _clean_pdf_text(page.extract_text() or "")}
                  for i, page in enumerate(reader.pages)]
-        return pages, "pypdf", ""
+        if any(p["text"].strip() for p in pages) or empty_fallback is None:
+            return pages, "pypdf", ""
     except Exception as exc:  # noqa: BLE001
         errors.append("pypdf: %s" % str(exc)[:120])
 
@@ -464,16 +614,22 @@ def _extract_pdf_pages(path: Path, raw_bytes: bytes):
             proc = subprocess.run([exe, "-layout", str(path), "-"],
                                   stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False)
             if proc.returncode == 0:
-                text = decode_bytes(proc.stdout)
+                text = _clean_pdf_text(decode_bytes(proc.stdout))
                 if text.endswith("\f"):
                     text = text[:-1]
                 pages = [{"page": i + 1, "text": part}
                          for i, part in enumerate(text.split("\f"))]
-                return pages, "pdftotext", ""
-            errors.append("pdftotext: rc=%d %s" % (
-                proc.returncode, decode_bytes(proc.stderr).strip()[:120]))
+                if any(p["text"].strip() for p in pages) or empty_fallback is None:
+                    return pages, "pdftotext", ""
+            else:
+                stderr_txt = decode_bytes(proc.stderr).strip()
+                if "password" in stderr_txt.lower() or "encrypted" in stderr_txt.lower():
+                    return [], "pdftotext", "pdf_encrypted"
+                errors.append("pdftotext: rc=%d %s" % (proc.returncode, stderr_txt[:120]))
         except Exception as exc:  # noqa: BLE001
             errors.append("pdftotext: %s" % str(exc)[:120])
+    if empty_fallback is not None:
+        return empty_fallback[0], empty_fallback[1], ""
     if not attempted:
         return [], "", "pdf_parser_unavailable"
     return [], "", "pdf_parse_error: " + "; ".join(errors)[:240]
@@ -496,13 +652,11 @@ def _pdf_page_records(pages, material_id, warnings):
             spans.append((start, sep.start()))
             start = sep.end()
         spans.append((start, len(text)))
-        block_no = 0
         for start, end in spans:
             block = text[start:end]
             if not block.strip():
                 continue
-            block_no += 1
-            parsed = _parse_text_records(block, "%s#page=%d" % (material_id, page_no), warnings)
+            parsed = _parse_text_records(block, "%s#page=%d" % (material_id, page_no), warnings, in_pdf=True)
             for rec_no, rec in enumerate(parsed, 1):
                 rec["record_id"] = "%s:p%d:r%d" % (material_id, page_no, rec_no)
                 rec["text"] = block
@@ -618,7 +772,12 @@ def load_corpus(case, input_dir: Path, warnings, gaps, sources):
             meta["parse_method"] = method or "unavailable"
             meta["pages"] = len(pages)
             if error:
-                gap_kind = "pdf_parser_unavailable" if error == "pdf_parser_unavailable" else "pdf_parse_error"
+                if error == "pdf_parser_unavailable":
+                    gap_kind = "pdf_parser_unavailable"
+                elif error == "pdf_encrypted":
+                    gap_kind = "pdf_encrypted"
+                else:
+                    gap_kind = "pdf_parse_error"
                 gaps.append({"kind": gap_kind, "path": rel, "material_id": sid,
                              "detail": "PDF 未提取到文本：%s；未把容器字节当作记录" % error})
                 meta.update({"access_status": "unreadable", "error": gap_kind})
@@ -689,11 +848,10 @@ def build_families(records):
         app = normalize_patent_number(r.get("application_number", ""))
         if app["normalized"]:
             keys["application"] = "app:" + app["normalized"]
-        for pn in r.get("priority_numbers", []):
+        for pi, pn in enumerate(r.get("priority_numbers", [])):
             pn_norm = normalize_patent_number(pn)
             if pn_norm["normalized"]:
-                keys["priority"] = "prio:" + pn_norm["normalized"]
-                break
+                keys["priority_%d" % pi] = "prio:" + pn_norm["normalized"]
         keys_by_rec[rid] = keys
     # 先按显式 family_id 并组
     by_key = {}
@@ -767,11 +925,25 @@ def _pick_primary(members):
 def tokenize_query(q: str):
     text = unicodedata.normalize("NFKC", q or "")
     tokens = []
-    for w in re.findall(r"[A-Za-z][A-Za-z0-9_\-]{1,}", text):
+    # 先抽取完整 IPC/CPC 分类号，避免被按空格/斜杠拆碎
+    class_codes = extract_classification_codes(text)
+    masked = text
+    for cc in class_codes:
+        if "/" in cc["compact"]:
+            tok = cc["compact"].lower()
+            if tok not in tokens:
+                tokens.append(tok)
+            masked = re.sub(re.escape(cc["raw"]), " ", masked, flags=re.IGNORECASE)
+        sub = cc["subclass"].lower()
+        if sub not in tokens:
+            tokens.append(sub)
+    for w in re.findall(r"[A-Za-z][A-Za-z0-9_\-]{1,}", masked):
         wl = w.lower().strip("-_")
+        if wl in ("ipc", "cpc") and class_codes:
+            continue
         if wl and wl not in STOPWORDS and wl not in tokens:
             tokens.append(wl)
-    for run in re.findall(r"[\u4e00-\u9fff]+", text):
+    for run in re.findall(r"[\u4e00-\u9fff]+", masked):
         if len(run) >= 2:
             for i in range(len(run) - 1):
                 bg = run[i:i + 2]
@@ -808,6 +980,23 @@ def _quote(text: str, pos: int, term: str, width: int = 150) -> str:
     return q.strip()
 
 
+def _find_flexible_match(text: str, needle: str):
+    """在原文中定位带可选空白/换行差异的片段，返回 (start, verbatim_slice) 或 (-1, '')。"""
+    if not text or not needle:
+        return -1, ""
+    pos = text.lower().find(needle.lower())
+    if pos >= 0:
+        return pos, text[pos:pos + len(needle)]
+    parts = [re.escape(p) for p in re.split(r"\s+", needle.strip()) if p]
+    if not parts:
+        return -1, ""
+    pat = r"\s*".join(parts) if looks_like_classification(needle) else r"\s+".join(parts)
+    m = re.search(pat, text, re.IGNORECASE)
+    if m:
+        return m.start(), text[m.start():m.end()]
+    return -1, ""
+
+
 def search_records(records, query, filters, top_k, query_id):
     q_norm = normalize_patent_number(query)
     is_num = looks_like_number(query)
@@ -829,9 +1018,9 @@ def search_records(records, query, filters, top_k, query_id):
                 if r.get("source_location"):
                     page_text = r.get("text", "")
                     for number in matched:
-                        pos = page_text.lower().find(number.lower())
+                        pos, verbatim = _find_flexible_match(page_text, number)
                         if pos >= 0:
-                            evidence.append({"field": "text", "quote": page_text[pos:pos + len(number)],
+                            evidence.append({"field": "text", "quote": verbatim,
                                              "term": number, "char_start": pos})
                 hits.append(_hit(r, 1.0, ["number:" + m for m in matched], "number", 0, evidence))
     else:
@@ -848,16 +1037,29 @@ def search_records(records, query, filters, top_k, query_id):
                 if not text:
                     continue
                 low = text.lower()
+                compact_low = re.sub(r"\s+", "", low) if fname in ("ipc", "cpc", "text") else ""
                 w = FIELD_WEIGHTS.get(fname, 1.0)
                 for t in tokens:
-                    cnt = low.count(t)
+                    is_cls = looks_like_classification(t)
+                    if is_cls and compact_low:
+                        t_compact = re.sub(r"\s+", "", t).lower()
+                        cnt = compact_low.count(t_compact)
+                    else:
+                        cnt = low.count(t)
                     if cnt:
-                        score += w * (1.0 + min(cnt, 5) * 0.1)
+                        boost = 1.5 if (is_cls and fname in ("ipc", "cpc") and "/" in t) else 1.0
+                        score += w * boost * (1.0 + min(cnt, 5) * 0.1)
                         if t not in matched:
                             matched.append(t)
                         if len(ev) < 6 and fname in ("title", "abstract", "claims", "text", "assignee", "ipc", "cpc", "keywords"):
-                            p = low.find(t)
-                            ev.append({"field": fname, "quote": _quote(text, p, t), "term": t, "char_start": p})
+                            if is_cls:
+                                p, verbatim = _find_flexible_match(text, t)
+                                quote = _quote(text, p, verbatim) if p >= 0 else ""
+                            else:
+                                p = low.find(t)
+                                quote = _quote(text, p, t) if p >= 0 else ""
+                            if p >= 0 and quote:
+                                ev.append({"field": fname, "quote": quote, "term": t, "char_start": p})
             if score > 0:
                 hits.append(_hit(r, score, matched, "topic", 0, ev))
     # filters apply to both number and topic searches
@@ -916,14 +1118,19 @@ def _hit(rec, score, matched, mode, char_start, evidence=None):
         block_start = int(location.get("char_start", 0) or 0)
         for ev in hit["evidence"]:
             quote = ev.get("quote", "")
-            pos = page_text.find(quote)
+            pos = page_text.find(quote) if quote else -1
+            if pos < 0 and ev.get("term"):
+                tpos, verbatim = _find_flexible_match(page_text, ev["term"])
+                if tpos >= 0:
+                    ev["quote"] = _quote(page_text, tpos, verbatim)
+                    pos = page_text.find(ev["quote"])
             if pos >= 0:
                 # rec.text 是当前记录块；对外 source_location 统一使用页内偏移。
                 ev["source_location"] = {
                     "material_id": location.get("material_id", ""),
                     "page": location.get("page"),
                     "char_start": block_start + pos,
-                    "char_end": block_start + pos + len(quote),
+                    "char_end": block_start + pos + len(ev["quote"]),
                 }
     return hit
 
@@ -947,7 +1154,9 @@ def _pass_filters(rec, filters):
     if ipc_prefix:
         prefixes = [ipc_prefix] if isinstance(ipc_prefix, str) else ipc_prefix
         hay = (rec.get("ipc", "") + " " + rec.get("cpc", "")).upper()
-        if not any(str(p).upper() in hay for p in prefixes):
+        hay_compact = re.sub(r"\s+", "", hay)
+        if not any(str(p).upper() in hay or re.sub(r"\s+", "", str(p).upper()) in hay_compact
+                   for p in prefixes if str(p).strip()):
             return False
     dfrom = _date_str(filters.get("date_from") or filters.get("from"))
     dto = _date_str(filters.get("date_to") or filters.get("to"))
@@ -980,7 +1189,7 @@ def legal_status_checks(records, rec_to_family, uncertainties, gaps):
     checks = []
     by_fam = {}
     for r in records:
-        if r.get("record_type", "") not in ("patent", "grant", "publication", "application", "design", "utility"):
+        if r.get("record_type", "") not in PATENT_RECORD_TYPES:
             continue
         ls = r.get("legal_status", "").strip()
         fam = rec_to_family.get(r["record_id"], "")
@@ -1013,6 +1222,105 @@ def legal_status_checks(records, rec_to_family, uncertainties, gaps):
                                   "detail": "同一族内记录的法律状态不一致：%s；保留并列，不合并为单一结论" %
                                             "；".join("%s@%s" % (v[0], v[1] or "n/a") for v in sorted(vals))})
     return checks
+
+
+_CLAIM_HEAD_RE = re.compile(r"(?:^|\n)\s*(?:Claim\s+)?(\d{1,3})\s*[.、:：\)]\s*", re.IGNORECASE)
+_DEP_EN_RE = re.compile(r"\b(?:of|according\s+to|as\s+claimed\s+in|in)\s+claims?\s+(\d+(?:\s*(?:,|or|and|to|-)\s*\d+)*)", re.IGNORECASE)
+_DEP_ZH_RE = re.compile(r"根据权利要求\s*(\d+(?:\s*[、,，或和至\-]\s*\d+)*)")
+_CLAIMS_SEC_RE = re.compile(r"(?:^|\n)\s*(?:What\s+is\s+claimed\s+is|We\s+claim|I\s+claim|Claims?|权利要求书?)\s*[:：]?\s*\n", re.IGNORECASE)
+_ELEM_SPLIT_RE = re.compile(r"\s*(?:;|；|\bwherein\b|\bcomprising\b|\bcharacterized\s+in\s+that\b|其特征在于|包括)\s*", re.IGNORECASE)
+
+
+def parse_claims(rec):
+    """从记录的 claims 字段或正文显式 Claims 段解析独立/从属权利要求与技术特征要素。"""
+    source_field = "claims"
+    raw = rec.get("claims", "")
+    if not raw and rec.get("text"):
+        m_sec = _CLAIMS_SEC_RE.search(rec["text"])
+        if m_sec:
+            raw = rec["text"][m_sec.end():]
+            source_field = "text"
+    if not raw or not raw.strip():
+        return []
+    matches = list(_CLAIM_HEAD_RE.finditer(raw))
+    chunks = []
+    if matches:
+        for i, m in enumerate(matches):
+            cnum = m.group(1)
+            start = m.end()
+            end = matches[i + 1].start() if i + 1 < len(matches) else len(raw)
+            body = raw[start:end].strip()
+            if body:
+                chunks.append((cnum, body))
+    else:
+        chunks.append(("1", raw.strip()))
+    parsed = []
+    for cnum, body in chunks:
+        deps = []
+        for dm in list(_DEP_EN_RE.finditer(body)) + list(_DEP_ZH_RE.finditer(body)):
+            for d in re.findall(r"\d+", dm.group(1)):
+                if d not in deps:
+                    deps.append(d)
+        ctype = "dependent" if deps else ("independent" if matches else "unknown")
+        elems = [p.strip(" ,.;，。；") for p in _ELEM_SPLIT_RE.split(body) if p and p.strip(" ,.;，。；")]
+        if not elems:
+            elems = [body]
+        parsed.append({
+            "claim_number": str(cnum),
+            "claim_type": ctype,
+            "depends_on": deps,
+            "source_field": source_field,
+            "text": body,
+            "elements": elems,
+        })
+    return parsed
+
+
+def build_claim_mappings(records_by_id, candidates, rec_to_family):
+    """生成基于来源文本的权利要求要素对照，不作侵权或自由实施结论。"""
+    mappings = []
+    for cand in candidates:
+        rid = cand["record_id"]
+        rec = records_by_id.get(rid)
+        if not rec:
+            continue
+        parsed = parse_claims(rec)
+        if not parsed:
+            continue
+        topic_terms = [t for t in cand.get("matched_terms", []) if not str(t).startswith("number:")]
+        for cl in parsed:
+            elem_alignments = []
+            claim_matched = []
+            for idx, elem in enumerate(cl["elements"], 1):
+                low_el = elem.lower()
+                hits = [t for t in topic_terms if t.lower() in low_el]
+                if hits:
+                    for t in hits:
+                        if t not in claim_matched:
+                            claim_matched.append(t)
+                    elem_alignments.append({
+                        "element_index": idx,
+                        "element_text": elem,
+                        "matched_terms": hits,
+                        "quote": elem[:240],
+                    })
+            if elem_alignments or (not topic_terms and cl["claim_type"] == "independent"):
+                entry = {
+                    "record_id": rid,
+                    "publication_number": rec.get("publication_number", ""),
+                    "family_id": rec_to_family.get(rid, ""),
+                    "claim_number": cl["claim_number"],
+                    "claim_type": cl["claim_type"],
+                    "depends_on": cl["depends_on"],
+                    "source_field": cl["source_field"],
+                    "matched_terms": claim_matched,
+                    "element_alignments": elem_alignments,
+                    "scope_note": "textual alignment to source-reported claim version only; not an infringement, validity, or FTO conclusion",
+                }
+                if isinstance(rec.get("source_location"), dict):
+                    entry["source_location"] = dict(rec["source_location"])
+                mappings.append(entry)
+    return mappings
 
 
 # ---------------------------------------------------------------------------
@@ -1137,29 +1445,13 @@ def run_search(loaded, top_k=0, filters_override=None):
         query_results.append(qr)
         gaps.extend(qgaps)
     checks = legal_status_checks(records, rec_to_family, uncertainties, gaps)
-    # 主题/覆盖
-    has_topic = any(q["query_type"] == "topic" and q["count"] > 0 for q in query_results)
-    has_number = any(q["query_type"] == "number" and q["count"] > 0 for q in query_results)
-    coverage = [
-        {"facet": "target_patent_or_family", "status": "checked" if has_number else "not_checked",
-         "note": "仅限输入语料内号码/关联记录；号码与 family 归并依据见 families"},
-        {"facet": "topic_technology_literature", "status": "checked" if has_topic else "not_checked",
-         "note": "仅限输入语料；未联网、未连接付费数据库"},
-        {"facet": "legal_status", "status": "partially_checked",
-         "note": "只转述记录所载 observed 法律状态及日期；未实时核验官方登记"},
-        {"facet": "license_and_access", "status": "partially_checked",
-         "note": "仅按记录 access_status/license 字段；受限来源不展示原文、不入候选"},
-        {"facet": "claims_and_scope", "status": "checked" if any(r.get("claims") for r in records) else "not_checked",
-         "note": "权利要求文本按记录所载；WO merged OCR 边界保留，不作范围等价声明"},
-    ]
     # 缺失日期记录
-    undated = [r["record_id"] for r in records if r.get("record_type") in ("patent", "grant", "publication", "application") and not r.get("publication_date")]
+    undated = [r["record_id"] for r in records if r.get("record_type") in PATENT_RECORD_TYPES and not r.get("publication_date")]
     if undated:
         uncertainties.append({"kind": "missing_publication_date", "record_ids": sorted(undated)[:50],
                               "detail": "部分专利记录缺少公开日期，排序/日期过滤时按空值处理"})
     # 静态范围限制
-    po = case.get("patent_observations") if isinstance(case.get("patent_observations"), dict) else {}
-    if any(r.get("record_type") in ("patent", "grant", "publication", "application") for r in records):
+    if any(r.get("record_type") in PATENT_RECORD_TYPES for r in records):
         uncertainties.append({"kind": "current_official_legal_status_unknown",
                               "detail": "记录中的法律状态仅为语料所载 observed 值；当前官方法律状态未知，未联网核验"})
     uncertainties.append({"kind": "observed_links_not_exhaustive",
@@ -1181,8 +1473,8 @@ def run_search(loaded, top_k=0, filters_override=None):
         partial_triggers.append("missing_queries")
     if any(g["kind"] in ("no_hit", "no_query_terms", "material_missing", "material_unreadable",
                          "material_parse_error", "pdf_parser_unavailable", "pdf_parse_error",
-                         "pdf_no_text_layer", "pdf_pages_without_text", "source_access_limited",
-                         "legal_status_unknown") for g in gaps):
+                         "pdf_encrypted", "pdf_no_text_layer", "pdf_pages_without_text",
+                         "source_access_limited", "legal_status_unknown") for g in gaps):
         partial_triggers.append("gaps_present")
     if any(u["kind"] == "legal_status_conflict" for u in uncertainties):
         partial_triggers.append("legal_status_conflict")
@@ -1210,6 +1502,7 @@ KNOWN_FIELD_MAP = {
     "source": "sources", "source_list": "sources", "uncertainty": "uncertainties",
     "change_record": "change_records", "family": "families", "patent_families": "families",
     "legal_status": "legal_status_checks", "query_results": "queries", "queries": "queries",
+    "claim_mapping": "claim_mappings", "claim_mappings": "claim_mappings", "claim_elements": "claim_mappings",
     "gaps": "gaps", "limitations": "limitations", "summary": "summary", "counts": "counts",
 }
 
@@ -1258,7 +1551,20 @@ def _build_result(loaded, query_results, families, rec_to_family, checks, gaps, 
                     if k not in seen_ev:
                         seen_ev.add(k)
                         ex["evidence"].append(dict(e))
-    # 证据定位聚合
+    # 权利要求要素对照与证据定位聚合
+    records_by_id = {r["record_id"]: r for r in records}
+    claim_mappings = build_claim_mappings(records_by_id, candidates, rec_to_family)
+    missing_claim_rids = sorted(
+        c["record_id"] for c in candidates
+        if c.get("record_type") in PATENT_RECORD_TYPES
+        and not parse_claims(records_by_id.get(c["record_id"], {}))
+    )
+    if missing_claim_rids:
+        uncertainties.append({
+            "kind": "claims_text_missing",
+            "record_ids": missing_claim_rids,
+            "detail": "部分专利候选记录缺少可解析的权利要求文本，未生成权利要求要素对照",
+        })
     evidence_records = []
     for c in candidates:
         evidence_records.append({"record_id": c["record_id"], "query_id": c["query_id"],
@@ -1271,38 +1577,37 @@ def _build_result(loaded, query_results, families, rec_to_family, checks, gaps, 
         "只检索输入提供的专利/文献记录与材料；不联网、不访问付费数据库，不保证外部最新覆盖。",
         "法律状态按记录所载 observed 值与日期转述；当前官方法律状态未核验，不构成法律意见或 FTO 结论。",
         "family/links 基于已提供记录与显式 family_id/申请号/优先权号；非完整族、非权利要求范围等价。",
+        "claim_mappings 仅做基于记录原文的权利要求要素文本对照，不构成侵权、有效性或 FTO 结论。",
         "WO 合并 OCR 记录的字符/段落边界可能不自洽；如存在将保留提示。",
     ]
     # gaps 也作为 result 的一部分
     summary = "在 %d 条可用记录（%d 条受限未纳入）上执行 %d 个查询，候选命中 %d 条，族 %d 个，法律状态转述 %d 条，gaps %d 条；状态 %s。" % (
         len(records), len(loaded.get("blocked_records", []) or []), len(query_results), count_new,
         len(families), len(checks), len(gaps_out), status)
+    has_claims = any(parse_claims(r) for r in records)
     result_body = {
         "summary": summary,
         "queries": query_results,
         "candidates": candidates,
         "families": families,
+        "claim_mappings": claim_mappings,
         "legal_status_checks": checks,
         "coverage": [
-            {"facet": "target_patent_or_family", "status": "checked" if any(q["query_type"] == "number" and q["count"] for q in query_results) else "not_checked"},
+            {"facet": "target_patent_or_family", "status": "checked" if any(q["query_type"] == "number" and q["count"] > 0 for q in query_results) else "not_checked",
+             "note": "仅限输入语料内号码/关联记录"},
+            {"facet": "topic_technology_literature", "status": "checked" if any(q["query_type"] == "topic" and q["count"] > 0 for q in query_results) else "not_checked",
+             "note": "仅限输入语料；未联网"},
+            {"facet": "legal_status", "status": "partially_checked",
+             "note": "只转述记录所载 observed 法律状态及日期"},
+            {"facet": "license_and_access", "status": "partially_checked",
+             "note": "受限来源不入候选、不展示原文"},
+            {"facet": "claims_and_scope", "status": "checked" if has_claims else "not_checked",
+             "note": "按记录所载权利要求进行要素对照（映射 %d 条）；不作范围等价声明" % len(claim_mappings)},
         ],
         "evidence": evidence_records,
         "gaps": gaps_out,
         "limitations": limitations,
     }
-    # 用实际 coverage 覆盖（从 run_search 传入? 采用重复计算会不一致，这里从 queries 重建）
-    result_body["coverage"] = [
-        {"facet": "target_patent_or_family", "status": "checked" if any(q["query_type"] == "number" and q["count"] > 0 for q in query_results) else "not_checked",
-         "note": "仅限输入语料内号码/关联记录"},
-        {"facet": "topic_technology_literature", "status": "checked" if any(q["query_type"] == "topic" and q["count"] > 0 for q in query_results) else "not_checked",
-         "note": "仅限输入语料；未联网"},
-        {"facet": "legal_status", "status": "partially_checked",
-         "note": "只转述记录所载 observed 法律状态及日期"},
-        {"facet": "license_and_access", "status": "partially_checked",
-         "note": "受限来源不入候选、不展示原文"},
-        {"facet": "claims_and_scope", "status": "checked" if any(r.get("claims") for r in records) else "not_checked",
-         "note": "按记录所载权利要求；不作范围等价声明"},
-    ]
     sources_out = list(loaded["sources"])
     # 记录级来源
     for r in records:
@@ -1314,6 +1619,7 @@ def _build_result(loaded, query_results, families, rec_to_family, checks, gaps, 
                 source_entry["source_location"] = dict(r["source_location"])
             sources_out.append(source_entry)
     # 契约绑定
+    blocked_count = len(loaded.get("blocked_records", []) or [])
     base = {
         "case_id": case_id,
         "status": status,
@@ -1324,15 +1630,17 @@ def _build_result(loaded, query_results, families, rec_to_family, checks, gaps, 
         "queries": query_results,
         "candidates": candidates,
         "families": families,
+        "claim_mappings": claim_mappings,
         "legal_status_checks": checks,
         "coverage": result_body["coverage"],
         "limitations": limitations,
         "gaps": gaps_out,
         "summary": summary,
-        "counts": {"records_total": len(record_ids), "records_usable": len(records),
-                   "records_blocked": len(loaded.get("blocked_records", []) or []),
+        "counts": {"records_total": len(record_ids) + blocked_count, "records_usable": len(records),
+                   "records_blocked": blocked_count,
                    "queries": len(query_results), "candidates": count_new,
-                   "families": len(families), "legal_status_checks": len(checks),
+                   "families": len(families), "claim_mappings": len(claim_mappings),
+                   "legal_status_checks": len(checks),
                    "gaps": len(gaps_out), "uncertainties": len(uncertainties)},
         "warnings": warnings,
         "errors": list(loaded.get("errors", [])),

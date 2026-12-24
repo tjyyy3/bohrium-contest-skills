@@ -1,0 +1,28 @@
+{
+  "presets": {
+    "research_project_handoff": {
+      "layout": "project/year/type",
+      "dedupe": "keep_all",
+      "archive": true,
+      "description": "Default layout for multi-project grant closeout and collaborator handoff."
+    },
+    "instrument_data_archive": {
+      "layout": "project/type/year",
+      "dedupe": "drop_duplicates",
+      "archive": true,
+      "description": "Separates raw instrument data, scripts, and documents before grouping by acquisition year."
+    },
+    "literature_library": {
+      "layout": "type/year",
+      "dedupe": "drop_duplicates",
+      "archive": true,
+      "description": "Flat literature and bibliography repository grouping PDFs, BibTeX/RIS, and notes by year."
+    },
+    "access_controlled_archive": {
+      "layout": "access/project/year/type",
+      "dedupe": "keep_all",
+      "archive": true,
+      "description": "Partitions deliverables by access_scope before project, year, and file type."
+    }
+  }
+}

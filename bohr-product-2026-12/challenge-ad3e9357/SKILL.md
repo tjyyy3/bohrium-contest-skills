@@ -38,14 +38,16 @@ python -B /skills/weekly-skill/scripts/patent_search.py search \
   --input /input/case.json --outdir /app/output
 ```
 
-- 号码查询：自动规范化国家码/号码/种类码（US 10,123,456 B2、US-10123456-B2、10,123,456 等等价），按号码、申请号、优先权号、links 匹配语料记录；同时检索同族记录。
-- 主题查询：对 title/abstract/claims/text/ipc/cpc/assignee/inventors/keywords 做加权词项匹配（英文词与中文二元组），记录命中词项与证据引文（字段名 + 引文片段）。
-- 过滤条件（`filters`：日期范围、类型、受让人、ipc 前缀、必须/排除词、法律状态）同时作用于号码与主题查询。
-- 专利族：依据优先级 显式 `family_id` > 共享申请号 > 共享优先权号 > 单条记录；每条族记录给出 `basis`、`members`、`primary_record_id`、`scope_note`。
+- 号码查询：自动规范化国家码/号码/种类码（US 10,123,456 B2、US-10123456-B2、10,123,456 等等价），按号码、申请号、优先权号、links 匹配语料记录；同时检索同族记录，不会把含年份/物理量（如 `Dendrite suppression 2020`、`In situ 2021`）的主题检索误判为专利号。
+- 分类号（IPC/CPC）检索指导：IPC（国际专利分类）与 CPC（联合专利分类，含 `Y` 部交叉技术与更细分组）由部/大类/小类/大组/小组构成（如 `H01M 10/0562`、`Y02E 60/10`）。主题查询自动识别完整 IPC/CPC 符号与小类前缀，兼容有无空格写法（`H01M10/0562` ≡ `H01M 10/0562`），并支持与关键词、申请人、引证/关联号组合；`filters.ipc_prefix` / `cpc_prefix` 同样做空白归一化前缀匹配。
+- 主题查询：对 title/abstract/claims/text/ipc/cpc/assignee/inventors/keywords 做加权词项匹配（英文词、IPC/CPC 符号与中文二元组），记录命中词项与证据引文（字段名 + 引文片段）。
+- 权利要求要素对照（Claim-Element Mapping）：从记录 `claims` 或正文显式权利要求段（如 `What is claimed is:` / `权利要求书`）识别独立权利要求与从属权利要求（`depends_on`），按技术特征子句拆解要素并与查询词项对齐，输出 `claim_mappings`（附 `source_field`、原文引文与 PDF `source_location`）。仅作基于输入文本的要素对照，**不构成侵权判定、有效性或自由实施（FTO）结论**；无权利要求文本时在 `uncertainties` 记 `claims_text_missing`，绝不补造。
+- 过滤条件（`filters`：日期范围、类型、受让人、ipc/cpc 前缀、必须/排除词、法律状态）同时作用于号码与主题查询。
+- 专利族：依据优先级 显式 `family_id` > 共享申请号 > 共享全部优先权号 > 单条记录；每条族记录给出 `basis`、`members`、`primary_record_id`、`scope_note`，并保留 US 千分位逗号（如 `US 62/100,001`）不被误拆。
 - 法律状态：只转述记录里写明的 `legal_status`（`basis=record_reported`、`verified_now=false`），并标出来源/日期缺失；同族内状态不一致时列出并列冲突（`legal_status_conflict`），不合并为单一结论；未提供状态写入 `legal_status_unknown` gap。
 - 访问受限记录（`restricted/auth_required/rate_limited/...`）：不进入候选、不展示原文，写 `source_access_limited` gap。
-- 输出顶层包含全部原始契约字段 + `case_id` + 通用字段：`status`（`answered|partial|insufficient_evidence|input_error`）、`result`（含候选、族、法律状态检查、证据、覆盖与限制）、`sources`、`uncertainties`、`change_records`、`gaps`、`summary`、`counts`。
-- PDF 候选和对应证据带 `source_location={material_id,page,char_start,char_end}`；证据偏移指向该页实际提取文本，来源记录同时保留解析方法与页数。
+- 输出顶层包含全部原始契约字段 + `case_id` + 通用字段：`status`（`answered|partial|insufficient_evidence|input_error`）、`result`（含候选、族、`claim_mappings`、法律状态检查、证据、覆盖与限制）、`sources`、`uncertainties`、`change_records`、`gaps`、`summary`、`counts`（`records_total = records_usable + records_blocked`）。
+- PDF 提取与边界：依次尝试 PyMuPDF → `pypdf` → `pdftotext`；加密/受保护 PDF 记 `pdf_encrypted`；零文本层记 `pdf_no_text_layer`；部分空页记 `pdf_pages_without_text`；非 `Key: value` 的 USPTO 传真件 PDF 可保守抽取 `(10) Patent No.` / `(21) Appl. No.` 等编号而不把后续正文吞并进标题。PDF 候选和对应证据带 `source_location={material_id,page,char_start,char_end}`，偏移指向该页实际提取文本。
 
 ## 第三步：校验（validate）
 
@@ -68,7 +70,7 @@ python -B /skills/weekly-skill/scripts/patent_search.py validate \
 
 - `examples/case-example.json`：自造 3 条记录（US grant、US application、综述文章）+ 2 个查询 + 日期过滤 + dict 契约。
 - `examples/example-result.json`：上述示例的本地输出（`note` 首字段标明 EXAMPLE ONLY），用于展示结构与证据引文。
-- 自测：`python -B tests/run_self_tests.py`（公开示例 + 17 个对抗夹具，含 2 个临时自造 PDF 回归）。
+- 自测：`python -B -X utf8 tests/run_self_tests.py`（公开示例 + 20 个对抗/回归夹具，含 USPTO 式 PDF、文本层/无文本层 PDF、IPC/CPC 与权利要求要素对照）。
 
 ## 文件清单
 
@@ -78,4 +80,4 @@ python -B /skills/weekly-skill/scripts/patent_search.py validate \
 - `scripts/patent_search.py`：inspect / search / validate 子命令（纯标准库）。
 - `scripts/validate_output.py`：结果结构与语料一致性校验。
 - `examples/case-example.json`、`examples/example-result.json`：示例（EXAMPLE ONLY）。
-- `tests/run_self_tests.py`：本地自测（18 组）。
+- `tests/run_self_tests.py`：本地自测（21 组）。

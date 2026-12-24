@@ -30,6 +30,21 @@ def _norm_ws(s: str) -> str:
     return re.sub(r"\s+", " ", str(s)).strip().lower()
 
 
+def _check_source_location(chk, loc, ctx: str):
+    if not isinstance(loc, dict):
+        chk(False, "%s source_location must be object" % ctx)
+        return
+    chk(isinstance(loc.get("material_id"), str) and bool(loc.get("material_id")),
+        "%s source_location material_id missing" % ctx)
+    page = loc.get("page")
+    cs = loc.get("char_start")
+    ce = loc.get("char_end")
+    chk(isinstance(page, int) and page >= 1, "%s source_location page invalid: %r" % (ctx, page))
+    chk(isinstance(cs, int) and cs >= 0, "%s source_location char_start invalid: %r" % (ctx, cs))
+    chk(isinstance(ce, int) and isinstance(cs, int) and ce >= cs,
+        "%s source_location char_end invalid: %r" % (ctx, ce))
+
+
 def validate(result_path: Path, input_path: Path | None, input_dir: Path | None, strict: bool):
     errors, warnings = [], []
     checks = 0
@@ -140,12 +155,16 @@ def validate(result_path: Path, input_path: Path | None, input_dir: Path | None,
         if "match_modes" in c:
             chk(isinstance(c.get("match_modes"), list) and all(m in ("number", "topic") for m in c["match_modes"]),
                 "candidate %s match_modes invalid" % rid)
+        if "source_location" in c:
+            _check_source_location(chk, c["source_location"], "candidate %s" % rid)
         for ev in c.get("evidence", []) if isinstance(c.get("evidence"), list) else []:
             if not isinstance(ev, dict):
                 errors.append("candidate %s evidence not object" % rid)
                 continue
             chk(ev.get("field") in EVIDENCE_FIELDS, "candidate %s evidence field invalid: %r" % (rid, ev.get("field")))
             chk(isinstance(ev.get("quote"), str) and bool(ev.get("quote")), "candidate %s evidence quote empty" % rid)
+            if "source_location" in ev:
+                _check_source_location(chk, ev["source_location"], "candidate %s evidence" % rid)
 
     # 族
     fam_ids = set()
@@ -229,6 +248,23 @@ def validate(result_path: Path, input_path: Path | None, input_dir: Path | None,
             for c in checks_list:
                 if isinstance(c, dict):
                     chk(c.get("record_id") in by_id, "legal check record %s not in corpus" % c.get("record_id"))
+            for cm in result.get("claim_mappings", []) if isinstance(result.get("claim_mappings"), list) else []:
+                if not isinstance(cm, dict):
+                    errors.append("claim_mapping not object")
+                    continue
+                rid = cm.get("record_id")
+                chk(rid in by_id, "claim_mapping record %s not in corpus" % rid)
+                chk(cm.get("claim_type") in ("independent", "dependent", "unknown"),
+                    "claim_mapping %s invalid claim_type: %r" % (rid, cm.get("claim_type")))
+                chk(isinstance(cm.get("scope_note"), str) and bool(cm.get("scope_note")),
+                    "claim_mapping %s missing scope_note" % rid)
+                if rid in by_id:
+                    fields = ps.record_field_texts(by_id[rid])
+                    sf = cm.get("source_field", "claims")
+                    for al in cm.get("element_alignments", []) if isinstance(cm.get("element_alignments"), list) else []:
+                        if isinstance(al, dict) and al.get("quote") and sf in fields:
+                            chk(_norm_ws(al["quote"]) in _norm_ws(fields[sf]),
+                                "claim_mapping %s quote not found in %s" % (rid, sf))
             recs_usable = loaded["records"]
             for q in queries:
                 if isinstance(q, dict) and q.get("query_type") == "topic":
@@ -244,6 +280,13 @@ def validate(result_path: Path, input_path: Path | None, input_dir: Path | None,
     else:
         warnings.append("no --input supplied: corpus/contract cross-checks skipped")
 
+    # counts 一致性
+    if isinstance(result.get("counts"), dict):
+        cnt = result["counts"]
+        if all(k in cnt for k in ("records_total", "records_usable", "records_blocked")):
+            chk(cnt["records_total"] == cnt["records_usable"] + cnt["records_blocked"],
+                "counts records_total != records_usable + records_blocked")
+
     # 与 result.result 的重复键一致性
     if isinstance(result.get("result"), dict):
         rb = result["result"]
@@ -251,6 +294,8 @@ def validate(result_path: Path, input_path: Path | None, input_dir: Path | None,
         chk(rb.get("families") == families, "result.families differs from top-level families")
         chk(rb.get("legal_status_checks") == checks_list, "result.legal_status_checks differs")
         chk(rb.get("gaps") == gaps, "result.gaps differs from top-level gaps")
+        if "claim_mappings" in rb and "claim_mappings" in result:
+            chk(rb.get("claim_mappings") == result.get("claim_mappings"), "result.claim_mappings differs")
         chk(isinstance(rb.get("queries"), list) and len(rb.get("queries")) == len(queries), "result.queries count differs")
 
     if strict:

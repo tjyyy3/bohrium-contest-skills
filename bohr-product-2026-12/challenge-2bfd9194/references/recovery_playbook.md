@@ -1,0 +1,20 @@
+# Exception Taxonomy & Recovery Playbook
+
+Every exception encountered during scanning, parsing, organizing, or archiving MUST be recorded in `errors`, `uncertainties`, `risk_flags`, and `recovery_plan.json` with a concrete recovery step. Never report `"answered"` when required operations failed or files were unreadable.
+
+| Code | Trigger Condition | Effect on `status` | Recorded In | Recommended Recovery Action |
+|---|---|---|---|---|
+| `input_missing` | Configured input root does not exist or is not a directory | `input_error` | `errors`, `risk_flags`, `recovery_plan.json` | Verify `case.json` root path or mount directory and re-run `filelib.py run`. |
+| `permission_denied_dir` | `os.walk` `onerror` catches `PermissionError`/`OSError` on a subdirectory | `partial` | `skipped`, `errors`, `risk_flags`, `recovery_plan.json` | Grant read/traverse permissions (`chmod u+rx`) on the directory and re-run incrementally (idempotent). |
+| `unreadable` | `stat()` or `open()` fails on a regular file | `partial` | `skipped`, `errors`, `risk_flags`, `recovery_plan.json` | Check file ACL/locks, restore readable copy from backup, and re-run. |
+| `skipped_symlink` / `skipped_symlink_dir` | Symlink file or symlink directory encountered (`followlinks=False`) | Keeps `answered` (noted in `uncertainties`) | `skipped`, `uncertainties`, `risk_flags` | Inspect symlink target manually; copy target file explicitly if it belongs in the handoff. |
+| `broken_symlink` | Symlink target does not exist | `partial` if strict, else flagged in `risk_flags` | `skipped`, `uncertainties`, `risk_flags`, `broken_links.json` | Locate missing target or remove dead symlink from source staging tree. |
+| `conflict_renamed` | Different-content files map to the same canonical target | Keeps `answered` (logged transparently) | `operations.json`, `provenance_ledger.jsonl`, `uncertainties` | Review both hashed targets (`__<sha8>`) and confirm whether one supersedes the other via an admin note. |
+| `conflict_unresolved` | Pre-existing destination file has different SHA-256 | `partial` | `operations.json`, `errors`, `recovery_plan.json` | Run into a clean output directory or archive/inspect pre-existing target file. |
+| `verify_failed` | Post-copy SHA-256 != source SHA-256 | `partial` | `operations.json`, `errors`, `recovery_plan.json` | Check disk health/concurrent writer; delete corrupted target and re-run `filelib.py run`. |
+| `archive_verification_failed` | Zip round-trip member SHA-256 mismatch or missing `MANIFEST.json` | `partial` | `result.archive.problems`, `risk_flags`, `recovery_plan.json` | Check free disk space and re-run archive generation. |
+| `corrupt_archive` / `unsafe_archive_member` | Input `.zip` fails CRC check or contains `..`/absolute path | Flagged in `diagnostics` & `risk_flags` (`partial` if unpack requested) | `manifest.json`, `recovery_plan.json` | Obtain uncorrupted archive or sanitize archive paths before unpacking. |
+| `malformed_bibtex` / `malformed_ris` / `malformed_json` / `malformed_csv` | Syntax error or unclosed entry in bibliography/companion file | Flagged in `diagnostics`, `uncertainties`, `risk_flags` | `manifest.json`, `recovery_plan.json` | Repair syntax at the cited line number (`L<n>`) and re-run to recover missing records. |
+| `broken_link` | Markdown/BibTeX/RIS/companion file references a non-existent path | Flagged in `broken_links.json`, `uncertainties`, `risk_flags` | `broken_links.json`, `recovery_plan.json` | Apply suggested alias/basename/hash recovery match from `broken_links.json` or restore missing file. |
+| `mtime_version_inversion` | Higher semantic version has older `mtime` than lower version | Flagged in `version_chains.json`, `uncertainties`, `risk_flags` | `version_chains.json`, `recovery_plan.json` | Confirm canonical latest version via content diff and record explicit admin version note. |
+| `output_contract_field_unbound` | Required `output_contract` key has no deterministic binding | `partial` | `uncertainties`, `result.json` | Inspect actual source files and populate the domain-specific field with cited evidence. |

@@ -530,6 +530,114 @@ def t17_pdf_text_layer(tmp):
     return f
 
 
+def t19_ipc_cpc_and_topic_with_years(tmp):
+    """验证含年份/单位的主题检索不被误判为专利号、IPC/CPC 规范化匹配及 US 逗号优先权号不被拆分。"""
+    f = []
+    r1 = base_record()
+    r1["cpc"] = ["Y02E 60/10"]
+    case = case_with(
+        [r1],
+        ["Dendrite suppression 2020", "In situ 2021", "H01M10/0562", "CPC: Y02E 60/10"],
+        filters={"ipc_prefix": "H01M10/05"},
+    )
+    cp = tmp / "t19.json"
+    cp.write_text(json.dumps(case, ensure_ascii=False), encoding="utf-8")
+    out = tmp / "t19"
+    p = run_tool("search", cp, out)
+    check("exit", p.returncode == 0, p.stderr[-300:], f)
+    r = json.loads((out / "result.json").read_text(encoding="utf-8"))
+    qs = {q["query"]: q for q in r["queries"]}
+    check("year_topic_1", qs["Dendrite suppression 2020"]["query_type"] == "topic" and qs["Dendrite suppression 2020"]["count"] == 1,
+          str(qs["Dendrite suppression 2020"])[:250], f)
+    check("in_situ_topic", qs["In situ 2021"]["query_type"] == "topic", str(qs["In situ 2021"])[:200], f)
+    check("ipc_match", qs["H01M10/0562"]["query_type"] == "topic" and qs["H01M10/0562"]["count"] == 1,
+          str(qs["H01M10/0562"])[:250], f)
+    check("cpc_match", qs["CPC: Y02E 60/10"]["query_type"] == "topic" and qs["CPC: Y02E 60/10"]["count"] == 1,
+          str(qs["CPC: Y02E 60/10"])[:250], f)
+    fam = r["families"][0]
+    check("prio_not_split", "us62100001" in fam["numbers"] and "001" not in fam["numbers"],
+          str(fam["numbers"]), f)
+    cnt = r["counts"]
+    check("counts_sum", cnt["records_total"] == cnt["records_usable"] + cnt["records_blocked"], str(cnt), f)
+    rc, rep, _ = run_validate(out / "result.json", cp)
+    check("validate", rc == 0 and rep.get("valid") is True, str(rep)[:400], f)
+    return f
+
+
+def t20_claim_element_mapping(tmp):
+    """验证权利要求独立/从属拆解、要素对照绑定与缺权利要求时的诚实记录。"""
+    f = []
+    r1 = base_record()
+    r1["claims"] = [
+        {"claim_number": 1, "text": "A solid electrolyte for suppressing lithium dendrites comprising a lithium garnet and a protective interlayer."},
+        {"claim_number": 2, "text": "The solid electrolyte of claim 1 wherein the protective interlayer comprises Li3PO4."},
+    ]
+    r2 = base_record(rid="rec-2", num="EP 7654321 B1")
+    r2["family_id"] = "FAM-2"
+    r2["application_number"] = "EP 17000001"
+    r2["priority_numbers"] = []
+    r2["claims"] = []
+    r2["title"] = "Solid electrolyte without claims text"
+    r2["abstract"] = "Solid electrolyte protective interlayer summary only."
+    case = case_with([r1, r2], ["solid electrolyte protective interlayer"],
+                     contract=["result", "claim_mapping", "status"])
+    cp = tmp / "t20.json"
+    cp.write_text(json.dumps(case, ensure_ascii=False), encoding="utf-8")
+    out = tmp / "t20"
+    p = run_tool("search", cp, out)
+    check("exit", p.returncode == 0, p.stderr[-300:], f)
+    r = json.loads((out / "result.json").read_text(encoding="utf-8"))
+    check("contract_bound", isinstance(r.get("claim_mapping"), list) and len(r["claim_mapping"]) >= 2,
+          str(r.get("output_contract_unbound")), f)
+    cm1 = [m for m in r["claim_mappings"] if m["record_id"] == "rec-1" and m["claim_number"] == "1"]
+    cm2 = [m for m in r["claim_mappings"] if m["record_id"] == "rec-1" and m["claim_number"] == "2"]
+    check("indep_claim", bool(cm1) and cm1[0]["claim_type"] == "independent" and cm1[0]["depends_on"] == [],
+          str(cm1), f)
+    check("dep_claim", bool(cm2) and cm2[0]["claim_type"] == "dependent" and cm2[0]["depends_on"] == ["1"],
+          str(cm2), f)
+    check("missing_claims_unc", any(u["kind"] == "claims_text_missing" and "rec-2" in u.get("record_ids", [])
+                                    for u in r["uncertainties"]), str(r["uncertainties"]), f)
+    rc, rep, _ = run_validate(out / "result.json", cp)
+    check("validate", rc == 0 and rep.get("valid") is True, str(rep)[:400], f)
+    return f
+
+
+def t21_pdf_uspto_facsimile_style(tmp):
+    """验证无 Key:value 前缀的 USPTO 式 PDF 抽取、不吞并正文、号码/权利要求命中与 strict 校验。"""
+    f = []
+    pdf = tmp / "uspto_facsimile.pdf"
+    write_minimal_pdf(pdf, [
+        "(10) Patent No.: US 10,123,456 B2",
+        "Date of Patent: May 14, 2019",
+        "(21) Appl. No.: 15/123,456",
+        "Solid electrolyte with lithium dendrite suppression",
+        "What is claimed is:",
+        "1. A solid electrolyte comprising a garnet layer wherein dendrite growth is suppressed.",
+    ])
+    case = {"case_id": "fixture-uspto-pdf", "queries": ["US 10,123,456 B2", "garnet dendrite"],
+            "materials": ["uspto_facsimile.pdf"], "output_contract": {"result": "r", "status": "s"}}
+    cp = tmp / "t21.json"
+    cp.write_text(json.dumps(case, ensure_ascii=False), encoding="utf-8")
+    out = tmp / "t21"
+    p = run_tool("search", cp, out)
+    check("exit", p.returncode == 0, p.stderr[-300:], f)
+    r = json.loads((out / "result.json").read_text(encoding="utf-8"))
+    source = next(s for s in r["sources"] if s.get("material_id") == "uspto_facsimile.pdf")
+    if source.get("parse_method") == "unavailable":
+        check("parser_gap", any(g["kind"] == "pdf_parser_unavailable" for g in r["gaps"]), str(r["gaps"]), f)
+    else:
+        check("both_queries_hit", all(q["count"] == 1 for q in r["queries"]), str(r["queries"])[:300], f)
+        check("pub_detected", r["candidates"] and r["candidates"][0]["normalized_number"] == "us10123456b2",
+              str(r["candidates"])[:300], f)
+        check("title_not_swallowed", r["candidates"] and r["candidates"][0]["title"] == "",
+              str(r["candidates"][0].get("title")), f)
+        check("claim_mapped_from_text", any(m.get("source_field") == "text" and m.get("claim_number") == "1"
+                                            for m in r.get("claim_mappings", [])), str(r.get("claim_mappings")), f)
+    rc, rep, _ = run_validate(out / "result.json", cp, input_dir=tmp)
+    check("validate", rc == 0 and rep.get("valid") is True, str(rep)[:400], f)
+    return f
+
+
 def t18_pdf_without_text_layer(tmp):
     f = []
     write_minimal_pdf(tmp / "scan.pdf", [])
@@ -550,6 +658,114 @@ def t18_pdf_without_text_layer(tmp):
     check("no_container_bytes", "%PDF" not in json.dumps(r, ensure_ascii=False), "PDF header leaked", f)
     rc, rep, _ = run_validate(out / "result.json", cp, input_dir=tmp)
     check("validate", rc == 0 and rep.get("valid") is True, str(rep)[:500], f)
+    return f
+
+
+def t19_ipc_cpc_and_topic_with_years(tmp):
+    """验证含年份/单位的主题检索不被误判为专利号、IPC/CPC 规范化匹配及 US 逗号优先权号不被拆分。"""
+    f = []
+    r1 = base_record()
+    r1["cpc"] = ["Y02E 60/10"]
+    case = case_with(
+        [r1],
+        ["Dendrite suppression 2020", "In situ 2021", "H01M10/0562", "CPC: Y02E 60/10"],
+        filters={"ipc_prefix": "H01M10/05"},
+    )
+    cp = tmp / "t19.json"
+    cp.write_text(json.dumps(case, ensure_ascii=False), encoding="utf-8")
+    out = tmp / "t19"
+    p = run_tool("search", cp, out)
+    check("exit", p.returncode == 0, p.stderr[-300:], f)
+    r = json.loads((out / "result.json").read_text(encoding="utf-8"))
+    qs = {q["query"]: q for q in r["queries"]}
+    check("year_topic_1", qs["Dendrite suppression 2020"]["query_type"] == "topic" and qs["Dendrite suppression 2020"]["count"] == 1,
+          str(qs["Dendrite suppression 2020"])[:250], f)
+    check("in_situ_topic", qs["In situ 2021"]["query_type"] == "topic", str(qs["In situ 2021"])[:200], f)
+    check("ipc_match", qs["H01M10/0562"]["query_type"] == "topic" and qs["H01M10/0562"]["count"] == 1,
+          str(qs["H01M10/0562"])[:250], f)
+    check("cpc_match", qs["CPC: Y02E 60/10"]["query_type"] == "topic" and qs["CPC: Y02E 60/10"]["count"] == 1,
+          str(qs["CPC: Y02E 60/10"])[:250], f)
+    fam = r["families"][0]
+    check("prio_not_split", "us62100001" in fam["numbers"] and "001" not in fam["numbers"],
+          str(fam["numbers"]), f)
+    cnt = r["counts"]
+    check("counts_sum", cnt["records_total"] == cnt["records_usable"] + cnt["records_blocked"], str(cnt), f)
+    rc, rep, _ = run_validate(out / "result.json", cp)
+    check("validate", rc == 0 and rep.get("valid") is True, str(rep)[:400], f)
+    return f
+
+
+def t20_claim_element_mapping(tmp):
+    """验证权利要求独立/从属拆解、要素对照绑定与缺权利要求时的诚实记录。"""
+    f = []
+    r1 = base_record()
+    r1["claims"] = [
+        {"claim_number": 1, "text": "A solid electrolyte for suppressing lithium dendrites comprising a lithium garnet and a protective interlayer."},
+        {"claim_number": 2, "text": "The solid electrolyte of claim 1 wherein the protective interlayer comprises Li3PO4."},
+    ]
+    r2 = base_record(rid="rec-2", num="EP 7654321 B1")
+    r2["family_id"] = "FAM-2"
+    r2["application_number"] = "EP 17000001"
+    r2["priority_numbers"] = []
+    r2["claims"] = []
+    r2["title"] = "Solid electrolyte without claims text"
+    r2["abstract"] = "Solid electrolyte protective interlayer summary only."
+    case = case_with([r1, r2], ["solid electrolyte protective interlayer"],
+                     contract=["result", "claim_mapping", "status"])
+    cp = tmp / "t20.json"
+    cp.write_text(json.dumps(case, ensure_ascii=False), encoding="utf-8")
+    out = tmp / "t20"
+    p = run_tool("search", cp, out)
+    check("exit", p.returncode == 0, p.stderr[-300:], f)
+    r = json.loads((out / "result.json").read_text(encoding="utf-8"))
+    check("contract_bound", isinstance(r.get("claim_mapping"), list) and len(r["claim_mapping"]) >= 2,
+          str(r.get("output_contract_unbound")), f)
+    cm1 = [m for m in r["claim_mappings"] if m["record_id"] == "rec-1" and m["claim_number"] == "1"]
+    cm2 = [m for m in r["claim_mappings"] if m["record_id"] == "rec-1" and m["claim_number"] == "2"]
+    check("indep_claim", bool(cm1) and cm1[0]["claim_type"] == "independent" and cm1[0]["depends_on"] == [],
+          str(cm1), f)
+    check("dep_claim", bool(cm2) and cm2[0]["claim_type"] == "dependent" and cm2[0]["depends_on"] == ["1"],
+          str(cm2), f)
+    check("missing_claims_unc", any(u["kind"] == "claims_text_missing" and "rec-2" in u.get("record_ids", [])
+                                    for u in r["uncertainties"]), str(r["uncertainties"]), f)
+    rc, rep, _ = run_validate(out / "result.json", cp)
+    check("validate", rc == 0 and rep.get("valid") is True, str(rep)[:400], f)
+    return f
+
+
+def t21_pdf_uspto_facsimile_style(tmp):
+    """验证无 Key:value 前缀的 USPTO 式 PDF 抽取、不吞并正文、号码/权利要求命中与 strict 校验。"""
+    f = []
+    pdf = tmp / "uspto_facsimile.pdf"
+    write_minimal_pdf(pdf, [
+        "(10) Patent No.: US 10,123,456 B2",
+        "Date of Patent: May 14, 2019",
+        "(21) Appl. No.: 15/123,456",
+        "Solid electrolyte with lithium dendrite suppression",
+        "What is claimed is:",
+        "1. A solid electrolyte comprising a garnet layer wherein dendrite growth is suppressed.",
+    ])
+    case = {"case_id": "fixture-uspto-pdf", "queries": ["US 10,123,456 B2", "garnet dendrite"],
+            "materials": ["uspto_facsimile.pdf"], "output_contract": {"result": "r", "status": "s"}}
+    cp = tmp / "t21.json"
+    cp.write_text(json.dumps(case, ensure_ascii=False), encoding="utf-8")
+    out = tmp / "t21"
+    p = run_tool("search", cp, out)
+    check("exit", p.returncode == 0, p.stderr[-300:], f)
+    r = json.loads((out / "result.json").read_text(encoding="utf-8"))
+    source = next(s for s in r["sources"] if s.get("material_id") == "uspto_facsimile.pdf")
+    if source.get("parse_method") == "unavailable":
+        check("parser_gap", any(g["kind"] == "pdf_parser_unavailable" for g in r["gaps"]), str(r["gaps"]), f)
+    else:
+        check("both_queries_hit", all(q["count"] == 1 for q in r["queries"]), str(r["queries"])[:300], f)
+        check("pub_detected", r["candidates"] and r["candidates"][0]["normalized_number"] == "us10123456b2",
+              str(r["candidates"])[:300], f)
+        check("title_not_swallowed", r["candidates"] and r["candidates"][0]["title"] == "",
+              str(r["candidates"][0].get("title")), f)
+        check("claim_mapped_from_text", any(m.get("source_field") == "text" and m.get("claim_number") == "1"
+                                            for m in r.get("claim_mappings", [])), str(r.get("claim_mappings")), f)
+    rc, rep, _ = run_validate(out / "result.json", cp, input_dir=tmp)
+    check("validate", rc == 0 and rep.get("valid") is True, str(rep)[:400], f)
     return f
 
 
@@ -574,6 +790,9 @@ def main():
         ("T16 no queries not answered", t16_answer_empty_no_gaps_impossible),
         ("T17 PDF text layer + source offsets", t17_pdf_text_layer),
         ("T18 PDF without text layer", t18_pdf_without_text_layer),
+        ("T19 IPC/CPC + year topic + US comma prio", t19_ipc_cpc_and_topic_with_years),
+        ("T20 claim-element mapping + missing claims", t20_claim_element_mapping),
+        ("T21 USPTO-style PDF + claims in text", t21_pdf_uspto_facsimile_style),
     ]
     passed = failed = 0
     try:
