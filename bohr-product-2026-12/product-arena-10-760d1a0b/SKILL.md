@@ -17,11 +17,11 @@ Specifically designed for multi-paper scientific reading tasks covering all four
 
 ## 2. Hard Scientific & Runtime Guardrails (NEVER Violate)
 
-1. **Read Actual Files First**: Inspect `/input/case.json`, `task.md`, `corpus-manifest.json`, `primary-material.json`, `secondary-material.json`, `material.json`, and any `.xml`/`.md`/`.pdf` files before extracting anything. Never fabricate facts from domain labels or model prior memory.
+1. **Read Actual Files First**: Inspect `/input/case.json`, `task.md`, `corpus-manifest.json`, `primary-material.json`, `secondary-material.json`, `material.json`, and any `.xml`/`.jats.txt`/`.md`/`.pdf` files before extracting anything. Never fabricate facts from domain labels or model prior memory.
 2. **Root Metadata Isolation**: Root `doi`, `title`, and `authors` in `/input/case.json` belong **only to the primary paper**. Never copy them onto `secondary-material.json` or any additional paper.
 3. **No Same-Paper Format Inflation**: Multiple file formats of the same paper (e.g., `primary-material.json` and `primary-material.md`) represent **one** source (`source_id`), never cross-paper evidence.
 4. **No Fabricated PDF Page Numbers**: When materials use JATS `paragraph_id`s (`pdf_page_available: false`), never invent `"page 1"` or `"pdf_page"` locators. Always cite the exact `paragraph_id` and true `locator_type`.
-5. **Verify Linearized Formulas Against XML**: When `secondary-publisher.xml` (or other JATS XML) is provided, inspect `formula_cross_checks` in `corpus_index.json` so subscripts, superscripts, charges, and units (e.g., `Cu_{2}O`, `mA cm^{-2}`) are interpreted accurately.
+5. **Verify Linearized Formulas Against XML**: When `secondary-publisher.xml` (or `.jats.txt` / other JATS XML) is provided, inspect `formula_cross_checks` in `corpus_index.json` so subscripts, superscripts, charges, and units (e.g., `Cu_{2}O`, `mA cm^{-2}`) are interpreted accurately.
 6. **Do Not Infer Unavailable Data**: If image pixels, supplementary files, or raw experimental/clinical tables are absent, record them in `uncertainty` / `unreported_or_unverifiable` rather than guessing values.
 7. **Separate Author Findings, Citations, and Hypotheses**: Any claim from `"X et al. reported..."` MUST be labeled `cited_prior_work` + `cited_indirect` (never `direct_*`). Speculative mechanisms MUST be labeled `speculation_or_hypothesis` + `tentative_hypothesis`.
 8. **Preserve Conflicts & Do-Not-Merge Decisions**: Never collapse conflicting cross-paper numerical outcomes or opposing polarities into one averaged conclusion. Record both `alignment_decisions.merged` and `alignment_decisions.not_merged`.
@@ -46,7 +46,7 @@ python -B -X utf8 "$SKILL_DIR/scripts/ingest_corpus.py" \
   --input-dir /input \
   --output-dir /app/work
 ```
-- Reads `/input/case.json`, `corpus-manifest.json`, `primary-material.json`, `secondary-material.json`, `material.json`, `secondary-publisher.xml`, `.md`/`.txt`, and optional `.pdf`.
+- Reads `/input/case.json`, `corpus-manifest.json`, `primary-material.json`, `secondary-material.json`, `material.json`, `secondary-publisher.xml` (and `.jats.txt`), `.md`/`.txt`, and optional `.pdf`.
 - Outputs `/app/work/corpus_index.json` containing isolated per-paper metadata, deduplicated alternate formats, exact `paragraph_id`s, `pdf_page_available` flags, `formula_cross_checks`, and `output_contract`.
 - **Check output immediately**: If `status == "failed"`, stop fabricating and export an honest failure/unverifiable `result.json` with `manual_takeover_points`.
 

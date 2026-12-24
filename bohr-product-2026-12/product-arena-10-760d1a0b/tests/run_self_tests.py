@@ -45,7 +45,7 @@ def test_1_end_to_end_and_incremental(tmp: Path) -> Dict[str, Any]:
     assert_true(corpus["status"] == "success", f"Expected ingest success, got {corpus['status']}")
     assert_true(corpus["distinct_source_count"] == 2, f"Expected 2 distinct sources, got {corpus['distinct_source_count']}")
     assert_true(len(corpus["deduplicated_alternate_formats"]) == 1, "Expected primary-material.md to be deduplicated")
-    assert_true(len(corpus["formula_cross_checks"]) >= 3, "Expected XML formula cross-checks from secondary-publisher.xml")
+    assert_true(len(corpus["formula_cross_checks"]) >= 3, "Expected XML formula cross-checks from secondary-publisher.jats.txt")
 
     src_by_id = {s["source_id"]: s for s in corpus["sources"]}
     assert_true(src_by_id["paper_1_hcell"]["doi"] == "10.9999/demo.co2rr.2025.001", "Primary DOI mismatch")
@@ -436,7 +436,8 @@ def test_6_offline_ablation_comparison(tmp: Path) -> Dict[str, Any]:
 
 
 def test_7_package_hygiene() -> Dict[str, Any]:
-    banned_exts = {".png", ".jpg", ".jpeg", ".gif", ".pdf", ".docx", ".pptx", ".xlsx", ".zip", ".tar", ".gz", ".pyc", ".pyo", ".exe", ".dll", ".so"}
+    allowed_exts = {".md", ".txt", ".json", ".yaml", ".yml", ".toml", ".csv", ".tex", ".py", ".sh", ".js", ".html", ".css", ".svg"}
+    banned_exts = {".xml", ".png", ".jpg", ".jpeg", ".gif", ".pdf", ".docx", ".pptx", ".xlsx", ".zip", ".tar", ".gz", ".pyc", ".pyo", ".exe", ".dll", ".so"}
     secret_patterns = [
         re.compile(r"sk-[A-Za-z0-9]{20,}"),
         re.compile(r"ghp_[A-Za-z0-9]{20,}"),
@@ -451,6 +452,7 @@ def test_7_package_hygiene() -> Dict[str, Any]:
         if p.is_file():
             files.append(p)
             ext = p.suffix.lower()
+            assert_true(ext in allowed_exts, f"Disallowed Harbor extension: {p}")
             assert_true(ext not in banned_exts, f"Binary/forbidden extension: {p}")
             size = p.stat().st_size
             assert_true(size < 500 * 1024, f"File exceeds 500KB: {p} ({size} bytes)")
@@ -463,6 +465,36 @@ def test_7_package_hygiene() -> Dict[str, Any]:
     assert_true(len(files) <= 45, f"File count {len(files)} exceeds limit 45")
     assert_true(total_bytes < 1800 * 1024, f"Total package size {total_bytes} bytes exceeds 1.8 MB")
     return {"file_count": len(files), "total_bytes": total_bytes}
+
+
+def test_8_runtime_xml_and_txt_xml_ingestion(tmp: Path) -> Dict[str, Any]:
+    """Verify real .xml files (as mounted at /input/*.xml) and XML-in-.txt files both ingest cleanly."""
+    sample_xml_text = (SKILL_ROOT / "examples" / "sample_corpus" / "secondary-publisher.jats.txt").read_text(encoding="utf-8")
+
+    # Case A: Real .xml file in temp directory
+    xml_in = tmp / "t8_real_xml"
+    xml_in.mkdir(parents=True)
+    (xml_in / "secondary-publisher.xml").write_text(sample_xml_text, encoding="utf-8")
+    res_xml = ingest_corpus(xml_in, tmp / "t8_real_xml_work")
+    assert_true(res_xml["status"] == "success", f"Expected .xml ingest success, got {res_xml['status']}")
+    assert_true(res_xml["distinct_source_count"] == 1, "Expected 1 source from standalone .xml")
+    assert_true(len(res_xml["formula_cross_checks"]) >= 3, "Expected >=3 formula cross-checks from real .xml")
+    assert_true(res_xml["sources"][0]["doi"] == "10.9999/demo.co2rr.2025.002", "Expected DOI from real .xml")
+    assert_true(res_xml["sources"][0]["locator_system"] == "jats_paragraph_id", "Expected jats_paragraph_id locator")
+
+    # Case B: .txt file starting with <?xml / <article
+    txt_xml_in = tmp / "t8_txt_xml"
+    txt_xml_in.mkdir(parents=True)
+    (txt_xml_in / "article_xml.txt").write_text(sample_xml_text, encoding="utf-8")
+    res_txt = ingest_corpus(txt_xml_in, tmp / "t8_txt_xml_work")
+    assert_true(res_txt["status"] == "success", f"Expected XML-in-.txt ingest success, got {res_txt['status']}")
+    assert_true(len(res_txt["formula_cross_checks"]) >= 3, "Expected >=3 formula cross-checks from XML-in-.txt")
+
+    return {
+        "real_xml_paragraphs": res_xml["total_paragraph_count"],
+        "real_xml_formulas": len(res_xml["formula_cross_checks"]),
+        "txt_xml_formulas": len(res_txt["formula_cross_checks"]),
+    }
 
 
 def main() -> int:
@@ -479,6 +511,7 @@ def main() -> int:
         test_5_empty_and_malformed_inputs(tmp)
         summary["test_5_empty_and_malformed_inputs"] = "PASS"
         summary["test_6_offline_ablation"] = test_6_offline_ablation_comparison(tmp)
+        summary["test_8_runtime_xml_and_txt_xml"] = test_8_runtime_xml_and_txt_xml_ingestion(tmp)
     summary["test_7_package_hygiene"] = test_7_package_hygiene()
     print(json.dumps({"all_tests_passed": True, "summary": summary}, ensure_ascii=False, indent=2))
     return 0

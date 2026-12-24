@@ -21,7 +21,7 @@
 ### 核心方法与创新设计
 
 1. **来源隔离与多格式去重摄取（`scripts/ingest_corpus.py`）**：
-   - 原生兼容修订后的多篇论文语料结构（`case.json`、`corpus-manifest.json`、`primary-material.json`、`secondary-material.json`、`material.json`、`secondary-publisher.xml`）及通用 JSON/XML/Markdown/TXT/可选 PDF 输入。
+   - 原生兼容修订后的多篇论文语料结构（`case.json`、`corpus-manifest.json`、`primary-material.json`、`secondary-material.json`、`material.json`、`secondary-publisher.xml` / `.jats.txt`）及通用 JSON/XML/Markdown/TXT/可选 PDF 输入。
    - 严格隔离 `case.json` 根元数据，仅在主论文缺失字段时补齐主论文，绝不污染次论文。
    - 自动识别并合并同篇异格式文件（写入 `deduplicated_alternate_formats`），防止单篇多格式被误判为跨篇证据。
    - 自动区分 `jats_paragraph_id` 与真实 `pdf_page`（无 PDF 时强制 `pdf_page_available=false`），并解析 JATS XML 的 `<sub>`/`<sup>`/公式标记生成 `formula_cross_checks` 供核对。
@@ -58,7 +58,7 @@
 
 ### 1. 离线全链路自动化测试结果（`python -B -X utf8 tests/run_self_tests.py`）
 
-在内置双论文合成语料（`examples/sample_corpus/`，包含 2 篇独立 CO2RR 论文、同篇 Markdown 副本 `primary-material.md`、含 `<sub>`/`<sup>` 公式的 `secondary-publisher.xml`、同名缩写冲突 `MEC`、同词异样样品 `OD-Cu` / `DFT`、综述转述、推测机制及跨篇极性矛盾）与异常用例上，全部 7 组测试均实测通过（退出码 `0`）：
+在内置双论文合成语料（`examples/sample_corpus/`，包含 2 篇独立 CO2RR 论文、同篇 Markdown 副本 `primary-material.md`、含 `<sub>`/`<sup>` 公式的 `secondary-publisher.jats.txt`、同名缩写冲突 `MEC`、同词异样样品 `OD-Cu` / `DFT`、综述转述、推测机制及跨篇极性矛盾）与异常用例（含动态生成的真实 `.xml` 语料）上，全部测试均实测通过（退出码 `0`）：
 
 - **端到端构建与增量更新（`test_1_e2e_incremental`）**：
   - 语料摄取正确识别 `2` 篇独立来源、自动去重 `1` 份同篇 Markdown 副本、提取 `3+` 组 XML 公式核对项、零根 DOI 泄漏、`pdf_page_available=false`。

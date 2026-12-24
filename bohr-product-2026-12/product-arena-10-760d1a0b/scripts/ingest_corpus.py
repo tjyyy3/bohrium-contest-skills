@@ -3,7 +3,7 @@
 
 Supports:
 - Harbor revised multi-paper bundles: case.json, corpus-manifest.json,
-  primary-material.json, secondary-material.json, material.json, secondary-publisher.xml
+  primary-material.json, secondary-material.json, material.json, secondary-publisher.xml / .jats.txt
 - General JSON, JATS/XML, Markdown, TXT, and optional PDF (pdftotext/pypdf/fitz) inputs.
 
 Key guarantees:
@@ -49,6 +49,20 @@ from common import (  # noqa: E402
 
 def _strip_ns(tag: str) -> str:
     return tag.split("}", 1)[-1] if "}" in tag else tag
+
+
+def _is_xml_like_file(path: Path) -> bool:
+    """Return True for .xml files, .jats.txt files, or .txt files whose content starts with XML/JATS root tags."""
+    name_l = path.name.lower()
+    if path.suffix.lower() == ".xml" or name_l.endswith(".jats.txt"):
+        return True
+    if path.suffix.lower() == ".txt":
+        try:
+            head = path.read_text(encoding="utf-8", errors="replace").lstrip("\ufeff \t\r\n")[:64].lower()
+            return head.startswith("<?xml") or head.startswith("<article")
+        except Exception:
+            return False
+    return False
 
 
 def _xml_text_with_markup(elem: ET.Element) -> Tuple[str, str, List[Dict[str, str]]]:
@@ -561,7 +575,7 @@ def ingest_corpus(input_dir: Path, output_dir: Path, case_json_path: Optional[Pa
             0 if p.name == "primary-material.json" else
             1 if p.name == "secondary-material.json" else
             2 if p.name == "material.json" else
-            3 if p.suffix.lower() == ".xml" else
+            3 if _is_xml_like_file(p) else
             4 if p.suffix.lower() == ".json" else
             5 if p.suffix.lower() == ".pdf" else
             6,
@@ -618,7 +632,7 @@ def ingest_corpus(input_dir: Path, output_dir: Path, case_json_path: Optional[Pa
                 mapped_sid = next((k for k, v in sources_map.items() if v.get("role") == "primary"), "primary")
             elif name == "secondary-material.json":
                 mapped_sid = next((k for k, v in sources_map.items() if v.get("role") == "secondary"), "secondary")
-            elif name == "secondary-publisher.xml":
+            elif name in {"secondary-publisher.xml", "secondary-publisher.jats.txt"}:
                 mapped_sid = next((k for k, v in sources_map.items() if v.get("role") == "secondary"), "secondary")
             elif name == "material.json":
                 mapped_sid = "combined_material"
@@ -661,7 +675,7 @@ def ingest_corpus(input_dir: Path, output_dir: Path, case_json_path: Optional[Pa
             else:
                 register_paragraphs(mapped_sid, paras, rel)
 
-        elif suffix == ".xml":
+        elif _is_xml_like_file(path):
             try:
                 xml_parsed = parse_jats_xml(path)
             except Exception as exc:

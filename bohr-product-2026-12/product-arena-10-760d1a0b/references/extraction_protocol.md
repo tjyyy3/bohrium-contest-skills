@@ -7,7 +7,7 @@ This protocol governs how an Agent extracts structured entities, relations, alig
 - **Never copy primary paper root metadata (`doi`, `title`, `authors`) onto secondary papers.**
 - **Never count alternate formats of the same paper** (listed in `deduplicated_alternate_formats`) as independent cross-paper evidence.
 - **Never fabricate PDF page numbers.** If `pdf_page_available` is `false`, cite exact `paragraph_id` (e.g., JATS paragraph IDs) and keep `locator_type` aligned with `corpus_index.json`.
-- If `formula_cross_checks` is non-empty, inspect `xml_annotated_text` from `secondary-publisher.xml` (or other JATS XML) to verify subscripts, superscripts, charges, and units before writing canonical entity names or quantitative values.
+- If `formula_cross_checks` is non-empty, inspect `xml_annotated_text` from `secondary-publisher.xml` (or `.jats.txt` / other JATS XML) to verify subscripts, superscripts, charges, and units before writing canonical entity names or quantitative values.
 
 ## 2. Entity Extraction Rules ("抽得准")
 - Extract ONLY entities explicitly mentioned in source paragraphs. Never invent background entities from model memory.

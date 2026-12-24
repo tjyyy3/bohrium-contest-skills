@@ -18,7 +18,7 @@
       "title": "High-Current Alkaline Flow-Cell CO2 Electrolysis on Thermally Oxidized Cu2O Gas-Diffusion Electrodes",
       "authors": ["A. Rossi", "H. Tanaka"],
       "license": "CC-BY-4.0",
-      "files": ["secondary-material.json", "secondary-publisher.xml"]
+      "files": ["secondary-material.json", "secondary-publisher.jats.txt"]
     }
   ]
 }

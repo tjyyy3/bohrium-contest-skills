@@ -7,7 +7,7 @@ LitKG-Trace is a self-contained, zero-dependency Python 3.10+ Skill package that
 ## Key Capabilities
 
 1. **Multi-Format Provenance-Safe Corpus Ingestion (`scripts/ingest_corpus.py`)**
-   - Supports Harbor multi-paper bundles (`case.json`, `corpus-manifest.json`, `primary-material.json`, `secondary-material.json`, `material.json`, `secondary-publisher.xml`), general JSON, JATS XML, Markdown/TXT, and optional PDF extraction.
+   - Supports Harbor multi-paper bundles (`case.json`, `corpus-manifest.json`, `primary-material.json`, `secondary-material.json`, `material.json`, `secondary-publisher.xml` / `.jats.txt`), general JSON, JATS XML (`.xml` / `.jats.txt`), Markdown/TXT, and optional PDF extraction.
    - Prevents root primary-paper metadata (`doi`, `title`, `authors`) from leaking onto secondary papers.
    - Deduplicates alternate formats of the same paper (e.g., `primary-material.md` vs `primary-material.json`) so single-paper files are never counted as cross-paper evidence.
    - Preserves true JATS `paragraph_id` locators (`pdf_page_available: false`) and extracts XML `<sub>`/`<sup>`/`formula` cross-check tables for linearized text.

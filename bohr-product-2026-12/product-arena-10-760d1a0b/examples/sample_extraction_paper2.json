@@ -76,7 +76,7 @@
       "aliases": ["Cu2O surface roughness"],
       "entity_type": "Condition",
       "entity_scope": "canonical_concept",
-      "merge_rationale": "Shared physical surface parameter (verified Cu_2O subscript via secondary-publisher.xml p2-res-1).",
+      "merge_rationale": "Shared physical surface parameter (verified Cu_2O subscript via secondary-publisher.jats.txt p2-res-1).",
       "evidence": [
         {
           "source_id": "paper_2_flowcell",
