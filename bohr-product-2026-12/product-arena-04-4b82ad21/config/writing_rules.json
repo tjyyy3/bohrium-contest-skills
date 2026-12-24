@@ -1,0 +1,102 @@
+{
+  "skill_id": "product-arena-04-4b82ad21",
+  "skill_name": "intro-related-work-writer",
+  "version": "1.0.0",
+  "supported_languages": ["zh", "en", "bilingual"],
+  "supported_citation_styles": {
+    "ieee": {
+      "label": "IEEE Numeric ([1], [2, 3])",
+      "inline_regex": "\\[\\d+(?:\\s*[-,]\\s*\\d+)*\\]",
+      "format_example": "[1]"
+    },
+    "author_year": {
+      "label": "Author-Year ((Smith et al., 2023))",
+      "inline_regex": "\\([A-Z][A-Za-z\\-']+(?:\\s+et\\s+al\\.)?(?:\\s*&\\s*[A-Z][A-Za-z\\-']+)?,\\s*(?:19|20)\\d{2}[a-z]?(?:;\\s*[A-Z][A-Za-z\\-']+(?:\\s+et\\s+al\\.)?,\\s*(?:19|20)\\d{2}[a-z]?)*\\)",
+      "format_example": "(Smith et al., 2023)"
+    },
+    "nature": {
+      "label": "Nature Superscript/Bracketed Numeric",
+      "inline_regex": "(?:\\^\\d+|\\[\\d+(?:\\s*[-,]\\s*\\d+)*\\])",
+      "format_example": "[1]"
+    },
+    "latex": {
+      "label": "LaTeX Cite Command (\\cite{key})",
+      "inline_regex": "\\\\cite[tp]?\\{[^}]+\\}",
+      "format_example": "\\cite{smith2023}"
+    },
+    "gb7714": {
+      "label": "GB/T 7714-2015 Sequential Numeric ([1])",
+      "inline_regex": "\\[\\d+(?:\\s*[-–,]\\s*\\d+)*\\]",
+      "format_example": "[1]"
+    }
+  },
+  "cliche_background_patterns": {
+    "zh": [
+      "近年来[，,]?.{0,24}(?:受到|引起|获得|引发)(?:了)?(?:学术界|工业界|研究者|学者|广泛|高度)(?:的)?关注",
+      "随着(?:科学)?技术(?:的)?(?:飞速|快速|不断|迅速)发展",
+      "在(?:现代|当今|当前)(?:社会|时代|科技|工业)中(?:扮演|发挥)(?:着)?(?:越来越)?重要(?:的)?作用",
+      "具有(?:十分|极其|非常)?重要(?:的)?(?:理论|实际|应用)意义"
+    ],
+    "en": [
+      "in\\s+recent\\s+years[,\\s]+.{0,40}(?:attracted|received|gained)\\s+(?:widespread|increasing|growing|considerable)\\s+attention",
+      "with\\s+the\\s+rapid\\s+development\\s+of",
+      "plays?\\s+(?:an?\\s+)?(?:increasingly\\s+)?(?:vital|crucial|important|pivotal)\\s+role\\s+in",
+      "has\\s+become\\s+a\\s+hot\\s+(?:topic|research\\s+area)"
+    ]
+  },
+  "chronological_listing_cues": {
+    "zh": [
+      "(?:首先|最初|早期)[，,].{0,40}(?:提出|报道|设计)了.{4,80}(?:随后|接着|后来|此外|另外)[，,].{0,40}(?:提出|改进|采用)了",
+      "\\d{4}年.{2,30}(?:提出|报道|开发)了.{4,80}\\d{4}年.{2,30}(?:提出|报道|开发)了"
+    ],
+    "en": [
+      "(?:First|Initially|Early\\s+studies)\\s+.{0,35}(?:proposed|introduced|developed).{5,120}(?:Later|Subsequently|Furthermore|Additionally|Next)[,\\s]+.{0,35}(?:proposed|introduced|developed)",
+      "\\(\\d{4}\\)\\s+(?:proposed|introduced|presented).{5,120}\\(\\d{4}\\)\\s+(?:proposed|introduced|presented)"
+    ]
+  },
+  "overclaiming_patterns": {
+    "zh": [
+      "首次(?:提出|实现|证明|发现)",
+      "彻底解决(?:了)?",
+      "完全消除了",
+      "在所有(?:场景|情况|数据集|条件)下均(?:优于|超越)",
+      "全面超越(?:所有)?现有方法"
+    ],
+    "en": [
+      "(?:the\\s+)?first\\s+(?:ever|work|study|method)\\s+to",
+      "completely\\s+(?:solves?|eliminates?|overcomes?)",
+      "outperforms?\\s+all\\s+(?:existing|prior|previous)\\s+(?:methods|baselines|approaches)\\s+in\\s+all",
+      "universal(?:ly)?\\s+optimal"
+    ]
+  },
+  "comparative_discourse_cues": {
+    "zh": [
+      "相比", "相较于", "与.{1,20}不同", "然而", "尽管", "但在.{1,25}条件下",
+      "局限(?:在于|性)", "适用(?:条件|范围)", "权衡", "代价是", "瓶颈在于", "共同限制"
+    ],
+    "en": [
+      "in\\s+contrast\\s+to", "compared\\s+(?:with|to)", "whereas", "however",
+      "nevertheless", "trade-?off", "limitation", "assumes?\\s+that",
+      "under\\s+(?:the\\s+)?condition", "breaks?\\s+down\\s+when", "at\\s+the\\s+cost\\s+of"
+    ]
+  },
+  "uncertainty_tags": [
+    "[UNVERIFIED_CITATION]",
+    "[MISSING_METADATA]",
+    "[EMPTY_LITERATURE_BASE]",
+    "[GAP_LACKS_EVIDENCE]",
+    "[CONFLICTING_EVIDENCE]",
+    "[UNALIGNED_CONTRIBUTION]",
+    "[AUTHOR_JUDGMENT]",
+    "[UNKNOWN_CITATION_STYLE]",
+    "[UNREADABLE_SOURCE]",
+    "[SOURCE_TRUNCATED]",
+    "[INSUFFICIENT_CONTEXT]"
+  ],
+  "required_four_sections": [
+    "research_background",
+    "related_work",
+    "research_gap",
+    "contributions"
+  ]
+}

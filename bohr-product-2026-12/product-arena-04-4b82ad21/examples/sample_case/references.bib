@@ -1,0 +1,39 @@
+@article{hammer2000dft,
+  author = {Hammer, Bjork and Norskov, Jens K.},
+  title = {Theoretical surface science and catalysis: calculations and concepts},
+  journal = {Advances in Catalysis},
+  year = {2000},
+  doi = {10.1016/S0360-0564(02)45013-4},
+  keywords = {DFT First-Principles Screening},
+  note = {Route: DFT First-Principles; Protocol: Slab adsorption energy benchmark on transition metals; Condition: Clean low-coverage ordered facets in vacuum; Limitation: Cubic scaling with atom count limits high-throughput multi-site screening to hundreds of candidates.}
+}
+
+@article{chen2021dft_solvation,
+  author = {Chen, Wei and Patel, Ananya},
+  title = {Implicit solvation corrections for electrochemical CO2 reduction barriers},
+  journal = {Journal of Chemical Theory and Computation},
+  year = {2021},
+  doi = {10.1021/acs.jctc.0c01122},
+  keywords = {DFT First-Principles Screening},
+  note = {Route: DFT First-Principles; Protocol: Implicit-solvent NEB barrier evaluation on Cu(111); Condition: Continuum dielectric cavity model without explicit cation dynamics; Limitation: Underestimates explicit interfacial hydrogen-bond fluctuations and still incurs high per-pathway DFT cost.}
+}
+
+@article{zhang2022mlip_catalyst,
+  author = {Zhang, Linfeng and Wang, Han},
+  title = {Graph neural network potentials for heterogeneous alloy adsorption},
+  journal = {Nature Computational Science},
+  year = {2022},
+  doi = {10.1038/s43588-022-00301-x},
+  keywords = {Equivariant Machine Learning Potentials},
+  note = {Route: Equivariant ML Potential; Protocol: OC20-style adsorption energy MAE on bimetallic slabs; Condition: Trained on equilibrium and near-equilibrium vacuum configurations; Limitation: Force errors grow by over 3x on high-coverage defect sites outside the training distribution.}
+}
+
+@article{liu2024active_mlip,
+  author = {Liu, Ming and Zhao, Qian and Kim, Jihoon},
+  title = {Uncertainty-guided active learning for catalytic surface reconstruction},
+  journal = {ACS Catalysis},
+  year = {2024},
+  doi = {10.1021/acscatal.4c00519},
+  keywords = {Equivariant Machine Learning Potentials},
+  note = {Route: Equivariant ML Potential; Protocol: Ensemble variance sampling across 5000 MD snapshots; Condition: Assumes ensemble disagreement correlates monotonically with force error; Limitation: Lacks explicit long-range electrostatic awareness under applied electrode potential.}
+}

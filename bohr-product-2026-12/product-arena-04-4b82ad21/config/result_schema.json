@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Introduction and Related Work Deliverable Schema",
+  "required_top_level_fields": [
+    "case_id",
+    "status",
+    "sources",
+    "target_deliverable",
+    "fact_and_source_mapping",
+    "version_and_boundaries",
+    "blueprint_summary",
+    "audit_summary",
+    "uncertainty",
+    "change_records"
+  ],
+  "allowed_statuses": [
+    "ok",
+    "partial",
+    "cannot_determine",
+    "failed"
+  ],
+  "target_deliverable_fields": [
+    "format",
+    "language",
+    "citation_style",
+    "deliverable_files",
+    "sections",
+    "full_text"
+  ],
+  "fact_and_source_mapping_fields": [
+    "citation_claim_map",
+    "contribution_evidence_map",
+    "gap_derivation_map",
+    "numeric_and_figure_anchors"
+  ],
+  "version_and_boundaries_fields": [
+    "change_records",
+    "human_confirmation_items",
+    "material_gaps",
+    "exceptions",
+    "editable_notice"
+  ]
+}

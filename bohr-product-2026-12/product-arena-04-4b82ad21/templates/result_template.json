@@ -1,0 +1,37 @@
+{
+  "case_id": "example_case_id",
+  "status": "ok",
+  "sources": [],
+  "target_deliverable": {
+    "format": "markdown",
+    "language": "zh",
+    "citation_style": "ieee",
+    "deliverable_files": [
+      "intro_and_related_work.md"
+    ],
+    "sections": {
+      "research_background": "",
+      "related_work": "",
+      "research_gap": "",
+      "contributions": ""
+    },
+    "full_text": ""
+  },
+  "fact_and_source_mapping": {
+    "citation_claim_map": [],
+    "contribution_evidence_map": [],
+    "gap_derivation_map": [],
+    "numeric_and_figure_anchors": []
+  },
+  "version_and_boundaries": {
+    "change_records": [],
+    "human_confirmation_items": [],
+    "material_gaps": [],
+    "exceptions": [],
+    "editable_notice": "Editable manuscript output; unconfirmed items are explicitly tagged."
+  },
+  "blueprint_summary": {},
+  "audit_summary": {},
+  "uncertainty": [],
+  "change_records": []
+}

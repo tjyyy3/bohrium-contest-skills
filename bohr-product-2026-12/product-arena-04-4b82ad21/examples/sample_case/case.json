@@ -1,0 +1,23 @@
+{
+  "case_id": "demo-intro-rw-001",
+  "task_type": "write_intro_and_related_work",
+  "language": "zh",
+  "citation_style": "ieee",
+  "venue": "Journal of Computational Catalysis (Illustrative)",
+  "output_contract": {
+    "required_fields": [
+      "case_id",
+      "status",
+      "target_deliverable",
+      "fact_and_source_mapping",
+      "version_and_boundaries"
+    ],
+    "required_files": [
+      "result.json",
+      "intro_and_related_work.md",
+      "related_work_matrix.csv",
+      "citation_claim_map.json",
+      "audit_report.json"
+    ]
+  }
+}

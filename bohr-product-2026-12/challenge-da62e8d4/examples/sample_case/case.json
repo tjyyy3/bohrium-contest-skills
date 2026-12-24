@@ -1,0 +1,128 @@
+{
+  "case_id": "EXAMPLE-REPRO-001",
+  "title": "Damped Harmonic Oscillator RK4 vs Repo-Default Euler Verification (Synthetic Example)",
+  "paper_ref": "Synthetic Benchmark Note (2026), Section 2.1, Table 1",
+  "trial_scope": "synthetic_proxy",
+  "tolerances": {
+    "abs_tol": 1e-4,
+    "rel_tol": 1e-2
+  },
+  "environment_requirements": {
+    "python_version": "3.11",
+    "packages": {},
+    "seed": 42
+  },
+  "claims": [
+    {
+      "claim_id": "CLAIM-01",
+      "metric_name": "trajectory_rmse",
+      "statement": "Paper RK4 trajectory RMSE against closed-form analytical solution remains below 1e-4.",
+      "target_value": 0.0,
+      "abs_tol": 1e-4,
+      "rel_tol": 1e-2,
+      "tolerance_source": "case_declared",
+      "source_locator": "Section 2.1, Eq. (3)"
+    },
+    {
+      "claim_id": "CLAIM-02",
+      "metric_name": "final_position",
+      "statement": "Analytical final displacement x(t=10.0) for omega0=2.0, gamma=0.15.",
+      "target_value": 0.1172907359,
+      "abs_tol": 1e-4,
+      "rel_tol": 1e-2,
+      "tolerance_source": "case_declared",
+      "source_locator": "Table 1, Row 2"
+    },
+    {
+      "claim_id": "CLAIM-03",
+      "metric_name": "final_energy",
+      "statement": "Analytical mechanical energy E(t=10.0) = 0.5*(v^2 + omega0^2*x^2).",
+      "target_value": 0.106569923,
+      "abs_tol": 1e-4,
+      "rel_tol": 1e-2,
+      "tolerance_source": "case_declared",
+      "source_locator": "Table 1, Row 3"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "dt",
+      "paper_value": 0.01,
+      "code_default": 0.05,
+      "provenance_category": "paper_explicit",
+      "source_locator": "Section 2.1, p. 3"
+    },
+    {
+      "name": "gamma",
+      "paper_value": 0.15,
+      "code_default": 0.25,
+      "provenance_category": "paper_explicit",
+      "source_locator": "Table 1 caption"
+    },
+    {
+      "name": "omega0",
+      "paper_value": 2.0,
+      "code_default": 2.0,
+      "provenance_category": "paper_explicit",
+      "source_locator": "Section 2.1, Eq. (1)"
+    },
+    {
+      "name": "integrator",
+      "paper_value": "rk4",
+      "code_default": "forward_euler",
+      "provenance_category": "paper_explicit",
+      "source_locator": "Algorithm 1"
+    }
+  ],
+  "artifacts": [
+    {
+      "artifact_id": "ART-CAND-A",
+      "kind": "candidate_code",
+      "local_path": "method_paper_faithful.py",
+      "license": "MIT",
+      "note": "Synthetic paper-faithful RK4 candidate"
+    },
+    {
+      "artifact_id": "ART-CAND-B",
+      "kind": "candidate_code",
+      "local_path": "method_repo_default.py",
+      "license": "MIT",
+      "note": "Synthetic repo-default Euler candidate"
+    }
+  ],
+  "candidates": [
+    {
+      "candidate_id": "cand_paper_rk4",
+      "label": "Paper-Faithful RK4",
+      "script_path": "method_paper_faithful.py",
+      "source_origin": "synthetic_trial",
+      "seed": 42,
+      "pass_seed_flag": true,
+      "params": {
+        "dt": 0.01,
+        "gamma": 0.15,
+        "omega0": 2.0,
+        "integrator": "rk4"
+      }
+    },
+    {
+      "candidate_id": "cand_repo_euler",
+      "label": "Repo-Default Forward Euler",
+      "script_path": "method_repo_default.py",
+      "source_origin": "synthetic_trial",
+      "seed": 42,
+      "pass_seed_flag": true,
+      "params": {
+        "dt": 0.05,
+        "gamma": 0.25,
+        "omega0": 2.0,
+        "integrator": "forward_euler"
+      }
+    }
+  ],
+  "output_contract": {
+    "result": "result.json",
+    "report": "reproducibility_report.md",
+    "comparisons_table": "comparisons.csv"
+  }
+}

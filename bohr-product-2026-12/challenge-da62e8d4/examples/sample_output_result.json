@@ -1,0 +1,158 @@
+{
+  "_example_notice": "Illustrative offline synthetic example output from examples/sample_case (not a formal Harbor evaluation output).",
+  "case_id": "EXAMPLE-REPRO-001",
+  "status": "complete",
+  "verdict": "partially_reproducible",
+  "candidate_verdicts": {
+    "cand_paper_rk4": "reproducible",
+    "cand_repo_euler": "not_reproducible"
+  },
+  "summary": "Evaluated 2 candidate method(s) against 3 claim(s) for case EXAMPLE-REPRO-001. Status=complete, Verdict=partially_reproducible, ParameterConflicts=3, MissingArtifacts=0.",
+  "claim_inventory": [
+    {
+      "claim_id": "CLAIM-01",
+      "metric_name": "trajectory_rmse",
+      "target_value": 0.0,
+      "abs_tol": 0.0001,
+      "rel_tol": 0.01,
+      "tolerance_source": "case_declared",
+      "source_locator": "Section 2.1, Eq. (3)",
+      "status": "verifiable"
+    },
+    {
+      "claim_id": "CLAIM-02",
+      "metric_name": "final_position",
+      "target_value": 0.1172907359,
+      "abs_tol": 0.0001,
+      "rel_tol": 0.01,
+      "tolerance_source": "case_declared",
+      "source_locator": "Table 1, Row 2",
+      "status": "verifiable"
+    },
+    {
+      "claim_id": "CLAIM-03",
+      "metric_name": "final_energy",
+      "target_value": 0.106569923,
+      "abs_tol": 0.0001,
+      "rel_tol": 0.01,
+      "tolerance_source": "case_declared",
+      "source_locator": "Table 1, Row 3",
+      "status": "verifiable"
+    }
+  ],
+  "candidate_runs": [
+    {
+      "candidate_id": "cand_paper_rk4",
+      "run_status": "success",
+      "exit_code": 0,
+      "seed": 42,
+      "metrics": {
+        "trajectory_rmse": 3.9e-09,
+        "final_position": 0.1172907417,
+        "final_energy": 0.1065699252
+      }
+    },
+    {
+      "candidate_id": "cand_repo_euler",
+      "run_status": "success",
+      "exit_code": 0,
+      "seed": 42,
+      "metrics": {
+        "trajectory_rmse": 0.0131730966,
+        "final_position": 0.1102074528,
+        "final_energy": 0.1086538243
+      }
+    }
+  ],
+  "metric_comparisons": [
+    {
+      "candidate_id": "cand_paper_rk4",
+      "claim_id": "CLAIM-01",
+      "metric_name": "trajectory_rmse",
+      "observed_value": 3.9e-09,
+      "target_value": 0.0,
+      "abs_diff": 3.9e-09,
+      "discrepancy_class": "within_tolerance",
+      "source_locator": "Section 2.1, Eq. (3)"
+    },
+    {
+      "candidate_id": "cand_paper_rk4",
+      "claim_id": "CLAIM-02",
+      "metric_name": "final_position",
+      "observed_value": 0.1172907417,
+      "target_value": 0.1172907359,
+      "abs_diff": 5.8e-09,
+      "discrepancy_class": "within_tolerance",
+      "source_locator": "Table 1, Row 2"
+    },
+    {
+      "candidate_id": "cand_paper_rk4",
+      "claim_id": "CLAIM-03",
+      "metric_name": "final_energy",
+      "observed_value": 0.1065699252,
+      "target_value": 0.106569923,
+      "abs_diff": 2.2e-09,
+      "discrepancy_class": "within_tolerance",
+      "source_locator": "Table 1, Row 3"
+    },
+    {
+      "candidate_id": "cand_repo_euler",
+      "claim_id": "CLAIM-01",
+      "metric_name": "trajectory_rmse",
+      "observed_value": 0.0131730966,
+      "target_value": 0.0,
+      "abs_diff": 0.0131730966,
+      "discrepancy_class": "divergent",
+      "source_locator": "Section 2.1, Eq. (3)"
+    },
+    {
+      "candidate_id": "cand_repo_euler",
+      "claim_id": "CLAIM-02",
+      "metric_name": "final_position",
+      "observed_value": 0.1102074528,
+      "target_value": 0.1172907359,
+      "abs_diff": 0.0070832831,
+      "discrepancy_class": "divergent",
+      "source_locator": "Table 1, Row 2"
+    },
+    {
+      "candidate_id": "cand_repo_euler",
+      "claim_id": "CLAIM-03",
+      "metric_name": "final_energy",
+      "observed_value": 0.1086538243,
+      "target_value": 0.106569923,
+      "abs_diff": 0.0020839013,
+      "discrepancy_class": "divergent",
+      "source_locator": "Table 1, Row 3"
+    }
+  ],
+  "uncertainty": {
+    "full_original_reproduction_claimed": false,
+    "trial_scope": "synthetic_proxy",
+    "missing_artifacts": [],
+    "cannot_determine_items": [],
+    "scope_boundaries": [
+      "Trial runs inside a bounded synthetic/verification harness rather than original author repositories, physical experiments, or full-scale external benchmarks (e.g., full PMLB)."
+    ]
+  },
+  "sources": [
+    {"source_id": "paper_ref", "ref": "Synthetic Benchmark Note (2026), Section 2.1, Table 1"}
+  ],
+  "change_records": [
+    {
+      "stage": "verification_pipeline",
+      "status": "complete",
+      "detail": "Illustrative synthetic example output."
+    }
+  ],
+  "output_contract": {
+    "result": "result.json",
+    "report": "reproducibility_report.md",
+    "comparisons_table": "comparisons.csv"
+  },
+  "delivered_files": {
+    "result": "result.json",
+    "report": "reproducibility_report.md",
+    "comparisons_table": "comparisons.csv"
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "background_lineage": [
+    {
+      "step": "lineage_context",
+      "statement": "",
+      "ref_ids": [],
+      "evidence_type": "cited_fact"
+    },
+    {
+      "step": "concrete_bottleneck",
+      "statement": "",
+      "ref_ids": [],
+      "evidence_type": "cited_fact"
+    },
+    {
+      "step": "why_now",
+      "statement": "",
+      "ref_ids": [],
+      "evidence_type": "author_judgment"
+    }
+  ],
+  "related_work_groups": [
+    {
+      "route_id": "R1",
+      "group_name": "",
+      "comparison_dimensions": [
+        "problem_setting",
+        "method_route",
+        "data_and_eval_protocol"
+      ],
+      "ref_ids": [],
+      "tradeoff_synthesis": "",
+      "shared_limitations": ""
+    }
+  ],
+  "gap_derivation_chains": [
+    {
+      "gap_id": "GAP_1",
+      "limitation_type": "common_limitation",
+      "derived_from_ref_ids": [],
+      "evidence_summary": "",
+      "gap_statement": "",
+      "addressed_by_our_work": "",
+      "evidence_status": "source_grounded"
+    }
+  ],
+  "contribution_alignment": [
+    {
+      "contrib_id": "C1",
+      "contribution_claim": "",
+      "mapped_method_modules": [],
+      "mapped_figures_tables": [],
+      "mapped_metrics": [],
+      "scope_boundary": "",
+      "alignment_status": "aligned"
+    }
+  ],
+  "citation_coverage_plan": {
+    "key_works": [],
+    "representative_works": [],
+    "recent_works": []
+  }
+}

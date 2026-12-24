@@ -1,0 +1,2 @@
+route_id,group_name,ref_id,authors_year,problem_setting,method_route,data_and_eval_protocol,core_conclusion,applicability_conditions,limitations,source_locator
+R1,Example Method Route,REF_001,"Author et al., 2023",Fixed-domain prediction,Deterministic solver,Benchmark A (accuracy / runtime),Achieves 91.2% accuracy on Benchmark A,Requires clean calibrated inputs,Degrades under out-of-distribution shift,references.bib#L1-L10
