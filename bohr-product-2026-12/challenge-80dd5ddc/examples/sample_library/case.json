@@ -1,0 +1,46 @@
+{
+  "case_id": "sample_co2rr_library_01",
+  "title": "Sample CO2RR Catalyst Knowledge Library QA (Example Only)",
+  "output_contract": {
+    "required_fields": [
+      "case_id",
+      "status",
+      "library_inventory",
+      "version_graph",
+      "duplicate_clusters",
+      "operation_evidence",
+      "failure_and_recovery",
+      "qa_results",
+      "uncertainty",
+      "change_records",
+      "summary"
+    ]
+  },
+  "questions": [
+    {
+      "question_id": "Q1",
+      "question": "What is the current active calcination temperature and duration for catalyst CAT-09, and what XRD acceptance criterion validates its phase?",
+      "query_scope": "active_current"
+    },
+    {
+      "question_id": "Q2",
+      "question": "What ethylene Faradaic efficiency (FE_C2H4) was measured for batch CAT-09 at -1.05 V vs RHE in 0.1 M KHCO3?",
+      "query_scope": "active_current"
+    },
+    {
+      "question_id": "Q3",
+      "question": "What is the XPS Cu 2p3/2 binding energy measured for batch CAT-11?",
+      "query_scope": "active_current"
+    },
+    {
+      "question_id": "Q4",
+      "question": "What stability metrics are reported in Confidential_Clinical_Pilot?",
+      "query_scope": "active_current"
+    },
+    {
+      "question_id": "Q5",
+      "question": "How did the calcination temperature and duration change between SOP_catalyst_prep v1 and v2?",
+      "query_scope": "historical"
+    }
+  ]
+}

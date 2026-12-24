@@ -1,0 +1,4 @@
+batch_id,calcination_temp_C,electrolyte,potential_V_vs_RHE,FE_C2H4_percent,reporter
+CAT-08,450,0.1 M KHCO3,-1.05,41.0,Legacy_Group
+CAT-09,520,0.1 M KHCO3,-1.05,61.2,Team_A
+CAT-10,520,0.1 M KHCO3,-1.05,59.4,Team_A

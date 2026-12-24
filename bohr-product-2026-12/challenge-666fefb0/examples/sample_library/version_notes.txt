@@ -1,0 +1,5 @@
+# Administrative Version Notes (Illustrative Example)
+
+- download_final_v2.md supersedes arxiv_2403_09123v1.md as the published Version of Record (Nature Materials 2024).
+- download_final_v2_copy.md is an exact duplicate of download_final_v2.md downloaded twice.
+- SI_tables.csv is the supplementary of download_final_v2.md and must be retained alongside the paper.

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lab_report id="TeamB-CAT09" version="v1" version_status="active">
+  <metadata>
+    <title>Lab Report Team B - CAT-09 Verification Run</title>
+    <author>Team B (H-Cell &amp; Rig 2)</author>
+    <doc_family>Lab_Report_TeamB</doc_family>
+  </metadata>
+  <section title="Electrochemical Results">
+    <p id="P1">Replicate testing of batch CAT-09 in 0.1 M KHCO3 at -1.05 V vs RHE yielded FE_C2H4 = 47.5% at 118 mA/cm2, which falls below the 58.0% specification target.</p>
+    <p id="P2">Post-run inspection noted possible anion-exchange membrane fouling or CO2 mass-flow drift during the second 30 min window.</p>
+  </section>
+</lab_report>

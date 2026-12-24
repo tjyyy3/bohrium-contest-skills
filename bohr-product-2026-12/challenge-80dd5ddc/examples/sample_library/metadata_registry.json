@@ -1,0 +1,12 @@
+{
+  "files": {
+    "restricted/Confidential_Clinical_Pilot.restricted": {
+      "title": "Confidential Clinical Pilot Stability Log",
+      "access": "restricted",
+      "readable": false,
+      "restriction_reason": "Embargoed dataset requiring PI authorization.",
+      "version": "v1",
+      "version_status": "active"
+    }
+  }
+}

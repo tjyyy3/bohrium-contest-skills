@@ -1,0 +1,48 @@
+{
+  "case_id": "example-slr-rag-clinical-001",
+  "is_synthetic_example": true,
+  "title": "Synthetic Example: RAG vs Standalone LLM Prompting in Clinical Question Answering",
+  "research_question": "Does retrieval-augmented generation (RAG) improve factual accuracy and citation grounding compared with standalone LLM prompting in clinical question answering (2022-2025)?",
+  "output_contract": {
+    "type": "object",
+    "required": ["case_id", "result", "evidence", "status", "uncertainties"],
+    "properties": {
+      "case_id": {"type": "string", "minLength": 1},
+      "result": {
+        "type": "object",
+        "required": [
+          "research_question",
+          "pico",
+          "search_strategy",
+          "eligibility_criteria",
+          "prisma_flow",
+          "screening_log",
+          "included_studies",
+          "extraction_matrix",
+          "quality_appraisal",
+          "conflict_matrix",
+          "synthesis"
+        ],
+        "properties": {
+          "prisma_flow": {"type": "object"},
+          "screening_log": {"type": "array"},
+          "included_studies": {"type": "array"},
+          "extraction_matrix": {"type": "array"},
+          "quality_appraisal": {"type": "object"},
+          "conflict_matrix": {"type": "array"},
+          "synthesis": {"type": "object"}
+        }
+      },
+      "evidence": {"type": "array", "minItems": 1},
+      "status": {
+        "type": "object",
+        "required": ["code", "reason"],
+        "properties": {
+          "code": {"type": "string", "enum": ["success", "partial", "unable_to_determine", "refused", "failed"]},
+          "reason": {"type": "string"}
+        }
+      },
+      "uncertainties": {"type": "array"}
+    }
+  }
+}

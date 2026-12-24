@@ -10,16 +10,16 @@ only when installed.
 ## Run
 ```bash
 python -B scripts/run_feasibility.py --input /input --output /app/output
-# local example
-python -B scripts/run_feasibility.py --input examples --output examples/out
+# local example (write to a temporary directory outside the Skill package)
+python -B scripts/run_feasibility.py --input examples --output /tmp/feasibility-out
 ```
 
 ## Outputs
-- `result.json` — contract fields + seven-category findings, evidence, gaps, confirmation items.
-- `review_matrix.csv` / `review_matrix.json` / `review.md` — human-reviewable matrix.
+- `result.json` — contract fields + seven-category findings, versioned reviews/comparison, 4-state resource check, time/cost/parameter arithmetic, ethics/safety status, evidence, gaps, confirmation items, and post-write `validation`.
+- `review_matrix.csv` / `review_matrix.json` / `review.md` — human-reviewable matrix and comparison summary.
 
 ## Inputs
-Read `/input/case.json`, `/input/task.md`, and all supplied material files. Never treat an unstated condition as met. The synthetic example in `examples/` uses a made-up plan and inventory; it is not an official case.
+Read `/input/case.json`, `/input/task.md`, and all supplied material files. Never treat an unstated or pending condition as met, and never claim planning scenarios as actual live lab capacities, vendor quotes, or granted approvals. The synthetic example in `examples/` uses a made-up plan and inventory; it is not an official case.
 
 ## Checks
-`python -B scripts/selftest.py` runs good, missing-category, TBD, bad-JSON, and empty-input fixtures. This is an internal test, not a benchmark score.
+`python -B -X utf8 scripts/selftest.py` runs complete, missing-category, TBD, malformed-JSON, empty-input, 3-versioned-plan, finite-parameter-domain, time-contradiction, and unreadable-image fixtures. This is an internal test, not a benchmark score.

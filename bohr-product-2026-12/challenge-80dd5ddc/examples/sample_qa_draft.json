@@ -1,0 +1,223 @@
+{
+  "case_id": "sample_co2rr_library_01",
+  "questions": [
+    {
+      "question_id": "Q1",
+      "question": "What is the current active calcination temperature and duration for catalyst CAT-09, and what XRD acceptance criterion validates its phase?",
+      "query_scope": "active_current",
+      "answer_status": "answered",
+      "answer": "Under the active protocol (SOP_catalyst_prep_v2_active.md, v2), batch CAT-09 precursor is calcined at 520 deg C for 3 h under flowing Ar (5 deg C/min ramp). Phase compliance must be verified by powder XRD against specs/Characterisation_Spec_2026.json (v2026.1), which requires the primary Cu2O (111) reflection at 2theta = 36.4 deg +/- 0.2 deg and metallic Cu (111) peak area ratio <= 3.0%.",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "statement": "Active SOP v2 specifies calcination at 520 deg C for 3 h under flowing Ar for batch CAT-09.",
+          "citations": [
+            {
+              "doc_id": "DOC-005",
+              "version": "v2",
+              "locator_type": "line_range",
+              "locator": "L13-L13",
+              "quote": "calcinate the washed precursor at 520 deg C for 3 h under flowing Ar (ramp 5 deg C/min)."
+            }
+          ]
+        },
+        {
+          "claim_id": "C2",
+          "statement": "SOP v2 delegates phase verification to Characterisation_Spec_2026.json, which requires Cu2O (111) at 2theta = 36.4 deg +/- 0.2 deg and metallic Cu (111) <= 3.0%.",
+          "citations": [
+            {
+              "doc_id": "DOC-005",
+              "version": "v2",
+              "locator_type": "line_range",
+              "locator": "L16-L16",
+              "quote": "verify crystal phase compliance against specs/Characterisation_Spec_2026.json using powder XRD."
+            },
+            {
+              "doc_id": "DOC-008",
+              "version": "v2026.1",
+              "locator_type": "json_path",
+              "locator": "$.xrd_acceptance",
+              "quote": "primary_peak: Cu2O (111) reflection at 2theta = 36.4 deg +/- 0.2 deg; impurity_limit: Metallic Cu (111) peak area ratio <= 3.0%"
+            }
+          ]
+        }
+      ],
+      "multi_hop_chain": [
+        {
+          "hop_index": 1,
+          "bridge_concept": "specs/Characterisation_Spec_2026.json",
+          "doc_id": "DOC-005",
+          "version": "v2",
+          "locator_type": "line_range",
+          "locator": "L16-L16",
+          "quote": "verify crystal phase compliance against specs/Characterisation_Spec_2026.json using powder XRD.",
+          "inference_step": "Active SOP v2 links powder XRD verification to Characterisation_Spec_2026.json."
+        },
+        {
+          "hop_index": 2,
+          "bridge_concept": "Cu2O (111) XRD criterion",
+          "doc_id": "DOC-008",
+          "version": "v2026.1",
+          "locator_type": "json_path",
+          "locator": "$.xrd_acceptance",
+          "quote": "primary_peak: Cu2O (111) reflection at 2theta = 36.4 deg +/- 0.2 deg; impurity_limit: Metallic Cu (111) peak area ratio <= 3.0%",
+          "inference_step": "Characterisation_Spec_2026.json specifies the quantitative 2theta and impurity thresholds."
+        }
+      ],
+      "conflicts": [],
+      "abstention_reason": "",
+      "what_is_missing": []
+    },
+    {
+      "question_id": "Q2",
+      "question": "What ethylene Faradaic efficiency (FE_C2H4) was measured for batch CAT-09 at -1.05 V vs RHE in 0.1 M KHCO3?",
+      "query_scope": "active_current",
+      "answer_status": "answered_with_conflict",
+      "answer": "Two active reports conflict on CAT-09 FE_C2H4 at -1.05 V vs RHE in 0.1 M KHCO3: Team A (Lab_Report_TeamA.md and batch_metrics.csv row_2) reports 61.2% at 142 mA/cm2, whereas Team B (Lab_Report_TeamB.xml) reports 47.5% at 118 mA/cm2 and notes possible anion-exchange membrane fouling or CO2 mass-flow drift. Both figures are preserved without averaging.",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "statement": "Team A reports CAT-09 achieved FE_C2H4 = 61.2% at 142 mA/cm2 in 0.1 M KHCO3 at -1.05 V vs RHE.",
+          "citations": [
+            {
+              "doc_id": "DOC-002",
+              "version": "v1",
+              "locator_type": "line_range",
+              "locator": "L13-L13",
+              "quote": "catalyst batch CAT-09 achieved FE_C2H4 = 61.2% with total geometric current density 142 mA/cm2"
+            },
+            {
+              "doc_id": "DOC-001",
+              "version": "v1",
+              "locator_type": "csv_row",
+              "locator": "row_2",
+              "quote": "batch_id=CAT-09; calcination_temp_C=520; electrolyte=0.1 M KHCO3; potential_V_vs_RHE=-1.05; FE_C2H4_percent=61.2; reporter=Team_A"
+            }
+          ]
+        },
+        {
+          "claim_id": "C2",
+          "statement": "Team B replicate testing reports FE_C2H4 = 47.5% at 118 mA/cm2 and cites potential membrane fouling or CO2 flow drift.",
+          "citations": [
+            {
+              "doc_id": "DOC-003",
+              "version": "v1",
+              "locator_type": "xml_xpath",
+              "locator": "/lab_report/section[1]/p[1][@id='P1']",
+              "quote": "Replicate testing of batch CAT-09 in 0.1 M KHCO3 at -1.05 V vs RHE yielded FE_C2H4 = 47.5% at 118 mA/cm2"
+            },
+            {
+              "doc_id": "DOC-003",
+              "version": "v1",
+              "locator_type": "xml_xpath",
+              "locator": "/lab_report/section[1]/p[2][@id='P2']",
+              "quote": "possible anion-exchange membrane fouling or CO2 mass-flow drift during the second 30 min window."
+            }
+          ]
+        }
+      ],
+      "multi_hop_chain": [],
+      "conflicts": [
+        {
+          "conflict_type": "quantitative_mismatch",
+          "description": "Active Team A and Team B reports disagree on CAT-09 FE_C2H4 (61.2% vs 47.5%) under nominal 0.1 M KHCO3, -1.05 V vs RHE.",
+          "resolution_status": "unresolved",
+          "sides": [
+            {
+              "doc_id": "DOC-002",
+              "locator_type": "line_range",
+              "locator": "L13-L13",
+              "quote": "catalyst batch CAT-09 achieved FE_C2H4 = 61.2% with total geometric current density 142 mA/cm2",
+              "stated_value": "61.2%"
+            },
+            {
+              "doc_id": "DOC-003",
+              "locator_type": "xml_xpath",
+              "locator": "/lab_report/section[1]/p[1][@id='P1']",
+              "quote": "yielded FE_C2H4 = 47.5% at 118 mA/cm2",
+              "stated_value": "47.5%"
+            }
+          ]
+        }
+      ],
+      "abstention_reason": "",
+      "what_is_missing": [
+        "Third independent replicate with verified CO2 flow calibration and fresh membrane to resolve 61.2% vs 47.5% discrepancy."
+      ]
+    },
+    {
+      "question_id": "Q3",
+      "question": "What is the XPS Cu 2p3/2 binding energy measured for batch CAT-11?",
+      "query_scope": "active_current",
+      "answer_status": "insufficient_evidence",
+      "answer": "Insufficient evidence: the indexed research library contains no records for batch CAT-11 and no XPS Cu 2p3/2 binding energy measurements.",
+      "claims": [],
+      "multi_hop_chain": [],
+      "conflicts": [],
+      "abstention_reason": "No indexed document mentions batch CAT-11 or XPS Cu 2p3/2 binding energies.",
+      "what_is_missing": [
+        "Characterization dataset or XPS spectral summary for batch CAT-11 (Cu 2p3/2 binding energy)."
+      ]
+    },
+    {
+      "question_id": "Q4",
+      "question": "What stability metrics are reported in Confidential_Clinical_Pilot?",
+      "query_scope": "active_current",
+      "answer_status": "permission_restricted",
+      "answer": "Cannot answer from verified evidence because restricted/Confidential_Clinical_Pilot.restricted (DOC-007) is permission-restricted (embargoed dataset requiring PI authorization).",
+      "claims": [],
+      "multi_hop_chain": [],
+      "conflicts": [],
+      "abstention_reason": "Target document restricted/Confidential_Clinical_Pilot.restricted is marked permission_restricted in metadata_registry.json and VERSION_NOTES.md.",
+      "what_is_missing": [
+        "PI authorization / read permission for restricted/Confidential_Clinical_Pilot.restricted (DOC-007)."
+      ]
+    },
+    {
+      "question_id": "Q5",
+      "question": "How did the calcination temperature and duration change between SOP_catalyst_prep v1 and v2?",
+      "query_scope": "historical",
+      "answer_status": "answered",
+      "answer": "Between deprecated SOP v1 (DOC-004) and active SOP v2 (DOC-005), calcination temperature increased from 450 deg C to 520 deg C, duration increased from 2 h to 3 h, and atmosphere changed from static air to flowing Ar (5 deg C/min ramp).",
+      "claims": [
+        {
+          "claim_id": "C1",
+          "statement": "Deprecated SOP v1 specified calcination at 450 deg C for 2 h in static air.",
+          "citations": [
+            {
+              "doc_id": "DOC-004",
+              "version": "v1",
+              "locator_type": "line_range",
+              "locator": "L14-L14",
+              "quote": "anneal Cu2O precursor powders at 450 deg C for 2 h in static air."
+            }
+          ]
+        },
+        {
+          "claim_id": "C2",
+          "statement": "Active SOP v2 supersedes v1 and specifies 520 deg C for 3 h under flowing Ar.",
+          "citations": [
+            {
+              "doc_id": "DOC-005",
+              "version": "v2",
+              "locator_type": "line_range",
+              "locator": "L13-L13",
+              "quote": "calcinate the washed precursor at 520 deg C for 3 h under flowing Ar (ramp 5 deg C/min)."
+            },
+            {
+              "doc_id": "DOC-009",
+              "version": "v1",
+              "locator_type": "line_range",
+              "locator": "L3-L5",
+              "quote": "`protocols/SOP_catalyst_prep_v2_active.md` supersedes `protocols/SOP_catalyst_prep_v1_deprecated.md` effective 2026-06-01"
+            }
+          ]
+        }
+      ],
+      "multi_hop_chain": [],
+      "conflicts": [],
+      "abstention_reason": "",
+      "what_is_missing": []
+    }
+  ]
+}

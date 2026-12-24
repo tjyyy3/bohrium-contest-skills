@@ -1,0 +1,69 @@
+{
+  "records": [
+    {
+      "source_id": "LIT-2024-ENS",
+      "title": "Deep Ensembles for Active Learning in Solid-State Electrolyte Discovery",
+      "year": 2024,
+      "venue_or_type": "journal_article",
+      "task": "Active learning screening of solid-state Li-ion conductors",
+      "method": "5-member SchNet/PaiNN deep ensemble variance acquisition",
+      "data_corpus": "4,800 inorganic crystal structures from Materials Project",
+      "metrics": "Formation energy MAE and top-5% hit rate",
+      "conclusion": "Ensemble variance reduces crystal screening cost by 22% on in-distribution splits.",
+      "stance_toward_claim": "boundary_or_partial",
+      "comparability_caveat": "Evaluates inorganic crystals rather than liquid carbonate SEI interfaces; uses uncalibrated ensemble variance.",
+      "locator": "Section 4.1, Table 2 (p. 7)",
+      "quote_snippet": "5-member ensemble variance achieved 22% query savings in-distribution, though calibration degraded under new anion chemistries.",
+      "inclusion_status": "included"
+    },
+    {
+      "source_id": "LIT-2025-CONF-NEG",
+      "title": "When Conformal Prediction Fails Under Covariate Shift in Molecular Property Models",
+      "year": 2025,
+      "venue_or_type": "conference_paper",
+      "task": "Empirical audit of split-conformal coverage under molecular scaffold shifts",
+      "method": "Standard split-conformal prediction on Morgan-fingerprint and MPNN predictors",
+      "data_corpus": "MoleculeNet Lipophilicity and ESOL scaffold splits",
+      "metrics": "Marginal vs conditional coverage gap",
+      "conclusion": "Standard split-conformal prediction fails to maintain 95% coverage under severe scaffold shift without density-weighted or latent-distance stratification.",
+      "stance_toward_claim": "conflicts",
+      "comparability_caveat": "Evaluated on scalar QSAR tasks rather than E(3)-equivariant force-energy potentials; highlights a direct failure risk if unweighted exchangeability is assumed.",
+      "locator": "Section 3.3, Figure 4 (p. 5)",
+      "quote_snippet": "Under severe scaffold shift, unweighted split-conformal coverage dropped from 95.1% to 78.4%.",
+      "inclusion_status": "included"
+    },
+    {
+      "source_id": "LIT-2025-MACE-EI",
+      "title": "Pretrained Equivariant Foundation Potentials for Liquid Electrolyte Dynamics",
+      "year": 2025,
+      "venue_or_type": "preprint",
+      "task": "Zero-shot and fine-tuned AIMD force accuracy in liquid LiPF6/EC-DMC",
+      "method": "Fine-tuned MACE-MP0 foundation model without uncertainty calibration",
+      "data_corpus": "2,100 liquid electrolyte snapshots",
+      "metrics": "Force RMSE (meV/A) and radial distribution function match",
+      "conclusion": "Equivariant message passing accurately reproduces solvation structure after fine-tuning on 500 frames.",
+      "stance_toward_claim": "supports",
+      "comparability_caveat": "Focuses on force accuracy rather than active-learning query efficiency or reduction-potential uncertainty.",
+      "locator": "Section 2.2, Table 1 (p. 4)",
+      "quote_snippet": "Fine-tuning equivariant features on 500 liquid electrolyte frames lowers force RMSE below 45 meV/A.",
+      "inclusion_status": "included"
+    },
+    {
+      "source_id": "LIT-2023-LAB",
+      "title": "High-Throughput Coin-Cell Cycling of Fluorinated Carbonate Additives",
+      "year": 2023,
+      "venue_or_type": "journal_article",
+      "task": "Experimental Coulombic efficiency optimization in coin cells",
+      "method": "Robotic electrolyte mixing and galvanostatic cycling",
+      "data_corpus": "320 coin-cell cycling curves",
+      "metrics": "Coulombic efficiency after 100 cycles",
+      "conclusion": "Fluorinated co-solvents improve cycling stability.",
+      "stance_toward_claim": "non_comparable",
+      "comparability_caveat": "Purely macroscopic experimental testing with no atomistic DFT or ML potential.",
+      "locator": "Methods Section (p. 2)",
+      "quote_snippet": "Excluded from computational comparison: experimental cycling only.",
+      "inclusion_status": "excluded",
+      "inclusion_reason": "Excluded per screening rule: purely experimental battery cycling without atomistic modeling."
+    }
+  ]
+}

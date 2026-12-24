@@ -1,0 +1,96 @@
+{
+  "case_id": "EXAMPLE-NOVEL-001",
+  "title": "Uncertainty-Calibrated Graph Neural Surrogates for Electrolyte-Electrode Interface Screening",
+  "domain": "computational_electrochemistry",
+  "research_object": "Solid-electrolyte interphase (SEI) ionic conductivity and reduction-potential stability across Li-metal electrolyte formulations",
+  "key_variables": {
+    "independent": [
+      "Conformal prediction residual calibration layer on equivariant message-passing potentials",
+      "Active-learning acquisition batch size (16 vs 64 DFT single-point queries)"
+    ],
+    "dependent": [
+      "95% empirical coverage of predicted reduction potential error bounds (V)",
+      "Number of DFT single-point calculations required to reach MAE <= 0.05 eV/atom"
+    ],
+    "confounders_or_controls": [
+      "Fixed DFT functional (PBE+D3) and identical solvation shell stoichiometry",
+      "Fixed out-of-distribution scaffold split across cyclic vs acyclic carbonates"
+    ]
+  },
+  "baseline_comparators": [
+    "Deep-ensemble MACE-MP0 without conformal calibration",
+    "Deterministic PaiNN surrogate with random query sampling"
+  ],
+  "expected_claim": "Adding split-conformal residual calibration over equivariant force-energy embeddings reduces DFT query count by >= 30% at 95% empirical uncertainty coverage under out-of-distribution electrolyte scaffold shifts.",
+  "falsification_conditions": [
+    "Empirical coverage on held-out carbonate-ether OOD test split falls below 90% at nominal 95% target",
+    "DFT query reduction is < 15% compared to deep-ensemble MACE-MP0 at matched compute"
+  ],
+  "method": "Split-conformal quantile calibration coupled with equivariant E(3) radial-angular latent distance scoring for selective DFT active querying",
+  "data_corpus": "Curated 12,400-configuration Li-electrolyte AIMD/DFT trajectory benchmark with explicit scaffold-holdout OOD splits",
+  "metrics": "Empirical 95% coverage, interval sharpness (eV), MAE (eV/atom), DFT query budget to threshold",
+  "claimed_innovations": [
+    {
+      "claim_id": "C1",
+      "statement": "Split-conformal residual calibration over equivariant radial-angular latent distances achieves finite-sample OOD coverage guarantees in electrolyte active learning.",
+      "claimed_type": "method_innovation",
+      "keywords": ["split-conformal", "equivariant", "latent distance", "OOD coverage", "electrolyte"]
+    },
+    {
+      "claim_id": "C2",
+      "statement": "Scaffold-split 12,400-frame Li-electrolyte AIMD/DFT benchmark with reduction-potential ground truth.",
+      "claimed_type": "data_innovation",
+      "keywords": ["scaffold-split", "Li-electrolyte", "AIMD", "reduction-potential"]
+    }
+  ],
+  "search_protocol": {
+    "query_terms": [
+      "conformal prediction interatomic potential",
+      "active learning electrolyte graph neural network",
+      "uncertainty quantification SEI DFT"
+    ],
+    "date_range": "2022-01 to 2026-10",
+    "inclusion_criteria": [
+      "Peer-reviewed or arXiv studies applying UQ/active learning to atomistic or electrolyte property prediction"
+    ],
+    "exclusion_criteria": [
+      "Purely experimental battery cycling studies without atomistic modeling"
+    ],
+    "sources_searched": ["illustrative_local_sample_corpus"],
+    "corpus_completeness": "partial_scoped"
+  },
+  "constraints": {
+    "data_availability": {
+      "status": "verified",
+      "locator": "example_manifest:dataset_section",
+      "note": "Internal 12,400 DFT snapshots already computed and licensed for research use."
+    },
+    "compute_budget": {
+      "required": 240,
+      "available": 400,
+      "locator": "example_manifest:gpu_quota",
+      "note": "400 A100 GPU-hours allocated; surrogate training + conformal calibration needs 240 hours."
+    },
+    "experimental_conditions": {
+      "status": "verified",
+      "locator": "example_manifest:software_env",
+      "note": "PyTorch, MACE, and VASP license active on cluster."
+    },
+    "time_window": {
+      "required": 45,
+      "available": 60,
+      "locator": "example_manifest:milestone_plan",
+      "note": "60-day sprint window; 45 days estimated."
+    },
+    "team_expertise": {
+      "status": "verified",
+      "locator": "example_manifest:team_profile",
+      "note": "Team includes ML potentials and DFT electrochemistry specialists."
+    }
+  },
+  "output_contract": {
+    "report": "topic_assessment.md",
+    "evidence_matrix": "evidence_matrix.json",
+    "uncertainty": "uncertainty.json"
+  }
+}

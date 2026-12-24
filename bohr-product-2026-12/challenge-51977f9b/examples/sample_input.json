@@ -1,0 +1,419 @@
+{
+  "case_id": "example-slr-rag-clinical-001",
+  "is_synthetic_example": true,
+  "protocol_version": "v1.0",
+  "research_question": "Does retrieval-augmented generation (RAG) improve factual accuracy and citation grounding compared with standalone LLM prompting in clinical question answering (2022-2025)?",
+  "pico": {
+    "population": "Clinical question-answering tasks, physician board-style vignettes, or guideline-based clinical decision queries",
+    "intervention": "Retrieval-augmented generation (RAG) pipelines coupling an LLM with curated medical corpora",
+    "comparator": "Standalone (closed-book / zero-shot or few-shot) prompting of the same base LLM without retrieval",
+    "outcome": "Factual accuracy rate, hallucination rate, or verified citation precision",
+    "study_design": "Controlled comparative evaluations, benchmark experiments, or prospective reader studies"
+  },
+  "search_strategy": {
+    "search_date": "2025-12-01",
+    "date_range": "2022-01-01 to 2025-12-01",
+    "language_limit": ["en"],
+    "databases": ["PubMed", "Embase", "ACL Anthology"],
+    "queries": [
+      {
+        "query_id": "Q1",
+        "database": "PubMed",
+        "fields": "Title/Abstract + MeSH",
+        "expression": "(\"retrieval augmented generation\"[Title/Abstract] OR \"retrieval-augmented\"[Title/Abstract] OR \"RAG\"[Title/Abstract]) AND (\"clinical\"[Title/Abstract] OR \"medical\"[Title/Abstract] OR \"Medicine\"[MeSH]) AND (\"hallucination\"[Title/Abstract] OR \"accuracy\"[Title/Abstract] OR \"grounding\"[Title/Abstract])",
+        "intent": "Capture biomedical RAG evaluations measuring factual accuracy or hallucination reduction.",
+        "hits": 3
+      },
+      {
+        "query_id": "Q2",
+        "database": "Embase",
+        "fields": "ti,ab,kw",
+        "expression": "('retrieval augmented generation':ti,ab,kw OR 'retrieval-augmented':ti,ab,kw) AND ('clinical question':ti,ab,kw OR 'medical qa':ti,ab,kw) AND ('factual accuracy':ti,ab,kw OR 'citation':ti,ab,kw)",
+        "intent": "Expand clinical QA coverage across Embase biomedical proceedings and articles.",
+        "hits": 2
+      },
+      {
+        "query_id": "Q3",
+        "database": "ACL Anthology",
+        "fields": "title,abstract",
+        "expression": "(\"retrieval-augmented\" OR \"RAG\") AND (\"clinical\" OR \"biomedical\") AND (\"benchmark\" OR \"evaluation\")",
+        "intent": "Capture NLP venue evaluations of biomedical RAG vs closed-book LLMs.",
+        "hits": 2
+      }
+    ]
+  },
+  "eligibility_criteria": {
+    "version": "v1.0",
+    "precedence": ["EC-01", "EC-02", "EC-03", "EC-04"],
+    "inclusion": [
+      {"id": "IC-01", "domain": "population", "rule": "Evaluates clinical or medical question answering tasks."},
+      {"id": "IC-02", "domain": "intervention", "rule": "Tests an explicit RAG pipeline with external knowledge retrieval."},
+      {"id": "IC-03", "domain": "comparator", "rule": "Includes a direct standalone (non-RAG) base LLM comparator arm."},
+      {"id": "IC-04", "domain": "outcome", "rule": "Reports quantitative factual accuracy, hallucination, or citation precision."}
+    ],
+    "exclusion": [
+      {"id": "EC-01", "domain": "date_language", "rule": "Published before 2022 or non-English full text.", "min_year": 2022, "languages_allowed": ["en"]},
+      {"id": "EC-02", "domain": "scope", "rule": "Non-clinical open-domain QA or pure pretraining without clinical tasks."},
+      {"id": "EC-03", "domain": "study_type", "rule": "Editorials, position papers, or protocols without empirical evaluation.", "study_types_exclude": ["editorial", "protocol"]},
+      {"id": "EC-04", "domain": "comparator", "rule": "No standalone LLM comparator arm reported."}
+    ]
+  },
+  "records": [
+    {
+      "record_id": "REC-001",
+      "study_id": "S01",
+      "title": "Guideline-grounded retrieval-augmented generation reduces factual errors in internal medicine QA",
+      "authors": ["Chen, L.", "Patel, R."],
+      "year": 2024,
+      "doi": "10.1000/syn.medqa.2024.001",
+      "source_db": "PubMed",
+      "query_id": "Q1",
+      "language": "en",
+      "study_type": "controlled_benchmark",
+      "full_text_status": "available",
+      "source_locator": "synthetic_corpus/S01_chen2024.txt#L10-L85",
+      "screening": {
+        "title_abstract": {
+          "decision": "include",
+          "reviewer_a": "include",
+          "reviewer_b": "include",
+          "criterion_id": "IC-01,IC-02",
+          "reason": "Clinical internal medicine QA with RAG vs closed-book LLM.",
+          "locator": "synthetic_corpus/S01_chen2024.txt#abstract"
+        },
+        "full_text": {
+          "decision": "include",
+          "reviewer_a": "include",
+          "reviewer_b": "include",
+          "criterion_id": "IC-01,IC-02,IC-03,IC-04",
+          "reason": "Meets all inclusion criteria; reports paired accuracy on 1,200 clinical vignettes.",
+          "locator": "synthetic_corpus/S01_chen2024.txt#methods-results"
+        }
+      }
+    },
+    {
+      "record_id": "REC-002",
+      "title": "Guideline-grounded retrieval-augmented generation reduces factual errors in internal medicine QA",
+      "authors": ["Chen, L.", "Patel, R."],
+      "year": 2024,
+      "doi": "https://doi.org/10.1000/syn.medqa.2024.001",
+      "source_db": "Embase",
+      "query_id": "Q2",
+      "language": "en",
+      "study_type": "controlled_benchmark",
+      "full_text_status": "available"
+    },
+    {
+      "record_id": "REC-003",
+      "title": "Retrieval-augmented generation for legal statute summarization",
+      "authors": ["Miller, K."],
+      "year": 2024,
+      "doi": "10.1000/syn.legal.2024.003",
+      "source_db": "ACL Anthology",
+      "query_id": "Q3",
+      "language": "en",
+      "study_type": "controlled_benchmark",
+      "full_text_status": "available",
+      "source_locator": "synthetic_corpus/REC003_abstract.txt#L1-L15",
+      "screening": {
+        "title_abstract": {
+          "decision": "exclude",
+          "reviewer_a": "exclude",
+          "reviewer_b": "exclude",
+          "criterion_id": "EC-02",
+          "reason": "Legal domain rather than clinical/medical question answering.",
+          "locator": "synthetic_corpus/REC003_abstract.txt#L1-L15"
+        }
+      }
+    },
+    {
+      "record_id": "REC-004",
+      "study_id": "S02",
+      "title": "Noisy uncurated medical web retrieval degrades clinical LLM diagnostic accuracy",
+      "authors": ["Gomez, A.", "Wang, T."],
+      "year": 2025,
+      "doi": "10.1000/syn.medqa.2025.004",
+      "source_db": "Embase",
+      "query_id": "Q2",
+      "language": "en",
+      "study_type": "controlled_benchmark",
+      "full_text_status": "available",
+      "source_locator": "synthetic_corpus/S02_gomez2025.txt#L12-L96",
+      "screening": {
+        "title_abstract": {
+          "decision": "include",
+          "reviewer_a": "include",
+          "reviewer_b": "include",
+          "criterion_id": "IC-01,IC-02",
+          "reason": "Evaluates clinical diagnostic QA with RAG vs standalone LLM.",
+          "locator": "synthetic_corpus/S02_gomez2025.txt#abstract"
+        },
+        "full_text": {
+          "decision": "include",
+          "reviewer_a": "include",
+          "reviewer_b": "include",
+          "criterion_id": "IC-01,IC-02,IC-03,IC-04",
+          "reason": "Direct RAG vs standalone LLM comparison on 600 diagnostic cases.",
+          "locator": "synthetic_corpus/S02_gomez2025.txt#results"
+        }
+      }
+    },
+    {
+      "record_id": "REC-005",
+      "title": "Clinical RAG assistant compared solely against resident physicians",
+      "authors": ["Singh, V."],
+      "year": 2024,
+      "doi": "10.1000/syn.medqa.2024.005",
+      "source_db": "PubMed",
+      "query_id": "Q1",
+      "language": "en",
+      "study_type": "prospective_reader_study",
+      "full_text_status": "available",
+      "source_locator": "synthetic_corpus/REC005_singh2024.txt#L20-L50",
+      "screening": {
+        "title_abstract": {
+          "decision": "include",
+          "reviewer_a": "include",
+          "reviewer_b": "include",
+          "criterion_id": "IC-01,IC-02",
+          "reason": "Clinical QA RAG evaluation; comparator unclear from abstract.",
+          "locator": "synthetic_corpus/REC005_singh2024.txt#abstract"
+        },
+        "full_text": {
+          "decision": "exclude",
+          "reviewer_a": "exclude",
+          "reviewer_b": "exclude",
+          "criterion_id": "EC-04",
+          "reason": "Full text compares RAG only to human residents without a standalone LLM baseline.",
+          "locator": "synthetic_corpus/REC005_singh2024.txt#methods"
+        }
+      }
+    },
+    {
+      "record_id": "REC-006",
+      "study_id": "S03",
+      "title": "Dual-encoder biomedical retrieval improves citation grounding in pharmacology QA",
+      "authors": ["Okafor, N.", "Zhao, H."],
+      "year": 2025,
+      "doi": "10.1000/syn.medqa.2025.006",
+      "source_db": "ACL Anthology",
+      "query_id": "Q3",
+      "language": "en",
+      "study_type": "controlled_benchmark",
+      "full_text_status": "available",
+      "source_locator": "synthetic_corpus/S03_okafor2025.txt#L5-L72",
+      "screening": {
+        "title_abstract": {
+          "decision": "include",
+          "reviewer_a": "include",
+          "reviewer_b": "exclude",
+          "adjudicated_by": "senior_reviewer",
+          "adjudication_note": "Confirmed pharmacology dosing QA meets clinical scope under IC-01.",
+          "criterion_id": "IC-01,IC-02",
+          "reason": "Adjudicated include for full-text check.",
+          "locator": "synthetic_corpus/S03_okafor2025.txt#abstract"
+        },
+        "full_text": {
+          "decision": "include",
+          "reviewer_a": "include",
+          "reviewer_b": "include",
+          "criterion_id": "IC-01,IC-02,IC-03,IC-04",
+          "reason": "Includes standalone LLM baseline and verified citation precision metrics.",
+          "locator": "synthetic_corpus/S03_okafor2025.txt#table2"
+        }
+      }
+    },
+    {
+      "record_id": "REC-007",
+      "study_id": "S04",
+      "title": "Preliminary oncology guideline RAG pilot in a single outpatient clinic",
+      "authors": ["Kim, J."],
+      "year": 2023,
+      "doi": "10.1000/syn.medqa.2023.007",
+      "source_db": "PubMed",
+      "query_id": "Q1",
+      "language": "en",
+      "study_type": "pilot_study",
+      "full_text_status": "available",
+      "source_locator": "synthetic_corpus/S04_kim2023.txt#L8-L60",
+      "screening": {
+        "title_abstract": {
+          "decision": "include",
+          "reviewer_a": "include",
+          "reviewer_b": "include",
+          "criterion_id": "IC-01,IC-02",
+          "reason": "Oncology clinical QA pilot with RAG.",
+          "locator": "synthetic_corpus/S04_kim2023.txt#abstract"
+        },
+        "full_text": {
+          "decision": "include",
+          "reviewer_a": "include",
+          "reviewer_b": "include",
+          "criterion_id": "IC-01,IC-02,IC-03,IC-04",
+          "reason": "Reports small-sample comparison against standalone base LLM.",
+          "locator": "synthetic_corpus/S04_kim2023.txt#results"
+        }
+      }
+    }
+  ],
+  "extractions": [
+    {
+      "study_id": "S01",
+      "source_locator": "synthetic_corpus/S01_chen2024.txt#table1-p4",
+      "study_design": "controlled_benchmark",
+      "population_or_object": "1,200 internal medicine guideline QA items",
+      "intervention_or_exposure": "Curated society-guideline RAG (top-5 dense chunks)",
+      "comparator": "Standalone GPT-class LLM zero-shot prompting",
+      "outcome_domain": "factual_accuracy",
+      "comparison_axis": "curated_vs_uncurated_corpus",
+      "metric_name": "factual_accuracy_delta_pct",
+      "metric_value": 14.2,
+      "effect_direction": "positive",
+      "sample_size": 1200,
+      "key_finding": "Curated guideline RAG increased factual accuracy from 71.4% to 85.6% (+14.2 percentage points).",
+      "study_limitations": "Single-specialty internal medicine corpus; no adversarial distractor stress test."
+    },
+    {
+      "study_id": "S02",
+      "source_locator": "synthetic_corpus/S02_gomez2025.txt#table2-p6",
+      "study_design": "controlled_benchmark",
+      "population_or_object": "600 complex diagnostic vignettes",
+      "intervention_or_exposure": "Uncurated web-scraped medical RAG without reranking",
+      "comparator": "Standalone base LLM prompting",
+      "outcome_domain": "factual_accuracy",
+      "comparison_axis": "curated_vs_uncurated_corpus",
+      "metric_name": "factual_accuracy_delta_pct",
+      "metric_value": -3.1,
+      "effect_direction": "negative",
+      "sample_size": 600,
+      "key_finding": "Uncurated retrieval introduced outdated/conflicting snippets, lowering accuracy from 68.0% to 64.9% (-3.1 percentage points).",
+      "study_limitations": "Used noisy web index without quality filtering or temporal cutoff."
+    },
+    {
+      "study_id": "S03",
+      "source_locator": "synthetic_corpus/S03_okafor2025.txt#table2-p5",
+      "study_design": "controlled_benchmark",
+      "population_or_object": "450 pharmacology dosing and interaction queries",
+      "intervention_or_exposure": "Dual-encoder FDA label RAG with citation verification",
+      "comparator": "Standalone base LLM prompting",
+      "outcome_domain": "citation_grounding",
+      "comparison_axis": "fda_label_rag",
+      "metric_name": "citation_precision_delta_pct",
+      "metric_value": 21.0,
+      "effect_direction": "positive",
+      "sample_size": 450,
+      "key_finding": "Citation precision improved by +21.0 percentage points (from 54.0% to 75.0%) with dual-encoder FDA label retrieval.",
+      "study_limitations": "Evaluated only English FDA drug labels."
+    },
+    {
+      "study_id": "S04",
+      "source_locator": "synthetic_corpus/S04_kim2023.txt#results-p3",
+      "study_design": "pilot_study",
+      "population_or_object": "48 outpatient oncology queries",
+      "intervention_or_exposure": "Local oncology PDF RAG",
+      "comparator": "Standalone base LLM prompting",
+      "outcome_domain": "factual_accuracy",
+      "comparison_axis": "curated_vs_uncurated_corpus",
+      "metric_name": "factual_accuracy_delta_pct",
+      "metric_value": 9.5,
+      "effect_direction": "positive",
+      "sample_size": 48,
+      "key_finding": "Pilot oncology RAG reported +9.5 percentage points higher factual accuracy (81.2% vs 71.7%).",
+      "study_limitations": "Small sample (n=48) and unblinded single-clinician grading."
+    }
+  ],
+  "quality_appraisals": [
+    {
+      "study_id": "S01",
+      "tool": "Adapted-Benchmark-RoB-v1",
+      "domains": [
+        {"domain": "selection_and_corpus_split", "judgment": "low_risk", "evidence_locator": "S01#methods-p2"},
+        {"domain": "outcome_grading_blinding", "judgment": "low_risk", "evidence_locator": "S01#methods-p3"},
+        {"domain": "selective_reporting", "judgment": "low_risk", "evidence_locator": "S01#appendix-A"}
+      ],
+      "overall_quality": "high",
+      "evidence_locator": "synthetic_corpus/S01_chen2024.txt#methods-p2-p3",
+      "synthesis_impact": "High quality; primary anchor for curated-corpus RAG conclusions."
+    },
+    {
+      "study_id": "S02",
+      "tool": "Adapted-Benchmark-RoB-v1",
+      "domains": [
+        {"domain": "selection_and_corpus_split", "judgment": "low_risk", "evidence_locator": "S02#methods-p3"},
+        {"domain": "retrieval_confounding", "judgment": "some_concerns", "evidence_locator": "S02#methods-p4"},
+        {"domain": "outcome_grading_blinding", "judgment": "low_risk", "evidence_locator": "S02#methods-p4"}
+      ],
+      "overall_quality": "moderate",
+      "evidence_locator": "synthetic_corpus/S02_gomez2025.txt#methods-p3-p4",
+      "synthesis_impact": "Moderate quality; establishes boundary condition when retrieval index is uncurated."
+    },
+    {
+      "study_id": "S03",
+      "tool": "Adapted-Benchmark-RoB-v1",
+      "domains": [
+        {"domain": "selection_and_corpus_split", "judgment": "low_risk", "evidence_locator": "S03#methods-p2"},
+        {"domain": "outcome_grading_blinding", "judgment": "some_concerns", "evidence_locator": "S03#methods-p4"}
+      ],
+      "overall_quality": "moderate",
+      "evidence_locator": "synthetic_corpus/S03_okafor2025.txt#methods-p2-p4",
+      "synthesis_impact": "Moderate quality; supports citation grounding gain within FDA drug-label scope."
+    },
+    {
+      "study_id": "S04",
+      "tool": "Adapted-Benchmark-RoB-v1",
+      "domains": [
+        {"domain": "sample_size_power", "judgment": "high_risk", "evidence_locator": "S04#methods-p2"},
+        {"domain": "outcome_grading_blinding", "judgment": "high_risk", "evidence_locator": "S04#methods-p2"}
+      ],
+      "overall_quality": "low",
+      "evidence_locator": "synthetic_corpus/S04_kim2023.txt#methods-p2",
+      "synthesis_impact": "Low quality due to n=48 and unblinded grading; treated as supportive only."
+    }
+  ],
+  "contradictions": [
+    {
+      "outcome_domain": "factual_accuracy",
+      "comparison_axis": "curated_vs_uncurated_corpus",
+      "moderator_hypotheses": [
+        "Corpus curation and reranking quality: S01/S04 retrieved from vetted clinical guidelines (+9.5 to +14.2 pct), whereas S02 retrieved from an uncurated noisy web index (-3.1 pct)."
+      ],
+      "resolution_status": "explained_by_moderator"
+    }
+  ],
+  "synthesis_claims": [
+    {
+      "claim_id": "CLM-01",
+      "statement": "Curated guideline-based RAG improved factual accuracy over standalone LLM prompting in synthetic internal medicine and oncology evaluations (+14.2% high-quality; +9.5% low-quality pilot).",
+      "supporting_study_ids": ["S01", "S04"],
+      "evidence_locators": [
+        "synthetic_corpus/S01_chen2024.txt#table1-p4",
+        "synthetic_corpus/S04_kim2023.txt#results-p3"
+      ],
+      "certainty": "moderate",
+      "boundary": "Observed only when retrieval draws from vetted, up-to-date clinical guidelines; S04 is low quality (n=48)."
+    },
+    {
+      "claim_id": "CLM-02",
+      "statement": "Uncurated noisy retrieval can degrade clinical diagnostic accuracy relative to standalone LLM prompting (-3.1%), demonstrating that RAG benefit is not unconditional.",
+      "supporting_study_ids": ["S02"],
+      "evidence_locators": ["synthetic_corpus/S02_gomez2025.txt#table2-p6"],
+      "certainty": "moderate",
+      "boundary": "Reflects uncurated web retrieval without reranking or temporal filtering."
+    },
+    {
+      "claim_id": "CLM-03",
+      "statement": "Dual-encoder retrieval over structured FDA labels improved citation precision (+21.0%) over standalone LLM prompting.",
+      "supporting_study_ids": ["S03"],
+      "evidence_locators": ["synthetic_corpus/S03_okafor2025.txt#table2-p5"],
+      "certainty": "moderate",
+      "boundary": "Limited to English pharmacology queries against FDA labels."
+    }
+  ],
+  "reasonable_inferences": [
+    "Retrieval corpus hygiene and temporal filtering likely act as critical effect modifiers separating beneficial RAG from harmful distractor-injected RAG."
+  ],
+  "research_gaps": [
+    "Lack of randomized prospective clinical workflow trials measuring downstream patient safety rather than static vignette accuracy.",
+    "Limited head-to-head comparisons across non-English clinical guidelines."
+  ]
+}

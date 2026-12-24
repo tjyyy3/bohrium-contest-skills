@@ -1,0 +1,68 @@
+{
+  "qa_draft_template": {
+    "case_id": "case_example",
+    "questions": [
+      {
+        "question_id": "Q1",
+        "question": "What is the current active calcination temperature and what XRD criterion validates the resulting phase?",
+        "query_scope": "active_current",
+        "answer_status": "answered",
+        "answer": "State concise evidence-backed answer here.",
+        "claims": [
+          {
+            "claim_id": "C1",
+            "statement": "Specific verifiable claim sentence.",
+            "citations": [
+              {
+                "doc_id": "doc_id_from_kb_index",
+                "version": "v2",
+                "locator_type": "line_range",
+                "locator": "L10-L14",
+                "quote": "Exact verbatim substring from chunk text"
+              }
+            ]
+          }
+        ],
+        "multi_hop_chain": [
+          {
+            "hop_index": 1,
+            "bridge_concept": "Characterisation_Spec_2026",
+            "doc_id": "doc_id_hop1",
+            "version": "v2",
+            "locator_type": "line_range",
+            "locator": "L18-L20",
+            "quote": "Exact verbatim substring linking to hop 2",
+            "inference_step": "Identifies spec document governing XRD acceptance."
+          },
+          {
+            "hop_index": 2,
+            "bridge_concept": "Cu2O (111)",
+            "doc_id": "doc_id_hop2",
+            "version": "2026.1",
+            "locator_type": "json_path",
+            "locator": "$.xrd_acceptance.primary_peak",
+            "quote": "Exact verbatim substring from hop 2 chunk",
+            "inference_step": "Provides quantitative XRD acceptance criterion."
+          }
+        ],
+        "conflicts": [],
+        "abstention_reason": "",
+        "what_is_missing": []
+      },
+      {
+        "question_id": "Q_UNANSWERABLE",
+        "question": "What is the XPS Cu 2p3/2 binding energy of batch CAT-11?",
+        "query_scope": "active_current",
+        "answer_status": "insufficient_evidence",
+        "answer": "Insufficient evidence in the knowledge base: batch CAT-11 and XPS Cu 2p3/2 binding energy measurements are not present in any active indexed document.",
+        "claims": [],
+        "multi_hop_chain": [],
+        "conflicts": [],
+        "abstention_reason": "No indexed document contains XPS binding energy data or records for batch CAT-11.",
+        "what_is_missing": [
+          "XPS characterization report or raw table for batch CAT-11 (Cu 2p3/2 peak position)."
+        ]
+      }
+    ]
+  }
+}

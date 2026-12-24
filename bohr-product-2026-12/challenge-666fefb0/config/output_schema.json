@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0.0",
+  "description": "Output contract specification for research-library-classifier deliverables (result.json, catalog.json, rollback_manifest.json, uncertainty_and_recovery.json).",
+  "required_result_fields": [
+    "schema_version",
+    "case_id",
+    "status",
+    "summary",
+    "materials_result",
+    "operation_evidence",
+    "failures_and_recovery",
+    "sources",
+    "uncertainty",
+    "change_records"
+  ],
+  "allowed_status_values": [
+    "completed",
+    "completed_with_warnings",
+    "partial",
+    "empty_input",
+    "failed"
+  ],
+  "required_catalog_record_sections": [
+    "file_id",
+    "source_relpath",
+    "file_type",
+    "metadata",
+    "metadata_provenance",
+    "missing_fields",
+    "classification",
+    "tags",
+    "directory_placement",
+    "deduplication",
+    "version_lineage",
+    "permissions_and_provenance",
+    "status",
+    "uncertainty"
+  ],
+  "core_metadata_fields": [
+    "title",
+    "authors",
+    "year",
+    "venue_or_journal",
+    "doi"
+  ],
+  "six_rubric_elements_mapping": {
+    "1_file_type": "catalog[*].file_type",
+    "2_metadata_fields": "catalog[*].metadata + catalog[*].metadata_provenance + catalog[*].missing_fields",
+    "3_directory_hierarchy": "catalog[*].directory_placement + catalog[*].classification + catalog[*].tags",
+    "4_duplicate_files": "catalog[*].deduplication + work_groups[*]",
+    "5_version_differences": "catalog[*].version_lineage + conflict_resolutions[*]",
+    "6_permissions_and_provenance": "catalog[*].permissions_and_provenance"
+  },
+  "forbidden_placeholder_tokens": [
+    "TBD",
+    "TODO",
+    "FIXME",
+    "PLACEHOLDER",
+    "LOREM IPSUM"
+  ]
+}

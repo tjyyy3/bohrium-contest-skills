@@ -1,0 +1,221 @@
+{
+  "schema_version": "1.0.0",
+  "description": "Controlled multi-facet taxonomy for scientific literature and research material auto-classification, tag normalization, and deduplication.",
+  "scoring_weights": {
+    "title": 3.5,
+    "keywords": 3.0,
+    "abstract": 2.2,
+    "headings": 2.0,
+    "venue": 1.8,
+    "body": 1.0,
+    "filename_hint": 0.35
+  },
+  "thresholds": {
+    "primary_min_score": 2.0,
+    "secondary_min_score": 2.0,
+    "secondary_min_ratio": 0.55,
+    "ambiguity_max_margin_ratio": 0.18,
+    "max_secondary_categories": 2,
+    "max_tags_per_facet": 5,
+    "max_total_tags": 14
+  },
+  "fallback_categories": {
+    "unclassified": {
+      "id": "unclassified",
+      "label": "Unclassified / Out-of-Scope",
+      "folder": "99_Needs_Review/Unclassified"
+    },
+    "needs_review": {
+      "id": "needs_review",
+      "label": "Needs Manual Review",
+      "folder": "99_Needs_Review/Quarantine"
+    },
+    "duplicates_archive": {
+      "id": "duplicates_archive",
+      "label": "Archived Duplicates & Superseded Versions",
+      "folder": "90_Archive_Duplicates_And_Old_Versions"
+    },
+    "admin_and_index": {
+      "id": "admin_and_index",
+      "label": "Administrative Notes & Bibliography Indexes",
+      "folder": "00_Admin_And_Indexes"
+    }
+  },
+  "topics": [
+    {
+      "id": "ai_ml",
+      "label": "Artificial Intelligence & Machine Learning",
+      "folder": "01_AI_And_Machine_Learning",
+      "parent": "computer_science",
+      "keywords": [
+        "machine learning", "deep learning", "neural network", "transformer",
+        "large language model", "llm", "reinforcement learning", "diffusion model",
+        "graph neural network", "gnn", "attention mechanism", "fine-tuning",
+        "benchmark", "foundation model", "representation learning", "self-supervised",
+        "机器学习", "深度学习", "神经网络", "大语言模型", "强化学习", "注意力机制"
+      ],
+      "venue_hints": [
+        "neurips", "icml", "iclr", "cvpr", "acl", "emnlp", "aaai", "jmlr", "tpami",
+        "nature machine intelligence"
+      ]
+    },
+    {
+      "id": "materials_chemistry",
+      "label": "Materials Science & Chemistry",
+      "folder": "02_Materials_And_Chemistry",
+      "parent": "physical_sciences",
+      "keywords": [
+        "catalyst", "electrocatalysis", "battery", "electrolyte", "cathode", "anode",
+        "perovskite", "crystal structure", "density functional theory", "dft",
+        "molecular dynamics", "interatomic potential", "polymer", "synthesis",
+        "spectroscopy", "xrd", "xps", "adsorption", "overpotential", "alloy",
+        "metal-organic framework", "mof", "solid-state", "catalysis",
+        "催化剂", "电催化", "电池", "电解液", "钙钛矿", "密度泛函", "分子动力学", "势函数", "晶体结构"
+      ],
+      "venue_hints": [
+        "nature materials", "nature chemistry", "nature energy", "jacs", "angewandte",
+        "advanced materials", "acs catalysis", "journal of chemical physics", "npj computational materials"
+      ]
+    },
+    {
+      "id": "physics_astronomy",
+      "label": "Physics & Quantum Sciences",
+      "folder": "03_Physics_And_Quantum",
+      "parent": "physical_sciences",
+      "keywords": [
+        "quantum", "hamiltonian", "superconductor", "topological", "photon",
+        "optics", "laser", "plasma", "condensed matter", "magnetic", "spin",
+        "relativity", "astrophysics", "cosmology", "particle physics", "qubit",
+        "entanglement", "spectroscopic", "interferometer", "wavefunction",
+        "量子", "哈密顿量", "超导", "拓扑", "光子", "凝聚态", "自旋", "天体物理"
+      ],
+      "venue_hints": [
+        "physical review letters", "prl", "prb", "prx", "nature physics", "astrophysical journal",
+        "reviews of modern physics"
+      ]
+    },
+    {
+      "id": "biomedicine_life_sciences",
+      "label": "Biology & Biomedical Sciences",
+      "folder": "04_Biology_And_Biomedicine",
+      "parent": "life_sciences",
+      "keywords": [
+        "protein", "genome", "genomics", "transcriptomics", "single-cell", "scrna-seq",
+        "crispr", "clinical trial", "patient", "cohort", "tumor", "cancer",
+        "cell", "antibody", "enzyme", "drug discovery", "molecular docking",
+        "alphafold", "pathology", "neuroscience", "microbiome", "biomarker",
+        "蛋白质", "基因组", "单细胞", "临床试验", "肿瘤", "癌症", "药物发现", "抗体", "神经科学"
+      ],
+      "venue_hints": [
+        "nature medicine", "nature biotechnology", "cell", "lancet", "nejm",
+        "bioinformatics", "nucleic acids research", "plos biology", "jama"
+      ]
+    },
+    {
+      "id": "earth_environment_energy",
+      "label": "Earth, Climate & Environmental Science",
+      "folder": "05_Earth_Climate_And_Environment",
+      "parent": "earth_sciences",
+      "keywords": [
+        "climate", "carbon", "emissions", "atmosphere", "ocean", "hydrology",
+        "remote sensing", "ecosystem", "biodiversity", "seismology", "geology",
+        "air quality", "pm2.5", "renewable energy", "photovoltaic", "carbon capture",
+        "soil", "watershed", "aerosol", "glacier",
+        "气候", "碳排放", "大气", "海洋", "遥感", "生态系统", "地震", "地质", "光伏"
+      ],
+      "venue_hints": [
+        "nature climate change", "nature geoscience", "environmental science & technology",
+        "geophysical research letters", "jgr"
+      ]
+    },
+    {
+      "id": "math_statistics_systems",
+      "label": "Mathematics, Statistics & Scientific Computing",
+      "folder": "06_Math_Stats_And_Computing",
+      "parent": "formal_sciences",
+      "keywords": [
+        "theorem", "lemma", "proof", "partial differential equation", "pde",
+        "stochastic", "bayesian", "monte carlo", "optimization", "convex",
+        "finite element", "numerical method", "high-performance computing", "hpc",
+        "cuda", "gpu kernel", "compiler", "distributed system", "algorithm",
+        "定理", "引理", "偏微分方程", "贝叶斯", "蒙特卡洛", "优化算法", "有限元", "高性能计算"
+      ],
+      "venue_hints": [
+        "siam", "annals of statistics", "communications of the acm", "supercomputing", "sc"
+      ]
+    },
+    {
+      "id": "engineering_robotics",
+      "label": "Engineering, Robotics & Hardware",
+      "folder": "07_Engineering_And_Robotics",
+      "parent": "engineering",
+      "keywords": [
+        "robotics", "manipulator", "autonomous vehicle", "slam", "control theory",
+        "actuator", "sensor", "fpga", "asic", "vlsi", "semiconductor", "mems",
+        "fluid mechanics", "aerodynamics", "structural mechanics", "microfluidic",
+        "机器人", "控制理论", "传感器", "自动驾驶", "芯片", "半导体", "流体力学"
+      ],
+      "venue_hints": [
+        "icra", "iros", "rss", "ieee transactions on robotics", "science robotics", "isscc"
+      ]
+    },
+    {
+      "id": "social_policy_management",
+      "label": "Social Science, Economics & Policy",
+      "folder": "08_Social_Economics_And_Policy",
+      "parent": "social_sciences",
+      "keywords": [
+        "economics", "econometrics", "causal inference", "policy", "governance",
+        "survey", "education", "public health policy", "labor market", "inequality",
+        "regulation", "ethics", "science policy", "scientometrics", "bibliometrics",
+        "经济学", "因果推断", "政策", "治理", "问卷调查", "科学计量", "文献计量"
+      ],
+      "venue_hints": [
+        "american economic review", "quarterly journal of economics", "research policy", "scientometrics"
+      ]
+    }
+  ],
+  "faceted_tag_vocabulary": {
+    "method": [
+      {"canonical": "method:dft", "parent": "method:computational_simulation", "synonyms": ["density functional theory", "dft", "kohn-sham", "vasp", "密度泛函"]},
+      {"canonical": "method:molecular_dynamics", "parent": "method:computational_simulation", "synonyms": ["molecular dynamics", "lammps", "ab initio md", "aimd", "nvt", "npt", "分子动力学"]},
+      {"canonical": "method:deep_learning", "parent": "method:machine_learning", "synonyms": ["deep learning", "neural network", "transformer", "gnn", "graph neural network", "深度学习", "神经网络"]},
+      {"canonical": "method:llm_agent", "parent": "method:machine_learning", "synonyms": ["large language model", "llm", "agentic", "tool-use", "rag", "retrieval-augmented", "大语言模型", "智能体"]},
+      {"canonical": "method:bayesian_inference", "parent": "method:statistical_modeling", "synonyms": ["bayesian", "mcmc", "variational inference", "贝叶斯"]},
+      {"canonical": "method:experimental_characterization", "parent": "method:experimental", "synonyms": ["xrd", "xps", "tem", "sem", "nmr", "raman", "electrochemical", "spectroscopy", "表征", "电化学测试"]},
+      {"canonical": "method:clinical_study", "parent": "method:empirical_study", "synonyms": ["randomized controlled trial", "clinical trial", "cohort study", "meta-analysis", "临床试验", "队列研究"]},
+      {"canonical": "method:benchmark_evaluation", "parent": "method:evaluation", "synonyms": ["benchmark", "ablation study", "evaluation suite", "baseline comparison", "基准测试", "消融实验"]},
+      {"canonical": "method:optimization", "parent": "method:mathematical_modeling", "synonyms": ["convex optimization", "gradient descent", "stochastic optimization", "reinforcement learning", "优化", "强化学习"]}
+    ],
+    "research_object": [
+      {"canonical": "object:interatomic_potential", "parent": "object:atomistic_model", "synonyms": ["interatomic potential", "machine learning potential", "mlp", "deep potential", "force field", "势函数", "力场"]},
+      {"canonical": "object:electrocatalyst", "parent": "object:catalyst", "synonyms": ["electrocatalyst", "her", "oer", "orr", "co2rr", "catalyst", "电催化剂", "催化剂"]},
+      {"canonical": "object:battery_material", "parent": "object:energy_material", "synonyms": ["lithium-ion", "solid-state electrolyte", "cathode", "anode", "battery", "锂电池", "固态电解质"]},
+      {"canonical": "object:protein_structure", "parent": "object:biomolecule", "synonyms": ["protein", "alphafold", "enzyme", "antibody", "peptide", "蛋白质", "抗体"]},
+      {"canonical": "object:single_cell_data", "parent": "object:omics", "synonyms": ["single-cell", "scrna-seq", "transcriptomics", "genomics", "单细胞", "基因组"]},
+      {"canonical": "object:quantum_system", "parent": "object:physical_system", "synonyms": ["qubit", "quantum circuit", "superconductor", "topological insulator", "量子比特", "超导"]},
+      {"canonical": "object:climate_system", "parent": "object:earth_system", "synonyms": ["climate model", "carbon cycle", "atmosphere", "emissions", "气候模型", "碳循环"]},
+      {"canonical": "object:scientific_corpus", "parent": "object:knowledge_asset", "synonyms": ["literature", "bibliography", "citation", "metadata", "taxonomy", "preprint", "文献", "元数据", "预印本"]}
+    ],
+    "material_or_data": [
+      {"canonical": "artifact:tabular_dataset", "parent": "artifact:dataset", "synonyms": [".csv", ".tsv", "dataset", "experimental data", "raw measurements", "数据集", "实验数据"]},
+      {"canonical": "artifact:supplementary_info", "parent": "artifact:companion_material", "synonyms": ["supplementary information", "supporting information", "table s1", "figure s1", "appendix", "补充材料", "附录"]},
+      {"canonical": "artifact:bibliography_index", "parent": "artifact:metadata_record", "synonyms": ["bibtex", "@article", "ris", "reference list", "参考文献"]},
+      {"canonical": "artifact:source_code", "parent": "artifact:software", "synonyms": ["github.com", "python script", "repository", "algorithm implementation", "源代码"]},
+      {"canonical": "artifact:admin_version_note", "parent": "artifact:governance_record", "synonyms": ["version note", "changelog", "alias", "supersedes", "replaces", "revision log", "版本说明", "更名记录"]}
+    ]
+  },
+  "version_stage_priority": {
+    "published_vor": 100,
+    "erratum_corrigendum": 95,
+    "accepted_manuscript": 85,
+    "revised_manuscript": 75,
+    "preprint": 55,
+    "working_draft": 40,
+    "supplementary": 30,
+    "dataset": 25,
+    "admin_note": 20,
+    "bibliography": 15,
+    "unknown": 10
+  }
+}

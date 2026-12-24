@@ -1,0 +1,459 @@
+{
+  "case_id": "EXAMPLE-NOVEL-001",
+  "status": "complete",
+  "decision_gate": "CONDITIONAL_GO",
+  "gate_reasons": [
+    "Prior-art corpus is partial_scoped; broaden search before locking final claims.",
+    "1 conflicting/negative prior record(s) require explicit ablation control."
+  ],
+  "scores": {
+    "novelty": 4.6,
+    "significance": 3.7,
+    "technical_feasibility": 4.3,
+    "risk_and_falsifiability": 5.0,
+    "resource_fit": 4.6,
+    "weighted_score_100": 88.4
+  },
+  "problem_decomposition": {
+    "title": "Uncertainty-Calibrated Graph Neural Surrogates for Electrolyte-Electrode Interface Screening",
+    "domain": "computational_electrochemistry",
+    "research_object": "Solid-electrolyte interphase (SEI) ionic conductivity and reduction-potential stability across Li-metal electrolyte formulations",
+    "key_variables": {
+      "independent": [
+        "Conformal prediction residual calibration layer on equivariant message-passing potentials",
+        "Active-learning acquisition batch size (16 vs 64 DFT single-point queries)"
+      ],
+      "dependent": [
+        "95% empirical coverage of predicted reduction potential error bounds (V)",
+        "Number of DFT single-point calculations required to reach MAE <= 0.05 eV/atom"
+      ],
+      "confounders_or_controls": [
+        "Fixed DFT functional (PBE+D3) and identical solvation shell stoichiometry",
+        "Fixed out-of-distribution scaffold split across cyclic vs acyclic carbonates"
+      ]
+    },
+    "baseline_comparators": [
+      "Deep-ensemble MACE-MP0 without conformal calibration",
+      "Deterministic PaiNN surrogate with random query sampling"
+    ],
+    "expected_claim": "Adding split-conformal residual calibration over equivariant force-energy embeddings reduces DFT query count by >= 30% at 95% empirical uncertainty coverage under out-of-distribution electrolyte scaffold shifts.",
+    "falsification_conditions": [
+      "Empirical coverage on held-out carbonate-ether OOD test split falls below 90% at nominal 95% target",
+      "DFT query reduction is < 15% compared to deep-ensemble MACE-MP0 at matched compute"
+    ],
+    "method": "Split-conformal quantile calibration coupled with equivariant E(3) radial-angular latent distance scoring for selective DFT active querying",
+    "data_corpus": "Curated 12,400-configuration Li-electrolyte AIMD/DFT trajectory benchmark with explicit scaffold-holdout OOD splits",
+    "metrics": "Empirical 95% coverage, interval sharpness (eV), MAE (eV/atom), DFT query budget to threshold",
+    "claimed_innovations": [
+      {
+        "claim_id": "C1",
+        "statement": "Split-conformal residual calibration over equivariant radial-angular latent distances achieves finite-sample OOD coverage guarantees in electrolyte active learning.",
+        "claimed_type": "method_innovation",
+        "keywords": [
+          "split-conformal",
+          "equivariant",
+          "latent distance",
+          "OOD coverage",
+          "electrolyte"
+        ]
+      },
+      {
+        "claim_id": "C2",
+        "statement": "Scaffold-split 12,400-frame Li-electrolyte AIMD/DFT benchmark with reduction-potential ground truth.",
+        "claimed_type": "data_innovation",
+        "keywords": [
+          "scaffold-split",
+          "Li-electrolyte",
+          "AIMD",
+          "reduction-potential"
+        ]
+      }
+    ],
+    "specification_checks": {
+      "has_research_object": true,
+      "has_key_variables": true,
+      "has_baselines": true,
+      "has_expected_claim": true,
+      "has_falsification_conditions": true,
+      "has_method": true,
+      "has_data_or_metrics": true,
+      "has_claimed_innovations": true
+    },
+    "missing_specification_fields": []
+  },
+  "search_protocol": {
+    "query_terms": [
+      "conformal prediction interatomic potential",
+      "active learning electrolyte graph neural network",
+      "uncertainty quantification SEI DFT"
+    ],
+    "date_range": "2022-01 to 2026-10",
+    "inclusion_criteria": [
+      "Peer-reviewed or arXiv studies applying UQ/active learning to atomistic or electrolyte property prediction"
+    ],
+    "exclusion_criteria": [
+      "Purely experimental battery cycling studies without atomistic modeling"
+    ],
+    "sources_searched": [
+      "illustrative_local_sample_corpus"
+    ]
+  },
+  "corpus_boundary": {
+    "total_records": 4,
+    "included_records": 3,
+    "excluded_records": 1,
+    "corpus_completeness": "partial_scoped",
+    "time_span": {
+      "min_year": 2024,
+      "max_year": 2025
+    },
+    "absence_is_not_novelty_warning": true,
+    "boundary_note": "Corpus is bounded/partial; gaps reflect absence within examined records, not global field novelty."
+  },
+  "closest_prior_works": [
+    {
+      "source_id": "LIT-2025-CONF-NEG",
+      "title": "When Conformal Prediction Fails Under Covariate Shift in Molecular Property Models",
+      "year": 2025,
+      "venue_or_type": "conference_paper",
+      "task": "Empirical audit of split-conformal coverage under molecular scaffold shifts",
+      "method": "Standard split-conformal prediction on Morgan-fingerprint and MPNN predictors",
+      "data_corpus": "MoleculeNet Lipophilicity and ESOL scaffold splits",
+      "metrics": "Marginal vs conditional coverage gap",
+      "conclusion": "Standard split-conformal prediction fails to maintain 95% coverage under severe scaffold shift without density-weighted or latent-distance stratification.",
+      "stance_toward_claim": "conflicts",
+      "comparability_caveat": "Evaluated on scalar QSAR tasks rather than E(3)-equivariant force-energy potentials; highlights a direct failure risk if unweighted exchangeability is assumed.",
+      "locator": "Section 3.3, Figure 4 (p. 5)",
+      "quote_snippet": "Under severe scaffold shift, unweighted split-conformal coverage dropped from 95.1% to 78.4%.",
+      "similarity": {
+        "overall": 0.0822,
+        "task": 0.0,
+        "method": 0.1056,
+        "data": 0.1244,
+        "metric": 0.1244,
+        "full_text": 0.1412
+      },
+      "shared_terms": [
+        "split-conformal",
+        "empirical",
+        "coverage",
+        "scaffold",
+        "shifts",
+        "splits",
+        "95"
+      ]
+    },
+    {
+      "source_id": "LIT-2024-ENS",
+      "title": "Deep Ensembles for Active Learning in Solid-State Electrolyte Discovery",
+      "year": 2024,
+      "venue_or_type": "journal_article",
+      "task": "Active learning screening of solid-state Li-ion conductors",
+      "method": "5-member SchNet/PaiNN deep ensemble variance acquisition",
+      "data_corpus": "4,800 inorganic crystal structures from Materials Project",
+      "metrics": "Formation energy MAE and top-5% hit rate",
+      "conclusion": "Ensemble variance reduces crystal screening cost by 22% on in-distribution splits.",
+      "stance_toward_claim": "boundary_or_partial",
+      "comparability_caveat": "Evaluates inorganic crystals rather than liquid carbonate SEI interfaces; uses uncalibrated ensemble variance.",
+      "locator": "Section 4.1, Table 2 (p. 7)",
+      "quote_snippet": "5-member ensemble variance achieved 22% query savings in-distribution, though calibration degraded under new anion chemistries.",
+      "similarity": {
+        "overall": 0.0522,
+        "task": 0.0989,
+        "method": 0.0,
+        "data": 0.0,
+        "metric": 0.1074,
+        "full_text": 0.1177
+      },
+      "shared_terms": [
+        "electrolyte",
+        "screening",
+        "reduces",
+        "active",
+        "splits",
+        "mae"
+      ]
+    },
+    {
+      "source_id": "LIT-2025-MACE-EI",
+      "title": "Pretrained Equivariant Foundation Potentials for Liquid Electrolyte Dynamics",
+      "year": 2025,
+      "venue_or_type": "preprint",
+      "task": "Zero-shot and fine-tuned AIMD force accuracy in liquid LiPF6/EC-DMC",
+      "method": "Fine-tuned MACE-MP0 foundation model without uncertainty calibration",
+      "data_corpus": "2,100 liquid electrolyte snapshots",
+      "metrics": "Force RMSE (meV/A) and radial distribution function match",
+      "conclusion": "Equivariant message passing accurately reproduces solvation structure after fine-tuning on 500 frames.",
+      "stance_toward_claim": "supports",
+      "comparability_caveat": "Focuses on force accuracy rather than active-learning query efficiency or reduction-potential uncertainty.",
+      "locator": "Section 2.2, Table 1 (p. 4)",
+      "quote_snippet": "Fine-tuning equivariant features on 500 liquid electrolyte frames lowers force RMSE below 45 meV/A.",
+      "similarity": {
+        "overall": 0.0461,
+        "task": 0.0,
+        "method": 0.1056,
+        "data": 0.0,
+        "metric": 0.0,
+        "full_text": 0.0911
+      },
+      "shared_terms": [
+        "calibration",
+        "electrolyte",
+        "equivariant",
+        "uncertainty",
+        "aimd"
+      ]
+    }
+  ],
+  "comparison_matrix": [
+    {
+      "source_id": "LIT-2025-CONF-NEG",
+      "title": "When Conformal Prediction Fails Under Covariate Shift in Molecular Property Models",
+      "year": 2025,
+      "venue_or_type": "conference_paper",
+      "task": "Empirical audit of split-conformal coverage under molecular scaffold shifts",
+      "method": "Standard split-conformal prediction on Morgan-fingerprint and MPNN predictors",
+      "data_corpus": "MoleculeNet Lipophilicity and ESOL scaffold splits",
+      "metrics": "Marginal vs conditional coverage gap",
+      "conclusion": "Standard split-conformal prediction fails to maintain 95% coverage under severe scaffold shift without density-weighted or latent-distance stratification.",
+      "stance_toward_claim": "conflicts",
+      "comparability_caveat": "Evaluated on scalar QSAR tasks rather than E(3)-equivariant force-energy potentials; highlights a direct failure risk if unweighted exchangeability is assumed.",
+      "locator": "Section 3.3, Figure 4 (p. 5)",
+      "quote_snippet": "Under severe scaffold shift, unweighted split-conformal coverage dropped from 95.1% to 78.4%.",
+      "similarity": {
+        "overall": 0.0822,
+        "task": 0.0,
+        "method": 0.1056,
+        "data": 0.1244,
+        "metric": 0.1244,
+        "full_text": 0.1412
+      },
+      "shared_terms": [
+        "split-conformal",
+        "empirical",
+        "coverage",
+        "scaffold",
+        "shifts",
+        "splits",
+        "95"
+      ]
+    },
+    {
+      "source_id": "LIT-2024-ENS",
+      "title": "Deep Ensembles for Active Learning in Solid-State Electrolyte Discovery",
+      "year": 2024,
+      "venue_or_type": "journal_article",
+      "task": "Active learning screening of solid-state Li-ion conductors",
+      "method": "5-member SchNet/PaiNN deep ensemble variance acquisition",
+      "data_corpus": "4,800 inorganic crystal structures from Materials Project",
+      "metrics": "Formation energy MAE and top-5% hit rate",
+      "conclusion": "Ensemble variance reduces crystal screening cost by 22% on in-distribution splits.",
+      "stance_toward_claim": "boundary_or_partial",
+      "comparability_caveat": "Evaluates inorganic crystals rather than liquid carbonate SEI interfaces; uses uncalibrated ensemble variance.",
+      "locator": "Section 4.1, Table 2 (p. 7)",
+      "quote_snippet": "5-member ensemble variance achieved 22% query savings in-distribution, though calibration degraded under new anion chemistries.",
+      "similarity": {
+        "overall": 0.0522,
+        "task": 0.0989,
+        "method": 0.0,
+        "data": 0.0,
+        "metric": 0.1074,
+        "full_text": 0.1177
+      },
+      "shared_terms": [
+        "electrolyte",
+        "screening",
+        "reduces",
+        "active",
+        "splits",
+        "mae"
+      ]
+    },
+    {
+      "source_id": "LIT-2025-MACE-EI",
+      "title": "Pretrained Equivariant Foundation Potentials for Liquid Electrolyte Dynamics",
+      "year": 2025,
+      "venue_or_type": "preprint",
+      "task": "Zero-shot and fine-tuned AIMD force accuracy in liquid LiPF6/EC-DMC",
+      "method": "Fine-tuned MACE-MP0 foundation model without uncertainty calibration",
+      "data_corpus": "2,100 liquid electrolyte snapshots",
+      "metrics": "Force RMSE (meV/A) and radial distribution function match",
+      "conclusion": "Equivariant message passing accurately reproduces solvation structure after fine-tuning on 500 frames.",
+      "stance_toward_claim": "supports",
+      "comparability_caveat": "Focuses on force accuracy rather than active-learning query efficiency or reduction-potential uncertainty.",
+      "locator": "Section 2.2, Table 1 (p. 4)",
+      "quote_snippet": "Fine-tuning equivariant features on 500 liquid electrolyte frames lowers force RMSE below 45 meV/A.",
+      "similarity": {
+        "overall": 0.0461,
+        "task": 0.0,
+        "method": 0.1056,
+        "data": 0.0,
+        "metric": 0.0,
+        "full_text": 0.0911
+      },
+      "shared_terms": [
+        "calibration",
+        "electrolyte",
+        "equivariant",
+        "uncertainty",
+        "aimd"
+      ]
+    }
+  ],
+  "claim_assessments": [
+    {
+      "claim_id": "C1",
+      "statement": "Split-conformal residual calibration over equivariant radial-angular latent distances achieves finite-sample OOD coverage guarantees in electrolyte active learning.",
+      "claimed_type": "method_innovation",
+      "assessed_type": "method_innovation",
+      "coverage_status": "novel_gap",
+      "max_overlap_score": 0.0896,
+      "closest_prior_work_ids": [
+        "LIT-2025-MACE-EI"
+      ],
+      "evidence_anchors": [
+        {
+          "source_id": "LIT-2025-MACE-EI",
+          "locator": "Section 2.2, Table 1 (p. 4)",
+          "snippet": "Fine-tuning equivariant features on 500 liquid electrolyte frames lowers force RMSE below 45 meV/A.",
+          "overlap_score": 0.0896,
+          "epistemic_tag": "fact"
+        }
+      ],
+      "transfer_warning": null,
+      "epistemic_tag": "reasonable_inference",
+      "rationale": "Best match LIT-2025-MACE-EI (overlap=0.0896, method_sim=0.1056)."
+    },
+    {
+      "claim_id": "C2",
+      "statement": "Scaffold-split 12,400-frame Li-electrolyte AIMD/DFT benchmark with reduction-potential ground truth.",
+      "claimed_type": "data_innovation",
+      "assessed_type": "data_innovation",
+      "coverage_status": "novel_gap",
+      "max_overlap_score": 0.0896,
+      "closest_prior_work_ids": [
+        "LIT-2025-MACE-EI"
+      ],
+      "evidence_anchors": [
+        {
+          "source_id": "LIT-2025-MACE-EI",
+          "locator": "Section 2.2, Table 1 (p. 4)",
+          "snippet": "Fine-tuning equivariant features on 500 liquid electrolyte frames lowers force RMSE below 45 meV/A.",
+          "overlap_score": 0.0896,
+          "epistemic_tag": "fact"
+        }
+      ],
+      "transfer_warning": null,
+      "epistemic_tag": "reasonable_inference",
+      "rationale": "Best match LIT-2025-MACE-EI (overlap=0.0896, method_sim=0.1056)."
+    }
+  ],
+  "conflicting_evidence": [
+    {
+      "source_id": "LIT-2025-CONF-NEG",
+      "title": "When Conformal Prediction Fails Under Covariate Shift in Molecular Property Models",
+      "locator": "Section 3.3, Figure 4 (p. 5)",
+      "conflict_summary": "Standard split-conformal prediction fails to maintain 95% coverage under severe scaffold shift without density-weighted or latent-distance stratification.",
+      "comparability_caveat": "Evaluated on scalar QSAR tasks rather than E(3)-equivariant force-energy potentials; highlights a direct failure risk if unweighted exchangeability is assumed.",
+      "epistemic_tag": "fact"
+    }
+  ],
+  "feasibility_audit": {
+    "feasibility_verdict": "feasible_as_scoped",
+    "verified_premises_count": 5,
+    "assumptions_count": 0,
+    "blockers_count": 0,
+    "premises": [
+      {
+        "premise": "data_availability",
+        "status": "verified_from_input",
+        "detail": "Internal 12,400 DFT snapshots already computed and licensed for research use.",
+        "source_anchor": "example_manifest:dataset_section"
+      },
+      {
+        "premise": "compute_budget",
+        "status": "verified_from_input",
+        "detail": "Available 400.0 >= required 240.0. 400 A100 GPU-hours allocated; surrogate training + conformal calibration needs 240 hours.",
+        "source_anchor": "example_manifest:gpu_quota"
+      },
+      {
+        "premise": "experimental_conditions",
+        "status": "verified_from_input",
+        "detail": "PyTorch, MACE, and VASP license active on cluster.",
+        "source_anchor": "example_manifest:software_env"
+      },
+      {
+        "premise": "time_window",
+        "status": "verified_from_input",
+        "detail": "Available 60.0 >= required 45.0. 60-day sprint window; 45 days estimated.",
+        "source_anchor": "example_manifest:milestone_plan"
+      },
+      {
+        "premise": "team_expertise",
+        "status": "verified_from_input",
+        "detail": "Team includes ML potentials and DFT electrochemistry specialists.",
+        "source_anchor": "example_manifest:team_profile"
+      }
+    ],
+    "blockers": [],
+    "unverified_assumptions": []
+  },
+  "sources": [
+    {
+      "source_id": "LIT-2025-CONF-NEG",
+      "title": "When Conformal Prediction Fails Under Covariate Shift in Molecular Property Models",
+      "year": 2025,
+      "locator": "Section 3.3, Figure 4 (p. 5)",
+      "inclusion_status": "included"
+    },
+    {
+      "source_id": "LIT-2024-ENS",
+      "title": "Deep Ensembles for Active Learning in Solid-State Electrolyte Discovery",
+      "year": 2024,
+      "locator": "Section 4.1, Table 2 (p. 7)",
+      "inclusion_status": "included"
+    },
+    {
+      "source_id": "LIT-2025-MACE-EI",
+      "title": "Pretrained Equivariant Foundation Potentials for Liquid Electrolyte Dynamics",
+      "year": 2025,
+      "locator": "Section 2.2, Table 1 (p. 4)",
+      "inclusion_status": "included"
+    },
+    {
+      "source_id": "LIT-2023-LAB",
+      "title": "High-Throughput Coin-Cell Cycling of Fluorinated Carbonate Additives",
+      "year": null,
+      "locator": "Methods Section (p. 2)",
+      "inclusion_status": "excluded"
+    }
+  ],
+  "uncertainty": {
+    "global_novelty_claimed": false,
+    "corpus_gaps": [
+      "Corpus is bounded/partial; gaps reflect absence within examined records, not global field novelty."
+    ],
+    "conflicting_evidence_count": 1,
+    "unverified_assumptions": [],
+    "cannot_determine_items": [
+      "Global field-wide novelty cannot be proven solely from absence in the examined bounded corpus."
+    ]
+  },
+  "change_records": [
+    "Automated offline topic decomposition, prior-art overlap scoring, feasibility audit, and uncertainty boundary generation."
+  ],
+  "output_contract": {
+    "report": "topic_assessment.md",
+    "evidence_matrix": "evidence_matrix.json",
+    "uncertainty": "uncertainty.json"
+  },
+  "report": "topic_assessment.md",
+  "evidence_matrix": "evidence_matrix.json",
+  "uncertainty_path": "uncertainty.json",
+  "delivered_files": {
+    "default_report": "topic_assessment.md",
+    "report": "topic_assessment.md",
+    "evidence_matrix": "evidence_matrix.json",
+    "uncertainty": "uncertainty.json"
+  }
+}

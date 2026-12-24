@@ -1,0 +1,86 @@
+{
+  "schema_version": "1.0.0",
+  "skill_name": "scikb-trace",
+  "inventory_dimensions": [
+    "file_types",
+    "metadata_fields",
+    "directory_hierarchy",
+    "duplicate_files",
+    "version_relations",
+    "permissions_and_provenance"
+  ],
+  "version_statuses": [
+    "active",
+    "superseded",
+    "deprecated",
+    "draft",
+    "archived",
+    "unknown"
+  ],
+  "access_statuses": [
+    "readable",
+    "partial_parse",
+    "permission_restricted",
+    "unreadable_or_corrupted",
+    "scanned_no_text",
+    "empty_file"
+  ],
+  "locator_types": [
+    "paragraph_id",
+    "line_range",
+    "section_anchor",
+    "json_path",
+    "xml_xpath",
+    "csv_row",
+    "pdf_page"
+  ],
+  "answer_statuses": [
+    "answered",
+    "answered_with_conflict",
+    "answered_with_caveats",
+    "insufficient_evidence",
+    "conflicting_evidence",
+    "permission_restricted",
+    "unreadable_or_missing",
+    "deprecated_only"
+  ],
+  "abstention_statuses": [
+    "insufficient_evidence",
+    "conflicting_evidence",
+    "permission_restricted",
+    "unreadable_or_missing",
+    "deprecated_only"
+  ],
+  "conflict_types": [
+    "quantitative_mismatch",
+    "polarity_contradiction",
+    "protocol_parameter_conflict",
+    "version_supersession_mismatch"
+  ],
+  "supported_text_extensions": [
+    ".md",
+    ".txt",
+    ".json",
+    ".xml",
+    ".csv",
+    ".tsv",
+    ".tex",
+    ".yaml",
+    ".yml",
+    ".rst",
+    ".log"
+  ],
+  "optional_pdf_extensions": [
+    ".pdf"
+  ],
+  "default_retrieval_weights": {
+    "bm25_weight": 0.65,
+    "tfidf_weight": 0.35,
+    "identifier_bonus": 0.25,
+    "title_metadata_bonus": 0.15,
+    "active_version_multiplier": 1.15,
+    "superseded_version_multiplier": 0.55,
+    "deprecated_version_multiplier": 0.40,
+    "draft_version_multiplier": 0.70
+  }
+}

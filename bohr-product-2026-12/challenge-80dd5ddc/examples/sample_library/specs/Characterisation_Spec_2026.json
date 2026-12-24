@@ -1,0 +1,17 @@
+{
+  "title": "CO2RR Catalyst Characterisation Specification 2026",
+  "doc_family": "Characterisation_Spec",
+  "version": "v2026.1",
+  "version_status": "active",
+  "author": "Electrochemistry QA Panel",
+  "tags": ["XRD", "specification", "Cu2O", "CAT-09"],
+  "xrd_acceptance": {
+    "primary_peak": "Cu2O (111) reflection at 2theta = 36.4 deg +/- 0.2 deg",
+    "impurity_limit": "Metallic Cu (111) peak area ratio <= 3.0%"
+  },
+  "electrochemical_target": {
+    "electrolyte": "0.1 M KHCO3",
+    "potential": "-1.05 V vs RHE",
+    "min_fe_c2h4_percent": 58.0
+  }
+}

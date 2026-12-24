@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SciKB-Trace Output Result Contract",
+  "type": "object",
+  "required": [
+    "case_id",
+    "status",
+    "library_inventory",
+    "version_graph",
+    "duplicate_clusters",
+    "operation_evidence",
+    "failure_and_recovery",
+    "qa_results",
+    "uncertainty",
+    "change_records"
+  ],
+  "properties": {
+    "case_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "type": "string",
+      "enum": ["completed", "partial", "failed"]
+    },
+    "library_inventory": {
+      "type": "object",
+      "required": [
+        "file_types",
+        "metadata_fields",
+        "directory_hierarchy",
+        "duplicate_files",
+        "version_relations",
+        "permissions_and_provenance"
+      ]
+    },
+    "version_graph": {
+      "type": "object",
+      "required": ["families", "edges", "active_doc_ids", "superseded_doc_ids"]
+    },
+    "duplicate_clusters": {
+      "type": "array"
+    },
+    "operation_evidence": {
+      "type": "object",
+      "required": ["indexed_at_utc", "root_dir", "file_hashes", "pipeline_steps"]
+    },
+    "failure_and_recovery": {
+      "type": "object",
+      "required": ["skipped_files", "permission_restricted", "unreadable_or_corrupted", "conflicts", "recovery_actions"]
+    },
+    "qa_results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "question_id",
+          "question",
+          "answer_status",
+          "answer",
+          "claims",
+          "multi_hop_chain",
+          "conflicts",
+          "abstention_reason",
+          "what_is_missing"
+        ]
+      }
+    },
+    "uncertainty": {
+      "type": "object",
+      "required": ["level", "items", "manual_takeover_points"]
+    },
+    "change_records": {
+      "type": "array"
+    }
+  }
+}
