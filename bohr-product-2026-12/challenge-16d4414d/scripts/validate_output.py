@@ -16,16 +16,19 @@ import json
 import sys
 from pathlib import Path
 
+sys.dont_write_bytecode = True
+
 HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
 try:
     from argument_audit import (  # noqa: E402
-        CHECKLIST, FACET_ENUM, SEVERITY_ENUM, STATUS_ENUM, TOOL_VERSION, TYPE_ENUM, load_case, now_utc,
+        CHECKLIST, FACET_ENUM, SEVERITY_ENUM, STATUS_ENUM, TOOL_VERSION, TYPE_ENUM,
+        get_contract_path, has_contract_path, load_case, now_utc,
     )
 except Exception as exc:  # noqa: BLE001
-    print(json.dumps({"ok": False, "errors": ["cannot_import_argument_audit: %s" % exc]}, ensure_ascii=False))
+    print(json.dumps({"ok": False, "errors": ["cannot_import_argument_audit: %s" % exc]}, ensure_ascii=False, allow_nan=False))
     sys.exit(2)
 
 REQUIRED_TOP = ("case_id", "status", "result", "claims", "findings", "coverage", "sources",
@@ -50,6 +53,10 @@ def _walk_strings(obj, key=""):
             yield from _walk_strings(v, key)
 
 
+def _reject_non_finite(token: str):
+    raise ValueError("non_finite_json_constant: %s" % token)
+
+
 def validate(input_path: Path, result_path: Path, input_dir: Path | None):
     errors = []
     warnings = []
@@ -58,7 +65,7 @@ def validate(input_path: Path, result_path: Path, input_dir: Path | None):
     if not result_path.exists():
         return {"ok": False, "errors": ["result_not_found: %s" % result_path], "warnings": [], "checks": 0}
     try:
-        result = json.loads(result_path.read_text(encoding="utf-8-sig"))
+        result = json.loads(result_path.read_text(encoding="utf-8-sig"), parse_constant=_reject_non_finite)
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "errors": ["result_invalid_json: %s" % str(exc)[:160]], "warnings": [], "checks": 0}
     if not isinstance(result, dict):
@@ -105,7 +112,7 @@ def validate(input_path: Path, result_path: Path, input_dir: Path | None):
     checks += 1
     if case is not None:
         for f in contract:
-            if f not in result:
+            if not has_contract_path(result, f):
                 errors.append("output_contract_field_missing: %s" % f)
 
     checks += 1
@@ -116,7 +123,7 @@ def validate(input_path: Path, result_path: Path, input_dir: Path | None):
     if status == "answered" and unbound:
         errors.append("status_answered_but_unbound_fields: %s" % ",".join(str(x) for x in unbound))
     for f in contract:
-        if result.get(f) is None and status == "answered" and f not in unbound:
+        if has_contract_path(result, f) and get_contract_path(result, f) is None and status == "answered" and f not in unbound:
             errors.append("contract_field_null_but_not_recorded_unbound: %s" % f)
 
     findings = result.get("findings")
@@ -155,6 +162,8 @@ def validate(input_path: Path, result_path: Path, input_dir: Path | None):
                 errors.append("%s_empty_%s" % (tag, k))
         if not isinstance(f.get("needs_review"), bool):
             errors.append("%s_needs_review_not_bool" % tag)
+        elif f.get("needs_review") is True and f.get("type") == "fact_error":
+            errors.append("%s_needs_review_cannot_be_fact_error" % tag)
         loc = f.get("location")
         checks += 1
         if not isinstance(loc, dict):
@@ -183,6 +192,8 @@ def validate(input_path: Path, result_path: Path, input_dir: Path | None):
     if not isinstance(claims, list):
         errors.append("claims_not_list")
         claims = []
+    if status in ("input_error", "insufficient_evidence") and claims:
+        errors.append("status_%s_but_claims_present: %d" % (status, len(claims)))
     seen_claims = set()
     for i, c in enumerate(claims):
         tag = "claims[%d]" % i
@@ -227,6 +238,8 @@ def validate(input_path: Path, result_path: Path, input_dir: Path | None):
     if not isinstance(result.get("uncertainties"), list):
         errors.append("uncertainties_not_list")
     else:
+        if status == "partial" and not result["uncertainties"]:
+            errors.append("status_partial_without_uncertainties")
         for i, u in enumerate(result["uncertainties"]):
             if not isinstance(u, dict):
                 errors.append("uncertainties[%d]_not_object" % i)
@@ -308,7 +321,7 @@ def validate(input_path: Path, result_path: Path, input_dir: Path | None):
             }
         if loaded["task_text"]:
             expected_sources["task"] = {
-                "path": "task.md", "kind": "task",
+                "path": ("task.md" if loaded.get("task_md_text") else "case.json:task"), "kind": "task",
                 "char_length": len(loaded["task_text"]), "parse_method": "text",
             }
         actual_source_ids = set()
@@ -387,10 +400,10 @@ def main(argv=None):
         try:
             write = Path(args.report)
             write.parent.mkdir(parents=True, exist_ok=True)
-            write.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            write.write_text(json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
         except Exception as exc:  # noqa: BLE001
             report["warnings"] = report.get("warnings", []) + ["report_write_failed: %s" % str(exc)[:120]]
-    print(json.dumps(report, ensure_ascii=False, indent=2))
+    print(json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False))
     return 0 if report.get("ok") else 1
 
 

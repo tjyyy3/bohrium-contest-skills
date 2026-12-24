@@ -1,9 +1,9 @@
 {
-  "note": "EXAMPLE ONLY（示例输出，使用自造夹具 examples/example_case.json 生成，工具版本 1.1.0；非正式案例结果，不代表平台评分）",
+  "note": "EXAMPLE ONLY（示例输出，使用自造夹具 examples/example_case.json 生成，工具版本 1.2.0；非正式案例结果，不代表平台评分）",
   "case_id": "example-logic-001",
   "status": "answered",
   "result": {
-    "summary": "对 example_paper.md 完成结构化审查：7 条主张、9 条问题（major 6 / minor 3 / suggestion 0），状态 answered。",
+    "summary": "对 example_paper.md 完成结构化审查：7 条主张、9 条问题（critical 0 / major 6 / minor 3 / suggestion 0），状态 answered。",
     "findings": [
       {
         "finding_id": "F1",
@@ -774,68 +774,6 @@
       "claim_id": ""
     }
   ],
-  "sources": [
-    {
-      "material_id": "paper",
-      "path": "example_paper.md",
-      "kind": "md",
-      "char_length": 645,
-      "parse_method": "text",
-      "notes": []
-    },
-    {
-      "material_id": "task",
-      "path": "task.md",
-      "kind": "task",
-      "char_length": 53,
-      "parse_method": "text",
-      "notes": []
-    }
-  ],
-  "uncertainties": [
-    {
-      "kind": "scope_limits",
-      "detail": "离线工具不联网：不核对被引文献内容、不复算统计量、不做查重/文字润色/投稿建议；事实核验仅限材料内部可核对的数值与章节一致性。",
-      "sentence_id": ""
-    },
-    {
-      "kind": "input_warning",
-      "detail": "excluded_from_contradiction_checks: C4",
-      "sentence_id": ""
-    }
-  ],
-  "change_records": [
-    {
-      "step": "load_case",
-      "action": "loaded",
-      "detail": "materials=1 primary=example_paper.md",
-      "time": "2026-12-24T07:13:42Z"
-    },
-    {
-      "step": "structure",
-      "action": "parsed",
-      "detail": "sections=8 sentences=31 chars=645",
-      "time": "2026-12-24T07:13:42Z"
-    },
-    {
-      "step": "claims",
-      "action": "extracted",
-      "detail": "claims=7",
-      "time": "2026-12-24T07:13:42Z"
-    },
-    {
-      "step": "audit",
-      "action": "rules_applied",
-      "detail": "findings=9 warnings=1",
-      "time": "2026-12-24T07:13:42Z"
-    },
-    {
-      "step": "result",
-      "action": "assembled",
-      "detail": "status=answered contract_fields=8 unbound=0",
-      "time": "2026-12-24T07:13:42Z"
-    }
-  ],
   "coverage": [
     {
       "check": "fact_verification",
@@ -880,6 +818,68 @@
       "method": "摘要/结果/结论的数值与主张一致性"
     }
   ],
+  "sources": [
+    {
+      "material_id": "paper",
+      "path": "example_paper.md",
+      "kind": "md",
+      "char_length": 645,
+      "parse_method": "text",
+      "notes": []
+    },
+    {
+      "material_id": "task",
+      "path": "case.json:task",
+      "kind": "task",
+      "char_length": 53,
+      "parse_method": "text",
+      "notes": []
+    }
+  ],
+  "uncertainties": [
+    {
+      "kind": "scope_limits",
+      "detail": "离线工具不联网：不核对被引文献内容、不复算统计量、不做查重/文字润色/投稿建议；事实核验仅限材料内部可核对的数值与章节一致性。",
+      "sentence_id": ""
+    },
+    {
+      "kind": "input_warning",
+      "detail": "excluded_from_contradiction_checks: C4",
+      "sentence_id": ""
+    }
+  ],
+  "change_records": [
+    {
+      "step": "load_case",
+      "action": "loaded",
+      "detail": "materials=1 primary=example_paper.md",
+      "time": "2026-12-24T19:57:11Z"
+    },
+    {
+      "step": "structure",
+      "action": "parsed",
+      "detail": "sections=8 sentences=31 chars=645",
+      "time": "2026-12-24T19:57:11Z"
+    },
+    {
+      "step": "claims",
+      "action": "extracted",
+      "detail": "claims=7",
+      "time": "2026-12-24T19:57:11Z"
+    },
+    {
+      "step": "audit",
+      "action": "rules_applied",
+      "detail": "findings=9 warnings=1",
+      "time": "2026-12-24T19:57:11Z"
+    },
+    {
+      "step": "result",
+      "action": "assembled",
+      "detail": "status=answered contract_fields=8 unbound=0",
+      "time": "2026-12-24T19:57:11Z"
+    }
+  ],
   "review_status": {
     "passed": [],
     "issues": [
@@ -903,7 +903,7 @@
     "离线审查只能核对材料内部的一致性与可直接引用的原文证据；不联网核对被引文献、不复算统计、不做查重与语言润色。",
     "PDF 无文本层（扫描版）或未安装 PDF 解析库时无法读取，会以 insufficient_evidence 标明，不补造内容。"
   ],
-  "summary": "对 example_paper.md 完成结构化审查：7 条主张、9 条问题（major 6 / minor 3 / suggestion 0），状态 answered。",
+  "summary": "对 example_paper.md 完成结构化审查：7 条主张、9 条问题（critical 0 / major 6 / minor 3 / suggestion 0），状态 answered。",
   "output_contract_fields": [
     "case_id",
     "status",

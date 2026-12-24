@@ -9,7 +9,10 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import zipfile
 from pathlib import Path
+
+sys.dont_write_bytecode = True
 
 ROOT = Path(__file__).resolve().parents[1]
 AUDIT = ROOT / "scripts" / "argument_audit.py"
@@ -38,7 +41,7 @@ def check(cond, msg):
 
 def write(path, text):
     Path(path).parent.mkdir(parents=True, exist_ok=True)
-    Path(path).write_text(text, encoding="utf-8")
+    Path(path).write_text(text, encoding="utf-8", newline="\n")
 
 
 def case_with_material(tmp, case_id, paper, contract, extra_case=None):
@@ -281,11 +284,11 @@ Treatment causes improvement.
                           "--input-dir", str(EX), "--out", str(work / "inspect.json")])
         check(rc == 0, "T11 inspect rc=0 (%s)" % rc)
         ins = load(work / "inspect.json")
-        check(ins["tool_version"] == "1.1.0", "T11 tool version reported")
+        check(ins["tool_version"] == "1.2.0", "T11 tool version reported")
         check(ins["primary"] == "example_paper.md" and ins["primary_chars"] > 100, "T11 primary detected")
         check(any("example_paper.md" in m["path"] for m in ins["materials"]), "T11 primary material listed")
         rc, so, se = run([str(AUDIT), "--version"])
-        check(rc == 0 and "1.1.0" in so, "T11 --version rc=0")
+        check(rc == 0 and "1.2.0" in so, "T11 --version rc=0")
 
         # T12 case 顶层内联正文
         d12 = work / "t12"
@@ -535,6 +538,229 @@ We analyzed 50 participants; accuracy was 0.850 (p=0.02) [1-3].
         vrc, vso, vse = run([str(VALIDATE), "--input", str(d17 / "case.json"),
                              "--input-dir", str(d17), "--result", str(out17 / "result.json")])
         check(vrc == 0, "T17 validator rc=0 (%s)" % vrc)
+
+        # T18 JSON Schema output_contract、嵌套路径、key=value 契约及 summary 状态一致性
+        schema_contract = {
+            "type": "object",
+            "required": ["case_id", "status", "result", "findings", "claims", "sources", "uncertainties"],
+            "properties": {
+                "case_id": {"type": "string"},
+                "status": {"type": "string"},
+                "result": {
+                    "type": "object",
+                    "required": ["summary", "findings"],
+                    "properties": {
+                        "summary": {"type": "string"},
+                        "findings": {"type": "array"},
+                    },
+                },
+                "findings": {"type": "array"},
+                "claims": {"type": "array"},
+                "sources": {"type": "array"},
+                "uncertainties": {"type": "array"},
+            },
+        }
+        d18 = case_with_material(work, "t18", rct, schema_contract, {"case_id": "schema-001"})
+        out18 = work / "t18_out"
+        rc, so, se = run([str(AUDIT), "review", "--input", str(d18 / "case.json"),
+                          "--input-dir", str(d18), "--outdir", str(out18)])
+        check(rc == 0, "T18 schema review rc=0 (%s)" % rc)
+        r18 = load(out18 / "result.json")
+        check(r18["status"] == "answered", "T18 JSON Schema contract status=answered (%s)" % r18["status"])
+        check(r18["output_contract_unbound"] == [], "T18 no meta-keys leaked to unbound: %s" % r18["output_contract_unbound"])
+        check("properties" not in r18 and "required" not in r18 and "type" not in r18,
+              "T18 JSON Schema meta keys not treated as output fields")
+        check("result.summary" in r18["output_contract_fields"], "T18 nested schema path captured")
+        check(len(r18["review_status"]["passed"]) >= 4, "T18 clean RCT marks checked facets as passed: %s" % r18["review_status"]["passed"])
+        vrc, vso, vse = run([str(VALIDATE), "--input", str(d18 / "case.json"),
+                             "--input-dir", str(d18), "--result", str(out18 / "result.json")])
+        check(vrc == 0, "T18 validator rc=0 (%s) %s" % (vrc, vso[:200]))
+
+        # Nested custom required field -> partial & summary reflects partial (not stale answered)
+        nested_schema = {
+            "schema": {
+                "type": "object",
+                "required": ["case_id", "status", "result"],
+                "properties": {
+                    "case_id": {"type": "string"},
+                    "status": {"type": "string"},
+                    "result": {
+                        "type": "object",
+                        "required": ["summary", "custom_sub"],
+                        "properties": {"summary": {"type": "string"}, "custom_sub": {"type": "string"}},
+                    },
+                },
+            }
+        }
+        d18b = case_with_material(work, "t18b", rct, nested_schema, {"case_id": "schema-nested-001"})
+        out18b = work / "t18b_out"
+        rc, so, se = run([str(AUDIT), "review", "--input", str(d18b / "case.json"),
+                          "--input-dir", str(d18b), "--outdir", str(out18b)])
+        r18b = load(out18b / "result.json")
+        check(rc == 0 and r18b["status"] == "partial", "T18b nested custom field status=partial")
+        check(r18b["output_contract_unbound"] == ["result.custom_sub"],
+              "T18b nested unbound tracked: %s" % r18b["output_contract_unbound"])
+        check(r18b["result"].get("custom_sub") is None, "T18b nested custom field set null")
+        check("状态 partial" in r18b["summary"] and r18b["summary"] == r18b["result"]["summary"],
+              "T18b summary reflects final partial status (no stale answered)")
+        vrc, vso, vse = run([str(VALIDATE), "--input", str(d18b / "case.json"),
+                             "--input-dir", str(d18b), "--result", str(out18b / "result.json")])
+        check(vrc == 0, "T18b validator rc=0 (%s) %s" % (vrc, vso[:200]))
+
+        # key=value text contract
+        d18c = case_with_material(work, "t18c", rct, "case_id=string\nstatus=enum\nfindings=array", {"case_id": "kv-001"})
+        out18c = work / "t18c_out"
+        rc, so, se = run([str(AUDIT), "review", "--input", str(d18c / "case.json"),
+                          "--input-dir", str(d18c), "--outdir", str(out18c)])
+        r18c = load(out18c / "result.json")
+        check(r18c["output_contract_fields"] == ["case_id", "status", "findings"],
+              "T18c key=value contract extracts field names: %s" % r18c["output_contract_fields"])
+        check(r18c["output_contract_unbound"] == [], "T18c key=value fields bound")
+
+        # T19 正则边界与分类陷阱（nevertheless/failed to/results in Table/all-cause/infarction/随机抽样/一定程度/作者带引强断言）
+        trap_paper = """## Abstract
+Nevertheless, we examined all-cause mortality in myocardial infarction patients (n = 1,200).
+The results in Table 1 show that baseline accuracy was 85%.
+本研究在一定程度上提示该因素与睡眠相关，且并非首次报道。
+
+## Methods
+This non-randomized cross-sectional survey enrolled to the cohort 1,200 patients via 随机抽样 and used 随机森林 modeling.
+Participants failed to complete follow-up because the schedule conflicted.
+
+## Results and Discussion
+We analyzed 1,200 patients; baseline accuracy was 72%, while our model achieved accuracy of 0.85 (p = 0.02) [1–2].
+We found that high screen time causes insomnia.
+Our study proves for the first time that screen exposure improves alert scores [1].
+Note that arr[9] and [0] and [9](https://example.com) are not references.
+
+## References
+1. Smith J. Sleep survey. J Med. 2024.
+2. Doe A. Screen use. J Med. 2023.
+"""
+        d19 = case_with_material(work, "t19", trap_paper, contract3, {"case_id": "trap-001"})
+        out19 = work / "t19_out"
+        rc, so, se = run([str(AUDIT), "review", "--input", str(d19 / "case.json"),
+                          "--input-dir", str(d19), "--outdir", str(out19)])
+        check(rc == 0, "T19 trap review rc=0 (%s)" % rc)
+        r19 = load(out19 / "result.json")
+        st19 = load(out19 / "paper_structure.json")
+        c19_causal = [f for f in r19["findings"] if f["kind"] == "causal_overreach"]
+        c19_strong = [f for f in r19["findings"] if f["kind"] == "novelty_or_strength_unsupported"]
+        check(len(c19_causal) == 1 and "high screen time causes insomnia" in c19_causal[0]["location"]["quote"],
+              "T19 only genuine causal overreach flagged (not failed to/results in Table/all-cause; infarction/随机抽样 did not disable check): %s" % c19_causal)
+        check(c19_causal and c19_causal[0]["severity"] == "major",
+              "T19 combined Results and Discussion gives major severity")
+        check(c19_strong == [], "T19 no false strength finding on nevertheless/一定程度/并非首次/cited strong claim: %s" % c19_strong)
+        check(any(u.get("kind") == "citation_support_unverifiable" for u in r19["uncertainties"]),
+              "T19 cited author strong claim emits citation_support_unverifiable uncertainty")
+        check(not any(f["kind"] in ("sample_size_mismatch", "metric_value_mismatch", "citation_reference_missing", "standard_section_missing")
+                      for f in r19["findings"]),
+              "T19 zero false positives on 1,200 / 85%% vs 0.85 / numbered refs / combined Results and Discussion / [0]/arr[9]: %s" % [f["kind"] for f in r19["findings"]])
+        ref_secs = [s for s in st19["sections"] if s["kind"] == "references"]
+        check(len(ref_secs) == 1 and "2. Doe A." in "\n".join(p["text"] for p in ref_secs[0]["paragraphs"]),
+              "T19 numbered references stay inside single references section")
+        vrc, vso, vse = run([str(VALIDATE), "--input", str(d19 / "case.json"),
+                             "--input-dir", str(d19), "--result", str(out19 / "result.json")])
+        check(vrc == 0, "T19 validator rc=0 (%s) %s" % (vrc, vso[:200]))
+
+        # T20 .docx & .html 解析 + dict 映射形式 materials
+        d20 = work / "t20"
+        d20.mkdir(parents=True)
+        docx_path = d20 / "manuscript.docx"
+        doc_xml = (
+            '<?xml version="1.0" encoding="UTF-8"?>'
+            '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'
+            '<w:p><w:r><w:t>## Abstract</w:t></w:r></w:p>'
+            '<w:p><w:r><w:t>We surveyed 100 patients. We found that X causes Y.</w:t></w:r></w:p>'
+            '<w:p><w:r><w:t>## Methods</w:t></w:r></w:p>'
+            '<w:p><w:r><w:t>This was a cross-sectional survey of 100 patients using correlation analysis.</w:t></w:r></w:p>'
+            '<w:p><w:r><w:t>## Results</w:t></w:r></w:p>'
+            '<w:p><w:r><w:t>In total 100 patients were analyzed (p=0.04).</w:t></w:r></w:p>'
+            '</w:body></w:document>'
+        )
+        with zipfile.ZipFile(str(docx_path), "w") as zf:
+            zf.writestr("word/document.xml", doc_xml)
+        write(d20 / "supp.html", "<html><head><style>body{}</style></head><body><h1>Note</h1><p>Extra note.</p></body></html>")
+        write(d20 / "case.json", json.dumps({
+            "case_id": "docx-001",
+            "materials": {"paper": "manuscript.docx", "supp": "supp.html"},
+            "output_contract": contract3,
+        }, ensure_ascii=False))
+        out20 = work / "t20_out"
+        rc, so, se = run([str(AUDIT), "review", "--input", str(d20 / "case.json"),
+                          "--input-dir", str(d20), "--outdir", str(out20)])
+        r20 = load(out20 / "result.json")
+        check(rc == 0 and r20["status"] == "answered", "T20 docx+html review status=answered (%s)" % r20["status"])
+        check(any(f["kind"] == "causal_overreach" for f in r20["findings"]), "T20 docx causal_overreach detected")
+        check({s["parse_method"] for s in r20["sources"]} >= {"docx_xml", "html_text"},
+              "T20 docx_xml and html_text recorded in sources")
+        vrc, vso, vse = run([str(VALIDATE), "--input", str(d20 / "case.json"),
+                             "--input-dir", str(d20), "--result", str(out20 / "result.json")])
+        check(vrc == 0, "T20 validator rc=0 (%s) %s" % (vrc, vso[:200]))
+
+        # T21 sync 子命令：Agent 精修新增 finding（故意给错偏移）并绑定自定义契约字段后一键对齐
+        doc21 = load(out2 / "result.json")
+        doc21["custom_note"] = "Audited full observational manuscript; causal phrasing in Abstract and Conclusion exceeds cross-sectional design."
+        doc21["findings"].append({
+            "finding_id": "F99",
+            "facet": "statistics_report",
+            "type": "norm_issue",
+            "severity": "minor",
+            "kind": "effect_size_missing",
+            "location": {
+                "section_id": "", "paragraph_id": "", "sentence_id": "",
+                "quote": "We found that X was associated with Y (p=0.03).",
+                "char_start": 0, "char_end": 1,
+            },
+            "reason": "结果仅报告 p=0.03，未报告相关系数 r 与置信区间。",
+            "suggestion": "在结果句中补充相关系数 r 及其 95% 置信区间。",
+            "needs_review": False,
+            "evidence": [{"material_id": "M1", "quote": "We found that X was associated with Y (p=0.03)."}],
+            "claim_id": "",
+        })
+        sync_target = work / "t21_result.json"
+        write(sync_target, json.dumps(doc21, ensure_ascii=False, indent=2))
+        rc, so, se = run([str(AUDIT), "sync", "--input", str(d2 / "case.json"),
+                          "--input-dir", str(d2), "--result", str(sync_target)])
+        check(rc == 0, "T21 sync rc=0 (%s) %s" % (rc, se[:160]))
+        r21 = load(sync_target)
+        check(r21["status"] == "answered", "T21 sync upgrades partial->answered once custom_note bound (%s)" % r21["status"])
+        check(r21["output_contract_unbound"] == [], "T21 unbound cleared after binding")
+        f99 = next((f for f in r21["findings"] if f["finding_id"] == "F99"), None)
+        check(f99 is not None and eng[f99["location"]["char_start"]:f99["location"]["char_end"]] == f99["location"]["quote"],
+              "T21 sync grounds F99 exact char offsets")
+        check(r21["result"]["findings"] == r21["findings"] and r21["result"]["summary"] == r21["summary"],
+              "T21 sync mirrors top-level and result body")
+        check(any(c.get("step") == "sync" for c in r21["change_records"]), "T21 sync appends change_record")
+        vrc, vso, vse = run([str(VALIDATE), "--input", str(d2 / "case.json"),
+                             "--input-dir", str(d2), "--result", str(sync_target)])
+        check(vrc == 0, "T21 validator passes synced result rc=0 (%s) %s" % (vrc, vso[:200]))
+
+        # T22 新增负向校验：NaN JSON、needs_review+fact_error、partial 无 uncertainties、缺材料 coverage 全 not_checked
+        nan_path = work / "t22_nan.json"
+        write(nan_path, '{"case_id": "example-logic-001", "status": "answered", "score": NaN}')
+        vrc, vso, vse = run([str(VALIDATE), "--input", str(EX / "example_case.json"),
+                             "--input-dir", str(EX), "--result", str(nan_path)])
+        check(vrc == 1 and "non_finite" in vso, "T22 validator rejects NaN JSON")
+
+        def break_needs_review_fact(d):
+            d["findings"][0]["needs_review"] = True
+            d["findings"][0]["type"] = "fact_error"
+            d["result"]["findings"] = d["findings"]
+        reject_tampered("t22_needs_review_fact_error", break_needs_review_fact)
+
+        def break_partial_no_unc(d):
+            d["status"] = "partial"
+            d["uncertainties"] = []
+        reject_tampered("t22_partial_no_unc", break_partial_no_unc)
+
+        check(all(c["status"] == "not_checked" for c in r4["coverage"]) and len(r4["review_status"]["not_checked"]) == 7,
+              "T22 insufficient_evidence marks all 7 coverage facets not_checked")
+
+        # T23 examples/example_result.json 自洽并通过 validator
+        vrc, vso, vse = run([str(VALIDATE), "--input", str(EX / "example_case.json"),
+                             "--input-dir", str(EX), "--result", str(EX / "example_result.json")])
+        check(vrc == 0, "T23 bundled examples/example_result.json passes validator rc=0 (%s) %s" % (vrc, vso[:200]))
 
         # 卫生：未产生 __pycache__
         pycache = list(ROOT.rglob("__pycache__")) + list((ROOT / "scripts").glob("*.pyc"))

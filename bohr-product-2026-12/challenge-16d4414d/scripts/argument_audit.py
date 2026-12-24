@@ -15,12 +15,20 @@
 from __future__ import annotations
 
 import argparse
+import html.parser
 import json
+import math
 import re
+import shutil
+import subprocess
 import sys
+import xml.etree.ElementTree as ET
+import zipfile
 from pathlib import Path
 
-TOOL_VERSION = "1.1.0"
+sys.dont_write_bytecode = True
+
+TOOL_VERSION = "1.2.0"
 STATUS_ENUM = ("answered", "partial", "insufficient_evidence", "input_error")
 TYPE_ENUM = ("fact_error", "evidence_insufficient", "norm_issue", "suggestion")
 SEVERITY_ENUM = ("critical", "major", "minor", "suggestion")
@@ -79,13 +87,15 @@ EN_STOP = set(
 )
 
 HEADING_RE = re.compile(
-    r"^\s*(?:#{1,4}\s+.+$"
-    r"|\d+(?:\.\d+)*[.、)]?\s*[^\n]{1,48}$"
+    r"^\s*(?:#{1,6}\s+.+$"
+    r"|[1-9]\d?(?:\.\d+)*[.、)]\s*[^\n]{1,48}$"
+    r"|[1-9]\d?(?:\.\d+)*\s+(?!(?:名|例|位|份|人|个|年|月|日|%|％|(?:patients|participants|subjects|samples|cases|volunteers|individuals)\b))[^\n]{1,40}$"
+    r"|(?:I|II|III|IV|V|VI|VII|VIII|IX|X)[.、)]\s+[^\n]{1,48}$"
     r"|[一二三四五六七八九十]+[、.]\s*[^\n]{1,32}$"
-    r"|(?:摘\s*要|关键词|Abstract|Key\s*words|引\s*言|前\s*言|Introduction|Background|"
-    r"材料与方法|研究方法|方\s*法|Methods?|Materials\s+and\s+Methods|结\s*果|Results?|"
-    r"讨\s*论|Discussion|结\s*论|Conclusions?|参考文献|References|致\s*谢|"
-    r"Acknowledg(?:e)?ments?|局\s*限|Limitations?)\s*(?:[:：].*)?$)",
+    r"|(?:摘\s*要|关键词|Abstract|Key\s*words|引\s*言|前\s*言|绪\s*论|Introduction|Background|"
+    r"材料与方法|研究方法|对象与方法|资料与方法|方\s*法|Methods?|Materials\s+and\s+Methods|"
+    r"结\s*果|Results?|讨\s*论|Discussion|结\s*论|Conclusions?|参考文献|References|致\s*谢|"
+    r"Acknowledg(?:e)?ments?|局\s*限|Limitations?|附\s*录|Appendix)\s*(?:[:：].*)?$)",
     re.I,
 )
 CJK_RE = re.compile(r"[\u4e00-\u9fff]")
@@ -93,60 +103,89 @@ CJK_RE = re.compile(r"[\u4e00-\u9fff]")
 CLAIM_CUES = re.compile(
     r"(表明|显示|说明|证明|证实|发现|认为|提出|指出|揭示|意味着|可见|因此|综上|总结|"
     r"旨在|目的在于|本文|本研究|本工作|我们|导致|引起|造成|使得|促使|"
-    r"首次|first\s+(?:study|report|time|to)|\bprove[nsd]?\b|"
-    r"suggest|show|demonstrat|indicat|reveal|"
-    r"we\s+(?:find|found|show|shown|demonstrate|conclude|argue|propose|report|observe)|"
-    r"conclude|argue|propose|hypothesi[sz]|imply|evidence|results?\s+(?:show|suggest|indicate))",
+    r"首次|\bfirst\s+(?:study|report|time|to)\b|\bprove[nsd]?\b|"
+    r"\bsuggest(?:s|ed|ing)?\b|\bshow(?:s|ed|n|ing)?\b|\bdemonstrat(?:e|es|ed|ing)\b|"
+    r"\bindicat(?:e|es|ed|ing)\b|\breveal(?:s|ed|ing)?\b|"
+    r"\bwe\s+(?:find|found|show|shown|demonstrate|conclude|argue|propose|report|observe)\b|"
+    r"\bconclud(?:e|es|ed)\b|\bargue[sd]?\b|\bpropos(?:e|es|ed)\b|\bhypothesi[sz](?:e|es|ed)\b|"
+    r"\bimpl(?:y|ies|ied)\b|\bevidence\b|\bresults?\s+(?:show|suggest|indicate)\b)",
     re.I,
 )
 STRENGTH_RE = re.compile(
-    r"(首次|首创|唯一|填补空白|证明了|证实了|完全证明|必然|总是|从不|一定|必然导致|"
-    r"first\s+to|for\s+the\s+first\s+time|the\s+only|only\s+study|\bprove[nsd]?\b|"
-    r"definitively|always|never|without\s+exception|unprecedented)",
+    r"(首次|首创|唯一|填补空白|证明了|证实了|完全证明|必然导致|必然|总是|从不|"
+    r"一定(?!程度|的|范围|比例|水平|时间|条件|数量|规模|意义|限制)|"
+    r"\b(?:first\s+to|for\s+the\s+first\s+time|the\s+only|only\s+study|prove[nsd]?|"
+    r"definitively|always|never|without\s+exception|unprecedented)\b)",
     re.I,
 )
 CAUSAL_RE = re.compile(
     r"(导致|引起|造成|使得|促使|决定性|归因于|引发|使.{0,8}(?:增加|降低|升高|下降|改善|恶化)|"
-    r"cause[sd]?|causes|caused|lead[s]?\s+to|led\s+to|result[s]?\s+in|resulted\s+in|"
-    r"because\s+of|due\s+to|attribut(?:e|ed|es|ing)|drive[s]?|driven\s+by|induce[sd]?)",
+    r"(?<!all-)(?<!root\s)(?<!leading\s)(?<!primary\s)(?<!underlying\s)(?<!common\s)(?<!major\s)\bcauses?\b(?!\s+of\s+death\b)|"
+    r"\bcaused\b|\bleads?\s+to\b|\bled\s+to\b|\bresult(?:ed)?\s+in\b|"
+    r"\bresults\s+in\b"
+    r"(?!\s+(?:Table|Fig(?:ure|\.)?|Section|Sec\.|Part|Panel|Appendix|Supplement|"
+    r"this\s+(?:study|paper|work|section|cohort|table|figure)|our\s+(?:study|cohort|analysis|sample|dataset)|"
+    r"the\s+(?:present|current|above|following)\s+(?:study|table|figure|section|cohort)|"
+    r"patients|participants|humans|mice|adults|children|men|women|\d{4}\b))|"
+    r"\bbecause\s+of\b|\bdue\s+to\b|\battribut(?:ed|es|ing)\s+to\b|\battribute\b[^.;]{1,35}\bto\b|"
+    r"\bdrives?\b|\bdriven\s+by\b|\binduces?\b|\binduced\b)",
     re.I,
 )
-HEDGE_RE = re.compile(r"(可能|提示|相关|关联|伴随|倾向|也许|或许|假设|假定|may|might|could|correlat|associat|hypothesi)", re.I)
-CITATION_RE = re.compile(r"(\[\d+(?:\s*[-,，]\s*\d+)*\]|\(\s*[A-Z][^()]{0,60}\d{4}[^()]{0,20}\)|（\s*[^（）]{0,60}\d{4}[^（）]{0,20}）|[A-Z][a-z]+(?:\s+et\s+al\.?)?[^.]{0,20}\(\d{4}\))")
-HYPOTHESIS_RE = re.compile(r"(假设|假定|假设情形|倘若|如果.{0,20}则|hypothes|suppose|assum(?:e|es|ed|ing)|what\s+if|if\s+[^.]{1,60}\bthen\b)", re.I)
-CONTROL_RE = re.compile(r"(对照组|空白对照|阴性对照|阳性对照|安慰剂对照|control\s+group|placebo|sham)", re.I)
-CITED_RE = re.compile(r"(文献\s*\[\d+\]|已有研究|先前研究|previous\s+stud(?:y|ies)|prior\s+work|reported\s+by|et\s+al)", re.I)
+NON_CAUSAL_RESULTS_IN_PREFIX_RE = re.compile(
+    r"\b(?:the|our|these|those|their|main|key|present|current|empirical|experimental|preliminary|overall|final)\s+$",
+    re.I,
+)
+HEDGE_RE = re.compile(r"(可能|提示|相关|关联|伴随|倾向|也许|或许|假设|假定|\b(?:may|might|could|correlat\w*|associat\w*|hypothesi\w*)\b)", re.I)
+CITATION_RE = re.compile(r"(?<![A-Za-z0-9_])(\[\d+(?:\s*[-–,，]\s*\d+)*\](?!\s*\()|\(\s*[A-Z][^()]{0,60}\d{4}[^()]{0,20}\)|（\s*[^（）]{0,60}\d{4}[^（）]{0,20}）|[A-Z][a-z]+(?:\s+et\s+al\.?)?[^.]{0,20}\(\d{4}\))")
+HYPOTHESIS_RE = re.compile(r"(假设|假定|假设情形|倘若|如果.{0,20}则|\b(?:hypothes\w*|suppose[sd]?|assum(?:e|es|ed|ing)|what\s+if)\b|\bif\s+[^.]{1,60}\bthen\b)", re.I)
+CONTROL_RE = re.compile(r"(对照组|空白对照|阴性对照|阳性对照|安慰剂对照|\b(?:control\s+group|placebo|sham)\b)", re.I)
+CITED_RE = re.compile(r"(文献\s*\[\d+\]|已有研究|先前研究|既往研究|前人研究|\b(?:previous\s+stud(?:y|ies)|prior\s+(?:work|stud(?:y|ies))|reported\s+by|et\s+al\.?)\b)", re.I)
+AUTHOR_SELF_RE = re.compile(
+    r"(本研究|本文|本工作|我们的结果|我们发现|我们证实|我们证明|"
+    r"\b(?:we\s+(?:find|found|show|showed|shown|demonstrate|demonstrated|conclude|concluded|"
+    r"propose|proposed|prove|proved|report|reported|observe|observed)|"
+    r"our\s+(?:study|results?|findings?|work|data|analysis)|"
+    r"this\s+(?:study|paper|work)\s+(?:shows?|demonstrates?|proves?|finds?|confirms?))\b)",
+    re.I,
+)
 OBSERVATIONAL_RE = re.compile(
     r"(观察性|横断面|问卷调查|问卷|回顾性|队列研究|病例对照|相关性分析|相关分析|抽样调查|"
-    r"observational|cross-sectional|cross\s+sectional|survey|retrospective|cohort|case.control|"
-    r"questionnaire|correlat(?:ion|ional)\s+analysis)", re.I
+    r"\b(?:observational|cross-sectional|cross\s+sectional|survey|retrospective|cohort|case[- ]control|"
+    r"questionnaire|correlat(?:ion|ional)\s+analysis)\b)", re.I
 )
 EXPERIMENTAL_RE = re.compile(
-    r"(随机|随机对照|干预试验|动物实验|细胞实验|体内实验|体外实验|双盲|单盲|"
-    r"randomi[sz]ed|RCT|intervention\s+(?:trial|study)|experiment(?:al)?\s+(?:design|study|animal)|in\s+vivo|in\s+vitro)", re.I
+    r"((?<!非)(?<!未)(?<!无)(?:随机对照|随机分组|随机分配|随机化(?:分组|分配|对照|试验|临床)?)|"
+    r"干预试验|动物实验|细胞实验|体内实验|体外实验|双盲|单盲|"
+    r"(?<!non-)(?<!non\s)(?<!not\s)\brandomi[sz]ed\b|\bRCTs?\b|"
+    r"\b(?:intervention\s+(?:trial|study)|experiment(?:al)?\s+(?:design|study|animal)|in\s+vivo|in\s+vitro)\b)", re.I
 )
 AIM_RE = re.compile(
     r"(旨在|目的在于|目的是|本(?:文|研究|工作)(?:旨在|试图|拟|提出|构建|考察|探讨|分析|评估|调查)|"
-    r"we\s+(?:aim\s+to|set\s+out\s+to|propose\s+to|investigate|examine|explore|assess)|"
-    r"(?:this|the\s+present)\s+(?:study|paper|work)\s+(?:aims?|sets?\s+out|seeks?|proposes?)\s+to|"
-    r"in\s+this\s+(?:paper|study),?\s+we)", re.I
+    r"\bwe\s+(?:aim\s+to|set\s+out\s+to|propose\s+to|investigate|examine|explore|assess)\b|"
+    r"\b(?:this|the\s+present)\s+(?:study|paper|work)\s+(?:aims?|sets?\s+out|seeks?|proposes?)\s+to\b|"
+    r"\bin\s+this\s+(?:paper|study),?\s+we\b)", re.I
 )
-PROMISE_RE = re.compile(r"(将|会|拟|旨在|试图|提出|构建|考察|探讨|评估|调查|分析|验证|揭示|aim|propose|investigate|examine|explore|assess|test|validate|reveal|elucidate)", re.I)
-REPRO_STAT_RE = re.compile(r"(样本量|样本数|例数|受试者|患者|参与者|n\s*[=＝]\s*\d+|\d+\s*(?:名|例|位|份)\s*(?:患者|参与者|受试者|对象|样本|大学生|病人|人)|检验|方差分析|回归|卡方|t\s*检验|相关分析|ANOVA|Mann|Wilcoxon|置信区间|CI|p\s*[<≤=]|statistical\s+test|regression|chi.?square|t.test|confidence\s+interval)", re.I)
-SAMPLE_RE = re.compile(r"(?<![A-Za-z])(?:n\s*[=＝]\s*(\d{1,6})|(\d{1,6})\s*(?:名|例|位|份|人)\s*(?:患者|参与者|受试者|对象|样本|健康|学生|志愿者|病人)?[^。.;]{0,10}?)|(\d{1,6})\s+(?:patients|participants|subjects|samples|volunteers|individuals|cases)\b", re.I)
-SAMPLE_LABEL_RE = re.compile(r"总(?:共)?(?:纳入|收集|纳入分析)?(?:样本|病例|受试者)?\s*(?:n\s*[=＝]\s*)?(\d{1,6})\s*(?:名|例|位|份|人)?", re.I)
-METRIC_RE = re.compile(r"(准确率|准确度|灵敏度|敏感度|特异度|特异性|召回率|精确率|F1|AUC|accuracy|sensitivity|specificity|recall|precision|F1)", re.I)
-NUM_AFTER_METRIC_RE = re.compile(r"[:：=＝]?\s*(\d+(?:\.\d+)?)\s*(%|％|个百分点)?")
+PROMISE_RE = re.compile(r"(将|会|拟|旨在|试图|提出|构建|考察|探讨|评估|调查|分析|验证|揭示|\b(?:aim|propose|investigate|examine|explore|assess|test|validate|reveal|elucidate)\b)", re.I)
+REPRO_STAT_RE = re.compile(r"(样本量|样本数|例数|受试者|患者|参与者|\bn\s*[=＝]\s*\d+|\d+\s*(?:名|例|位|份)\s*(?:患者|参与者|受试者|对象|样本|大学生|病人|人)|检验|方差分析|回归|卡方|t\s*检验|相关分析|\b(?:ANOVA|Mann|Wilcoxon|CI|statistical\s+test|regression|chi[- ]square|t[- ]test|confidence\s+interval)\b|置信区间|\bp\s*[<≤=])", re.I)
+SAMPLE_RE = re.compile(
+    r"(?<![A-Za-z])(?:\bn\s*[=＝]\s*(\d{1,3}(?:,\d{3})+|\d{1,6})\b|"
+    r"(?<!第)(?<![.\d])(\d{1,3}(?:,\d{3})+|\d{1,6})\s*(?:名|例|位|份|人)\s*(?:患者|参与者|受试者|对象|样本|健康|学生|大学生|志愿者|病人)?[^。.;]{0,10}?)|"
+    r"(?<![.\d])(\d{1,3}(?:,\d{3})+|\d{1,6})\s+(?:patients|participants|subjects|samples|volunteers|individuals|cases)\b",
+    re.I,
+)
+SAMPLE_LABEL_RE = re.compile(r"总(?:共)?(?:纳入|收集|纳入分析)?(?:样本|病例|受试者)?\s*(?:n\s*[=＝]\s*)?(\d{1,3}(?:,\d{3})+|\d{1,6})\s*(?:名|例|位|份|人)?", re.I)
+METRIC_RE = re.compile(r"(准确率|准确度|灵敏度|敏感度|特异度|特异性|召回率|精确率|\b(?:accuracy|sensitivity|specificity|recall|precision|F1|AUROC|AUC)\b)", re.I)
+NUM_AFTER_METRIC_RE = re.compile(r"(?<!Table\s)(?<!Fig\.\s)(?<!Figure\s)(?<!Model\s)(?<!表\s)(?<!图\s)[:：=＝]?\s*(\d+(?:\.\d+)?)\s*(%|％|个百分点)?")
 P_RE = re.compile(r"\bp\s*([<≤=＝])\s*(0?\.\d+|\d+(?:\.\d+)?)", re.I)
 REF_NUM_RE = re.compile(r"^\s*(?:\[\s*(\d+)\s*\]|(\d+)\s*[.、)]\s+)")
 SECTION_KEYWORDS = {
-    "abstract": re.compile(r"(摘\s*要|abstract|summary)", re.I),
-    "introduction": re.compile(r"(引\s*言|前\s*言|introduction|background|绪\s*论)", re.I),
-    "methods": re.compile(r"(材料与方法|研究方法|方\s*法|method|material)", re.I),
-    "results": re.compile(r"(结\s*果|results?|findings)", re.I),
-    "discussion": re.compile(r"(讨\s*论|discussion)", re.I),
-    "conclusion": re.compile(r"(结\s*论|conclusion|总结|小结|结语)", re.I),
-    "references": re.compile(r"(参考文献|references|bibliography|引用文献)", re.I),
+    "abstract": re.compile(r"(摘\s*要|\babstract\b|\bsummary\b)", re.I),
+    "introduction": re.compile(r"(引\s*言|前\s*言|绪\s*论|导\s*言|\bintroduction\b|\bbackground\b)", re.I),
+    "methods": re.compile(r"(材料与方法|研究方法|对象与方法|资料与方法|实验方法|研究设计|方\s*法|\bmethods?\b|\bmaterials?\b|\bmethodology\b|\bstudy\s+design\b|\bexperimental\s+(?:setup|design|methods?)\b)", re.I),
+    "results": re.compile(r"(实验结果|主要结果|实证结果|结\s*果|\bresults?\b|\bfindings?\b)", re.I),
+    "discussion": re.compile(r"(讨\s*论|\bdiscussion\b)", re.I),
+    "conclusion": re.compile(r"(结\s*论|\bconclusions?\b|总结|小结|结语)", re.I),
+    "references": re.compile(r"(参考文献|\breferences\b|\bbibliography\b|引用文献)", re.I),
 }
 
 # 研究目的/疑问中的“是否导致”不是作者已经断言的因果结论。按疑问从句
@@ -177,8 +216,10 @@ NEGATED_CAUSAL_LEAD_RE = re.compile(
     re.I,
 )
 NEGATED_STRONG_PREFIX_RE = re.compile(
-    r"\b(?:can\s*not|cannot|can't|could\s+not|couldn't|does\s+not|doesn't|"
-    r"did\s+not|didn't|do\s+not|don't|unable\s+to|fail(?:s|ed)?\s+to|insufficient\s+to|not\s+to)\s+$",
+    r"(?:\b(?:can\s*not|cannot|can't|could\s+not|couldn't|does\s+not|doesn't|"
+    r"did\s+not|didn't|do\s+not|don't|unable\s+to|fail(?:s|ed)?\s+to|insufficient\s+to|"
+    r"not\s+to|not|hardly|almost|no\s+longer)\s+$|"
+    r"(?:不|未|并非|并不是|不是|无法|不能|未能|不足以|尚未|未必)$)",
     re.I,
 )
 ABBREV_END_RE = re.compile(
@@ -263,8 +304,16 @@ def _nonassertive_causal_spans(text):
 
 def _assertive_causal_cues(text):
     spans = _nonassertive_causal_spans(text)
-    return [match for match in CAUSAL_RE.finditer(text)
-            if not any(start <= match.start() < end for start, end in spans)]
+    out = []
+    for match in CAUSAL_RE.finditer(text):
+        if any(start <= match.start() < end for start, end in spans):
+            continue
+        if match.group(0).lower().startswith("results "):
+            prefix = text[max(0, match.start() - 32):match.start()]
+            if NON_CAUSAL_RESULTS_IN_PREFIX_RE.search(prefix):
+                continue
+        out.append(match)
+    return out
 
 
 def _assertive_strong_match(text):
@@ -287,10 +336,23 @@ def read_json(path: Path):
     return json.loads(raw)
 
 
+def _sanitize_finite(obj):
+    if isinstance(obj, float) and not math.isfinite(obj):
+        raise ValueError("non_finite_float_not_allowed: %r" % (obj,))
+    if isinstance(obj, dict):
+        for v in obj.values():
+            _sanitize_finite(v)
+    elif isinstance(obj, list):
+        for v in obj:
+            _sanitize_finite(v)
+    return obj
+
+
 def write_json(path: Path, obj) -> None:
+    _sanitize_finite(obj)
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="\n") as fh:
-        json.dump(obj, fh, ensure_ascii=False, indent=2, sort_keys=False)
+        json.dump(obj, fh, ensure_ascii=False, indent=2, sort_keys=False, allow_nan=False)
         fh.write("\n")
 
 
@@ -305,21 +367,128 @@ def decode_bytes(data: bytes):
     return None
 
 
+class _HTMLTextExtractor(html.parser.HTMLParser):
+    _BLOCK_TAGS = frozenset({"p", "div", "section", "article", "h1", "h2", "h3", "h4", "h5", "h6", "li", "tr", "br"})
+
+    def __init__(self):
+        super().__init__()
+        self._skip = 0
+        self._parts = []
+
+    def handle_starttag(self, tag, attrs):
+        t = tag.lower()
+        if t in ("script", "style", "noscript"):
+            self._skip += 1
+        elif t in self._BLOCK_TAGS:
+            self._parts.append("\n")
+
+    def handle_endtag(self, tag):
+        t = tag.lower()
+        if t in ("script", "style", "noscript") and self._skip > 0:
+            self._skip -= 1
+        elif t in self._BLOCK_TAGS:
+            self._parts.append("\n")
+
+    def handle_data(self, data):
+        if not self._skip and data:
+            self._parts.append(data)
+
+    def text(self):
+        raw = "".join(self._parts)
+        return re.sub(r"\n{3,}", "\n\n", raw).strip()
+
+
+def load_html_text(path: Path):
+    try:
+        data = path.read_bytes()
+        raw = decode_bytes(data)
+        if raw is None:
+            return None, "html_decode_error"
+        parser = _HTMLTextExtractor()
+        parser.feed(raw)
+        parser.close()
+        txt = parser.text()
+        return txt, ("ok" if txt.strip() else "html_empty")
+    except Exception as exc:  # noqa: BLE001
+        return None, "html_parse_error: %s" % str(exc)[:120]
+
+
+def load_docx_text(path: Path):
+    try:
+        with zipfile.ZipFile(str(path), "r") as zf:
+            if "word/document.xml" not in zf.namelist():
+                return None, "docx_missing_document_xml"
+            xml_bytes = zf.read("word/document.xml")
+        root = ET.fromstring(xml_bytes)
+        ns = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+        paras = []
+        for p_elem in root.iter(ns + "p"):
+            chunks = [t_elem.text for t_elem in p_elem.iter(ns + "t") if t_elem.text]
+            line = "".join(chunks).strip()
+            if line:
+                paras.append(line)
+        text = "\n".join(paras)
+        return text, ("ok" if text.strip() else "docx_empty")
+    except Exception as exc:  # noqa: BLE001
+        return None, "docx_parse_error: %s" % str(exc)[:120]
+
+
 def load_pdf_text(path: Path):
+    last_err = None
     try:
         import fitz  # type: ignore
+
+        try:
+            doc = fitz.open(str(path))
+            parts = [(page.get_text() or "") for page in doc]
+            doc.close()
+            text = "\n".join(parts)
+            return text, ("ok" if text.strip() else "pdf_no_text_layer"), "pymupdf"
+        except Exception as exc:  # noqa: BLE001
+            last_err = "pdf_parse_error: %s" % str(exc)[:120]
     except Exception:
-        return None, "pdf_library_unavailable"
+        pass
+
+    for mod_name in ("pypdf", "PyPDF2"):
+        try:
+            mod = __import__(mod_name)
+            reader = mod.PdfReader(str(path))
+            parts = [(page.extract_text() or "") for page in reader.pages]
+            text = "\n".join(parts)
+            return text, ("ok" if text.strip() else "pdf_no_text_layer"), mod_name.lower()
+        except ImportError:
+            continue
+        except Exception as exc:  # noqa: BLE001
+            last_err = "pdf_parse_error: %s" % str(exc)[:120]
+
     try:
-        doc = fitz.open(str(path))
-        parts = []
-        for i, page in enumerate(doc):
-            parts.append(page.get_text() or "")
-        doc.close()
-        text = "\n".join(parts)
-        return text, ("ok" if text.strip() else "pdf_no_text_layer")
-    except Exception as exc:  # noqa: BLE001
-        return None, "pdf_parse_error: %s" % str(exc)[:120]
+        import pdfplumber  # type: ignore
+
+        try:
+            with pdfplumber.open(str(path)) as pdf:
+                parts = [(page.extract_text() or "") for page in pdf.pages]
+            text = "\n".join(parts)
+            return text, ("ok" if text.strip() else "pdf_no_text_layer"), "pdfplumber"
+        except Exception as exc:  # noqa: BLE001
+            last_err = "pdf_parse_error: %s" % str(exc)[:120]
+    except ImportError:
+        pass
+
+    pdftotext_bin = shutil.which("pdftotext")
+    if pdftotext_bin:
+        try:
+            proc = subprocess.run(
+                [pdftotext_bin, "-enc", "UTF-8", str(path), "-"],
+                capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120,
+            )
+            if proc.returncode == 0:
+                text = proc.stdout or ""
+                return text, ("ok" if text.strip() else "pdf_no_text_layer"), "pdftotext"
+            last_err = "pdf_parse_error: pdftotext rc=%d %s" % (proc.returncode, (proc.stderr or "").strip()[:80])
+        except Exception as exc:  # noqa: BLE001
+            last_err = "pdf_parse_error: %s" % str(exc)[:120]
+
+    return None, (last_err or "pdf_library_unavailable"), "unreadable"
 
 
 def _is_generated_output_path(path):
@@ -400,12 +569,22 @@ def load_case(case_path: Path, input_dir: Path | None):
             })
             break
     specs = []
+    _SPEC_KEYS = ("path", "file", "file_path", "filepath", "filename", "name", "text", "content", "paper_text", "manuscript", "body")
     for k in ("materials", "files", "inputs", "documents"):
         v = case.get(k)
         if isinstance(v, list):
             specs.extend(v)
         elif isinstance(v, dict):
-            specs.append(v)
+            if any(sk in v for sk in _SPEC_KEYS):
+                specs.append(v)
+            else:
+                for mk, mv in v.items():
+                    if isinstance(mv, str):
+                        specs.append({"id": str(mk), "path": mv})
+                    elif isinstance(mv, dict):
+                        entry = dict(mv)
+                        entry.setdefault("id", str(mk))
+                        specs.append(entry)
     for i, spec in enumerate(specs):
         if isinstance(spec, str):
             spec = {"path": spec}
@@ -418,7 +597,10 @@ def load_case(case_path: Path, input_dir: Path | None):
             if isinstance(v, str) and v.strip():
                 inline = v
                 break
-        rel = str(spec.get("path") or spec.get("file") or spec.get("name") or "").strip()
+        rel = str(
+            spec.get("path") or spec.get("file") or spec.get("file_path")
+            or spec.get("filepath") or spec.get("filename") or spec.get("name") or ""
+        ).strip()
         mid = str(spec.get("id") or spec.get("material_id") or ("M%d" % (len(materials) + 1)))
         if inline is not None:
             materials.append({
@@ -459,14 +641,14 @@ def load_case(case_path: Path, input_dir: Path | None):
 
     # pick primary manuscript
     primary = None
-    cands = [m for m in materials if m["text"].strip() and m["kind"] in ("txt", "md", "pdf", "tex", "inline", "csv", "json")]
+    cands = [m for m in materials if m["text"].strip() and m["kind"] in ("txt", "md", "pdf", "tex", "docx", "html", "inline", "csv", "json")]
     if cands:
         def score(m):
             name = (m["path"] + " " + m.get("title", "")).lower()
             bonus = 0
             if re.search(r"(paper|manuscript|article|正文|论文|论文正文|manuscript)", name):
                 bonus += 2
-            if m["kind"] in ("txt", "md", "pdf", "tex", "inline") or (
+            if m["kind"] in ("txt", "md", "pdf", "tex", "docx", "html", "inline") or (
                 m["kind"] == "json" and "json_text_field_extracted" in m.get("notes", [])
             ):
                 bonus += 1
@@ -494,7 +676,7 @@ def add_material(materials, mid, rel, p, spec, warnings, seen):
     kind = "other"
     if suffix == ".pdf":
         kind = "pdf"
-        text, status = load_pdf_text(p)
+        text, status, pdf_method = load_pdf_text(p)
         if text is None:
             notes.append(status)
             if status == "pdf_library_unavailable":
@@ -505,13 +687,39 @@ def add_material(materials, mid, rel, p, spec, warnings, seen):
         else:
             if status != "ok":
                 notes.append(status)
-            method = "pymupdf"
+                warnings.append("pdf_unreadable: %s (%s)" % (rel, status))
+            method = pdf_method
+    elif suffix == ".docx":
+        kind = "docx"
+        text, status = load_docx_text(p)
+        if text is None:
+            notes.append(status)
+            warnings.append("material_unreadable: %s (%s)" % (rel, status))
+            text = ""
+        else:
+            if status != "ok":
+                notes.append(status)
+                warnings.append("material_unreadable: %s (%s)" % (rel, status))
+            method = "docx_xml"
+    elif suffix in (".html", ".htm"):
+        kind = "html"
+        text, status = load_html_text(p)
+        if text is None:
+            notes.append(status)
+            warnings.append("material_unreadable: %s (%s)" % (rel, status))
+            text = ""
+        else:
+            if status != "ok":
+                notes.append(status)
+                warnings.append("material_unreadable: %s (%s)" % (rel, status))
+            method = "html_text"
     elif suffix in (".txt", ".md", ".markdown", ".tex", ".csv", ".tsv", ".json", ".yaml", ".yml", ".xml", ".rtf"):
-        kind = "json" if suffix == ".json" else ("txt" if suffix != ".md" else "md")
+        kind = "json" if suffix == ".json" else ("tex" if suffix == ".tex" else ("csv" if suffix == ".csv" else ("md" if suffix in (".md", ".markdown") else "txt")))
         try:
             data = p.read_bytes()
             if len(data) > 4 * 1024 * 1024:
                 notes.append("file_truncated_at_4MB")
+                warnings.append("material_truncated_at_4MB: %s" % rel)
                 data = data[: 4 * 1024 * 1024]
             text = decode_bytes(data) or ""
             method = "text"
@@ -540,6 +748,120 @@ def add_material(materials, mid, rel, p, spec, warnings, seen):
     })
 
 
+_JSON_SCHEMA_META_KEYS = frozenset({
+    "type", "required", "properties", "additionalProperties", "title", "description",
+    "$schema", "definitions", "$defs", "format", "file", "filename",
+    "optional", "optional_fields", "required_fields", "fields", "schema", "json_schema",
+})
+
+
+def _extract_schema_fields(schema: dict, prefix: str = "", depth: int = 0) -> list[str]:
+    fields = []
+    if depth > 4:
+        return fields
+    req = schema.get("required")
+    req_fields = schema.get("required_fields")
+    props = schema.get("properties")
+    fspec = schema.get("fields")
+    for seq in (req, req_fields):
+        if isinstance(seq, list):
+            for item in seq:
+                if isinstance(item, str) and item.strip():
+                    key = item.strip()
+                    fields.append(f"{prefix}.{key}" if prefix else key)
+                elif isinstance(item, dict):
+                    name = item.get("field") or item.get("name") or item.get("key") or item.get("id")
+                    if isinstance(name, str) and name.strip():
+                        key = name.strip()
+                        fields.append(f"{prefix}.{key}" if prefix else key)
+    if isinstance(fspec, list):
+        for item in fspec:
+            if isinstance(item, str) and item.strip():
+                key = item.strip()
+                fields.append(f"{prefix}.{key}" if prefix else key)
+            elif isinstance(item, dict):
+                name = item.get("field") or item.get("name") or item.get("key") or item.get("id")
+                if isinstance(name, str) and name.strip():
+                    key = name.strip()
+                    fields.append(f"{prefix}.{key}" if prefix else key)
+    elif isinstance(fspec, dict):
+        for k in fspec:
+            key = str(k).strip()
+            if key:
+                fields.append(f"{prefix}.{key}" if prefix else key)
+    if isinstance(props, dict):
+        for k, sub in props.items():
+            key = str(k).strip()
+            if not key:
+                continue
+            full = f"{prefix}.{key}" if prefix else key
+            fields.append(full)
+            if isinstance(sub, dict) and (isinstance(sub.get("properties"), dict) or (sub.get("type") == "object" and isinstance(sub.get("required"), list))):
+                fields.extend(_extract_schema_fields(sub, prefix=full, depth=depth + 1))
+    return fields
+
+
+def _split_text_contract(s: str) -> list[str]:
+    fields = []
+    for raw_item in re.split(r"[,，;；\n]", s):
+        item = re.sub(r"^[\-\*•\d.)、\s]+", "", raw_item).strip()
+        if not item:
+            continue
+        m = re.match(r"^([A-Za-z_][A-Za-z0-9_.\-]*)\s*(?:[:：=＝].*)?$", item)
+        fields.append(m.group(1) if m else item)
+    return fields
+
+
+def has_contract_path(obj, field: str) -> bool:
+    if not isinstance(obj, dict):
+        return False
+    if field in obj:
+        return True
+    if "." not in field:
+        return False
+    cur = obj
+    for part in field.split("."):
+        if isinstance(cur, dict) and part in cur:
+            cur = cur[part]
+        else:
+            return False
+    return True
+
+
+def get_contract_path(obj, field: str, default=None):
+    if not isinstance(obj, dict):
+        return default
+    if field in obj:
+        return obj[field]
+    if "." not in field:
+        return default
+    cur = obj
+    for part in field.split("."):
+        if isinstance(cur, dict) and part in cur:
+            cur = cur[part]
+        else:
+            return default
+    return cur
+
+
+def set_contract_path(obj: dict, field: str, value) -> bool:
+    if "." not in field:
+        obj[field] = value
+        return True
+    parts = field.split(".")
+    cur = obj
+    for part in parts[:-1]:
+        nxt = cur.get(part)
+        if nxt is None:
+            cur[part] = {}
+            nxt = cur[part]
+        if not isinstance(nxt, dict):
+            return False
+        cur = nxt
+    cur[parts[-1]] = value
+    return True
+
+
 def normalize_contract(raw):
     if raw is None:
         return [], "output_contract_not_found_in_case"
@@ -552,17 +874,32 @@ def normalize_contract(raw):
                 raw = json.loads(s)
             except Exception:  # noqa: BLE001
                 note = "output_contract_string_not_json; split by punctuation"
-                fields = [x.strip() for x in re.split(r"[,，;；\n]", s) if x.strip()]
+                fields = _split_text_contract(s)
         else:
             note = "output_contract_given_as_text; split by punctuation"
-            fields = [x.strip() for x in re.split(r"[,，;；\n]", s) if x.strip()]
+            fields = _split_text_contract(s)
     if isinstance(raw, dict):
-        for k, v in raw.items():
-            if isinstance(v, dict):
-                name = v.get("field") or v.get("name") or v.get("key") or k
-            else:
-                name = k
-            fields.append(str(name))
+        # Unwrap nested schema wrapper if present
+        unwrapped = raw
+        for sk in ("schema", "json_schema"):
+            if isinstance(raw.get(sk), dict) and set(raw.keys()) <= _JSON_SCHEMA_META_KEYS:
+                unwrapped = raw[sk]
+                break
+        is_schema_obj = (
+            isinstance(unwrapped.get("properties"), dict)
+            or (unwrapped.get("type") == "object" and isinstance(unwrapped.get("required"), list))
+            or (set(unwrapped.keys()) <= _JSON_SCHEMA_META_KEYS
+                and any(isinstance(unwrapped.get(k), (list, dict)) for k in ("properties", "required", "required_fields", "fields")))
+        )
+        if is_schema_obj:
+            fields.extend(_extract_schema_fields(unwrapped))
+        else:
+            for k, v in unwrapped.items():
+                if isinstance(v, dict):
+                    name = v.get("field") or v.get("name") or v.get("key") or k
+                else:
+                    name = k
+                fields.append(str(name))
     elif isinstance(raw, list):
         for i, item in enumerate(raw):
             if isinstance(item, str):
@@ -573,7 +910,7 @@ def normalize_contract(raw):
             else:
                 note = note or "output_contract_list_item_ignored"
     elif isinstance(raw, str) and not fields:
-        fields = [x.strip() for x in re.split(r"[,，;；\n]", raw) if x.strip()]
+        fields = _split_text_contract(raw)
     out = []
     for f in fields:
         f = str(f).strip()
@@ -631,7 +968,27 @@ def split_sentences(text: str, base: int):
     return out
 
 
-def split_paragraphs(text: str, base: int):
+def _is_heading_line(stripped: str, in_references: bool = False) -> bool:
+    if not stripped or len(stripped) > 80:
+        return False
+    if not HEADING_RE.match(stripped):
+        return False
+    is_md = stripped.startswith("#")
+    # Named inline section headings like "摘要：..." / "Results: ..." are valid even with trailing punctuation.
+    is_named = any(rx.match(stripped) for rx in SECTION_KEYWORDS.values()) or bool(
+        re.match(r"^(?:致\s*谢|Acknowledg(?:e)?ments?|局\s*限|Limitations?|附\s*录|Appendix)\b", stripped, re.I)
+    )
+    if in_references and not is_md:
+        # Never break a references list on numbered citation lines like "1. Smith J. ...".
+        if is_named and not SECTION_KEYWORDS["references"].match(stripped):
+            return True
+        return False
+    if not is_md and not is_named and stripped[-1] in "。！？.!?":
+        return False
+    return True
+
+
+def split_paragraphs(text: str, base: int, in_references: bool = False):
     """Split on blank lines; also treat heading lines as boundaries. Returns (start,end,text)."""
     paras = []
     lines = text.splitlines(keepends=True)
@@ -651,7 +1008,7 @@ def split_paragraphs(text: str, base: int):
         line_start = pos
         pos += len(line)
         stripped = line.strip()
-        is_heading = bool(HEADING_RE.match(stripped)) and len(stripped) <= 80
+        is_heading = _is_heading_line(stripped, in_references=in_references)
         if not stripped:
             flush()
             continue
@@ -675,12 +1032,15 @@ def build_structure(text: str):
     lines = text.splitlines(keepends=True)
     pos = 0
     heading_positions = []
+    in_references = False
     for line in lines:
         line_start = pos
         pos += len(line)
         stripped = line.strip()
-        if stripped and len(stripped) <= 80 and HEADING_RE.match(stripped):
-            heading_positions.append((line_start, pos, stripped.lstrip("#").strip()))
+        if _is_heading_line(stripped, in_references=in_references):
+            title = stripped.lstrip("#").strip()
+            heading_positions.append((line_start, pos, title))
+            in_references = ("references" in section_kinds(title))
     # build sections
     if not heading_positions:
         sections.append({"title": "full_text", "start": 0, "end": len(text)})
@@ -698,8 +1058,9 @@ def build_structure(text: str):
     sidx = 0
     for s_i, sec in enumerate(sections, 1):
         seg = text[sec["start"]: sec["end"]]
-        paras = split_paragraphs(seg, sec["start"])
-        sec_kind = section_kind(sec["title"])
+        sec_kinds = section_kinds(sec["title"])
+        sec_kind = sec_kinds[0] if sec_kinds else "other"
+        paras = split_paragraphs(seg, sec["start"], in_references=(sec_kind == "references"))
         p_out = []
         for (ps, pe, ptxt) in paras:
             pidx += 1
@@ -714,6 +1075,7 @@ def build_structure(text: str):
             p_out.append({"paragraph_id": pid, "start": ps, "end": pe, "text": ptxt, "sentences": sents})
         out_sections.append({
             "section_id": "S%d" % s_i, "title": sec["title"], "kind": sec_kind,
+            "kinds": sec_kinds or ["other"],
             "start": sec["start"], "end": sec["end"],
             "heading_end": sec.get("heading_end", sec["start"]),
             "paragraphs": p_out,
@@ -727,11 +1089,17 @@ def build_structure(text: str):
     }
 
 
+def section_kinds(title: str):
+    # Match combined titles like "Results and Discussion" -> ["results", "discussion"].
+    # Only match the heading label before any inline colon body (e.g. "摘要：结果...").
+    label = re.split(r"[:：]", title, maxsplit=1)[0]
+    found = [kind for kind, rx in SECTION_KEYWORDS.items() if rx.search(label)]
+    return found
+
+
 def section_kind(title: str):
-    for kind, rx in SECTION_KEYWORDS.items():
-        if rx.search(title):
-            return kind
-    return "other"
+    found = section_kinds(title)
+    return found[0] if found else "other"
 
 
 def cjk_tokens(text: str):
@@ -774,10 +1142,12 @@ def extract_claims(structure):
         assertive_causal_cues = _assertive_causal_cues(text)
         strong_match = _assertive_strong_match(text)
         research_question = bool(_nonassertive_causal_spans(text))
+        is_author_self = bool(AUTHOR_SELF_RE.search(text))
+        is_cited_only = bool((CITED_RE.search(text) or CITATION_RE.search(text)) and not is_author_self)
         ctype = "assertion"
         if HYPOTHESIS_RE.search(text):
             ctype = "hypothesis"
-        elif CITED_RE.search(text) or CITATION_RE.search(text):
+        elif is_cited_only:
             ctype = "cited_source_summary"
         elif strong_match:
             ctype = "novelty_or_strong_claim"
@@ -829,15 +1199,20 @@ def finding(seq, facet, ftype, severity, section_id, sent, kind, reason, suggest
     }
 
 
+def _sec_kinds(sec):
+    return set(sec.get("kinds") or [sec.get("kind", "other")])
+
+
 def section_text(structure, kinds):
     out = []
-    found = []
+    found = set()
     for sec in structure["sections"]:
-        if sec["kind"] in kinds:
-            found.append(sec["kind"])
+        matched = _sec_kinds(sec) & set(kinds)
+        if matched:
+            found.update(matched)
             for p in sec["paragraphs"]:
                 out.append(p["text"])
-    return "\n".join(out), set(found)
+    return "\n".join(out), found
 
 
 def run_audit(structure, claims, case_id, task_text, material_id, warnings):
@@ -855,7 +1230,7 @@ def run_audit(structure, claims, case_id, task_text, material_id, warnings):
     all_text = "\n".join(p["text"] for sec in structure["sections"] for p in sec["paragraphs"])
     sent_by_id = {s["sentence_id"]: s for s in structure["sentences"]}
     sec_by_id = {s["section_id"]: s for s in structure["sections"]}
-    section_kinds_present = {sec["kind"] for sec in structure["sections"] if sec["kind"] != "other"}
+    section_kinds_present = {k for sec in structure["sections"] for k in _sec_kinds(sec) if k != "other"}
 
     methods_text, _ = section_text(structure, {"methods"})
     results_text, _ = section_text(structure, {"results"})
@@ -876,7 +1251,7 @@ def run_audit(structure, claims, case_id, task_text, material_id, warnings):
             if sent is None:
                 continue
             sec = sec_by_id.get(sent["section_id"], {})
-            sev = "major" if sec.get("kind") in ("abstract", "conclusion", "discussion") else "minor"
+            sev = "major" if (_sec_kinds(sec) & {"abstract", "conclusion", "discussion"}) else "minor"
             add(
                 facet="argument_chain", ftype="evidence_insufficient", severity=sev,
                 section_id=sent["section_id"], sent=sent, kind="causal_overreach",
@@ -903,7 +1278,7 @@ def run_audit(structure, claims, case_id, task_text, material_id, warnings):
             uncertainties.append({"kind": "citation_support_unverifiable", "detail": "强结论带有引用标记 %s；离线无法核对被引文献是否支持该句，未判为问题。" % c["citations"], "sentence_id": c["sentence_id"], "quote": sent["text"]})
             continue
         sec = sec_by_id.get(sent["section_id"], {})
-        sev = "major" if sec.get("kind") in ("abstract", "conclusion") else "minor"
+        sev = "major" if (_sec_kinds(sec) & {"abstract", "conclusion"}) else "minor"
         strong_match = _assertive_strong_match(sent["text"])
         strong_cue = strong_match.group(0) if strong_match else c["cue"]
         add(
@@ -925,15 +1300,15 @@ def run_audit(structure, claims, case_id, task_text, material_id, warnings):
             if sent is None:
                 continue
             sec = sec_by_id.get(sent["section_id"], {})
-            if sec.get("kind") not in ("introduction", "abstract"):
+            if not (_sec_kinds(sec) & {"introduction", "abstract"}):
                 continue
             toks = [t for t in content_tokens(c["quote"]) if t not in ("本研究", "本文", "研究", "论文", "工作", "方法", "结果", "分析", "探讨", "考察", "评估")]
             toks = [t for t in toks if len(t) >= 2][:12]
             if not toks:
                 continue
             hit = [t for t in toks if t in delivered]
-            mech_claimed = re.search(r"(中介|机制|路径|mediat|mechanism|pathway)", c["quote"], re.I)
-            mech_delivered = re.search(r"(中介|机制|路径|mediat|mechanism|pathway)", methods_text + "\n" + results_text, re.I)
+            mech_claimed = re.search(r"(中介|机制|路径|\b(?:mediat\w*|mechanism|pathway)\b)", c["quote"], re.I)
+            mech_delivered = re.search(r"(中介|机制|路径|\b(?:mediat\w*|mechanism|pathway)\b)", methods_text + "\n" + results_text, re.I)
             mech_missing = bool(mech_claimed and not mech_delivered)
             if not hit or mech_missing:
                 reason = "引言/摘要承诺考察的对象词（%s）在方法/结果章节中均未出现；可能未交付，也可能是同义表述，需回原文复核。" % "、".join(toks[:6])
@@ -961,17 +1336,20 @@ def run_audit(structure, claims, case_id, task_text, material_id, warnings):
             for m in SAMPLE_RE.finditer(txt):
                 v = m.group(1) or m.group(2) or m.group(3)
                 if v:
-                    out.append((int(v), m.group(0).strip(), m.start(), m.end()))
+                    out.append((int(v.replace(",", "")), m.group(0).strip(), m.start(), m.end()))
             for m in SAMPLE_LABEL_RE.finditer(txt):
                 if m.group(1):
-                    out.append((int(m.group(1)), m.group(0).strip(), m.start(), m.end()))
+                    out.append((int(m.group(1).replace(",", "")), m.group(0).strip(), m.start(), m.end()))
             return out
         abs_n = sorted({n for n, *_ in sample_nums(abs_text)})
         oth_n = sorted({n for n, *_ in sample_nums(other_text)})
         if abs_n and oth_n and not (set(abs_n) & set(oth_n)):
-            # locate sentences containing these numbers for quoting
-            a_sent = next((s for s in structure["sentences"] if s["section_id"] in [sec["section_id"] for sec in structure["sections"] if sec["kind"] in ("abstract", "introduction")] and any(str(n) in s["text"] for n in abs_n)), None)
-            o_sent = next((s for s in structure["sentences"] if s["section_id"] in [sec["section_id"] for sec in structure["sections"] if sec["kind"] in ("conclusion", "results")] and any(str(n) in s["text"] for n in oth_n)), None)
+            abs_sec_ids = {sec["section_id"] for sec in structure["sections"] if _sec_kinds(sec) & {"abstract", "introduction"}}
+            oth_sec_ids = {sec["section_id"] for sec in structure["sections"] if _sec_kinds(sec) & {"conclusion", "results"}}
+            def _has_sample(txt, nums):
+                return any(str(n) in txt or ("{:,}".format(n)) in txt for n in nums)
+            a_sent = next((s for s in structure["sentences"] if s["section_id"] in abs_sec_ids and _has_sample(s["text"], abs_n)), None)
+            o_sent = next((s for s in structure["sentences"] if s["section_id"] in oth_sec_ids and _has_sample(s["text"], oth_n)), None)
             sent = a_sent or structure["sentences"][0]
             add(
                 facet="cross_section", ftype="fact_error", severity="major",
@@ -980,20 +1358,49 @@ def run_audit(structure, claims, case_id, task_text, material_id, warnings):
                 suggestion="核对并统一各章节的样本量口径（纳入/排除/失访/分析集），在方法中写明最终分析样本数，并同步修改摘要、结果与结论中的数字。",
                 evidence=[{"material_id": material_id, "quote": a_sent["text"] if a_sent else ""}, {"material_id": material_id, "quote": o_sent["text"] if o_sent else ""}],
             )
-        for metric in {m.group(1) for m in METRIC_RE.finditer(abs_text)}:
-            def metric_val(txt):
-                m = re.search(re.escape(metric) + r"[^。.;\n]{0,40}?" + NUM_AFTER_METRIC_RE.pattern, txt, re.I)
-                if m:
-                    return m.group(1), m.group(0).strip()
-                return None, None
-            av, aq = metric_val(abs_text)
-            ov, oq = metric_val(other_text)
-            try:
-                metric_diff = (av is not None and ov is not None and float(av) != float(ov))
-            except ValueError:
-                metric_diff = (av is not None and ov is not None and str(av) != str(ov))
-            if metric_diff:
-                sent = next((s for s in structure["sentences"] if metric in s["text"] and str(av) in s["text"]), None) or structure["sentences"][0]
+        seen_metrics = {}
+        for m in METRIC_RE.finditer(abs_text):
+            seen_metrics.setdefault(m.group(1).lower(), m.group(1))
+        abs_sec_ids = {sec["section_id"] for sec in structure["sections"] if _sec_kinds(sec) & {"abstract", "introduction"}}
+        for metric in seen_metrics.values():
+            def metric_vals(txt):
+                out = []
+                pat = re.compile(re.escape(metric) + r"[^。.;\n]{0,40}?" + NUM_AFTER_METRIC_RE.pattern, re.I)
+                for mm in pat.finditer(txt):
+                    raw_num = mm.group(1)
+                    unit = mm.group(2) or ""
+                    try:
+                        fval = float(raw_num)
+                    except ValueError:
+                        continue
+                    is_pct = unit in ("%", "％")
+                    norm = (fval / 100.0) if is_pct else fval
+                    out.append((raw_num, fval, norm, is_pct, mm.group(0).strip()))
+                return out
+            a_list = metric_vals(abs_text)
+            o_list = metric_vals(other_text)
+            if not a_list or not o_list:
+                continue
+            def _metric_matches(a_item, o_item):
+                _, af, an, ap, _ = a_item
+                _, of, on, op, _ = o_item
+                if math.isclose(af, of, rel_tol=1e-6, abs_tol=1e-6):
+                    return True
+                # Allow 85% == 0.85 cross-format equivalence
+                if ap != op and math.isclose(an, on, rel_tol=1e-6, abs_tol=1e-6):
+                    return True
+                return False
+            has_match = any(_metric_matches(a_item, o_item) for a_item in a_list for o_item in o_list)
+            if not has_match:
+                av, _, _, _, aq = a_list[0]
+                ov, _, _, _, oq = o_list[0]
+                sent = (
+                    next((s for s in structure["sentences"] if s["section_id"] in abs_sec_ids
+                          and re.search(re.escape(metric), s["text"], re.I) and str(av) in s["text"]), None)
+                    or next((s for s in structure["sentences"]
+                             if re.search(re.escape(metric), s["text"], re.I) and str(av) in s["text"]), None)
+                    or structure["sentences"][0]
+                )
                 add(
                     facet="cross_section", ftype="fact_error", severity="major",
                     section_id=sent["section_id"], sent=sent, kind="metric_value_mismatch",
@@ -1005,20 +1412,24 @@ def run_audit(structure, claims, case_id, task_text, material_id, warnings):
     # 5) cited numbers vs references section
     def extract_bracket_nums(txt):
         nums = set()
-        for m in re.finditer(r"\[(\d+(?:\s*[-,，]\s*\d+)*)\]", txt):
+        for m in re.finditer(r"(?<![A-Za-z0-9_])\[(\d+(?:\s*[-–,，]\s*\d+)*)\](?!\s*\()", txt):
             for part in re.split(r"[,，]", m.group(1)):
                 part = part.strip()
-                if "-" in part:
-                    a, b = part.split("-", 1)
-                    if a.strip().isdigit() and b.strip().isdigit() and int(a) <= int(b) <= 999:
-                        nums.update(range(int(a), int(b) + 1))
-                elif part.isdigit() and int(part) <= 999:
-                    nums.add(int(part))
+                if "-" in part or "–" in part:
+                    a, b = re.split(r"[-–]", part, maxsplit=1)
+                    if a.strip().isdigit() and b.strip().isdigit():
+                        ia, ib = int(a.strip()), int(b.strip())
+                        if 1 <= ia <= ib <= 999 and (ib - ia) <= 50:
+                            nums.update(range(ia, ib + 1))
+                elif part.isdigit():
+                    iv = int(part)
+                    if 1 <= iv <= 999:
+                        nums.add(iv)
         return nums
 
-    ref_sec_ids = {sec["section_id"] for sec in structure["sections"] if sec["kind"] == "references"}
+    ref_sec_ids = {sec["section_id"] for sec in structure["sections"] if "references" in _sec_kinds(sec)}
     body_text = "\n".join(
-        p["text"] for sec in structure["sections"] if sec["kind"] != "references" for p in sec["paragraphs"]
+        p["text"] for sec in structure["sections"] if "references" not in _sec_kinds(sec) for p in sec["paragraphs"]
     )
     cited_nums = extract_bracket_nums(body_text)
     if cited_nums:
@@ -1061,7 +1472,7 @@ def run_audit(structure, claims, case_id, task_text, material_id, warnings):
     # 6) reproducibility / statistics reporting (structural only)
     if methods_text:
         if not REPRO_STAT_RE.search(methods_text + "\n" + results_text):
-            msent = next((s for s in structure["sentences"] if s["section_id"] in [sec["section_id"] for sec in structure["sections"] if sec["kind"] == "methods"]), None)
+            msent = next((s for s in structure["sentences"] if s["section_id"] in [sec["section_id"] for sec in structure["sections"] if "methods" in _sec_kinds(sec)]), None)
             add(
                 facet="statistics_report", ftype="norm_issue", severity="minor",
                 section_id=msent["section_id"] if msent else "",
@@ -1104,16 +1515,86 @@ def run_audit(structure, claims, case_id, task_text, material_id, warnings):
     return findings, uncertainties
 
 
+def _compute_coverage_and_review_status(structure, findings):
+    has_text = bool(structure and structure.get("sentence_count"))
+    has_sections = bool(structure and structure.get("section_count", 0) > 1)
+    sec_kinds = {k for sec in (structure or {}).get("sections", []) for k in _sec_kinds(sec)}
+    finding_facets = {f.get("facet") for f in findings if isinstance(f, dict)}
+    finding_kinds = {f.get("kind") for f in findings if isinstance(f, dict)}
+
+    # Cross-facet implication map so a facet is not marked "passed" when a closely related issue fired.
+    tainted = set(finding_facets)
+    if "causal_overreach" in finding_kinds:
+        tainted.add("method_design")
+    if finding_kinds & {"sample_size_mismatch", "metric_value_mismatch", "reproducibility_info_missing"}:
+        tainted.add("statistics_report")
+    if finding_kinds & {"citation_reference_missing", "references_section_missing", "standard_section_missing"}:
+        tainted.add("academic_norm")
+
+    review_status = {
+        "passed": [],
+        "issues": [f.get("finding_id", "F%d" % (i + 1)) for i, f in enumerate(findings) if isinstance(f, dict)],
+        "needs_review": [f.get("finding_id", "") for f in findings if isinstance(f, dict) and f.get("needs_review")],
+        "not_checked": [],
+    }
+    coverage = []
+    for key, label, note in CHECKLIST:
+        if not has_text:
+            cov = "not_checked"
+        elif key in ("citation_support", "fact_verification"):
+            cov = "partially_checked"
+        elif key == "cross_section" and not has_sections:
+            cov = "partially_checked"
+        elif key == "statistics_report" and has_sections and not (sec_kinds & {"methods", "results"}):
+            cov = "partially_checked"
+        else:
+            cov = "checked"
+        if cov == "not_checked":
+            review_status["not_checked"].append(key)
+        elif cov == "checked" and key not in tainted:
+            review_status["passed"].append(key)
+        coverage.append({"check": key, "label": label, "status": cov, "method": note})
+    return coverage, review_status
+
+
+def _build_sources(loaded):
+    sources = [{
+        "material_id": m["material_id"], "path": m["path"], "kind": m["kind"],
+        "char_length": len(m["text"]), "parse_method": m["parse_method"], "notes": m["notes"],
+    } for m in loaded["materials"]]
+    if loaded["task_text"]:
+        sources.append({
+            "material_id": "task",
+            "path": ("task.md" if loaded.get("task_md_text") else "case.json:task"),
+            "kind": "task",
+            "char_length": len(loaded["task_text"]),
+            "parse_method": "text",
+            "notes": [],
+        })
+    return sources
+
+
+def _format_summary(primary_label, claims, findings, status):
+    return "对 %s 完成结构化审查：%d 条主张、%d 条问题（critical %d / major %d / minor %d / suggestion %d），状态 %s。" % (
+        primary_label,
+        len(claims), len(findings),
+        sum(1 for f in findings if isinstance(f, dict) and f.get("severity") == "critical"),
+        sum(1 for f in findings if isinstance(f, dict) and f.get("severity") == "major"),
+        sum(1 for f in findings if isinstance(f, dict) and f.get("severity") == "minor"),
+        sum(1 for f in findings if isinstance(f, dict) and f.get("severity") == "suggestion"),
+        status,
+    )
+
+
 def build_result(loaded, structure, claims, findings, uncertainties, warnings, extra_notes):
-    case = loaded["case"]
     case_id = loaded["case_id"]
     contract = loaded["output_contract"]
     primary = loaded["primary"]
 
-    all_sec_kinds = {sec["kind"] for sec in structure["sections"]} if structure else set()
     readability = not loaded["errors"]
     unreadable = [m["path"] for m in loaded["materials"] if not m["text"].strip() and m["kind"] not in ("missing",)]
     missing = [m["path"] for m in loaded["materials"] if m["kind"] == "missing"]
+    truncated = any(w.startswith("material_truncated") for w in warnings)
 
     unbound = []
     if not readability:
@@ -1124,7 +1605,7 @@ def build_result(loaded, structure, claims, findings, uncertainties, warnings, e
         status = "insufficient_evidence"
     else:
         status = "answered"
-        if unreadable or missing:
+        if unreadable or missing or truncated:
             status = "partial"
         if any(w.startswith("output_contract_not_found") or w.startswith("output_contract_given_as_text")
                or w.startswith("output_contract_string_not_json") for w in warnings):
@@ -1132,43 +1613,19 @@ def build_result(loaded, structure, claims, findings, uncertainties, warnings, e
     if status == "partial" and not primary:
         status = "insufficient_evidence"
 
-    review_status = {
-        "passed": [],
-        "issues": ["F%d" % (i + 1) for i in range(len(findings))],
-        "needs_review": [f["finding_id"] for f in findings if f["needs_review"]],
-        "not_checked": [],
-    }
-    coverage = []
-    for key, label, note in CHECKLIST:
-        cov = "checked"
-        if key == "citation_support":
-            cov = "partially_checked"
-        elif key == "fact_verification":
-            cov = "partially_checked"
-        if key in ("method_design", "statistics_report", "argument_chain") and not structure["sentence_count"]:
-            cov = "not_checked"
-        if cov == "not_checked":
-            review_status["not_checked"].append(key)
-        coverage.append({"check": key, "label": label, "status": cov, "method": note})
-    # mark facts checked as partial when no findings? keep as is with note
+    coverage, review_status = _compute_coverage_and_review_status(structure, findings)
     limits = [
         "离线审查只能核对材料内部的一致性与可直接引用的原文证据；不联网核对被引文献、不复算统计、不做查重与语言润色。",
         "PDF 无文本层（扫描版）或未安装 PDF 解析库时无法读取，会以 insufficient_evidence 标明，不补造内容。",
     ]
-    summary = "对 %s 完成结构化审查：%d 条主张、%d 条问题（major %d / minor %d / suggestion %d），状态 %s。" % (
-        primary["path"] if primary else "(no readable material)",
-        len(claims), len(findings),
-        sum(1 for f in findings if f["severity"] == "major"),
-        sum(1 for f in findings if f["severity"] == "minor"),
-        sum(1 for f in findings if f["severity"] == "suggestion"),
-        status,
-    )
+    sources = _build_sources(loaded)
+    primary_label = primary["path"] if primary else "(no readable material)"
 
     base = {
         "case_id": case_id,
         "status": status,
         "result": {
-            "summary": summary,
+            "summary": "",
             "findings": findings,
             "claims": claims,
             "review_status": review_status,
@@ -1178,43 +1635,50 @@ def build_result(loaded, structure, claims, findings, uncertainties, warnings, e
         "claims": claims,
         "findings": findings,
         "coverage": coverage,
-        "sources": [{
-            "material_id": m["material_id"], "path": m["path"], "kind": m["kind"],
-            "char_length": len(m["text"]), "parse_method": m["parse_method"], "notes": m["notes"],
-        } for m in loaded["materials"]] + ([{"material_id": "task", "path": "task.md", "kind": "task", "char_length": len(loaded["task_text"]), "parse_method": "text", "notes": []}] if loaded["task_text"] else []),
+        "sources": sources,
         "uncertainties": uncertainties,
         "change_records": extra_notes,
         "review_status": review_status,
         "limits": limits,
-        "summary": summary,
+        "summary": "",
         "output_contract_fields": contract,
         "output_contract_unbound": unbound,
     }
 
-    # bind contract fields
+    # bind contract fields (including nested dotted paths)
     result = {}
+    for k, v in base.items():
+        result[k] = v
     for field in contract:
-        if field in base:
+        if "." in field:
+            if has_contract_path(result, field):
+                continue
+            set_contract_path(result, field, None)
+            unbound.append(field)
+        elif field in base:
             result[field] = base[field]
         elif field in KNOWN_FIELD_MAP and KNOWN_FIELD_MAP[field] in base:
             result[field] = base[KNOWN_FIELD_MAP[field]]
         else:
             result[field] = None
             unbound.append(field)
+
+    unbound = sorted(set(unbound))
     if unbound:
-        uncertainties.append({"kind": "output_contract_field_unbound", "detail": "以下 output_contract 字段无法从离线审查结果直接绑定，已置 null：%s" % "、".join(sorted(set(unbound))), "sentence_id": ""})
+        uncertainties.append({
+            "kind": "output_contract_field_unbound",
+            "detail": "以下 output_contract 字段无法从离线审查结果直接绑定，已置 null：%s" % "、".join(unbound),
+            "sentence_id": "",
+        })
         if status == "answered":
             status = "partial"
-        result["status"] = status
-        if "output_contract_unbound" in result:
-            result["output_contract_unbound"] = sorted(set(unbound))
-    # ensure base keys always present (contract may be empty or partial)
-    for k, v in base.items():
-        if k not in result:
-            result[k] = v
+
+    summary = _format_summary(primary_label, claims, findings, status)
+    result["summary"] = summary
+    result["result"]["summary"] = summary
     result["case_id"] = case_id
     result["status"] = status
-    result["output_contract_unbound"] = sorted(set(unbound))
+    result["output_contract_unbound"] = unbound
     return result
 
 
@@ -1242,7 +1706,7 @@ def cmd_inspect(args):
     }
     if args.out:
         write_json(Path(args.out), report)
-    print(json.dumps(report, ensure_ascii=False, indent=2))
+    print(json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False))
     return 0 if loaded["case"] is not None else 1
 
 
@@ -1252,7 +1716,6 @@ def cmd_review(args):
     out_dir = Path(args.outdir) if args.outdir else Path("output")
     out_dir.mkdir(parents=True, exist_ok=True)
     notes = []
-    case = loaded["case"]
     result_path = out_dir / "result.json"
 
     if loaded["errors"] and loaded["case"] is None:
@@ -1265,7 +1728,7 @@ def cmd_review(args):
                        "coverage": [], "limits": ["输入无效，未生成审查结论。"]},
             "claims": [], "findings": [], "coverage": [],
             "sources": [], "uncertainties": [{"kind": "input_invalid", "detail": "; ".join(loaded["errors"]), "sentence_id": ""}],
-            "change_records": [{"step": "load_case", "action": "rejected", "detail": "; ".join(loaded["errors"])}],
+            "change_records": [{"step": "load_case", "action": "rejected", "detail": "; ".join(loaded["errors"]), "time": now_utc()}],
             "review_status": {"passed": [], "issues": [], "needs_review": [], "not_checked": []},
             "limits": ["输入无效，未生成审查结论。"],
             "summary": "输入无法解析或不是对象，未进行审查。",
@@ -1275,7 +1738,7 @@ def cmd_review(args):
         }
         write_json(result_path, err)
         write_json(out_dir / "audit_report.json", {"status": "input_error", "errors": loaded["errors"], "warnings": loaded["warnings"]})
-        print(json.dumps({"status": "input_error", "result": str(result_path), "errors": loaded["errors"]}, ensure_ascii=False))
+        print(json.dumps({"status": "input_error", "result": str(result_path), "errors": loaded["errors"]}, ensure_ascii=False, allow_nan=False))
         return 2 if args.strict else 0
 
     primary = loaded["primary"]
@@ -1311,13 +1774,189 @@ def cmd_review(args):
         "contract_fields": len(loaded["output_contract"]),
         "unbound_fields": result["output_contract_unbound"],
         "warnings": loaded["warnings"],
-    }, ensure_ascii=False))
+    }, ensure_ascii=False, allow_nan=False))
+    return 0
+
+
+def _locate_quote_in_structure(primary_text: str, structure: dict, loc: dict):
+    """Deterministically resolve quote/sentence_id to exact char_start/char_end & section/paragraph/sentence ids."""
+    if not primary_text or not isinstance(loc, dict):
+        return False
+    sent_by_id = {s["sentence_id"]: s for s in structure.get("sentences", [])}
+    sid = str(loc.get("sentence_id") or "").strip()
+    quote = loc.get("quote") if isinstance(loc.get("quote"), str) else ""
+
+    # 1) If sentence_id is valid and quote is empty or matches that sentence verbatim, bind directly.
+    if sid in sent_by_id:
+        s = sent_by_id[sid]
+        if not quote or quote == s["text"]:
+            loc["section_id"] = s["section_id"]
+            loc["paragraph_id"] = s["paragraph_id"]
+            loc["sentence_id"] = s["sentence_id"]
+            loc["quote"] = s["text"]
+            loc["char_start"] = s["start"]
+            loc["char_end"] = s["end"]
+            return True
+        pos_in_sent = s["text"].find(quote)
+        if pos_in_sent != -1:
+            loc["section_id"] = s["section_id"]
+            loc["paragraph_id"] = s["paragraph_id"]
+            loc["sentence_id"] = s["sentence_id"]
+            loc["char_start"] = s["start"] + pos_in_sent
+            loc["char_end"] = s["start"] + pos_in_sent + len(quote)
+            return True
+
+    # 2) Otherwise locate verbatim quote in primary_text (preserving valid existing offset if exact).
+    if quote:
+        cs, ce = loc.get("char_start"), loc.get("char_end")
+        if type(cs) is int and type(ce) is int and 0 <= cs < ce <= len(primary_text) and primary_text[cs:ce] == quote:
+            idx = cs
+        else:
+            idx = primary_text.find(quote)
+        if idx != -1:
+            loc["char_start"] = idx
+            loc["char_end"] = idx + len(quote)
+            for s in structure.get("sentences", []):
+                if s["start"] <= idx < s["end"]:
+                    loc["section_id"] = s["section_id"]
+                    loc["paragraph_id"] = s["paragraph_id"]
+                    loc["sentence_id"] = s["sentence_id"]
+                    break
+            return True
+    return False
+
+
+def cmd_sync(args):
+    """Synchronize an agent-refined result.json: ground offsets, sync mirrors, recompute status/review_status/sources."""
+    input_path = Path(args.input)
+    result_path = Path(args.result)
+    out_path = Path(args.out) if args.out else result_path
+    loaded = load_case(input_path, Path(args.input_dir) if args.input_dir else None)
+    if loaded["case"] is None:
+        print(json.dumps({"ok": False, "errors": loaded["errors"]}, ensure_ascii=False, allow_nan=False))
+        return 2
+    try:
+        doc = read_json(result_path)
+    except Exception as exc:  # noqa: BLE001
+        print(json.dumps({"ok": False, "errors": ["result_read_error: %s" % str(exc)[:160]]}, ensure_ascii=False, allow_nan=False))
+        return 2
+    if not isinstance(doc, dict):
+        print(json.dumps({"ok": False, "errors": ["result_root_not_object"]}, ensure_ascii=False, allow_nan=False))
+        return 2
+
+    primary = loaded["primary"]
+    primary_text = primary["text"] if primary else ""
+    structure = build_structure(primary_text) if primary_text else {
+        "char_length": 0, "section_count": 0, "sentence_count": 0, "sections": [], "sentences": []}
+
+    findings = doc.get("findings") if isinstance(doc.get("findings"), list) else []
+    claims = doc.get("claims") if isinstance(doc.get("claims"), list) else []
+    grounded_findings = 0
+    for i, f in enumerate(findings):
+        if not isinstance(f, dict):
+            continue
+        if not str(f.get("finding_id") or "").strip():
+            f["finding_id"] = "F%d" % (i + 1)
+        loc = f.get("location")
+        if isinstance(loc, dict) and _locate_quote_in_structure(primary_text, structure, loc):
+            grounded_findings += 1
+
+    grounded_claims = 0
+    for i, c in enumerate(claims):
+        if not isinstance(c, dict):
+            continue
+        if not str(c.get("claim_id") or "").strip():
+            c["claim_id"] = "C%d" % (i + 1)
+        if _locate_quote_in_structure(primary_text, structure, c):
+            grounded_claims += 1
+
+    contract = loaded["output_contract"]
+    unbound = []
+    for field in contract:
+        if not has_contract_path(doc, field):
+            set_contract_path(doc, field, None)
+            unbound.append(field)
+        elif get_contract_path(doc, field) is None:
+            unbound.append(field)
+    unbound = sorted(set(unbound))
+
+    # Recompute honest status
+    unreadable = [m["path"] for m in loaded["materials"] if not m["text"].strip() and m["kind"] not in ("missing",)]
+    missing = [m["path"] for m in loaded["materials"] if m["kind"] == "missing"]
+    truncated = any(w.startswith("material_truncated") for w in loaded["warnings"])
+    contract_warn = any(w.startswith("output_contract_not_found") or w.startswith("output_contract_given_as_text")
+                        or w.startswith("output_contract_string_not_json") for w in loaded["warnings"])
+    if not primary_text:
+        status = "insufficient_evidence"
+    elif unbound or unreadable or missing or truncated or contract_warn:
+        status = "partial"
+    else:
+        status = "answered"
+
+    uncertainties = doc.get("uncertainties") if isinstance(doc.get("uncertainties"), list) else []
+    uncertainties = [u for u in uncertainties if not (isinstance(u, dict) and u.get("kind") == "output_contract_field_unbound")]
+    if unbound:
+        uncertainties.append({
+            "kind": "output_contract_field_unbound",
+            "detail": "以下 output_contract 字段尚未从材料绑定，已置 null：%s" % "、".join(unbound),
+            "sentence_id": "",
+        })
+
+    coverage, review_status = _compute_coverage_and_review_status(structure, findings)
+    limits = doc.get("limits") if isinstance(doc.get("limits"), list) and doc.get("limits") else [
+        "离线审查只能核对材料内部的一致性与可直接引用的原文证据；不联网核对被引文献、不复算统计、不做查重与语言润色。",
+        "PDF 无文本层（扫描版）或未安装 PDF 解析库时无法读取，会以 insufficient_evidence 标明，不补造内容。",
+    ]
+    sources = _build_sources(loaded)
+    summary = _format_summary(primary["path"] if primary else "(no readable material)", claims, findings, status)
+
+    body = doc.get("result") if isinstance(doc.get("result"), dict) else {}
+    body["summary"] = summary
+    body["findings"] = findings
+    body["claims"] = claims
+    body["review_status"] = review_status
+    body["coverage"] = coverage
+    body["limits"] = limits
+
+    changes = doc.get("change_records") if isinstance(doc.get("change_records"), list) else []
+    changes.append({
+        "step": "sync",
+        "action": "synchronized",
+        "detail": "status=%s findings=%d(grounded=%d) claims=%d(grounded=%d) unbound=%d" % (
+            status, len(findings), grounded_findings, len(claims), grounded_claims, len(unbound)),
+        "time": now_utc(),
+    })
+
+    doc["case_id"] = loaded["case_id"]
+    doc["status"] = status
+    doc["result"] = body
+    doc["claims"] = claims
+    doc["findings"] = findings
+    doc["coverage"] = coverage
+    doc["sources"] = sources
+    doc["uncertainties"] = uncertainties
+    doc["change_records"] = changes
+    doc["review_status"] = review_status
+    doc["limits"] = limits
+    doc["summary"] = summary
+    doc["output_contract_fields"] = contract
+    doc["output_contract_unbound"] = unbound
+    # Keep alias bindings in sync when contract requested known aliases
+    for field in contract:
+        if field in KNOWN_FIELD_MAP and KNOWN_FIELD_MAP[field] in doc and field != KNOWN_FIELD_MAP[field]:
+            doc[field] = doc[KNOWN_FIELD_MAP[field]]
+
+    write_json(out_path, doc)
+    print(json.dumps({
+        "ok": True, "status": status, "result": str(out_path),
+        "findings": len(findings), "grounded_findings": grounded_findings,
+        "claims": len(claims), "grounded_claims": grounded_claims,
+        "unbound_fields": unbound,
+    }, ensure_ascii=False, allow_nan=False))
     return 0
 
 
 def cmd_validate(args):
-    import subprocess
-
     script = Path(__file__).resolve().parent / "validate_output.py"
     cmd = [sys.executable, "-B", "-X", "utf8", str(script), "--input", str(Path(args.input)),
            "--result", str(Path(args.result))]
@@ -1349,6 +1988,13 @@ def main(argv=None):
     p.add_argument("--outdir", default=None, help="输出目录（默认 ./output）")
     p.add_argument("--strict", action="store_true", help="输入无效时返回非零退出码")
     p.set_defaults(func=cmd_review)
+
+    p = sub.add_parser("sync", help="将人工/Agent 修订后的 result.json 对齐原文偏移、镜像与契约状态")
+    p.add_argument("--input", required=True, help="case.json 路径")
+    p.add_argument("--result", required=True, help="待同步的 result.json 路径")
+    p.add_argument("--input-dir", default=None)
+    p.add_argument("--out", default=None, help="输出路径（默认原地覆盖 --result）")
+    p.set_defaults(func=cmd_sync)
 
     p = sub.add_parser("validate", help="校验 result.json（调用 validate_output.py）")
     p.add_argument("--input", required=True)

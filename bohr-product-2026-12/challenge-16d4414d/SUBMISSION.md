@@ -6,18 +6,18 @@
 
 ## 好作品
 
-- **入口与文件**：`SKILL.md`（name/description frontmatter + 规则与输出契约）、`scripts/argument_audit.py`（inspect/review/validate）、`scripts/validate_output.py`、`README.md`、`tests/run_self_tests.py`、`examples/`（自造夹具与**已标注为示例**的示意输出）。
-- **运行流程**：读取 `/input/case.json` 与真实论文文件（自动扫描排除生成物）→ 分章节/段落/句子并记录字符偏移 → 抽取主张（区分作者主张、研究疑问、引用他人观点、假设情形）→ 规则审查（因果越界、强度无撑、承诺—交付、样本量/指标不一致、引用缺失、统计报告缺失、章节缺失）→ 按 `output_contract` 逐字段填充 → `validate_output.py` 校验（quote 必须等于原文偏移子串、枚举合法、契约字段齐全，并核对 result 镜像、7 项 coverage、真实 sources、change_records、claim 偏移及 finding 引用）。
-- **输出契约**：顶层保留 `output_contract` 全部字段（dict/list/字符串三种形状均支持）+ `case_id` + 诚实 `status`（`answered/partial/insufficient_evidence/input_error`）+ `sources/uncertainties/change_records/review_status/coverage`；未知或材料无法得出的契约字段输出 `null`、记入 `output_contract_unbound` 且 `status=partial`，绝不假 `answered`。
-- **异常处理**：非法 JSON / 顶层列表 → `status=input_error`（不抛 traceback；`--strict` 退出码 2）；材料缺失 → `insufficient_evidence`；部分不可读/契约缺失 → `partial`；长文按全文逐句处理不截断（400 句夹具验证）。
+- **入口与文件**：`SKILL.md`（name/description frontmatter + Harbor `/skills/weekly-skill` 绝对路径执行流程、规则与输出契约）、`scripts/argument_audit.py`（`inspect` / `review` / `sync` / `validate`，版本 1.2.0，纯标准库并置 `sys.dont_write_bytecode = True`）、`scripts/validate_output.py`、`README.md`、`GITHUB_URL.txt`、`tests/run_self_tests.py`、`examples/`（自造夹具与**已标注为示例**的示意输出）。
+- **运行流程**：`python3 -B -X utf8 /skills/weekly-skill/scripts/argument_audit.py inspect` 检查 `/input/case.json` 与真实材料可读性（支持 md/txt/json/csv/tex/docx/html/pdf，PDF 依次回退 `PyMuPDF -> pypdf -> pdfplumber -> pdftotext`，自动扫描跳过生成物）→ `review` 全文无截断分章节/段落/句子（兼容 `Results and Discussion` 合并标题，参考文献内编号条目不误拆章节）并产出基线 `result.json` 与 `paper_structure.json` → 结合 `/input/task.md` 全文精修后运行 `sync`（自动对齐原文精确 `char_start/char_end`、顶层/`result` 镜像、`review_status`、`sources`、`change_records` 与契约绑定状态）→ `validate_output.py` 强制终检（退出码 `0` 方可交付）。
+- **输出契约**：满足 `output_contract` 全部字段（支持 JSON Schema `properties`/`required`/包装 `schema`、嵌套点分路径如 `result.summary`、dict 键、list 元素、JSON 字符串与 `key=value` 文本）+ `case_id` + 诚实 `status`（`answered/partial/insufficient_evidence/input_error`）+ 有限 JSON（`allow_nan=False`）；未知或材料无法得出的契约字段输出 `null`、记入 `output_contract_unbound` 且 `status=partial`（`summary` 同步反映最终状态），绝不假 `answered`。
+- **异常处理**：非法 JSON / 顶层列表 → `status=input_error`（不抛 traceback；`--strict` 退出码 2）；材料缺失或无文本层 → `insufficient_evidence`（7 项 `coverage` 全标 `not_checked`，不伪造 findings/claims）；部分不可读/单文件超 4MB 截断/契约缺失 → `partial` 且必须附 `uncertainties`；长文按全文逐句处理不截断（400 句夹具验证）。
 - **适用条件与限制**：离线，不联网核对被引文献、不复算统计、不查重、不做文字润色；扫描版 PDF 无文本层会标不可读；纯中文与英文论文均支持。
 
 ## 好效果
 
-- **本地可复现证据**：`python -B -X utf8 tests/run_self_tests.py` 通过 **127 项检查、0 失败**（17 组自造对抗夹具与负向校验矩阵）：
-  - 对抗论文（横断面设计 + 因果结论 + 首次证实 + 120 vs 118 + 准确率 85 vs 70 + 引用 [3] 缺失 + 承诺“教师支持的中介作用”未交付）命中 9 条 findings/7 条 claims，所有 quote 与字符偏移逐字一致；
-  - 中英文目的/疑问句零因果误报，句首让步不漏检：覆盖研究动词 + whether/if、句首 whether、remains unclear/is unknown/is uncertain/has not been answered、asked/addresses、中文“是否/有无/能否”与“吗”问句，以及 `Whether ..., <main clause>`（无 `or not`）与 `Regardless of whether ..., <main clause>` 主句因果越界阳性检出；`cannot prove`/`无法证明` 局限性声明与 `Smith et al.` 引文不误报；建议文本无 `%s` 残留；
-  - 自动目录扫描跳过 result/audit/claims/structure 等生成物但保留显式材料；单一 JSON 材料正常入选主文本；范围引用 `[1-3]` 精确定位并排除参考文献内 `[12]`；等价数值精度（0.85 vs 0.850）不误报；9 类损坏结果（空 result、镜像、coverage、source、change_records、claim 枚举/偏移、finding 引用、布尔偏移）均被 validator 以 rc=1 拦截；
-  - 英文论文 + list 形状 output_contract（含未绑定字段）→ `partial`，未绑定字段 `null` 且记录，validator 通过；
-  - 随机对照试验不误报 causal_overreach（0 findings）；缺材料 → `insufficient_evidence` 且无编造；非法 JSON / 顶层列表 → `input_error` 无 traceback；无契约 → `partial`；未知契约字段 → `null` + `unbound`；400 句长文 claims=400 不截断；篡改 quote 被 validator 拦截（退出码 1）。
+- **本地可复现证据**：`python -B -X utf8 tests/run_self_tests.py` 通过 **167 项检查、0 失败**（23 组自造对抗夹具与负向校验矩阵）：
+  - 对抗论文（横断面设计 + 因果结论 + 首次证实 + 120 vs 118 + 准确率 85 vs 70 + 引用 [3] 缺失 + 承诺“教师支持的中介作用”未交付）命中 9 条 findings/7 条 claims，所有 quote 与字符偏移逐字一致；自带 `examples/example_result.json` 直接通过 `validate_output.py`；
+  - 中英文目的/疑问/让步句与词边界零误报：覆盖研究动词 + whether/if、句首 whether、remains unclear/is unknown/is uncertain/has not been answered、中文“是否/有无/能否”与“吗”问句，`Whether ..., <main clause>` 及 `Regardless of whether ..., <main clause>` 主句因果越界阳性检出；`cannot prove`/`无法证明`/`并非首次`/`一定程度`/`nevertheless`/`failed to`/`results in Table`/`all-cause mortality` 零误报；`随机抽样`/`随机森林`/`non-randomized`/`myocardial infarction` 不误触实验设计从而屏蔽因果检查；作者自身带引用强断言正确归属 `author` 并记录 `citation_support_unverifiable`；
+  - 跨章节与格式鲁棒性：支持千分位样本量（`n = 1,200`）、指标多值集与 `%`/小数等价（`85%` vs `0.85`）、`Results and Discussion` 合并标题、参考文献内 `1. Author...` 编号条目不误拆章节、`[1–3]` 范围引用精确定位且排除 `[0]`/数组下标/Markdown 链接，以及 `.docx`/`.html` 纯标准库解析与 `{id: path}` 映射材料；
+  - 动态契约与同步终检：JSON Schema（含嵌套 `result.summary`/`result.custom_sub`）、包装 `schema`、`key=value` 文本与 list 形状契约均准确解析；`sync` 子命令验证将 Agent 精修新增 finding 精确回填字符偏移、同步镜像并诚实将 `partial` 升级为 `answered`；12 类损坏结果（含 `NaN` 非有限 JSON、`needs_review+fact_error` 混用、无 `uncertainties` 的 `partial`、空 result、镜像、coverage、source、change_records、claim 枚举/偏移、finding 引用、布尔偏移）均被 validator 以 rc=1 拦截；
+  - 随机对照试验不误报 causal_overreach（0 findings，且已检维度诚实入 `review_status.passed`）；缺材料 → `insufficient_evidence`（7 项 coverage 全 `not_checked` 且无编造）；非法 JSON / 顶层列表 → `input_error` 无 traceback；400 句长文 claims=400 不截断；零 `__pycache__`。
 - **官方对照**：本机只拿到本题题面（`task.md`），未下载到平台固定 3 个案例与白板结果，因此**没有可核验的官方对比数据**，不宣称相对基础 Agent 的质量/效率增益数值；该对照由平台生成，本提交只声明本地自测通过项与失败边界。
