@@ -1,0 +1,166 @@
+{
+  "version": "1.0.0",
+  "description": "Declarative academic language editing rules: registers, hedge/qualifier lexicons, causal cues, negation/conditional markers, cliché/Chinglish patterns, and canonical taxonomies.",
+  "registers": {
+    "journal_article": {
+      "label": "Peer-Reviewed Journal Article",
+      "tone": "objective, concise, evidence-calibrated, third-person or restrained first-person plural (we)",
+      "forbidden_patterns": [
+        {"pattern": "\\b(groundbreaking|revolutionary|game-changing|unprecedented|miraculous|perfect|flawless)\\b", "reason": "Promotional hype unsupported in peer-reviewed prose"},
+        {"pattern": "(首次彻底解决|完美解决|革命性突破|国际领先|填补了国内外空白|无可比拟)", "reason": "Promotional or absolutist phrasing unsuitable for scholarly journals"},
+        {"pattern": "\\b(a lot of|lots of|kind of|sort of|pretty much|very good|very bad|super|awesome|huge)\\b", "reason": "Colloquial wording"}
+      ]
+    },
+    "grant_proposal": {
+      "label": "Research Grant Proposal",
+      "tone": "persuasive yet rigorous, clear hypothesis/feasibility framing, zero unsubstantiated guarantees",
+      "forbidden_patterns": [
+        {"pattern": "\\b(guaranteed to|100% certain|will definitely prove|flawless)\\b", "reason": "Over-promised outcome in grant proposal"},
+        {"pattern": "(保证成功|必然彻底解决|万无一失)", "reason": "Absolute guarantee unsuitable for scientific proposals"},
+        {"pattern": "\\b(a lot of|kind of|sort of|pretty much)\\b", "reason": "Colloquial wording"}
+      ]
+    },
+    "rebuttal": {
+      "label": "Reviewer Response / Rebuttal",
+      "tone": "respectful, constructive, evidence-anchored, non-defensive, precise location references",
+      "forbidden_patterns": [
+        {"pattern": "\\b(obviously wrong|reviewer misunderstood|clearly failed to read|absurd|ridiculous)\\b", "reason": "Confrontational tone toward reviewer"},
+        {"pattern": "(审稿人明显误解|毫无道理|显而易见无需修改)", "reason": "Defensive or dismissive rebuttal tone"}
+      ]
+    },
+    "thesis": {
+      "label": "Academic Thesis / Dissertation",
+      "tone": "formal, self-contained, thorough definitions, consistent cross-chapter terminology",
+      "forbidden_patterns": [
+        {"pattern": "\\b(a lot of|kind of|sort of|gonna|wanna|very good)\\b", "reason": "Colloquial wording"},
+        {"pattern": "(顺便一提|说白了|大家都知道)", "reason": "Colloquial expression"}
+      ]
+    },
+    "abstract": {
+      "label": "Structured / Concise Abstract",
+      "tone": "dense, self-contained, strict claim-to-evidence alignment, minimal filler",
+      "forbidden_patterns": [
+        {"pattern": "\\b(as everyone knows|needless to say|in recent years,? with the rapid development of)\\b", "reason": "Empty filler wastes abstract budget"},
+        {"pattern": "(众所周知|毫无疑问|随着.{1,12}的快速发展)", "reason": "Cliché filler in abstract"}
+      ]
+    }
+  },
+  "qualifiers_and_hedges": {
+    "en_hedges": [
+      "may", "might", "could", "appear to", "appears to", "seem to", "seems to",
+      "suggest", "suggests", "suggested", "indicate", "indicates", "potentially",
+      "possibly", "probably", "likely", "unlikely", "approximately", "roughly",
+      "nearly", "almost", "partially", "in part", "to some extent",
+      "tend to", "tends to", "typically", "generally", "usually", "often", "sometimes",
+      "under these conditions", "under tested conditions", "in this cohort", "preliminary"
+    ],
+    "zh_hedges": [
+      "可能", "或许", "也许", "似乎", "倾向于", "提示", "表明可能", "初步",
+      "在一定程度上", "部分地", "大约", "近似", "通常", "往往", "一般而言",
+      "在当前实验条件下", "在本研究队列中", "尚未完全明确", "有待进一步"
+    ],
+    "en_absolutes": [
+      "prove", "proves", "proved", "proven", "confirm conclusively", "demonstrate conclusively",
+      "always", "never", "invariably", "undoubtedly", "certainly", "definitely",
+      "completely", "totally", "100%", "eliminates all", "guarantees"
+    ],
+    "zh_absolutes": [
+      "证明了", "彻底证明", "证实了", "必然", "必定", "绝对", "完全", "总是",
+      "从不", "毫无疑问", "彻底消除", "唯一决定"
+    ]
+  },
+  "causal_vs_correlational": {
+    "correlational_en": [
+      "associated with", "correlated with", "correlates with", "linked to",
+      "co-occurs with", "covaries with", "predictive of", "inversely related to",
+      "positively related to", "consistent with"
+    ],
+    "causal_en": [
+      "causes", "caused", "cause", "drives", "drove", "induces", "induced",
+      "triggers", "triggered", "produces", "leads directly to", "determines",
+      "results in", "dictates"
+    ],
+    "correlational_zh": [
+      "相关", "显著相关", "呈正相关", "呈负相关", "伴随", "关联"
+    ],
+    "causal_zh": [
+      "导致", "引起", "诱发", "决定", "直接造成", "驱使", "产生"
+    ]
+  },
+  "negation_and_scope": {
+    "negations_en": [
+      "not", "no", "never", "neither", "nor", "none", "without", "lack", "lacks",
+      "lacked", "failed to", "fail to", "fails to", "absent", "absence of",
+      "unable to", "did not", "do not", "does not", "cannot", "can not",
+      "hardly", "scarcely", "rarely", "seldom", "no longer", "not only"
+    ],
+    "negations_zh": [
+      "未见", "未能", "未发现", "未观察到", "未达到", "未显著", "无显著", "没有", "不存在",
+      "并非", "绝非", "既不", "也不", "缺乏", "缺失", "无法", "不再", "几乎不",
+      "不显著", "不足以", "不能", "不会", "不可", "不应"
+    ],
+    "conditionals_and_quantifiers_en": [
+      "only if", "if and only if", "unless", "provided that", "except when",
+      "at least", "at most", "more than", "less than", "fewer than",
+      "respectively", "each", "all", "every", "some", "most", "few", "only"
+    ],
+    "conditionals_and_quantifiers_zh": [
+      "仅当", "当且仅当", "除非", "前提是", "至少", "至多", "不少于", "不超过",
+      "分别", "各自", "所有", "部分", "大多数", "仅有"
+    ]
+  },
+  "lint_hints": [
+    {
+      "code": "CLICHE_OPENING",
+      "pattern": "(?:with the rapid development of|in recent years,? (?:more and more|an increasing number of)|随着.{1,15}的快速发展|近年来，越来越多)",
+      "message": "Cliché opening or filler phrase; replace with specific scientific motivation or research bottleneck."
+    },
+    {
+      "code": "CHINGLISH_CONNECTOR",
+      "pattern": "(?:according to the above|in a word,|all in all,|it is well known that|as we all know|play an important role in|on the other hand,? we also|综上所述，我们可以看出|众所周知)",
+      "message": "Literal translation or redundant connector; tighten to concise academic phrasing."
+    },
+    {
+      "code": "REDUNDANT_WORDING",
+      "pattern": "\\b(in order to|due to the fact that|it should be noted that|it is worth mentioning that|a large number of)\\b",
+      "message": "Wordy academic filler; consider tighter phrasing (e.g., 'to', 'because', 'notably', 'many')."
+    },
+    {
+      "code": "REPEATED_WORD",
+      "pattern": "\\b([a-zA-Z]{2,})\\s+\\1\\b",
+      "message": "Accidental repeated word detected."
+    },
+    {
+      "code": "MIXED_PUNCTUATION",
+      "pattern": "(?:[a-zA-Z0-9][，。；：！？]|[\\u4e00-\\u9fff][,.;:!?](?:\\s|$))",
+      "message": "Mixed Chinese/English punctuation adjacent to text; verify target language punctuation style."
+    }
+  ],
+  "edit_types": [
+    "grammar",
+    "syntax",
+    "terminology",
+    "register",
+    "clarity",
+    "bilingual_expression",
+    "punctuation",
+    "conciseness",
+    "no_change"
+  ],
+  "uncertainty_codes": [
+    "UNKNOWN_REGISTER",
+    "GLOSSARY_CONFLICT",
+    "AMBIGUOUS_TERM",
+    "UNEXPANDED_ACRONYM",
+    "QUALIFIER_DRIFT",
+    "CAUSAL_INFLATION",
+    "NEGATION_OR_SCOPE_DRIFT",
+    "NUMERIC_OR_UNIT_MISMATCH",
+    "CITATION_OR_REF_MISMATCH",
+    "HIGH_REWRITE_NEEDS_CONFIRM",
+    "SOURCE_TRUNCATED",
+    "UNREADABLE_INPUT",
+    "EMPTY_INPUT",
+    "MIXED_LANGUAGE_PRESERVED"
+  ]
+}
