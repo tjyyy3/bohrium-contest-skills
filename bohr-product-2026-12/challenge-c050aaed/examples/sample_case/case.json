@@ -2,6 +2,33 @@
   "case_id": "example-c050aaed-demo",
   "title": "Synthetic Illustrative Demo: Multi-Carrier Reading Annotations & Version Reconciliation",
   "note": "Illustrative synthetic example only; not a formal evaluation case or reference answer.",
+  "color_legend": {
+    "yellow": "claim",
+    "green": "evidence",
+    "blue": "method",
+    "pink": "limitation",
+    "orange": "open_question"
+  },
+  "aliases": {
+    "alpha_latest": "materials/paper_alpha_v2.md",
+    "beta_json": "materials/paper_beta_notes.json"
+  },
+  "documents": [
+    {
+      "rel_path": "materials/paper_alpha_v1.md",
+      "canonical_group": "alpha-graphrag",
+      "version_label": "v1",
+      "title": "GraphRAG Indexing Study",
+      "year": "2024"
+    },
+    {
+      "rel_path": "materials/paper_alpha_v2.md",
+      "canonical_group": "alpha-graphrag",
+      "version_label": "v2",
+      "title": "GraphRAG Indexing Study (Revised Edition)",
+      "year": "2025"
+    }
+  ],
   "output_contract": {
     "result_json_fields": [
       "case_id",
@@ -12,6 +39,7 @@
       "annotations",
       "knowledge_cards",
       "cross_links",
+      "thematic_synthesis",
       "conflicts",
       "answers",
       "unread_boundaries",
@@ -34,7 +62,7 @@
     },
     {
       "question_id": "Q3",
-      "query": "private Zotero password publisher paywall revision",
+      "query": "What is the private Zotero password for publisher paywall revision?",
       "tag": ""
     }
   ]
