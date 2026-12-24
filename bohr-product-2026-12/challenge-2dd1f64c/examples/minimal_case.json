@@ -1,0 +1,124 @@
+{
+  "case_id": "example-cold-plasma-01",
+  "note": "Illustrative minimal example fixture only (NOT a formal competition case).",
+  "question": "What experimental evidence shows cold atmospheric plasma alters mammalian cell membrane permeability?",
+  "criteria": {
+    "inclusion_criteria": [
+      {
+        "clause_id": "I1",
+        "dimension": "intervention",
+        "description": "Cold atmospheric plasma treatment",
+        "phrases": ["cold atmospheric plasma", "cold plasma", "non-thermal plasma"],
+        "required": true,
+        "weight": 1.0
+      },
+      {
+        "clause_id": "I2",
+        "dimension": "outcome",
+        "description": "Cell membrane permeability measurement",
+        "phrases": ["membrane permeability", "cell membrane permeability", "permeabilization"],
+        "required": true,
+        "weight": 1.0
+      },
+      {
+        "clause_id": "I3",
+        "dimension": "research_object",
+        "description": "Mammalian cells",
+        "phrases": ["mammalian cells", "HeLa cells", "human fibroblasts", "epithelial cells"],
+        "required": false,
+        "weight": 0.6
+      }
+    ],
+    "exclusion_criteria": [
+      {
+        "clause_id": "E1",
+        "dimension": "study_type",
+        "description": "Exclude review or commentary articles",
+        "phrases": ["systematic review", "narrative review", "review article", "mini-review"],
+        "hard": true
+      },
+      {
+        "clause_id": "E2",
+        "dimension": "method",
+        "description": "Exclude purely computational/simulation studies",
+        "phrases": ["simulation only", "purely computational", "molecular dynamics only"],
+        "hard": true
+      }
+    ],
+    "time_range": [2016, 2025],
+    "study_types": ["experimental", "original_research"]
+  },
+  "candidates": [
+    {
+      "id": "ex_pub",
+      "title": "Cold atmospheric plasma enhances membrane permeability in human fibroblasts",
+      "abstract": "We exposed human fibroblasts to cold atmospheric plasma and quantified cell membrane permeability using propidium iodide uptake.",
+      "authors": ["Lin, W.", "Chen, Y."],
+      "year": 2023,
+      "journal": "Journal of Applied Physics",
+      "doi": "10.1063/5.0123456",
+      "study_type": "experimental",
+      "source_export": "crossref"
+    },
+    {
+      "id": "ex_preprint",
+      "title": "Cold atmospheric plasma enhances membrane permeability in human fibroblasts (preprint)",
+      "abstract": "Preprint version evaluating cold atmospheric plasma effects on human fibroblasts.",
+      "authors": ["Lin, W.", "Chen, Y."],
+      "year": 2022,
+      "journal": "bioRxiv",
+      "doi": "10.1101/2022.11.01.514001",
+      "study_type": "experimental",
+      "source_export": "biorxiv"
+    },
+    {
+      "id": "ex_title_trap",
+      "title": "Cold plasma membrane permeability in plant seed coatings",
+      "abstract": "This agronomic study evaluates wheat seed germination kinetics under dielectric barrier discharge without cellular assays.",
+      "authors": ["Patel, R."],
+      "year": 2024,
+      "journal": "Seed Science Research",
+      "doi": "10.1017/S096025852400001X",
+      "study_type": "experimental"
+    },
+    {
+      "id": "ex_review",
+      "title": "A systematic review of cold atmospheric plasma and membrane permeability",
+      "abstract": "This systematic review summarizes 60 published articles on cold atmospheric plasma and membrane permeability in mammalian cells.",
+      "authors": ["Gomez, M."],
+      "year": 2024,
+      "journal": "Plasma Processes and Polymers",
+      "study_type": "review"
+    },
+    {
+      "id": "ex_conflict",
+      "title": "Non-thermal plasma induced permeabilization in HeLa cells",
+      "abstract": "Non-thermal plasma induced transient permeabilization in HeLa cells with partial viability recovery.",
+      "authors": ["Kim, S."],
+      "year": 2021,
+      "journal": "Bioelectrochemistry",
+      "study_type": "experimental",
+      "opinions": [
+        {"reviewer": "R1", "decision": "include", "reason": "Direct mammalian cell permeabilization data"},
+        {"reviewer": "R2", "decision": "exclude", "reason": "Suspected protocol overlap with earlier conference note"}
+      ]
+    },
+    {
+      "id": "ex_no_abs",
+      "title": "Cold plasma and cell membrane permeability assays",
+      "abstract": "No abstract available.",
+      "authors": ["Zhao, H."],
+      "year": 2022,
+      "study_type": "experimental"
+    },
+    {
+      "id": "ex_offtopic",
+      "title": "Thermal conductivity of silicon carbide ceramics at cryogenic temperatures",
+      "abstract": "We measured lattice phonon transport in single-crystal silicon carbide wafers from 10 K to 300 K.",
+      "authors": ["Smith, J."],
+      "year": 2023,
+      "journal": "Physical Review B",
+      "study_type": "experimental"
+    }
+  ]
+}
