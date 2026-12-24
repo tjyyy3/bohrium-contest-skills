@@ -18,6 +18,16 @@
         ],
         "y_change": 5.5,
         "plateau_from_x": null,
+        "min_point": {
+          "record_id": "R-S01-001",
+          "x": 0.0,
+          "y": 1.0
+        },
+        "max_point": {
+          "record_id": "R-S01-012",
+          "x": 11.0,
+          "y": 6.5
+        },
         "evidence": "series=S01 n=12 x=[0.0,11.0] y=[1.0,6.5] fields=Time (s),Force (N)"
       },
       {
@@ -34,7 +44,17 @@
           20.0
         ],
         "y_change": 4.4,
-        "plateau_from_x": 8.0,
+        "plateau_from_x": null,
+        "min_point": {
+          "record_id": "R-S02-001",
+          "x": 0.0,
+          "y": 2.0
+        },
+        "max_point": {
+          "record_id": "R-S02-008",
+          "x": 7.0,
+          "y": 20.0
+        },
         "evidence": "series=S02 n=12 x=[0.0,11.0] y=[2.0,20.0] fields=Time (s),Force (N)"
       }
     ],
@@ -44,6 +64,10 @@
         "series": "S02",
         "x": 7.0,
         "y": 20.0,
+        "dimensions": {
+          "batch": "B1",
+          "channel": "2"
+        },
         "deviation": 15.8,
         "deviation_basis": "value",
         "robust_median": 4.2,
@@ -54,9 +78,36 @@
         "reference_value": 4.2,
         "rule": "robust |z| > anomaly_z or |y - series_median| > anomaly_abs",
         "threshold": 8.0,
-        "evidence": "record=R-S02-008 series=S02 x=7.0 y=20.0 deviation=15.8 basis=value reference=series(n=12) median=4.2 MAD=1.4 z=7.612 threshold=8.0 material=minimal_config.json"
+        "evidence": "record=R-S02-008 series=S02 batch=B1 channel=2 x=7.0 y=20.0 deviation=15.8 basis=value reference=series(n=12) median=4.2 MAD=1.4 z=7.612 threshold=8.0 material=minimal_config.json"
       }
     ],
+    "anomaly_groups": {
+      "by_series": {
+        "S02": [
+          "R-S02-008"
+        ]
+      },
+      "by_batch": {
+        "B1": [
+          "R-S02-008"
+        ]
+      },
+      "by_channel": {
+        "2": [
+          "R-S02-008"
+        ]
+      },
+      "by_x": {
+        "7.0": [
+          "R-S02-008"
+        ]
+      }
+    },
+    "control_comparison": {
+      "status": "not_identified",
+      "control_series": [],
+      "note": "输入未明确标识对照组（control），未作与对照组的定量偏离比较"
+    },
     "possible_causes": [
       {
         "cause": "传感器瞬时扰动或接触不良（待核实）",
@@ -99,7 +150,10 @@
       "checks_performed": [
         "series_trend",
         "robust_z_anomaly_within_series",
-        "threshold_value_check"
+        "threshold_value_check",
+        "unit_consistency_check",
+        "saturation_check",
+        "control_presence_check"
       ],
       "dataset_name": "合成弯曲测试示例.xlsx（示例，非真实实验）",
       "version": "demo-v1"
@@ -139,6 +193,7 @@
       "resources": [
         "待确认：输入未提供仪器、试剂、样本量与机时信息"
       ],
+      "time_and_cost": "待确认：输入未提供时间窗口与成本预算",
       "readout_criteria": [
         "异常是否在独立重复中复现；|稳健 z| 是否超过 3.0"
       ],
@@ -202,6 +257,7 @@
   },
   "uncertainties": [
     "未提供重复测量；不能确认异常是否可复现",
+    "未在输入中明确标识对照组（control），未作与对照组的定量偏离比较",
     "experiment_plan 为依据现有数据提出的建议，未执行，且未经安全、伦理、设备与专家确认"
   ]
 }

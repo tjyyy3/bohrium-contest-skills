@@ -3,11 +3,13 @@
 """Validate experiment interpretation result.json (structure + honest evidence)."""
 import argparse
 import json
+import math
 import sys
 
 STATUS = {"success", "partial", "unable_to_determine", "failed"}
 DIRECTIONS = {"rise", "fall", "plateau", "insufficient_points"}
 STRENGTH = {"high", "medium", "low", "insufficient"}
+STRENGTH_RANK = {"high": 0, "medium": 1, "low": 2, "insufficient": 3}
 STAT_BASIS = {"series", "replicate_group", "pooled"}
 DEVIATION_BASIS = {"value", "replicate"}
 PLAN_KEYS = ("experiment_plan", "basis_and_risks", "confirmations")
@@ -18,7 +20,7 @@ def _s(v):
 
 
 def _num(v):
-    return isinstance(v, (int, float)) and not isinstance(v, bool)
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
 
 
 def _int(v):
@@ -112,8 +114,10 @@ def validate(obj, case_obj=None):
             continue
         if t.get("direction") not in DIRECTIONS:
             errors.append("trend direction invalid: %r" % (t.get("direction"),))
-        if not _int(t.get("n")):
-            errors.append("trend n must be integer")
+        if not _int(t.get("n")) or t.get("n") < 1:
+            errors.append("trend n must be positive integer")
+        elif t.get("n") < 2 and t.get("direction") != "insufficient_points":
+            errors.append("trend with n < 2 must use direction 'insufficient_points'")
         if not _s(t.get("evidence")):
             errors.append("trend evidence missing")
     for a in res.get("anomalies", []) or []:
@@ -136,14 +140,23 @@ def validate(obj, case_obj=None):
             errors.append("anomaly.stat_basis invalid: %r" % (a.get("stat_basis"),))
         if a.get("deviation_basis") is not None and a.get("deviation_basis") not in DEVIATION_BASIS:
             errors.append("anomaly.deviation_basis invalid: %r" % (a.get("deviation_basis"),))
+    prev_rank = -1
+    order_warned = False
     for c in res.get("possible_causes", []) or []:
         if not isinstance(c, dict):
             errors.append("possible_cause entry must be an object")
             continue
         if not _s(c.get("cause")):
             errors.append("possible_cause.cause missing")
-        if c.get("evidence_strength") not in STRENGTH:
-            errors.append("possible_cause.evidence_strength invalid: %r" % (c.get("evidence_strength"),))
+        st_val = c.get("evidence_strength")
+        if st_val not in STRENGTH:
+            errors.append("possible_cause.evidence_strength invalid: %r" % (st_val,))
+        else:
+            rank = STRENGTH_RANK[st_val]
+            if rank < prev_rank and not order_warned:
+                warnings.append("possible_causes not sorted by evidence_strength (high -> medium -> low -> insufficient)")
+                order_warned = True
+            prev_rank = rank
         if not _s(c.get("support")):
             errors.append("possible_cause.support missing (no evidence)")
         if not _s(c.get("exclude")):

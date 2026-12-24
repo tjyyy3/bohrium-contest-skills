@@ -12,14 +12,14 @@
 | `references/criteria.md` | 判定规则与诚实口径 |
 | `examples/minimal_config.json` | 合成示例数据（2 序列 24 点 + 1 个明显异常） |
 | `examples/case.json`、`examples/expected_result.json` | 示例 case 与预期输出 |
-| `tests/run_self_tests.py` | 39 项自测（示例 + 对抗夹具） |
+| `tests/run_self_tests.py` | 47 项自测（示例 + 对抗夹具） |
 
 ## 快速开始
 
 ```powershell
-python -B scripts\analyze_experiment.py examples\minimal_config.json --out result.json
-python -B validate_output.py result.json --case examples\case.json
-python -B tests\run_self_tests.py
+python -B -X utf8 scripts/analyze_experiment.py examples/minimal_config.json --out result.json
+python -B -X utf8 validate_output.py result.json --case examples/case.json
+python -B -X utf8 tests/run_self_tests.py
 ```
 
 ## 输入
@@ -31,7 +31,7 @@ JSON 配置：`case_id`、`dataset{name,version,fields{x,y},records[]}`、`thres
 
 ## 输出（result.json）
 
-- `result.summary / trends / anomalies / possible_causes / verification_steps / next_steps / coverage / limits / analysis_method`
+- `result.summary / trends / anomalies / anomaly_groups / control_comparison / possible_causes / verification_steps / next_steps / coverage / limits / analysis_method`
 - `result.experiment_plan`（方案，状态 `proposed_not_executed`，缺的输入列在 `missing_inputs`）、`result.basis_and_risks`、`result.confirmations`
 - 顶层 `case_id / result / evidence / status / uncertainties`
 

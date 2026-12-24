@@ -5,8 +5,8 @@
 - 方向按序列首末变化 `y_last - y_first` 与全序列幅度 `max-min` 比较：变化 ≤ 10% 幅度记 `plateau`，否则上升/下降。
 - 斜率 `(y_last - y_first)/(x_last - x_first)`（x 不可用时为 `null`）。
 - 点数 < 2 或可用 y < 2 记 `insufficient_points`，不下趋势结论。
-- 平台：末三分之一取值幅度 ≤ 全序列幅度 20% 时给出 `plateau_from_x`。
-- 拐点：脚本不自动识别拐点；需结合原始读数判断，并在 `trends` 的说明中写明依据的记录位置。
+- 平台：末三分之一取值幅度 ≤ 全序列幅度 20% 且末段斜率绝对值 ≤ 总斜率绝对值 25% 时给出 `plateau_from_x`（防止单点尖峰拉大全距造成假平台）。
+- 最值与拐点：输出 `min_point` / `max_point` 定位；拐点需结合原始读数判断，并在 `trends` 的说明中写明依据的记录位置。
 
 ## 异常（按序列判定，不合并）
 
@@ -15,7 +15,9 @@
 - 序列可用点数 < 3 时回退为全体记录的合并统计量，anomaly 的 `stat_basis` 写 `pooled` 并在 `limits` 说明；按序列判定时为 `series`。
 - 对齐的重复曲线或重复测量可用 `thresholds.anomaly_basis = "replicate"`：与同一参照组（`thresholds.reference_group_field`，缺省为全部记录）中相同 x 的其他记录的中位数比较，此时 `stat_basis = replicate_group`、`deviation_basis = replicate`；同 x 的其他记录不足 2 个时回退为按序列比较。
 - 绝对规则 `|偏差| > anomaly_abs`；稳健规则 `|z| > anomaly_z`（默认 3.5）。命中任一即标记。
-- 每条异常输出 `record_id / series / x / y / deviation / deviation_basis / robust_median / mad / z / stat_basis / reference_n / reference_value / rule / threshold / evidence`；输入没有 x 字段时 `x` 为 `null`，位置由 `record_id` 与 `series` 确定。
+- 每条异常输出 `record_id / series / x / y / dimensions / deviation / deviation_basis / robust_median / mad / z / stat_basis / reference_n / reference_value / rule / threshold / evidence`，同时在 `anomaly_groups` 中按 `series / batch / channel / well / x` 聚合；输入没有 x 字段时 `x` 为 `null`，位置由 `record_id` 与 `series` 确定。
+- 对照比较：仅在输入显式标识 `control_series` 或 `role="control"` / `is_control=true` 时生成 `control_comparison`（计算相对对照中位数的差值，但不合并建阈值）；未标识时如实记入 `uncertainties`。
+- 质量例外：检测到多套 `unit` 混合、或读数连续命中相同极值/上下限（疑似超量程饱和）时，记入 `limits` 与 `uncertainties`；混用单位时 `status` 标为 `partial`。
 - 未命中时写"未检出超阈值异常点"，并注明这不等于数据无异常。
 - 阈值可来自输入配置；默认值必须在输出中写明。
 

@@ -50,9 +50,12 @@ def main():
         rc, data, outp, se = analyze(cfg, td, "example")
         check("example_exit0", rc == 0, se[:120])
         res = data["result"]
-        check("example_trends", len(res["trends"]) == 2 and all(t["direction"] == "rise" for t in res["trends"]), str([(t["series"], t["direction"]) for t in res["trends"]]))
+        check("example_trends", len(res["trends"]) == 2 and all(t["direction"] == "rise" and t["plateau_from_x"] is None for t in res["trends"]), str([(t["series"], t["direction"], t["plateau_from_x"]) for t in res["trends"]]))
         an = res["anomalies"]
         check("example_anomaly", len(an) == 1 and an[0]["record_id"] == "R-S02-008" and an[0]["rule"] and an[0]["evidence"], str([(a["record_id"], a["y"]) for a in an]))
+        check("example_anomaly_dimensions", an[0].get("dimensions") == {"batch": "B1", "channel": "2"}
+              and res["anomaly_groups"].get("by_batch") == {"B1": ["R-S02-008"]}
+              and res["anomaly_groups"].get("by_channel") == {"2": ["R-S02-008"]}, str(res.get("anomaly_groups")))
         check("example_coverage", res["coverage"]["n_records"] == 24 and res["coverage"]["n_series"] == 2, str(res["coverage"]))
         check("example_cause_strength", res["possible_causes"][0]["evidence_strength"] == "medium" and res["possible_causes"][0]["support"])
         check("example_verification", len(res["verification_steps"]) >= 3 and all(v.get("evidence_ref") for v in res["verification_steps"]))
@@ -251,6 +254,67 @@ def main():
         write(cp, {"case_id": "OTHER-1"})
         rc, so, se = run([VALID, os.path.join(td, "example_out.json"), "--case", cp])
         check("validator_case_id_mismatch", rc == 1 and "mismatch" in so)
+
+        # genuine plateau is detected when tail slope flattens
+        c = {"case_id": "PLAT-1", "dataset": {"name": "plateau", "fields": {"x": "x", "y": "y"}, "records": [
+            {"id": "P%d" % i, "series": "S1", "x": i, "y": v}
+            for i, v in enumerate([0.0, 2.0, 4.0, 6.0, 8.0, 8.0, 8.02, 7.99, 8.01])]},
+             "thresholds": {"anomaly_z": 3.5}, "candidates": []}
+        rc, data, outp, se = analyze(c, td, "plateau")
+        check("real_plateau_detected", rc == 0 and data["result"]["trends"][0]["plateau_from_x"] is not None, str(data["result"]["trends"][0]))
+
+        # explicit control comparison without pooling control and treatment series
+        c = {"case_id": "CTRL-1", "control_series": "CTRL",
+             "dataset": {"name": "ctrl vs trt", "fields": {"x": "x", "y": "y"}, "records": []},
+             "thresholds": {"anomaly_z": 3.5}, "candidates": []}
+        for i in range(6):
+            c["dataset"]["records"].append({"id": "C-%d" % i, "series": "CTRL", "is_control": True, "x": i, "y": 1.0 + (i % 2) * 0.05})
+            c["dataset"]["records"].append({"id": "T-%d" % i, "series": "TRT", "x": i, "y": 10.0 + (i % 2) * 0.1})
+        c["dataset"]["records"][-1]["y"] = 25.0  # T-5 outlier within TRT
+        rc, data, outp, se = analyze(c, td, "ctrl")
+        cc = data["result"]["control_comparison"]
+        check("control_comparison_without_pooling", rc == 0 and cc["status"] == "compared"
+              and cc["control_series"] == ["CTRL"] and [a["record_id"] for a in data["result"]["anomalies"]] == ["T-5"], str(cc))
+
+        # mixed units -> partial + limits; saturation -> limits
+        c = {"case_id": "QUAL-1", "dataset": {"name": "quality checks", "fields": {"x": "x", "y": "y"}, "records": [
+            {"id": "Q0", "series": "S1", "unit": "N", "x": 0, "y": 10.0},
+            {"id": "Q1", "series": "S1", "unit": "kN", "x": 1, "y": 20.0},
+            {"id": "Q2", "series": "S1", "unit": "N", "x": 2, "y": 100.0},
+            {"id": "Q3", "series": "S1", "unit": "N", "x": 3, "y": 100.0},
+            {"id": "Q4", "series": "S1", "unit": "N", "x": 4, "y": 100.0},
+        ]}, "thresholds": {"anomaly_z": 3.5, "upper_limit": 100.0}, "candidates": []}
+        rc, data, outp, se = analyze(c, td, "qual")
+        check("mixed_units_partial_and_saturation", rc == 0 and data["status"]["code"] == "partial"
+              and any("单位" in x for x in data["result"]["limits"])
+              and any("上限" in x or "饱和" in x for x in data["result"]["limits"]), str((data["status"], data["result"]["limits"])))
+
+        # --analysis-only outputs result block directly
+        p_cfg = os.path.join(td, "minimal_copy.json")
+        write(p_cfg, cfg)
+        rc, so, se = run([SCRIPT, p_cfg, "--analysis-only"])
+        ao = json.loads(so) if rc == 0 else {}
+        check("analysis_only_flag", rc == 0 and "trends" in ao and "case_id" not in ao)
+
+        # validator catches NaN, n<=0 trend, and warns on unsorted causes
+        b = copy.deepcopy(good); b["result"]["anomalies"][0]["y"] = float("nan")
+        p = os.path.join(td, "adv_nan.json"); write(p, b)
+        rc, so, se = run([VALID, p, "--case", casep])
+        check("validator_rejects_nan", rc == 1 and "numeric" in so, so.strip())
+
+        b = copy.deepcopy(good); b["result"]["trends"][0]["n"] = 0
+        p = os.path.join(td, "adv_zero_n.json"); write(p, b)
+        rc, so, se = run([VALID, p, "--case", casep])
+        check("validator_rejects_zero_trend_n", rc == 1 and "positive integer" in so, so.strip())
+
+        b = copy.deepcopy(good)
+        b["result"]["possible_causes"] = [
+            {"cause": "低", "evidence_strength": "low", "support": "s1", "exclude": "e1"},
+            {"cause": "高", "evidence_strength": "high", "support": "s2", "exclude": "e2"},
+        ]
+        p = os.path.join(td, "warn_unsorted.json"); write(p, b)
+        rc, so, se = run([VALID, p, "--case", casep])
+        check("validator_warns_unsorted_causes", rc == 0 and "not sorted by evidence_strength" in so, so.strip())
 
     print("\nSELF-TESTS: %d/%d passed" % (len(PASS), len(PASS) + len(FAIL)))
     return 0 if not FAIL else 1
