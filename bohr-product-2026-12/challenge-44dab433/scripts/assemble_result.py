@@ -25,6 +25,8 @@ import json
 import os
 import sys
 
+sys.dont_write_bytecode = True
+
 ALLOWED_STATUS = {"success", "partial", "unable_to_determine", "refused", "failed"}
 CONTRACT_KEYS = ("output_contract", "output_contract_fields", "required_fields", "required_output_fields")
 
@@ -89,9 +91,13 @@ def normalize_status(raw_status, has_text, prefer_string=False):
         reason = r if isinstance(r, str) else ""
 
     if not has_text:
-        code = "failed"
-        if not reason.strip():
-            reason = "revised text is empty"
+        if code in ("unable_to_determine", "refused"):
+            if not reason.strip():
+                reason = "status is %s (input incomplete or out of scope)" % code
+        else:
+            code = "failed"
+            if not reason.strip():
+                reason = "revised text is empty"
     elif code not in ALLOWED_STATUS:
         code = "partial"
         if not reason.strip():

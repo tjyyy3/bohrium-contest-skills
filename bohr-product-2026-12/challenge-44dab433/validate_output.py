@@ -23,6 +23,8 @@ import math
 import os
 import sys
 
+sys.dont_write_bytecode = True
+
 ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
 SCRIPTS_DIR = os.path.join(ROOT_DIR, "scripts")
 if SCRIPTS_DIR not in sys.path:
@@ -41,35 +43,89 @@ ALLOWED_CHANGE_TYPES = {
 CONTRACT_KEYS = ("output_contract", "output_contract_fields", "required_fields", "required_output_fields")
 
 
-def extract_contract_fields(case):
-    names = []
+def extract_contract_spec(case):
+    """Return (required_fields, optional_fields) from arbitrary output_contract shapes."""
+    required, optional = [], []
     if not isinstance(case, dict):
-        return names
+        return required, optional
     for key in CONTRACT_KEYS:
         oc = case.get(key)
         if isinstance(oc, dict):
             if isinstance(oc.get("properties"), dict):
                 req = oc.get("required") if isinstance(oc.get("required"), list) else []
+                req_set = {str(f) for f in req if isinstance(f, str)}
                 for f in req:
                     if isinstance(f, str):
-                        names.append(f)
-                names.extend([str(k) for k in oc["properties"].keys()])
+                        required.append(f)
+                for k in oc["properties"].keys():
+                    ks = str(k)
+                    if ks not in req_set:
+                        optional.append(ks)
             else:
-                names.extend([str(k) for k in oc.keys()])
+                required.extend([str(k) for k in oc.keys()])
         elif isinstance(oc, list):
             for item in oc:
                 if isinstance(item, str):
-                    names.append(item)
+                    required.append(item)
                 elif isinstance(item, dict):
                     n = item.get("name") or item.get("field") or item.get("key")
                     if n:
-                        names.append(str(n))
-    out, seen = [], set()
-    for n in names:
-        if n not in seen:
-            seen.add(n)
-            out.append(n)
-    return out
+                        if item.get("required") is False:
+                            optional.append(str(n))
+                        else:
+                            required.append(str(n))
+
+    def _dedup(seq):
+        out, seen = [], set()
+        for x in seq:
+            if x not in seen:
+                seen.add(x)
+                out.append(x)
+        return out
+
+    req_out = _dedup(required)
+    req_seen = set(req_out)
+    opt_out = [x for x in _dedup(optional) if x not in req_seen]
+    return req_out, opt_out
+
+
+def extract_contract_fields(case):
+    req, opt = extract_contract_spec(case)
+    return req + opt
+
+
+def extract_known_materials(case):
+    """Collect normalized valid material IDs/paths, resolving optional material_base and dict entries."""
+    known = set()
+    if not isinstance(case, dict):
+        return known
+    mats = case.get("materials")
+    if not isinstance(mats, list):
+        return known
+    raw_base = case.get("material_base")
+    base = str(raw_base).replace("\\", "/").strip().rstrip("/") if isinstance(raw_base, str) else ""
+
+    def _add_path(p):
+        norm = str(p).replace("\\", "/").strip()
+        if not norm:
+            return
+        known.add(norm)
+        known.add(norm.lstrip("./"))
+        known.add(norm.split("/")[-1])
+        if base and not norm.startswith(base + "/") and not norm.startswith("/"):
+            joined = "%s/%s" % (base, norm.lstrip("./"))
+            known.add(joined)
+            known.add(joined.lstrip("/"))
+
+    for m in mats:
+        if isinstance(m, str):
+            _add_path(m)
+        elif isinstance(m, dict):
+            for k in ("material_id", "id", "path", "file", "filename", "name"):
+                v = m.get(k)
+                if isinstance(v, str) and v.strip():
+                    _add_path(v)
+    return {x for x in known if x}
 
 
 def _contains_nonfinite(obj):
@@ -82,7 +138,7 @@ def _contains_nonfinite(obj):
     return False
 
 
-def validate(result, case=None, original_text=None, evidence_text=None):
+def validate(result, case=None, original_text=None, evidence_text=None, locked_spans=None):
     errors, warnings = [], []
     if not isinstance(result, dict):
         return ["result.json must contain a JSON object"], warnings
@@ -100,13 +156,40 @@ def validate(result, case=None, original_text=None, evidence_text=None):
     if not isinstance(result.get("case_id"), str) or not result["case_id"].strip():
         errors.append("case_id must be a non-empty string")
 
+    st = result.get("status")
+    status_code = None
+    status_reason = ""
+    if isinstance(st, str):
+        status_code = st
+    elif isinstance(st, dict):
+        if isinstance(st.get("code"), str):
+            status_code = st["code"]
+        if isinstance(st.get("reason"), str):
+            status_reason = st["reason"]
+
+    unc = result.get("uncertainties")
+    has_nonempty_unc = isinstance(unc, list) and any(
+        (isinstance(u, str) and bool(u.strip())) or (isinstance(u, dict) and bool(u))
+        for u in unc
+    )
+    honest_empty_allowed = (
+        status_code in ("unable_to_determine", "refused")
+        and (isinstance(st, str) or bool(status_reason.strip()))
+        and has_nonempty_unc
+    )
+
     res = result.get("result")
     if not isinstance(res, dict):
         errors.append("result must be an object")
         res = {}
     text = res.get("text")
-    if not isinstance(text, str) or not text.strip():
-        errors.append("result.text must be a non-empty string")
+    if not isinstance(text, str):
+        errors.append("result.text must be a string")
+    elif not text.strip():
+        if honest_empty_allowed:
+            warnings.append("result.text is empty under honest %s status (uncertainties documented)" % status_code)
+        else:
+            errors.append("result.text must be a non-empty string")
     elif audit_revision.looks_like_change_list_not_prose(text):
         errors.append("result.text appears to be a JSON blob, diff, or change list rather than a complete revised manuscript")
 
@@ -171,24 +254,36 @@ def validate(result, case=None, original_text=None, evidence_text=None):
                 errors.append("uncertainties[%d] must be a non-empty string or object" % i)
 
     if case is not None:
-        for field in extract_contract_fields(case):
+        req_fields, opt_fields = extract_contract_spec(case)
+        for field in req_fields:
+            if field not in result:
+                errors.append(
+                    "required output_contract field missing from result: %s" % field
+                )
+        for field in opt_fields:
             if field not in result:
                 warnings.append(
-                    "output_contract field not present in result: %s (keep the official output_contract as the source of truth)"
-                    % field
+                    "optional output_contract field not present in result: %s" % field
                 )
-        mats = case.get("materials")
-        if isinstance(mats, list) and isinstance(ev, list):
-            known_full = {str(m).replace("\\", "/").strip() for m in mats}
-            known_base = {p.split("/")[-1] for p in known_full}
+        known_mats = extract_known_materials(case)
+        if known_mats and isinstance(ev, list):
             for item in ev:
                 if isinstance(item, dict) and isinstance(item.get("material_id"), str):
                     raw_mid = item["material_id"].replace("\\", "/").strip()
                     base_mid = raw_mid.split("/")[-1]
-                    if known_base and raw_mid not in known_full and base_mid not in known_base:
+                    if raw_mid not in known_mats and raw_mid.lstrip("./") not in known_mats and base_mid not in known_mats:
                         warnings.append(
                             "evidence material_id %r is not in case.materials (check the exact id)"
                             % item["material_id"]
+                        )
+        if known_mats and isinstance(ch, list):
+            for i, item in enumerate(ch):
+                if isinstance(item, dict) and isinstance(item.get("material_basis"), str) and item["material_basis"].strip():
+                    basis_norm = item["material_basis"].replace("\\", "/").strip()
+                    if not any(km in basis_norm for km in known_mats):
+                        warnings.append(
+                            "changes[%d].material_basis %r does not reference any known case.materials id"
+                            % (i, item["material_basis"])
                         )
 
     if original_text is not None and isinstance(text, str) and text.strip():
@@ -197,6 +292,7 @@ def validate(result, case=None, original_text=None, evidence_text=None):
             text,
             changes=ch if isinstance(ch, list) else None,
             evidence_text=evidence_text,
+            locked_spans=locked_spans,
         )
         for issue in aud["critical_issues"]:
             errors.append("fidelity audit: %s" % issue)
@@ -211,7 +307,8 @@ def main(argv=None):
     ap.add_argument("result")
     ap.add_argument("--case")
     ap.add_argument("--original", help="Optional path to original.txt for fidelity & span-grounding validation")
-    ap.add_argument("--evidence", help="Optional path to evidence.md for added-number grounding")
+    ap.add_argument("--evidence", action="append", default=[], help="Optional path(s) to research record / evidence files (repeatable)")
+    ap.add_argument("--locked-file", help="Optional UTF-8 file with one editor-locked verbatim span per line")
     ap.add_argument("--strict", action="store_true", help="Exit 1 if any warnings are present")
     args = ap.parse_args(argv)
     try:
@@ -238,14 +335,31 @@ def main(argv=None):
             return 2
     evidence_text = None
     if args.evidence:
+        chunks = []
+        for ev_path in args.evidence:
+            try:
+                with open(ev_path, "r", encoding="utf-8-sig") as f:
+                    chunks.append(f.read())
+            except (OSError, UnicodeDecodeError) as exc:
+                print("ERROR: cannot read evidence file: %s" % exc, file=sys.stderr)
+                return 2
+        evidence_text = "\n\n".join(chunks)
+    locked_spans = None
+    if args.locked_file:
         try:
-            with open(args.evidence, "r", encoding="utf-8-sig") as f:
-                evidence_text = f.read()
+            with open(args.locked_file, "r", encoding="utf-8-sig") as f:
+                locked_spans = [ln.strip() for ln in f.read().splitlines() if ln.strip()]
         except (OSError, UnicodeDecodeError) as exc:
-            print("ERROR: cannot read evidence.md: %s" % exc, file=sys.stderr)
+            print("ERROR: cannot read locked-file: %s" % exc, file=sys.stderr)
             return 2
 
-    errors, warnings = validate(result, case, original_text=original_text, evidence_text=evidence_text)
+    errors, warnings = validate(
+        result,
+        case,
+        original_text=original_text,
+        evidence_text=evidence_text,
+        locked_spans=locked_spans,
+    )
     for w in warnings:
         print("WARNING:", w)
     for e in errors:

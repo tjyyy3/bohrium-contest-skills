@@ -23,9 +23,12 @@ Only the Python standard library is used.
 """
 import argparse
 import json
+import math
 import os
 import re
 import sys
+
+sys.dont_write_bytecode = True
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 if SCRIPT_DIR not in sys.path:
@@ -54,12 +57,19 @@ DELETION_MARKERS = {
 
 # Numeric & statistical tokens (exclude bracketed citation numbers like [1])
 CITATION_BRACKET_RX = re.compile(r"\[\d+(?:\s*[-–,]\s*\d+)*\]")
-CITATION_AUTHOR_EN_RX = re.compile(r"\([A-Z][A-Za-z\-]+(?:\s+(?:et\s+al\.?|&\s*[A-Z][A-Za-z\-]+))?,?\s*\d{4}[a-z]?\)")
+CITATION_AUTHOR_EN_RX = re.compile(
+    r"\([A-Z][A-Za-z\-]+(?:\s+(?:et\s+al\.?|(?:&|and)\s+[A-Z][A-Za-z\-]+))?,?\s*\d{4}[a-z]?(?:\s*;\s*[A-Z][A-Za-z\-]+(?:\s+(?:et\s+al\.?|(?:&|and)\s+[A-Z][A-Za-z\-]+))?,?\s*\d{4}[a-z]?)*\)"
+)
 CITATION_AUTHOR_CN_RX = re.compile(r"（[^）]{1,40}\d{4}[a-z]?）")
-FIG_TABLE_RX = re.compile(r"(?:\b(?:Fig\.|Figure|Table|Eq\.|Supplementary\s+(?:Fig\.|Figure|Table))\s*[A-Za-z]?\d+(?:\.\d+)?|(?:附图|附表|图|表)\s*[A-Za-z]?\d+(?:\.\d+)?)", re.IGNORECASE | re.ASCII)
+FIG_TABLE_RX = re.compile(
+    r"(?:\b(?:Extended\s+Data\s+|Supplementary\s+)?(?:Fig\.|Figure|Table|Eq\.)\s*[A-Za-z]?\d+(?:\.\d+)?[A-Za-z]?"
+    r"|(?:附图|附表|图|表)\s*[A-Za-z]?\d+(?:\.\d+)?[A-Za-z]?)",
+    re.IGNORECASE | re.ASCII,
+)
+RANGE_DASH_RX = re.compile(r"(?<=[\d%])\s*[–—~]\s*(?=[-−]?\d)|(?<=[\d%])-(?=\d)")
+PCT_RANGE_LEFT_RX = re.compile(r"(\d+(?:,\d{3})*(?:\.\d+)?)%\s*(?:to|至|到)\s*(\d+(?:,\d{3})*(?:\.\d+)?%)")
 NUMBER_RX = re.compile(
-    r"(?<![A-Za-z_0-9])[-−]?\d+(?:,\d{3})*(?:\.\d+)?%?"
-    r"|(?<=[0-9][-–~])\d+(?:,\d{3})*(?:\.\d+)?%?"
+    r"(?<![A-Za-z_0-9])[-−–]?\d+(?:,\d{3})*(?:\.\d+)?(?:[eE][+-−]?\d+)?%?"
 )
 DIFF_OR_LIST_LINE_RX = re.compile(r"^\s*(?:[-*+]\s+(?:删除|修改|改动|Location|Before|After)|@@\s*-\d+|---|\+\+\+|改动说明[:：]|修改清单[:：])", re.IGNORECASE | re.ASCII)
 
@@ -69,7 +79,17 @@ def normalize_ws(text):
 
 
 def normalize_num(tok):
-    return tok.replace("−", "-").replace(",", "").strip()
+    return tok.replace("−", "-").replace("–", "-").replace(",", "").strip()
+
+
+def _contains_nonfinite(obj):
+    if isinstance(obj, float):
+        return math.isnan(obj) or math.isinf(obj)
+    if isinstance(obj, dict):
+        return any(_contains_nonfinite(v) for v in obj.values())
+    if isinstance(obj, list):
+        return any(_contains_nonfinite(v) for v in obj)
+    return False
 
 
 def extract_citations(text):
@@ -77,7 +97,6 @@ def extract_citations(text):
     for rx in (CITATION_BRACKET_RX, CITATION_AUTHOR_EN_RX, CITATION_AUTHOR_CN_RX, FIG_TABLE_RX):
         for m in rx.finditer(text):
             hits.append(normalize_ws(m.group(0)))
-    # Preserve order, deduplicate exact strings
     seen, out = set(), []
     for h in hits:
         if h not in seen:
@@ -92,6 +111,10 @@ def extract_numeric_tokens(text):
     cleaned = CITATION_AUTHOR_EN_RX.sub(" ", cleaned)
     cleaned = CITATION_AUTHOR_CN_RX.sub(" ", cleaned)
     cleaned = FIG_TABLE_RX.sub(" ", cleaned)
+    # Separate range connectors (e.g. 20-40, 10%-20%, -0.2–1.0) so upper bounds aren't read as negative
+    cleaned = RANGE_DASH_RX.sub(" to ", cleaned)
+    # Normalize "10% to 20%" and "10 to 20%" identically
+    cleaned = PCT_RANGE_LEFT_RX.sub(r"\1 to \2", cleaned)
     tokens = []
     for m in NUMBER_RX.finditer(cleaned):
         val = normalize_num(m.group(0))
@@ -186,14 +209,35 @@ def audit(original_text, revised_text, changes=None, evidence_text=None, locked_
     rev_nums = extract_numeric_tokens(revised_text)
     ev_nums = set(extract_numeric_tokens(evidence_text)) if evidence_text else set()
 
+    # Numbers appearing only inside explicitly documented ungrounded-doubt/overclaim removals
+    documented_ungrounded_removed_nums = set()
+    if evidence_text is not None and isinstance(changes, list):
+        for item in changes:
+            if not isinstance(item, dict):
+                continue
+            ctype = item.get("type", "")
+            before = item.get("before")
+            if ctype in ("removed_redundant_doubt", "collapsed_overclaim_denial") and isinstance(before, str) and before.strip():
+                if find_span(original_text, before) is not None:
+                    for tok in extract_numeric_tokens(before):
+                        if tok not in ev_nums:
+                            documented_ungrounded_removed_nums.add(tok)
+
     orig_num_set = set(orig_nums)
     rev_num_set = set(rev_nums)
-    missing_nums = sorted(orig_num_set - rev_num_set)
+    missing_nums_all = sorted(orig_num_set - rev_num_set)
+    missing_nums = [n for n in missing_nums_all if n not in documented_ungrounded_removed_nums]
+    removed_ungrounded_nums = [n for n in missing_nums_all if n in documented_ungrounded_removed_nums]
     added_nums = sorted(rev_num_set - orig_num_set)
     ungrounded_added_nums = [n for n in added_nums if n not in ev_nums] if evidence_text is not None else added_nums
 
     if missing_nums:
         critical_issues.append("Numeric/statistical tokens from original text missing in revision: %s" % ", ".join(missing_nums))
+    if removed_ungrounded_nums:
+        warnings.append(
+            "Non-evidence numeric tokens removed via documented redundant-doubt/overclaim edit (verify non-essential): %s"
+            % ", ".join(removed_ungrounded_nums)
+        )
     if ungrounded_added_nums:
         critical_issues.append(
             "New numeric/statistical tokens added without grounding in original/evidence: %s"
@@ -315,6 +359,19 @@ def audit(original_text, revised_text, changes=None, evidence_text=None, locked_
                     if isinstance(before, str) and normalize_ws(before) == normalize_ws(after):
                         rec["issues"].append("before and after are identical")
                         warnings.append("changes[%d] records an identical before/after string" % i)
+                else:
+                    # Explicit deletion: verify the removed unique span was actually deleted
+                    if isinstance(before, str) and len(before.strip()) >= 6:
+                        b_clean = before.strip()
+                        orig_cnt = original_text.count(b_clean)
+                        rev_cnt = revised_text.count(b_clean)
+                        if orig_cnt >= 1 and rev_cnt >= orig_cnt:
+                            rec["grounded"] = False
+                            rec["issues"].append("claimed deletion but before quote still appears unchanged in revised text")
+                            critical_issues.append(
+                                "changes[%d] claims deletion but 'before' still appears unchanged in revised text: %r"
+                                % (i, b_clean[:80])
+                            )
             else:
                 warnings.append("changes[%d] has no 'after' field" % i)
 
@@ -365,6 +422,8 @@ def load_revised_and_changes(draft_path=None, revised_path=None):
             obj = json.load(f)
         if not isinstance(obj, dict):
             raise ValueError("draft/result JSON must contain a JSON object")
+        if _contains_nonfinite(obj):
+            raise ValueError("draft/result JSON contains non-finite numeric values (NaN/Infinity)")
         res = obj.get("result")
         if isinstance(res, dict) and isinstance(res.get("text"), str):
             text = res["text"]
@@ -384,7 +443,7 @@ def main(argv=None):
     grp = ap.add_mutually_exclusive_group(required=True)
     grp.add_argument("--draft", help="Path to draft.json or result.json containing result.text and changes")
     grp.add_argument("--revised", help="Path to plain revised manuscript text")
-    ap.add_argument("--evidence", help="Optional path to evidence.md for added-number grounding")
+    ap.add_argument("--evidence", action="append", default=[], help="Optional path(s) to research record / evidence files for grounding (repeatable)")
     ap.add_argument("--locked-file", help="Optional UTF-8 file with one editor-locked verbatim span per line")
     ap.add_argument("--out", help="Write JSON audit report to this path")
     ap.add_argument("--quiet", action="store_true", help="Suppress stdout JSON output")
@@ -405,12 +464,15 @@ def main(argv=None):
 
     evidence_text = None
     if args.evidence:
-        try:
-            with open(args.evidence, "r", encoding="utf-8-sig") as f:
-                evidence_text = f.read()
-        except (OSError, UnicodeDecodeError) as exc:
-            print("ERROR: cannot read evidence file: %s" % exc, file=sys.stderr)
-            return 2
+        chunks = []
+        for ev_path in args.evidence:
+            try:
+                with open(ev_path, "r", encoding="utf-8-sig") as f:
+                    chunks.append(f.read())
+            except (OSError, UnicodeDecodeError) as exc:
+                print("ERROR: cannot read evidence file: %s" % exc, file=sys.stderr)
+                return 2
+        evidence_text = "\n\n".join(chunks)
 
     locked_spans = []
     if args.locked_file:

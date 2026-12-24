@@ -7,26 +7,26 @@
 2. 执行时按 `SKILL.md` 读取 `/input/case.json` 与 `/input/materials/` 下的实际材料，不硬编码案例内容。
 3. 典型 CLI 工作流：
    ```bash
-   # 1) 候选防御句与受保护科学边界预扫（只读提示，不改稿）
-   python3 -B scripts/lint_defensive.py /input/materials/original.txt \
+   # 1) 候选防御句与受保护科学边界预扫（只读提示，不改稿；路径按 /input/case.json 的 materials 动态解析）
+   python3 -B -X utf8 /skills/weekly-skill/scripts/lint_defensive.py /input/materials/original.txt \
      --evidence /input/materials/evidence.md \
      --json /app/work/lint_report.json
 
    # 2) 修订完成后执行保真与 span 级改动审计
-   python3 -B scripts/audit_revision.py \
+   python3 -B -X utf8 /skills/weekly-skill/scripts/audit_revision.py \
      --original /input/materials/original.txt \
      --draft /app/work/draft.json \
      --evidence /input/materials/evidence.md \
      --out /app/work/audit_report.json
 
    # 3) 按输出契约组装最终结果
-   python3 -B scripts/assemble_result.py \
+   python3 -B -X utf8 /skills/weekly-skill/scripts/assemble_result.py \
      --case /input/case.json \
      --draft /app/work/draft.json \
      --out /app/output/result.json
 
    # 4) 交付前结构与保真联合校验
-   python3 -B validate_output.py /app/output/result.json \
+   python3 -B -X utf8 /skills/weekly-skill/validate_output.py /app/output/result.json \
      --case /input/case.json \
      --original /input/materials/original.txt \
      --evidence /input/materials/evidence.md

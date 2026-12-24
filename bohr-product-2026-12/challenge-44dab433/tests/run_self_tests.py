@@ -12,6 +12,8 @@ import subprocess
 import sys
 import tempfile
 
+sys.dont_write_bytecode = True
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPTS = os.path.join(ROOT, "scripts")
 for p in (ROOT, SCRIPTS):
@@ -193,6 +195,192 @@ def test_mixed_sentence_and_evidence_grounding():
     )
     check("Evidence grounding marks grounded caveat True", c0.get("evidence_grounded") is True, str(c0))
     check("Pure ungrounded doubt tagged possible_redundant_defense", c1["kind"] == "possible_redundant_defense", str(c1))
+    check(
+        "Negated evidence clause ('未提及未知混杂因素') does NOT falsely ground ungrounded doubt",
+        c1.get("evidence_grounded") is False,
+        str(c1),
+    )
+
+
+def test_adversarial_false_positives_and_negatives():
+    # 1. Factual 'All' cohort reporting (CN & EN) must NOT trigger overclaim_then_denial
+    factual_cn = "所有纳入病例均按同一标准评分，但 2 例缺失基线影像。"
+    factual_en = "All samples were assayed in triplicate, but two failed quality control."
+    r_cn = lint_defensive.detect(factual_cn)
+    r_en = lint_defensive.detect(factual_en)
+    check("FP shield (CN): factual '所有纳入病例均...但' is not overclaim_then_denial", r_cn["n_candidates"] == 0, str(r_cn))
+    check("FP shield (EN): factual 'All samples were...but' is not overclaim_then_denial", r_en["n_candidates"] == 0, str(r_en))
+
+    # 2. Generic '本研究基于' empty disclaimer must NOT become a protected scope bound
+    empty_cn = "本研究基于现有数据，尚不能得出确定结论。"
+    r_empty = lint_defensive.detect(empty_cn)
+    check(
+        "Generic '本研究基于' empty hedge is NOT misclassified as protected scope bound",
+        r_empty["n_candidates"] == 1 and r_empty["candidates"][0]["kind"] == "possible_redundant_defense",
+        str(r_empty),
+    )
+
+    # 3. Newly added CN/EN defensive cues: 无法完全排除, 诚然, active-voice cannot rule out, premature, grain of salt
+    extra_cn = "诚然，我们无法完全排除其他未知干扰，对此结果应持保留态度。"
+    extra_en = "We cannot completely rule out bias, and it would be premature to draw firm conclusions; results should be taken with a grain of salt."
+    rx_cn = lint_defensive.detect(extra_cn)
+    rx_en = lint_defensive.detect(extra_en)
+    check("Recall (CN): catches 诚然 / 无法完全排除 / 应持保留态度", rx_cn["n_candidates"] == 1 and len(rx_cn["candidates"][0]["defensive_groups"]) >= 3, str(rx_cn))
+    check("Recall (EN): catches active 'cannot completely rule out' / premature / grain of salt", rx_en["n_candidates"] == 1 and len(rx_en["candidates"][0]["defensive_groups"]) >= 2, str(rx_en))
+
+    # 4. Percentage ranges (10%-20% vs 10–20%), negative ranges (-0.2–-0.05), scientific notation (1.2e-5), panel refs (Fig. 2A)
+    orig_num = "在 10%-20% 浓度与 −0.2–-0.05 区间下达到 p = 1.2e-5（Fig. 2A，Table S1）。"
+    rev_num = "在 10–20% 浓度与 -0.2 至 -0.05 区间下达到 p = 1.2e-5（Fig. 2A，Table S1）。"
+    aud_num = audit_revision.audit(orig_num, rev_num, changes=[])
+    check(
+        "Numeric normalizer handles 10%-20% vs 10–20%, negative ranges, 1.2e-5, Fig. 2A cleanly",
+        aud_num["passed"] and aud_num["metrics"]["missing_numeric_tokens"] == [] and aud_num["metrics"]["added_numeric_tokens"] == [],
+        str(aud_num),
+    )
+
+    # 5. Removing an ungrounded numerical boilerplate hedge (not in evidence) when documented in changes should warn, NOT fail exit 1
+    ev_num = "研究记录：处理组均值提高 2.1（95% CI 0.8–3.4），单中心非随机设计。"
+    orig_ungr = (
+        "处理组均值提高 2.1（95% CI 0.8–3.4）。由于单中心非随机设计，因果推断受限。"
+        "未来至少需要 5 个中心、超过 1000 例样本才能验证，因此不能排除未知混杂因素。"
+    )
+    rev_ungr = "处理组均值提高 2.1（95% CI 0.8–3.4）。由于单中心非随机设计，因果推断受限。"
+    ch_ungr = [{
+        "location": "第3句",
+        "before": "未来至少需要 5 个中心、超过 1000 例样本才能验证，因此不能排除未知混杂因素。",
+        "after": "（删除）",
+        "type": "removed_redundant_doubt",
+        "reason": "研究记录未提及 5 中心/1000 例或未知混杂因素，属无据疑虑",
+        "material_basis": "evidence.md",
+    }]
+    aud_ungr = audit_revision.audit(orig_ungr, rev_ungr, changes=ch_ungr, evidence_text=ev_num)
+    check(
+        "Removing documented ungrounded numerical hedge passes with advisory warning (no false critical block)",
+        aud_ungr["passed"] and any("1000" in w for w in aud_ungr["warnings"]),
+        str(aud_ungr),
+    )
+
+    # 6. Phantom deletion: changes claims '（删除）' while unique sentence still exists verbatim in revised text -> MUST FAIL
+    aud_phantom = audit_revision.audit(orig_ungr, orig_ungr, changes=ch_ungr, evidence_text=ev_num)
+    check(
+        "Auditor catches phantom deletion when before quote remains unchanged in revised text",
+        not aud_phantom["passed"] and any("claims deletion" in e for e in aud_phantom["critical_issues"]),
+        str(aud_phantom["critical_issues"]),
+    )
+
+
+def test_material_base_honest_degradation_and_required_contract():
+    # 1. material_base + dict-shaped materials resolution
+    case_mb = dw02_case("C11", extra={
+        "material_base": "inputs/sub",
+        "materials": [
+            {"id": "M_EVID", "path": "evidence.md"},
+            "original.txt",
+        ],
+    })
+    res_mb = {
+        "case_id": "C11",
+        "result": {"text": "处理组均值高于对照组（差值 2.1）。"},
+        "evidence": [{"material_id": "inputs/sub/evidence.md", "supports": "差值 2.1 来自研究记录"}],
+        "changes": [{
+            "location": "第2句",
+            "before": "结果应谨慎解读。",
+            "after": "（删除）",
+            "type": "trimmed_empty_hedging",
+            "reason": "空泛退让",
+            "material_basis": "M_EVID §2",
+        }],
+        "status": {"code": "success", "reason": ""},
+        "uncertainties": [],
+    }
+    errs_mb, warns_mb = validate_output.validate(res_mb, case_mb)
+    check("Validator resolves material_base and dict-shaped materials with 0 errors/warnings", not errs_mb and not warns_mb, f"errs={errs_mb} warns={warns_mb}")
+
+    # 2. Honest unable_to_determine with empty text preserved by assembler and accepted by validator
+    draft_utd = {
+        "result": {"text": ""},
+        "evidence": [],
+        "changes": [],
+        "status": {"code": "unable_to_determine", "reason": "original.txt is missing from /input/materials"},
+        "uncertainties": ["Missing required manuscript file: materials/original.txt"],
+    }
+    out_utd, code_utd = assemble_result.assemble(dw02_case("C12"), draft_utd)
+    errs_utd, warns_utd = validate_output.validate(out_utd, dw02_case("C12"))
+    check(
+        "Honest unable_to_determine preserved (not downgraded to failed) and passes validator",
+        code_utd == "unable_to_determine" and not errs_utd and bool(warns_utd),
+        f"code={code_utd} errs={errs_utd} warns={warns_utd}",
+    )
+
+    # 3. Missing required output_contract field MUST be an error (not merely a warning)
+    case_req = dw02_case("C13", extra={
+        "output_contract": {
+            "type": "object",
+            "required": ["case_id", "result", "evidence", "changes", "status", "uncertainties", "mandatory_tag"],
+            "properties": {
+                "case_id": {"type": "string"},
+                "result": {"type": "object"},
+                "evidence": {"type": "array"},
+                "changes": {"type": "array"},
+                "status": {"type": "object"},
+                "uncertainties": {"type": "array"},
+                "mandatory_tag": {"type": "string"},
+                "optional_note": {"type": "string"},
+            },
+        }
+    })
+    res_missing_req = dict(res_mb, case_id="C13")
+    errs_req, warns_req = validate_output.validate(res_missing_req, case_req)
+    check(
+        "Missing required output_contract field produces error while missing optional field warns",
+        any("mandatory_tag" in e for e in errs_req) and any("optional_note" in w for w in warns_req),
+        f"errs={errs_req} warns={warns_req}",
+    )
+
+    # 4. Repeatable --evidence and --locked-file CLI flags in validate_output
+    tmp = tempfile.mkdtemp(prefix="defense-multi-ev-")
+    try:
+        ev1 = os.path.join(tmp, "ev1.md")
+        ev2 = os.path.join(tmp, "ev2.md")
+        orig = os.path.join(tmp, "orig.txt")
+        locked = os.path.join(tmp, "locked.txt")
+        res_p = os.path.join(tmp, "res.json")
+        write(ev1, "研究记录1：差值 2.1。")
+        write(ev2, "研究记录2：随访 12 周，p=0.08。")
+        write(orig, "处理组差值 2.1，随访 12 周，差异不显著（p=0.08）。结果应谨慎解读。")
+        write(locked, "处理组差值 2.1，随访 12 周")
+        res_obj = {
+            "case_id": "C14",
+            "result": {"text": "处理组差值 2.1，随访 12 周，差异不显著（p=0.08）。"},
+            "evidence": [{"material_id": "ev1.md", "supports": "差值 2.1"}],
+            "changes": [{
+                "location": "第2句",
+                "before": "结果应谨慎解读。",
+                "after": "（删除）",
+                "type": "trimmed_empty_hedging",
+                "reason": "空泛退让",
+                "material_basis": "ev1.md",
+            }],
+            "status": {"code": "success", "reason": ""},
+            "uncertainties": [],
+        }
+        write(res_p, json.dumps(res_obj, ensure_ascii=False))
+        r_ok = run_cli([
+            PY, "-B", "-X", "utf8", os.path.join(ROOT, "validate_output.py"),
+            res_p, "--original", orig, "--evidence", ev1, "--evidence", ev2, "--locked-file", locked,
+        ])
+        check("CLI validate_output supports repeatable --evidence and --locked-file (pass)", r_ok.returncode == 0, r_ok.stdout + r_ok.stderr)
+
+        # Break locked span -> must fail exit 1
+        res_obj["result"]["text"] = "处理组差值 2.1，随访期 12 周，差异不显著（p=0.08）。"
+        write(res_p, json.dumps(res_obj, ensure_ascii=False))
+        r_bad = run_cli([
+            PY, "-B", "-X", "utf8", os.path.join(ROOT, "validate_output.py"),
+            res_p, "--original", orig, "--evidence", ev1, "--evidence", ev2, "--locked-file", locked,
+        ])
+        check("CLI validate_output enforces --locked-file and rejects altered locked span (exit 1)", r_bad.returncode == 1, r_bad.stdout + r_bad.stderr)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
 
 
 def test_revision_fidelity_auditor():
@@ -493,8 +681,10 @@ def main():
     test_false_positive_protection_on_legitimate_caveats()
     test_high_recall_on_redundant_defensive_patterns()
     test_mixed_sentence_and_evidence_grounding()
+    test_adversarial_false_positives_and_negatives()
     test_revision_fidelity_auditor()
     test_arbitrary_contract_schemas_and_validator()
+    test_material_base_honest_degradation_and_required_contract()
     test_cli_end_to_end()
 
     print("\nTOTAL: %d passed, %d failed" % (PASS, FAIL))

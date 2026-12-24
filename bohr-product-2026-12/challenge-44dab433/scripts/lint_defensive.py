@@ -20,6 +20,8 @@ import os
 import re
 import sys
 
+sys.dont_write_bytecode = True
+
 ADVISORY = (
     "Advisory only. Never delete sentences mechanically. Review every candidate against "
     "the research record: strip ungrounded doubts, overclaim-then-denial, and empty hedging, "
@@ -33,8 +35,8 @@ DEFENSIVE_GROUPS = {
         # Chinese
         r"可能(?:会|是|受|受到|存在|由于|影响|与|源于|来自)",
         r"或许(?:会|是|存在|受)",
-        r"不(?:能|可|易|难)?排除",
-        r"尚不能排除",
+        r"(?:不(?:能|可|易|难)?|无法|难以)(?:完全|彻底)?排除",
+        r"尚(?:不能|无法|难以)(?:完全)?排除",
         r"未知(?:的)?(?:混杂|因素|变量|偏倚|机制|干扰)",
         r"尚未测量(?:的)?(?:混杂|因素|变量)",
         r"未测量(?:的)?(?:混杂|因素|变量)",
@@ -44,12 +46,14 @@ DEFENSIVE_GROUPS = {
         r"仍存在(?:一定)?(?:疑虑|不确定性|争议)",
         r"有待商榷",
         # English
-        r"\bcannot be (?:completely |entirely |fully )?ruled out\b",
-        r"\bcould not be ruled out\b",
+        r"\bcannot be (?:completely |entirely |fully )?(?:ruled out|dismissed|excluded)\b",
+        r"\bcould not be (?:completely |entirely |fully )?(?:ruled out|dismissed|excluded)\b",
+        r"\b(?:we )?(?:cannot|could not) (?:completely |entirely |fully )?rule out\b",
         r"\bit is possible that\b",
         r"\bunmeasured confound(?:ers?|ing)\b",
         r"\bunknown (?:factors?|confounders?|variables?|biases?|mechanisms?)\b",
         r"\bpotential(?:ly)? (?:confound(?:ers?|ing)|bias(?:es)?|artifacts?)\b",
+        r"\bsubject to (?:potential |possible |unmeasured )?(?:confound(?:ers?|ing)|bias(?:es)?)\b",
         r"\bremains? (?:unclear|uncertain|unknown|elusive)\b",
         r"\bwhether .{1,40} remains? unclear\b",
     ],
@@ -69,12 +73,20 @@ DEFENSIVE_GROUPS = {
         r"在一定程度上",
         r"某种程度上",
         r"从某种意义上",
-        r"不可避免地存在(?:一定)?局限",
+        r"不可避免地存在(?:一定|诸多|较多)?局限(?:性)?",
+        r"存在(?:诸多|较多)(?:不足|局限)(?:性)?",
         r"仍(?:处于|属于)初步(?:阶段|探索)",
+        r"尚不成熟",
+        r"抛砖引玉",
+        r"(?:对此|对结果|对该结果)?应持保留态度",
+        r"需保持(?:警惕|审慎)",
         # English
         r"\bshould be interpreted with caution\b",
         r"\binterpret(?:ed)? with caution\b",
         r"\bcaution (?:is warranted|should be exercised)\b",
+        r"\bwith all due caution\b",
+        r"\btaken with a grain of salt\b",
+        r"\bit would be premature to\b",
         r"\bfurther (?:research|studies|work|investigation|validation)\s+(?:is|are)\s+(?:needed|required|warranted|necessary)\b",
         r"\bwarrants? further (?:research|study|studies|investigation|validation)\b",
         r"\bremains? to be (?:seen|determined|elucidated|confirmed|established|verified)\b",
@@ -89,6 +101,8 @@ DEFENSIVE_GROUPS = {
     "meta_disclaimer": [
         # Chinese
         r"不可否认(?:的是)?",
+        r"无可否认(?:的是)?",
+        r"诚然",
         r"值得注意的是",
         r"需要指出的是",
         r"应当指出的是",
@@ -104,9 +118,10 @@ DEFENSIVE_GROUPS = {
         r"毋庸置疑",
         # English
         r"\bit should be noted (?:that)?\b",
-        r"\bit is worth noting (?:that)?\b",
+        r"\bit is (?:worth|important to) not(?:ing|e) (?:that)?\b",
+        r"\bit bears noting (?:that)?\b",
         r"\bit must be (?:noted|acknowledged|emphasized) (?:that)?\b",
-        r"\bwe (?:must )?acknowledge (?:that)?\b",
+        r"\bwe (?:must |readily |freely )?(?:acknowledge|admit) (?:that)?\b",
         r"\bneedless to say\b",
         r"\bit goes without saying\b",
         r"\badmittedly\b",
@@ -116,12 +131,13 @@ DEFENSIVE_GROUPS = {
     ],
     "stacked_hedging": [
         # Chinese
-        r"可能或许|或许可能|可能潜在|可能在一定程度上|或许在一定程度上|大概可能|似乎可能",
-        r"(?:可能|或许).{0,10}(?:可能|或许)",
+        r"可能或许|或许可能|可能潜在|可能在一定程度上|或许在一定程度上|一定程度上可能|大概可能|似乎可能",
+        r"(?:可能|或许).{0,10}(?:可能|或许|在一定程度上|某种程度上)",
         # English
-        r"\b(?:may|might|could)\s+(?:possibly|potentially|perhaps)\b",
-        r"\b(?:possibly|potentially|perhaps)\s+(?:may|might|could)\b",
+        r"\b(?:may|might|could)\s+(?:possibly|potentially|perhaps|arguably)\b",
+        r"\b(?:possibly|potentially|perhaps|arguably)\s+(?:may|might|could)\b",
         r"\b(?:may|might|could)\s+suggest\s+(?:a\s+)?(?:possible|potential)\b",
+        r"\bwould\s+seem\s+to\s+suggest\b",
         r"\bseemingly\s+(?:possible|potential|likely)\b",
         r"\bappear(?:s|ed)?\s+to\s+(?:possibly|potentially|somewhat)\b",
     ],
@@ -151,7 +167,8 @@ COMPILED_DEFENSIVE = {
 OVERCLAIM_SCOPE_RX = _compile_pat(
     r"(?:"
     r"(?:适用于|推广至|覆盖|代表|证明|说明|推广到).{0,8}(?:所有|任何|一切|全部|普遍|各类)"
-    r"|(?:所有|任何|一切|普遍|一律|绝对|放之四海|普适|无一例外)(?:情况|场景|人群|样本|患者|条件|实验|模型|领域|结论)?"
+    r"|(?:所有|任何|一切)(?:情况|场景|人群|样本|患者|条件|实验|模型|领域|结论)"
+    r"|(?:普遍|一律|绝对|放之四海|普适|无一例外)(?:适用|有效|成立|情况|场景|人群|样本|条件|领域|结论)?"
     r"|完全(?:适用|证实|证明|确立|解决)"
     r"|必定|必然|总是"
     r"|\b(?:all|every|any)\s+(?:cases|situations|populations|cohorts|samples|patients|conditions|settings|scenarios|contexts|conclusions)\b"
@@ -163,9 +180,9 @@ OVERCLAIM_SCOPE_RX = _compile_pat(
 FACTUAL_ALL_GUARD_RX = _compile_pat(
     r"(?:"
     r"(?:所有|全部)\s*\d+\s*(?:例|名|个|组|份|只|株|次)"
-    r"|\ball\s+\d+\s+(?:patients|subjects|participants|samples|mice|cells|cases|trials|animals)\b"
-    r"|(?:所有|全部)(?:受试者|患者|样本|动物|小鼠)均(?:完成|纳入|接受|通过)"
-    r"|\ball\s+(?:patients|subjects|participants|samples)\s+(?:completed|were included|received|underwent)\b"
+    r"|\ball\s+\d+\s+(?:patients|subjects|participants|samples|specimens|mice|cells|cases|trials|animals)\b"
+    r"|(?:所有|全部)(?:纳入|入组|合格)?(?:受试者|患者|病例|样本|标本|动物|小鼠|细胞|组别|实验)(?:均|都)"
+    r"|\ball\s+(?:enrolled\s+|included\s+|eligible\s+)?(?:patients|subjects|participants|samples|specimens|mice|animals|cells|groups|cases)\s+(?:completed|were|received|underwent|had)\b"
     r")"
 )
 
@@ -227,7 +244,7 @@ PROTECTION_GROUPS = {
         r"\bconfidence interval\b|\bstandard (?:deviation|error)\b|\binterquartile range\b|\bsensitivity analysis\b",
     ],
     "scope_or_measurement_bound": [
-        r"在.{1,25}范围内|仅适用于|局限于|仅针对|本研究(?:覆盖|纳入|基于|采用|限定)",
+        r"在.{1,25}(?:范围内|窗口内|条件下)|仅适用于|局限于|仅针对|仅覆盖|仅纳入|限定于|限于.{1,15}(?:人群|样本|条件|范围|阶段|浓度|温度)",
         r"检测限|定量下限|定量上限|检出限|测量误差|仪器精度|分辨率|灵敏度|特异性",
         r"\bwithin the (?:tested |observed )?range\b|\blimited to\b|\brestricted to\b",
         r"\blimit of (?:detection|quantification)\b|\b(?:LOD|LOQ|LLOQ)\b",
@@ -235,8 +252,9 @@ PROTECTION_GROUPS = {
         r"\d+(?:\.\d+)?\s*(?:–|-|~|至|到)\s*\d+(?:\.\d+)?\s*(?:°C|℃|K|mg/kg|mg/mL|ng/mL|μg/mL|μM|mM|nM|kPa|MPa|Hz|nm|μm|mm|cm|h|min|s|周|天|个月|年|岁|%)",
     ],
     "author_followup_plan": [
-        r"(?:作者|本研究团队|下一步|未来工作|后续工作|下一阶段)(?:拟|计划|将)(?:开展|进行|评估|验证|扩大)",
-        r"\bwe plan to\b|\bplanned follow-?up\b|\bnext phase\b|\bfuture work will\b",
+        r"(?:作者|本研究团队|下一步|未来工作|后续工作|后续|下一阶段)(?:拟|计划|将)(?:开展|进行|评估|验证|扩大|在)",
+        r"计划在(?:下一阶段|后续|未来)",
+        r"\bwe plan to\b|\bplanned follow-?up\b|\bnext phase\b|\bfuture work will\b|\bwill be evaluated in future\b",
     ],
     "citation_or_lock_marker": [
         r"\[\d+(?:[-–,]\s*\d+)*\]",
@@ -353,26 +371,44 @@ def split_sentences(text):
     return [item["text"] for item in split_sentences_with_spans(text)]
 
 
+NEGATED_EVIDENCE_CLAUSE_RX = _compile_pat(
+    r"(?:未提及|未报告|未测量|未讨论|不涉及|无相关(?:记录|数据|报告)|没有提及|并未报告"
+    r"|\b(?:not reported|not mentioned|no mention of|did not report|not assessed|not measured|unreported)\b)"
+)
+
+
 def extract_evidence_terms(evidence_text):
-    """Extract normalized limitation/design/number/domain anchors from evidence text."""
+    """Extract normalized limitation/design/number/domain anchors from positive evidence clauses.
+
+    Skips clauses prefixed by negative-reporting markers (e.g., '未提及未知混杂因素' or
+    'not reported: unmeasured confounders') so explicitly absent items are never treated
+    as evidence-grounded caveats.
+    """
     if not evidence_text:
         return set()
+    positive_chunks = []
+    for sent in split_sentences(evidence_text):
+        for clause in re.split(r"[；;]", sent):
+            c = clause.strip()
+            if c and not NEGATED_EVIDENCE_CLAUSE_RX.search(c):
+                positive_chunks.append(c)
+    positive_text = "\n".join(positive_chunks)
+    if not positive_text:
+        return set()
+
     terms = set()
-    # Extract key domain/design/limitation words (CN 2-6 char phrases & EN words >= 4 chars)
     for group_pats in COMPILED_PROTECTION.values():
         for rx in group_pats:
-            for m in rx.finditer(evidence_text):
+            for m in rx.finditer(positive_text):
                 terms.add(m.group(0).strip().lower())
-    # Also extract specific confounder/limitation nouns mentioned in evidence
     for m in re.finditer(
         r"(?:混杂|偏倚|局限|限制|样本量|随访|单中心|非随机|观察性|回顾性|横断面|盲法|失访|检测限|定量下限|阴性|不显著|"
         r"\b(?:confound\w*|bias\w*|limit\w*|observational|retrospective|single-?cent(?:er|re)|non-?random\w*|follow-?up|sample size|power|null|negative|placebo|blinding|attrition)\b)",
-        evidence_text,
+        positive_text,
         re.IGNORECASE | re.ASCII,
     ):
         terms.add(m.group(0).strip().lower())
-    # Numbers / p-values
-    for m in re.finditer(r"\d+(?:\.\d+)?", evidence_text):
+    for m in re.finditer(r"\d+(?:\.\d+)?", positive_text):
         terms.add(m.group(0))
     return terms
 
@@ -545,7 +581,7 @@ def main(argv=None):
         description="Advisory bilingual scanner for redundant defensive expressions vs. protected caveats."
     )
     ap.add_argument("draft", nargs="?", help="Path to UTF-8 manuscript text file")
-    ap.add_argument("--evidence", help="Optional path to research record / evidence.md for grounding hints")
+    ap.add_argument("--evidence", action="append", default=[], help="Optional path(s) to research record / evidence files for grounding hints (repeatable)")
     ap.add_argument("--json", dest="json_path", help="Write the JSON report to this path")
     ap.add_argument("--quiet", action="store_true", help="Print nothing on success")
     args = ap.parse_args(argv)
@@ -560,12 +596,15 @@ def main(argv=None):
 
     evidence_text = None
     if args.evidence:
-        try:
-            with open(args.evidence, "r", encoding="utf-8-sig") as f:
-                evidence_text = f.read()
-        except (OSError, UnicodeDecodeError) as exc:
-            print("ERROR: cannot read evidence as UTF-8 text: %s" % exc, file=sys.stderr)
-            return 2
+        chunks = []
+        for ev_path in args.evidence:
+            try:
+                with open(ev_path, "r", encoding="utf-8-sig") as f:
+                    chunks.append(f.read())
+            except (OSError, UnicodeDecodeError) as exc:
+                print("ERROR: cannot read evidence as UTF-8 text: %s" % exc, file=sys.stderr)
+                return 2
+        evidence_text = "\n\n".join(chunks)
 
     report = detect(text, evidence_text=evidence_text)
     payload = json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False)
