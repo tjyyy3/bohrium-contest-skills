@@ -9,6 +9,8 @@ import re
 import sys
 import unicodedata
 
+sys.dont_write_bytecode = True
+
 STATUS_CODES = {"success", "partial", "unable_to_determine", "refused", "failed"}
 
 STOPWORDS = {
@@ -17,7 +19,32 @@ STOPWORDS = {
     "were", "will", "with", "using", "via", "based", "study", "analysis",
 }
 
-PLACEHOLDER_STRINGS = {"todo", "tbd", "placeholder", "xxx", "lorem ipsum"}
+PLACEHOLDER_RE = re.compile(
+    r"(?:^|[\s\[\(\{,;:])(todo|tbd|placeholder|lorem\s+ipsum|fixme|xxx)(?:$|[\s\]\)\},;:.!?])",
+    re.IGNORECASE,
+)
+
+PREPRINT_DOI_PREFIXES = (
+    "10.48550/arxiv",
+    "10.1101/",
+    "10.21203/rs.",
+    "10.2139/ssrn.",
+    "10.31219/osf.io",
+    "10.26434/chemrxiv",
+    "10.20944/preprints",
+)
+
+PREPRINT_KEYWORDS = (
+    "preprint",
+    "arxiv",
+    "biorxiv",
+    "medrxiv",
+    "chemrxiv",
+    "ssrn",
+    "research square",
+    "osf preprints",
+    "preprints.org",
+)
 
 
 def configure_stdio():
@@ -71,23 +98,74 @@ def is_non_neg_int(val):
     return isinstance(val, int) and not isinstance(val, bool) and val >= 0
 
 
+def is_finite_number(val):
+    return isinstance(val, (int, float)) and not isinstance(val, bool) and math.isfinite(val)
+
+
 def normalize_doi(raw):
     if not is_non_empty_str(raw):
         return ""
     s = raw.strip().lower()
-    for prefix in ("https://doi.org/", "http://doi.org/", "https://dx.doi.org/", "http://dx.doi.org/", "doi:"):
+    for prefix in (
+        "https://doi.org/",
+        "http://doi.org/",
+        "https://dx.doi.org/",
+        "http://dx.doi.org/",
+        "doi:",
+    ):
         if s.startswith(prefix):
             s = s[len(prefix):].strip()
     return s
 
 
 def normalize_pmid(raw):
-    if raw is None:
+    if raw is None or isinstance(raw, bool):
         return ""
     s = str(raw).strip()
     if s.lower().startswith("pmid:"):
         s = s[5:].strip()
     return s if s.isdigit() else ""
+
+
+def normalize_arxiv_id(raw):
+    """Normalize arXiv identifier stripping version suffix (e.g. arXiv:2401.12345v2 -> 2401.12345)."""
+    if not is_non_empty_str(raw):
+        return ""
+    s = raw.strip().lower()
+    for prefix in ("https://arxiv.org/abs/", "http://arxiv.org/abs/", "https://arxiv.org/pdf/", "arxiv:"):
+        if s.startswith(prefix):
+            s = s[len(prefix):].strip()
+    if s.endswith(".pdf"):
+        s = s[:-4]
+    m = re.match(r"^(\d{4}\.\d{4,5})(?:v\d+)?$", s)
+    if m:
+        return m.group(1)
+    m_old = re.match(r"^([a-z\-]+(?:\.[a-z\-]+)?/\d{7})(?:v\d+)?$", s)
+    if m_old:
+        return m_old.group(1)
+    return ""
+
+
+def is_preprint_record(rec):
+    """Detect whether a bibliographic record represents a non-peer-reviewed preprint."""
+    if not isinstance(rec, dict):
+        return False
+    pub_status = str(rec.get("publication_status") or "").strip().lower()
+    if pub_status in {"preprint", "working_paper", "unpublished_preprint"}:
+        return True
+    if pub_status in {"published", "peer_reviewed", "journal_article", "conference_paper"}:
+        return False
+    if rec.get("is_preprint") is True:
+        return True
+    if rec.get("is_preprint") is False:
+        return False
+    doi = normalize_doi(rec.get("doi"))
+    if doi and any(doi.startswith(pref) for pref in PREPRINT_DOI_PREFIXES):
+        return True
+    blob = " ".join(
+        str(rec.get(k) or "") for k in ("source_db", "venue", "journal", "study_type")
+    ).lower()
+    return any(kw in blob for kw in PREPRINT_KEYWORDS)
 
 
 def strip_accents(text):
@@ -160,5 +238,37 @@ def extract_author_surnames(authors):
 def has_placeholder_text(val):
     if not isinstance(val, str):
         return False
-    low = val.strip().lower()
-    return low in PLACEHOLDER_STRINGS
+    return bool(PLACEHOLDER_RE.search(val.strip()))
+
+
+def resolve_dotted_path(obj, path):
+    """Resolve a dotted path (e.g. 'result.prisma_flow.studies_included') in nested dicts.
+
+    Returns (found: bool, value).
+    """
+    if not isinstance(obj, dict) or not is_non_empty_str(path):
+        return False, None
+    if path in obj:
+        return True, obj[path]
+    cur = obj
+    for part in path.split("."):
+        if isinstance(cur, dict) and part in cur:
+            cur = cur[part]
+        else:
+            return False, None
+    return True, cur
+
+
+def set_dotted_path(obj, path, value):
+    """Set a value at a dotted path inside nested dicts, creating intermediate dicts as needed."""
+    parts = [p for p in str(path).split(".") if p]
+    if not parts:
+        return
+    cur = obj
+    for part in parts[:-1]:
+        nxt = cur.get(part)
+        if not isinstance(nxt, dict):
+            nxt = {}
+            cur[part] = nxt
+        cur = nxt
+    cur[parts[-1]] = value

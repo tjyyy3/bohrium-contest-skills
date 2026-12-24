@@ -1,6 +1,7 @@
 {
   "case_id": "example-slr-rag-clinical-001",
   "is_synthetic_example": true,
+  "review_mode": "full_review",
   "protocol_version": "v1.0",
   "research_question": "Does retrieval-augmented generation (RAG) improve factual accuracy and citation grounding compared with standalone LLM prompting in clinical question answering (2022-2025)?",
   "pico": {
@@ -267,10 +268,14 @@
       "outcome_domain": "factual_accuracy",
       "comparison_axis": "curated_vs_uncurated_corpus",
       "metric_name": "factual_accuracy_delta_pct",
+      "metric_unit": "percentage_points",
+      "effect_scale": "MD",
       "metric_value": 14.2,
+      "se": 1.6,
       "effect_direction": "positive",
       "sample_size": 1200,
       "key_finding": "Curated guideline RAG increased factual accuracy from 71.4% to 85.6% (+14.2 percentage points).",
+      "verbatim_quote": "Curated guideline RAG raised factual accuracy from 71.4% to 85.6% (+14.2 pp, SE 1.6 pp) across 1,200 vignettes.",
       "study_limitations": "Single-specialty internal medicine corpus; no adversarial distractor stress test."
     },
     {
@@ -283,10 +288,14 @@
       "outcome_domain": "factual_accuracy",
       "comparison_axis": "curated_vs_uncurated_corpus",
       "metric_name": "factual_accuracy_delta_pct",
+      "metric_unit": "percentage_points",
+      "effect_scale": "MD",
       "metric_value": -3.1,
+      "se": 2.1,
       "effect_direction": "negative",
       "sample_size": 600,
       "key_finding": "Uncurated retrieval introduced outdated/conflicting snippets, lowering accuracy from 68.0% to 64.9% (-3.1 percentage points).",
+      "verbatim_quote": "Uncurated web retrieval reduced diagnostic accuracy from 68.0% to 64.9% (-3.1 pp, SE 2.1 pp; n=600).",
       "study_limitations": "Used noisy web index without quality filtering or temporal cutoff."
     },
     {
@@ -299,10 +308,14 @@
       "outcome_domain": "citation_grounding",
       "comparison_axis": "fda_label_rag",
       "metric_name": "citation_precision_delta_pct",
+      "metric_unit": "percentage_points",
+      "effect_scale": "MD",
       "metric_value": 21.0,
+      "se": 2.4,
       "effect_direction": "positive",
       "sample_size": 450,
       "key_finding": "Citation precision improved by +21.0 percentage points (from 54.0% to 75.0%) with dual-encoder FDA label retrieval.",
+      "verbatim_quote": "Verified citation precision rose from 54.0% to 75.0% (+21.0 pp, SE 2.4 pp) on 450 FDA label queries.",
       "study_limitations": "Evaluated only English FDA drug labels."
     },
     {
@@ -315,10 +328,14 @@
       "outcome_domain": "factual_accuracy",
       "comparison_axis": "curated_vs_uncurated_corpus",
       "metric_name": "factual_accuracy_delta_pct",
+      "metric_unit": "percentage_points",
+      "effect_scale": "MD",
       "metric_value": 9.5,
+      "se": 5.2,
       "effect_direction": "positive",
       "sample_size": 48,
       "key_finding": "Pilot oncology RAG reported +9.5 percentage points higher factual accuracy (81.2% vs 71.7%).",
+      "verbatim_quote": "Outpatient oncology pilot accuracy improved from 71.7% to 81.2% (+9.5 pp, SE 5.2 pp; n=48).",
       "study_limitations": "Small sample (n=48) and unblinded single-clinician grading."
     }
   ],
@@ -390,6 +407,12 @@
         "synthetic_corpus/S04_kim2023.txt#results-p3"
       ],
       "certainty": "moderate",
+      "grade_domains": {
+        "risk_of_bias": "not_serious_for_S01_serious_for_S04",
+        "inconsistency": "explained_by_corpus_curation_moderator",
+        "indirectness": "benchmark_vignettes",
+        "imprecision": "wide_ci_in_pilot_S04"
+      },
       "boundary": "Observed only when retrieval draws from vetted, up-to-date clinical guidelines; S04 is low quality (n=48)."
     },
     {

@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Strict output-contract, PRISMA arithmetic, and evidence-backlink validator.
+"""Strict output-contract, PRISMA 2020 conservation, meta-analysis pooling integrity,
+evidence-backlink, and honest-status validator (Command 2 of 2).
 
 Usage:
-  python -B -X utf8 validate_output.py result.json [--case case.json]
+  python3 -B -X utf8 /skills/weekly-skill/validate_output.py /app/output/result.json [--case /input/case.json]
 
 Exit codes:
   0 = valid (0 errors)
-  1 = validation errors (contract, PRISMA arithmetic, screening log, backlinks, or status honesty)
+  1 = validation errors (contract, PRISMA arithmetic, screening log, backlinks, pooling, or status honesty)
   2 = unreadable input or invalid CLI arguments
 """
 
@@ -15,6 +16,8 @@ import argparse
 import os
 import sys
 from collections import Counter, defaultdict
+
+sys.dont_write_bytecode = True
 
 SCRIPT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "scripts")
 if SCRIPT_DIR not in sys.path:
@@ -25,13 +28,16 @@ from common import (  # noqa: E402
     check_finite,
     configure_stdio,
     has_placeholder_text,
+    is_finite_number,
     is_non_empty_str,
     is_non_neg_int,
     load_json,
+    resolve_dotted_path,
 )
 
 CONTRACT_KEYS = ("output_contract", "output_contract_fields", "required_fields", "required_output_fields", "schema")
 QUALITY_TIERS = {"high", "moderate", "low", "unclear"}
+GRADE_TIERS = {"high", "moderate", "low", "very_low", "unclear"}
 
 JSON_TYPE_MAP = {
     "string": (str,),
@@ -60,6 +66,18 @@ def _check_json_type(val, expected_type):
     if py_types is None:
         return True
     return isinstance(val, py_types)
+
+
+def _lookup_field(fname, result, res_block):
+    """Find a top-level or dotted-path field in result or result.result."""
+    found, val = resolve_dotted_path(result, fname)
+    if found:
+        return True, val
+    if isinstance(res_block, dict):
+        found2, val2 = resolve_dotted_path(res_block, fname)
+        if found2:
+            return True, val2
+    return False, None
 
 
 def _validate_schema_node(spec, val, path, errors):
@@ -110,67 +128,68 @@ def _validate_schema_node(spec, val, path, errors):
                     _validate_schema_node(pspec, val[pk], "%s.%s" % (path, pk), errors)
 
 
+def _validate_contract_obj(contract, key_label, result, res_block, errors):
+    if isinstance(contract, dict):
+        # Wrapper dict containing nested schema / fields / required_fields
+        handled_wrapper = False
+        for wk in ("schema", "fields", "required_fields"):
+            if wk in contract and isinstance(contract[wk], (dict, list)):
+                _validate_contract_obj(contract[wk], "%s.%s" % (key_label, wk), result, res_block, errors)
+                handled_wrapper = True
+        if any(k in contract for k in ("properties", "required", "type")):
+            _validate_schema_node(contract, result, "root", errors)
+            return
+        if handled_wrapper:
+            return
+        for fname, fspec in contract.items():
+            found, target_val = _lookup_field(fname, result, res_block)
+            if not found:
+                errors.append("Contract field %r from %s is missing in result" % (fname, key_label))
+                continue
+            if isinstance(fspec, dict) and not any(
+                sk in fspec for sk in ("type", "required", "properties", "enum", "items", "minItems", "minLength")
+            ):
+                _validate_schema_node(
+                    {"type": "object", "required": list(fspec.keys()), "properties": fspec},
+                    target_val,
+                    fname,
+                    errors,
+                )
+            else:
+                _validate_schema_node(fspec, target_val, fname, errors)
+    elif isinstance(contract, list):
+        for idx, item in enumerate(contract):
+            if isinstance(item, str):
+                fname = item.strip()
+                if fname:
+                    found, _ = _lookup_field(fname, result, res_block)
+                    if not found:
+                        errors.append("Contract field %r from %s[%d] is missing" % (fname, key_label, idx))
+            elif isinstance(item, dict):
+                fname = str(item.get("name") or item.get("field") or item.get("key") or "").strip()
+                if not fname:
+                    continue
+                req_flag = item.get("required", True)
+                found, found_val = _lookup_field(fname, result, res_block)
+                if not found:
+                    if req_flag:
+                        errors.append("Contract required field %r from %s[%d] is missing" % (fname, key_label, idx))
+                else:
+                    _validate_schema_node(item, found_val, fname, errors)
+
+
 def validate_arbitrary_contracts(case, result, res_block, errors):
-    """Support arbitrary output_contract representations in case.json."""
+    """Support arbitrary output_contract representations in case.json, including nested dotted paths."""
     if not isinstance(case, dict):
         return
     for key in CONTRACT_KEYS:
         if key not in case or case[key] is None:
             continue
-        contract = case[key]
-        if isinstance(contract, dict):
-            # Case 1: JSON-Schema-style root contract
-            if any(k in contract for k in ("properties", "required", "type")):
-                _validate_schema_node(contract, result, "root", errors)
-            else:
-                # Case 2: Mapping of field_name -> type string / nested dict / spec dict
-                for fname, fspec in contract.items():
-                    target_val = None
-                    found = False
-                    if fname in result:
-                        target_val = result[fname]
-                        found = True
-                    elif isinstance(res_block, dict) and fname in res_block:
-                        target_val = res_block[fname]
-                        found = True
-                    if not found:
-                        errors.append("Contract field %r from %s is missing in result" % (fname, key))
-                        continue
-                    if isinstance(fspec, dict) and not any(
-                        sk in fspec for sk in ("type", "required", "properties", "enum", "items", "minItems", "minLength")
-                    ):
-                        # Nested plain dict mapping subfields
-                        _validate_schema_node({"type": "object", "required": list(fspec.keys()), "properties": fspec}, target_val, fname, errors)
-                    else:
-                        _validate_schema_node(fspec, target_val, fname, errors)
-        elif isinstance(contract, list):
-            for idx, item in enumerate(contract):
-                if isinstance(item, str):
-                    fname = item.strip()
-                    if fname and fname not in result and not (isinstance(res_block, dict) and fname in res_block):
-                        errors.append("Contract field %r from %s[%d] is missing" % (fname, key, idx))
-                elif isinstance(item, dict):
-                    fname = str(item.get("name") or item.get("field") or item.get("key") or "").strip()
-                    if not fname:
-                        continue
-                    req_flag = item.get("required", True)
-                    found_val = None
-                    found = False
-                    if fname in result:
-                        found_val = result[fname]
-                        found = True
-                    elif isinstance(res_block, dict) and fname in res_block:
-                        found_val = res_block[fname]
-                        found = True
-                    if not found:
-                        if req_flag:
-                            errors.append("Contract required field %r from %s[%d] is missing" % (fname, key, idx))
-                    else:
-                        _validate_schema_node(item, found_val, fname, errors)
+        _validate_contract_obj(case[key], key, result, res_block, errors)
 
 
 def validate_result(result, case=None):
-    """Run all contract, PRISMA, backlink, conflict, and honesty validations."""
+    """Run all contract, PRISMA 2020 conservation, pooling, backlink, conflict, and honesty validations."""
     errors = []
     warnings = []
 
@@ -186,13 +205,18 @@ def validate_result(result, case=None):
     cid = result.get("case_id")
     if not is_non_empty_str(cid):
         errors.append("case_id must be a non-empty string")
-    if isinstance(case, dict) and is_non_empty_str(case.get("case_id")) and cid != case.get("case_id"):
-        errors.append("case_id %r does not match case.json case_id %r" % (cid, case.get("case_id")))
+    expected_cid = None
+    if isinstance(case, dict):
+        expected_cid = case.get("case_id") or case.get("id")
+    if is_non_empty_str(expected_cid) and cid != expected_cid:
+        errors.append("case_id %r does not match case.json case_id %r" % (cid, expected_cid))
 
     res = result.get("result")
     if not isinstance(res, dict):
         errors.append("result must be an object")
         res = {}
+
+    review_mode = str(res.get("review_mode") or "full_review").strip().lower()
 
     # Arbitrary output_contract check
     if case is not None:
@@ -234,7 +258,7 @@ def validate_result(result, case=None):
     if not isinstance(result.get("uncertainties"), list):
         errors.append("uncertainties must be a list")
 
-    # PRISMA flow arithmetic invariants
+    # PRISMA 2020 flow arithmetic conservation invariants
     pf = res.get("prisma_flow")
     if not isinstance(pf, dict):
         errors.append("result.prisma_flow must be an object")
@@ -264,6 +288,11 @@ def validate_result(result, case=None):
             errors.append("prisma_flow.full_text_pending must be a non-negative integer")
             ft_pending = 0
 
+        rep_included = pf.get("reports_of_included_studies", pf.get("studies_included", 0))
+        if not is_non_neg_int(rep_included):
+            errors.append("prisma_flow.reports_of_included_studies must be a non-negative integer")
+            rep_included = pf.get("studies_included", 0) if is_non_neg_int(pf.get("studies_included")) else 0
+
         if all(is_non_neg_int(pf.get(k)) for k in req_counts):
             if pf["records_identified"] - pf["duplicates_removed"] != pf["records_screened"]:
                 errors.append(
@@ -285,13 +314,58 @@ def validate_result(result, case=None):
                     "PRISMA mismatch: sought(%d) != not_retrieved(%d) + assessed(%d)"
                     % (pf["reports_sought_for_retrieval"], pf["reports_not_retrieved"], pf["reports_assessed_for_eligibility"])
                 )
-            if pf["reports_assessed_for_eligibility"] != pf["studies_included"] + pf["full_text_excluded"] + ft_pending:
+            if pf["reports_assessed_for_eligibility"] != rep_included + pf["full_text_excluded"] + ft_pending:
                 errors.append(
-                    "PRISMA mismatch: assessed(%d) != included(%d) + ft_out(%d) + ft_pending(%d)"
-                    % (pf["reports_assessed_for_eligibility"], pf["studies_included"], pf["full_text_excluded"], ft_pending)
+                    "PRISMA mismatch: assessed(%d) != reports_included(%d) + ft_out(%d) + ft_pending(%d)"
+                    % (pf["reports_assessed_for_eligibility"], rep_included, pf["full_text_excluded"], ft_pending)
+                )
+            if pf["studies_included"] > rep_included:
+                errors.append(
+                    "PRISMA mismatch: studies_included(%d) cannot exceed reports_of_included_studies(%d)"
+                    % (pf["studies_included"], rep_included)
                 )
 
-    # Screening log reconciliation
+            # Conservation across by_database, exclusion_reasons, duplicates, and missing full texts
+            by_db = pf.get("by_database")
+            if isinstance(by_db, dict) and by_db:
+                if all(is_non_neg_int(v) for v in by_db.values()):
+                    if sum(by_db.values()) != pf["records_identified"]:
+                        errors.append(
+                            "PRISMA mismatch: sum(by_database)=%d != records_identified(%d)"
+                            % (sum(by_db.values()), pf["records_identified"])
+                        )
+            ex1 = pf.get("exclusion_reasons_stage1")
+            if isinstance(ex1, dict) and pf["title_abstract_excluded"] > 0:
+                if all(is_non_neg_int(v) for v in ex1.values()):
+                    if sum(ex1.values()) != pf["title_abstract_excluded"]:
+                        errors.append(
+                            "PRISMA mismatch: sum(exclusion_reasons_stage1)=%d != title_abstract_excluded(%d)"
+                            % (sum(ex1.values()), pf["title_abstract_excluded"])
+                        )
+            ex2 = pf.get("exclusion_reasons_stage2")
+            if isinstance(ex2, dict) and pf["full_text_excluded"] > 0:
+                if all(is_non_neg_int(v) for v in ex2.values()):
+                    if sum(ex2.values()) != pf["full_text_excluded"]:
+                        errors.append(
+                            "PRISMA mismatch: sum(exclusion_reasons_stage2)=%d != full_text_excluded(%d)"
+                            % (sum(ex2.values()), pf["full_text_excluded"])
+                        )
+
+            dups = res.get("duplicates")
+            if isinstance(dups, list) and len(dups) != pf["duplicates_removed"]:
+                errors.append(
+                    "PRISMA mismatch: len(duplicates)=%d != duplicates_removed(%d)"
+                    % (len(dups), pf["duplicates_removed"])
+                )
+
+            mft_list = res.get("unverified_or_missing_full_texts")
+            if isinstance(mft_list, list) and len(mft_list) != pf["reports_not_retrieved"]:
+                errors.append(
+                    "PRISMA mismatch: len(unverified_or_missing_full_texts)=%d != reports_not_retrieved(%d)"
+                    % (len(mft_list), pf["reports_not_retrieved"])
+                )
+
+    # Screening log reconciliation (NEVER skip when records_screened > 0 and screening_log is empty!)
     slog = res.get("screening_log")
     if not isinstance(slog, list):
         errors.append("result.screening_log must be a list")
@@ -314,11 +388,12 @@ def validate_result(result, case=None):
         elif fst == "full_text_not_retrieved":
             not_retrieved_ids.add(sid)
 
-    if slog and isinstance(pf, dict) and is_non_neg_int(pf.get("records_screened")):
+    if isinstance(pf, dict) and is_non_neg_int(pf.get("records_screened")):
+        rep_inc_expected = pf.get("reports_of_included_studies", pf.get("studies_included", 0))
         if len(slog) != pf["records_screened"]:
             errors.append("screening_log length (%d) != prisma_flow.records_screened (%d)" % (len(slog), pf["records_screened"]))
-        if log_status_counts["included"] != pf.get("studies_included", 0):
-            errors.append("screening_log included count (%d) != prisma_flow.studies_included (%s)" % (log_status_counts["included"], pf.get("studies_included")))
+        if log_status_counts["included"] != rep_inc_expected:
+            errors.append("screening_log included report count (%d) != prisma_flow.reports_of_included_studies (%s)" % (log_status_counts["included"], rep_inc_expected))
         if log_status_counts["excluded_title_abstract"] != pf.get("title_abstract_excluded", 0):
             errors.append("screening_log stage1 excluded (%d) != prisma_flow.title_abstract_excluded (%s)" % (log_status_counts["excluded_title_abstract"], pf.get("title_abstract_excluded")))
         if log_status_counts["excluded_full_text"] != pf.get("full_text_excluded", 0):
@@ -340,7 +415,9 @@ def validate_result(result, case=None):
         inc_ids.add(sid)
         if sid in not_retrieved_ids:
             errors.append("Unretrieved full-text study %s cannot appear in included_studies" % sid)
-        if sid in excluded_ids:
+        if sid in excluded_ids and sid not in {
+            str(r.get("study_id") or "").strip() for r in slog if isinstance(r, dict) and r.get("final_status") == "included"
+        }:
             errors.append("Excluded study %s cannot appear in included_studies" % sid)
 
     if isinstance(pf, dict) and is_non_neg_int(pf.get("studies_included")) and len(inc_studies) != pf["studies_included"]:
@@ -389,6 +466,36 @@ def validate_result(result, case=None):
                 % (sorted(dirs), dom, axis)
             )
 
+    # Meta-analysis pooling integrity check (when present)
+    ma_list = res.get("meta_analysis")
+    if ma_list is not None:
+        if not isinstance(ma_list, list):
+            errors.append("result.meta_analysis must be a list when present")
+        else:
+            for i, ma in enumerate(ma_list):
+                if not isinstance(ma, dict):
+                    errors.append("meta_analysis[%d] must be an object" % i)
+                    continue
+                if ma.get("pooling_decision") == "pooled":
+                    k = ma.get("k_studies")
+                    if not is_non_neg_int(k) or k < 2:
+                        errors.append("meta_analysis[%d] pooled with invalid k_studies=%r (must be >= 2)" % (i, k))
+                    het = ma.get("heterogeneity")
+                    if not isinstance(het, dict) or not is_finite_number(het.get("i_squared_pct")):
+                        errors.append("meta_analysis[%d] pooled without finite heterogeneity.i_squared_pct" % i)
+                    elif not (0.0 <= het["i_squared_pct"] <= 100.0):
+                        errors.append("meta_analysis[%d] i_squared_pct=%r out of [0, 100]" % (i, het["i_squared_pct"]))
+                    for mkey in ("fixed_effect_IV", "random_effects_DL"):
+                        mod = ma.get(mkey)
+                        if not isinstance(mod, dict):
+                            errors.append("meta_analysis[%d] missing %s model" % (i, mkey))
+                            continue
+                        est, lo, hi = mod.get("estimate"), mod.get("ci_low"), mod.get("ci_high")
+                        if not (is_finite_number(est) and is_finite_number(lo) and is_finite_number(hi)):
+                            errors.append("meta_analysis[%d].%s missing finite estimate/ci_low/ci_high" % (i, mkey))
+                        elif not (lo <= est <= hi):
+                            errors.append("meta_analysis[%d].%s invalid CI ordering: %s <= %s <= %s" % (i, mkey, lo, est, hi))
+
     # Quality appraisal check
     qa = res.get("quality_appraisal")
     qa_ids = set()
@@ -429,6 +536,8 @@ def validate_result(result, case=None):
             if not is_non_empty_str(cl.get("statement")):
                 errors.append("synthesis.claims[%d] missing statement" % i)
                 claims_bad = True
+            if "certainty" in cl and cl.get("certainty") not in GRADE_TIERS:
+                warnings.append("synthesis.claims[%d].certainty %r not a standard GRADE tier" % (i, cl.get("certainty")))
             sids = cl.get("supporting_study_ids")
             locs = cl.get("evidence_locators")
             if not isinstance(sids, list) or not sids:
@@ -443,24 +552,40 @@ def validate_result(result, case=None):
                 errors.append("synthesis.claims[%d] missing evidence_locators" % i)
                 claims_bad = True
 
-    # Status honesty gates
+    # Calibrated honest status gates
     missing_fts = res.get("unverified_or_missing_full_texts") or []
     unresolved_disagreements = int(res.get("unresolved_disagreements") or 0)
     if status_code == "success":
-        if not pf or pf.get("records_identified", 0) == 0:
-            errors.append("status.code cannot be 'success' when records_identified is 0")
-        if missing_fts:
-            errors.append("status.code cannot be 'success' while %d full text(s) remain unretrieved" % len(missing_fts))
-        if unresolved_disagreements > 0:
-            errors.append("status.code cannot be 'success' with %d unresolved screening disagreement(s)" % unresolved_disagreements)
-        if pf.get("title_abstract_pending", 0) > 0 or pf.get("full_text_pending", 0) > 0:
-            errors.append("status.code cannot be 'success' while screening decisions remain pending")
-        if inc_ids and (inc_ids - ext_ids):
-            errors.append("status.code cannot be 'success' while included studies lack extraction: %s" % sorted(inc_ids - ext_ids))
-        if inc_ids and (inc_ids - qa_ids):
-            errors.append("status.code cannot be 'success' while included studies lack quality appraisal: %s" % sorted(inc_ids - qa_ids))
-        if claims_bad:
-            errors.append("status.code cannot be 'success' while synthesis claims have backlink errors")
+        if review_mode == "prospective_protocol":
+            queries = (res.get("search_strategy") or {}).get("queries") or []
+            elig = res.get("eligibility_criteria") or {}
+            has_elig = bool((elig.get("inclusion") or []) or (elig.get("exclusion") or []))
+            if not queries or not has_elig:
+                errors.append("status.code cannot be 'success' for prospective_protocol without search queries and eligibility criteria")
+        else:
+            if not pf or pf.get("records_identified", 0) == 0:
+                errors.append("status.code cannot be 'success' when records_identified is 0")
+            if pf.get("reports_sought_for_retrieval", 0) > 0 and pf.get("reports_assessed_for_eligibility", 0) == 0:
+                errors.append("status.code cannot be 'success' when 0 sought full texts could be assessed")
+            elif missing_fts:
+                if len(missing_fts) > pf.get("reports_assessed_for_eligibility", 0):
+                    errors.append(
+                        "status.code cannot be 'success' while majority of sought full texts (%d > %d assessed) remain unretrieved"
+                        % (len(missing_fts), pf.get("reports_assessed_for_eligibility", 0))
+                    )
+                if not result.get("uncertainties"):
+                    errors.append("status.code cannot be 'success' with unretrieved full texts unless disclosed in uncertainties")
+            if unresolved_disagreements > 0:
+                errors.append("status.code cannot be 'success' with %d unresolved screening disagreement(s)" % unresolved_disagreements)
+            if pf.get("title_abstract_pending", 0) > 0 or pf.get("full_text_pending", 0) > 0:
+                errors.append("status.code cannot be 'success' while screening decisions remain pending")
+            if review_mode != "screening_only":
+                if inc_ids and (inc_ids - ext_ids):
+                    errors.append("status.code cannot be 'success' while included studies lack extraction: %s" % sorted(inc_ids - ext_ids))
+                if inc_ids and (inc_ids - qa_ids):
+                    errors.append("status.code cannot be 'success' while included studies lack quality appraisal: %s" % sorted(inc_ids - qa_ids))
+            if claims_bad:
+                errors.append("status.code cannot be 'success' while synthesis claims have backlink errors")
 
     return errors, warnings
 
