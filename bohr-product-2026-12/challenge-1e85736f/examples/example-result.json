@@ -1015,7 +1015,10 @@
           ],
           "title": "Interfacial stability of sulfide solid electrolytes: a preprint study",
           "date": "2026-01-19T16:00:00+00:00",
-          "notified": true
+          "notified": true,
+          "versions": [
+            1
+          ]
         },
         {
           "key": "doi:10.1000/solar.2026.1",
@@ -2108,7 +2111,10 @@
         ],
         "title": "Interfacial stability of sulfide solid electrolytes: a preprint study",
         "date": "2026-01-19T16:00:00+00:00",
-        "notified": true
+        "notified": true,
+        "versions": [
+          1
+        ]
       },
       {
         "key": "doi:10.1000/solar.2026.1",

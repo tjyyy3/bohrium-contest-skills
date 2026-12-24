@@ -16,7 +16,7 @@
 | `scripts/validate_output.py` | 独立结果校验器（结构、契约字段、计数一致性、证据与状态） |
 | `examples/case-example.json` | 自造公开示例输入（EXAMPLE ONLY） |
 | `examples/example-result.json` | 自造示例输出（首字段 `note` 标明 EXAMPLE ONLY，非平台结果） |
-| `tests/run_self_tests.py` | 本地自测：20 组（公开示例 + 19 组对抗夹具） |
+| `tests/run_self_tests.py` | 本地自测：25 组（公开示例 + 24 组对抗夹具） |
 
 ## 输入（`/input/case.json`）
 
@@ -63,12 +63,12 @@
   `missing_date`、`chains`、`next_snapshot`、`coverage`、`limitations`、`evidence` 等。
 - 每条提醒/发现都带 `record_ids`、`evidence`（record_id/field/quote）、
   `matched_terms`、`matched_queries`；`delivery.sent` 恒为 `false`（离线，仅写结果）。
-- 判定：窗口右开 `since <= t < until`（`inclusive_end=true` 时为右闭）；带时区换算；
+- 判定：窗口右开 `since <= t < until`（`inclusive_end=true` 时为右闭，date-only `until` 按当天结束判定）；带时区换算；支持常见英文月份日期；
   `YYYY-MM` 按当月首日判定并记不确定性；仅 `YYYY` 不入窗口（`date_precision_insufficient`）；
   出版日期早于窗口但 `indexed_date` 在窗口内 → `late_indexed_old`。
-- 去重：DOI/arXiv/PMID/PMCID 强标识符（忽略大小写、前缀、版本后缀）优先合并；
-  标题+年份相同但强标识符不同不合并，列疑似重复；预印本→正式发表算版本更新；
-  撤稿/更正目标已知时优先提醒并抑制同链正文普通提醒。
+- 去重：默认 `dedupe=true`，DOI/arXiv/PMID/PMCID 强标识符（忽略大小写、前缀、版本后缀）优先合并；
+  标题+年份相同但强标识符不同不合并，列疑似重复；预印本→正式发表及显式版本号递增（如 `v1 -> v2`）算版本更新；
+  撤稿/更正目标已知时优先提醒并抑制同链正文普通提醒；传入 `alerts.dedupe=false` 可关闭跨记录合并（每条记录独立成链并记 `dedupe_disabled`）。
 - 提醒规则：`max_per_window` 按 `retraction > correction > new_finding > version_update`
   排序截断，超限写入 `suppressed`（`alert_limit`）；类型可关闭（`*_disabled`）。
 - `next_snapshot` 作为下一期 `previous_snapshot` 传入后，同一批记录应产生
@@ -86,7 +86,7 @@ python3 scripts/lit_track.py track --input /input/case.json --outdir /app/output
 # 独立校验（--strict 把 warning 当 error；--input 用于契约字段交叉核对）
 python3 scripts/validate_output.py --result /app/output/result.json --input /input/case.json --strict
 
-# 本地自测（20 组，python -B）
+# 本地自测（25 组，python -B）
 python -B tests/run_self_tests.py
 ```
 
@@ -115,8 +115,7 @@ python -B tests/run_self_tests.py
 - 版本判定基于角色/version/venue/type 字段的规则（预印本→正式发表等）；输入缺版本
   信息时不会臆造版本差异。
 - 不发送邮件/消息/不写外部数据库；`delivery.sent=false`。
-- `rules.dedupe` 仅解析并回显到 `coverage.rules`，当前始终执行记录/版本链去重；
-  传入 `dedupe=false` 不会关闭去重。
+- `alerts.dedupe=false`（或 `rules.dedupe=false`）可关闭跨记录去重与版本链合并（每条记录独立成链并记录 `dedupe_disabled`）；仍会与 `previous_snapshot` 比对以保持增量幂等。
 - `txt/md/markdown` 自由文本材料只抽取有限标识符与日期字段；若仅能取得 `YYYY`，
   记录会按 `date_precision_insufficient` 保守排除出窗。需要可靠入窗时，必须先在
   JSON/JSONL/CSV（或输入记录）中提供 `YYYY-MM-DD`、完整时间戳，或可用的 `indexed_date`。

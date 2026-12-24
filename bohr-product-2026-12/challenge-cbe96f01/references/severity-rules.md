@@ -20,7 +20,7 @@
 | `full` | 引文完整支持结论 | 不产生问题条目，计入 `support_summary.full` |
 | `partial` | 引文只支持结论的一部分，结论超出引文范围 | `partial_support`（medium） |
 | `none` | 引文不支持结论；或来源与结论冲突且没有来源支持 | `insufficient_evidence`（medium）、`factual_error`（high） |
-| `undeterminable` | 没有引文或来源原文，无法判断；或支持与矛盾的来源并存 | `unverifiable`（low；来源相互矛盾时 medium） |
+| `undeterminable` | 没有引文或来源原文、来源缺少原文摘录（`quote`），或支持/部分支持与矛盾的来源并存 | `unverifiable`（low；来源相互矛盾时 medium） |
 
 ## 严重度
 
@@ -36,6 +36,7 @@
 - `statistics`：统计报告（显著性、区间、效应量、多重比较）。
 - `argument`：论证链（前提、推断跳跃、相关/因果混用）。
 - `ethics`：学术规范（撤稿、署名、重复发表、数据可用性）。
+- 版本与更正：文献标记 `erratum`/`correction`/`corrected` 时记为 `compliance_issue`（medium，`factual`），提示核对正文数值与结论是否受更正影响；预印本与正式出版版本冲突时记为 `unverifiable` 或对照原文给出差异定位。
 
 ## 覆盖与诚实
 

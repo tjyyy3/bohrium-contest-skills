@@ -1,0 +1,34 @@
+{
+  "source_id": "paper_1_hcell",
+  "doi": "10.9999/demo.co2rr.2025.001",
+  "title": "Oxide-Derived Copper Electrodes for Aqueous CO2 Reduction to Ethylene in H-Cell Electrolyzers",
+  "authors": ["Lin Wei", "M. K. Patel"],
+  "license": "CC-BY-4.0",
+  "paragraphs": [
+    {
+      "paragraph_id": "p1-abs-1",
+      "section": "Abstract",
+      "text": "Electrochemical carbon dioxide reduction reaction (CO2RR) on oxide-derived copper (OD-Cu) electrodes prepared by electrochemical anodization achieved a Faradaic efficiency (FE) of 68.4% toward ethylene (C2H4) at -0.95 V vs RHE in 0.1 M KHCO3 aqueous electrolyte."
+    },
+    {
+      "paragraph_id": "p1-intro-1",
+      "section": "Introduction",
+      "text": "Previously reported studies by Chen et al. (2023) [12] showed that bare polycrystalline Cu foil yielded only 41.2% FE toward C2H4 under comparable H-cell conditions, whereas Microbial Electrolysis Cell (MEC) bioreactors operate through distinct bioelectrochemical pathways."
+    },
+    {
+      "paragraph_id": "p1-meth-1",
+      "section": "Methods",
+      "text": "The anodized OD-Cu catalyst was fabricated by cycling Cu foil in 0.5 M NaOH and characterized using Density Functional Theory (DFT) calculations with the PBE functional to inspect *CO adsorption energies."
+    },
+    {
+      "paragraph_id": "p1-res-1",
+      "section": "Results",
+      "text": "In our H-cell measurements at -0.95 V vs RHE in 0.1 M KHCO3, increasing Cu2O surface roughness significantly improves C2H4 Faradaic efficiency from 46.1% to 68.4%, outperforming bare polycrystalline Cu foil."
+    },
+    {
+      "paragraph_id": "p1-disc-1",
+      "section": "Discussion",
+      "text": "Long-term operational stability beyond 12 h and post-mortem copper dissolution rates were not measured in this study and remain unreported."
+    }
+  ]
+}

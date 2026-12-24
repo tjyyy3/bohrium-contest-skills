@@ -1,0 +1,276 @@
+{
+  "extraction_stage": "paper_1_base",
+  "source_id": "paper_1_hcell",
+  "entities": [
+    {
+      "temp_id": "e_co2rr",
+      "canonical_name": "Carbon Dioxide Reduction Reaction",
+      "aliases": ["CO2RR", "carbon dioxide reduction reaction"],
+      "entity_type": "Task",
+      "entity_scope": "canonical_concept",
+      "evidence": [
+        {
+          "source_id": "paper_1_hcell",
+          "paragraph_id": "p1-abs-1",
+          "surface_form": "carbon dioxide reduction reaction (CO2RR)",
+          "quote": "Electrochemical carbon dioxide reduction reaction (CO2RR) on oxide-derived copper (OD-Cu) electrodes",
+          "attribution": "author_direct_finding"
+        }
+      ]
+    },
+    {
+      "temp_id": "e_odcu_concept",
+      "canonical_name": "Oxide-Derived Copper",
+      "aliases": ["OD-Cu", "oxide-derived copper"],
+      "entity_type": "Material",
+      "entity_scope": "canonical_concept",
+      "evidence": [
+        {
+          "source_id": "paper_1_hcell",
+          "paragraph_id": "p1-abs-1",
+          "surface_form": "oxide-derived copper (OD-Cu)",
+          "quote": "oxide-derived copper (OD-Cu) electrodes prepared by electrochemical anodization",
+          "attribution": "author_method_description"
+        }
+      ]
+    },
+    {
+      "temp_id": "e_odcu_p1_inst",
+      "canonical_name": "Anodized OD-Cu Electrode (paper_1_hcell)",
+      "aliases": ["anodized OD-Cu catalyst", "OD-Cu electrodes prepared by electrochemical anodization"],
+      "entity_type": "Sample",
+      "entity_scope": "study_instance",
+      "study_source_id": "paper_1_hcell",
+      "evidence": [
+        {
+          "source_id": "paper_1_hcell",
+          "paragraph_id": "p1-meth-1",
+          "surface_form": "anodized OD-Cu catalyst",
+          "quote": "The anodized OD-Cu catalyst was fabricated by cycling Cu foil in 0.5 M NaOH",
+          "attribution": "author_method_description"
+        }
+      ]
+    },
+    {
+      "temp_id": "e_c2h4_fe",
+      "canonical_name": "C2H4 Faradaic Efficiency",
+      "aliases": ["FE toward ethylene (C2H4)", "C2H4 Faradaic efficiency"],
+      "entity_type": "Metric",
+      "entity_scope": "canonical_concept",
+      "evidence": [
+        {
+          "source_id": "paper_1_hcell",
+          "paragraph_id": "p1-abs-1",
+          "surface_form": "Faradaic efficiency (FE) of 68.4% toward ethylene (C2H4)",
+          "quote": "achieved a Faradaic efficiency (FE) of 68.4% toward ethylene (C2H4) at -0.95 V vs RHE in 0.1 M KHCO3",
+          "attribution": "author_direct_finding"
+        }
+      ]
+    },
+    {
+      "temp_id": "e_bare_cu",
+      "canonical_name": "Bare Polycrystalline Cu Foil",
+      "aliases": ["bare polycrystalline Cu foil"],
+      "entity_type": "Material",
+      "entity_scope": "canonical_concept",
+      "evidence": [
+        {
+          "source_id": "paper_1_hcell",
+          "paragraph_id": "p1-res-1",
+          "surface_form": "bare polycrystalline Cu foil",
+          "quote": "outperforming bare polycrystalline Cu foil.",
+          "attribution": "author_direct_finding"
+        }
+      ]
+    },
+    {
+      "temp_id": "e_roughness",
+      "canonical_name": "Cu2O Surface Roughness",
+      "aliases": ["Cu2O surface roughness"],
+      "entity_type": "Condition",
+      "entity_scope": "canonical_concept",
+      "evidence": [
+        {
+          "source_id": "paper_1_hcell",
+          "paragraph_id": "p1-res-1",
+          "surface_form": "Cu2O surface roughness",
+          "quote": "increasing Cu2O surface roughness significantly improves C2H4 Faradaic efficiency from 46.1% to 68.4%",
+          "attribution": "author_direct_finding"
+        }
+      ]
+    },
+    {
+      "temp_id": "e_dft_concept",
+      "canonical_name": "Density Functional Theory",
+      "aliases": ["DFT"],
+      "entity_type": "Method",
+      "entity_scope": "canonical_concept",
+      "evidence": [
+        {
+          "source_id": "paper_1_hcell",
+          "paragraph_id": "p1-meth-1",
+          "surface_form": "Density Functional Theory (DFT)",
+          "quote": "characterized using Density Functional Theory (DFT) calculations with the PBE functional",
+          "attribution": "author_method_description"
+        }
+      ]
+    },
+    {
+      "temp_id": "e_dft_p1_inst",
+      "canonical_name": "DFT (PBE functional, paper_1_hcell)",
+      "aliases": ["DFT calculations with the PBE functional"],
+      "entity_type": "Method",
+      "entity_scope": "study_instance",
+      "study_source_id": "paper_1_hcell",
+      "evidence": [
+        {
+          "source_id": "paper_1_hcell",
+          "paragraph_id": "p1-meth-1",
+          "surface_form": "Density Functional Theory (DFT) calculations with the PBE functional",
+          "quote": "Density Functional Theory (DFT) calculations with the PBE functional to inspect *CO adsorption energies.",
+          "attribution": "author_method_description"
+        }
+      ]
+    },
+    {
+      "temp_id": "e_mec_microbial",
+      "canonical_name": "Microbial Electrolysis Cell",
+      "aliases": ["MEC"],
+      "entity_type": "Method",
+      "entity_scope": "canonical_concept",
+      "evidence": [
+        {
+          "source_id": "paper_1_hcell",
+          "paragraph_id": "p1-intro-1",
+          "surface_form": "Microbial Electrolysis Cell (MEC)",
+          "quote": "Microbial Electrolysis Cell (MEC) bioreactors operate through distinct bioelectrochemical pathways.",
+          "attribution": "background_review"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "subject_id": "e_odcu_p1_inst",
+      "relation_type": "instantiates",
+      "object_id": "e_odcu_concept",
+      "conditions": ["anodized Cu foil in 0.5 M NaOH"],
+      "attribution": "author_method_description",
+      "evidence_strength": "direct_qualitative",
+      "evidence": [
+        {
+          "source_id": "paper_1_hcell",
+          "paragraph_id": "p1-meth-1",
+          "quote": "The anodized OD-Cu catalyst was fabricated by cycling Cu foil in 0.5 M NaOH",
+          "attribution": "author_method_description"
+        }
+      ]
+    },
+    {
+      "subject_id": "e_dft_p1_inst",
+      "relation_type": "instantiates",
+      "object_id": "e_dft_concept",
+      "conditions": ["PBE functional"],
+      "attribution": "author_method_description",
+      "evidence_strength": "direct_qualitative",
+      "evidence": [
+        {
+          "source_id": "paper_1_hcell",
+          "paragraph_id": "p1-meth-1",
+          "quote": "Density Functional Theory (DFT) calculations with the PBE functional",
+          "attribution": "author_method_description"
+        }
+      ]
+    },
+    {
+      "subject_id": "e_odcu_p1_inst",
+      "relation_type": "evaluates_on",
+      "object_id": "e_co2rr",
+      "conditions": ["H-cell", "-0.95 V vs RHE", "0.1 M KHCO3"],
+      "attribution": "author_direct_finding",
+      "evidence_strength": "direct_qualitative",
+      "evidence": [
+        {
+          "source_id": "paper_1_hcell",
+          "paragraph_id": "p1-abs-1",
+          "quote": "Electrochemical carbon dioxide reduction reaction (CO2RR) on oxide-derived copper (OD-Cu) electrodes",
+          "attribution": "author_direct_finding"
+        }
+      ]
+    },
+    {
+      "subject_id": "e_odcu_p1_inst",
+      "relation_type": "achieves_value",
+      "object_id": "e_c2h4_fe",
+      "quantitative_value": "68.4%",
+      "conditions": ["H-cell", "-0.95 V vs RHE", "0.1 M KHCO3"],
+      "attribution": "author_direct_finding",
+      "evidence_strength": "direct_quantitative",
+      "evidence": [
+        {
+          "source_id": "paper_1_hcell",
+          "paragraph_id": "p1-abs-1",
+          "quote": "achieved a Faradaic efficiency (FE) of 68.4% toward ethylene (C2H4) at -0.95 V vs RHE in 0.1 M KHCO3 aqueous electrolyte.",
+          "attribution": "author_direct_finding"
+        }
+      ]
+    },
+    {
+      "subject_id": "e_odcu_p1_inst",
+      "relation_type": "outperforms",
+      "object_id": "e_bare_cu",
+      "conditions": ["H-cell", "-0.95 V vs RHE", "0.1 M KHCO3", "metric: C2H4 FE"],
+      "attribution": "author_direct_finding",
+      "evidence_strength": "direct_quantitative",
+      "evidence": [
+        {
+          "source_id": "paper_1_hcell",
+          "paragraph_id": "p1-res-1",
+          "quote": "increasing Cu2O surface roughness significantly improves C2H4 Faradaic efficiency from 46.1% to 68.4%, outperforming bare polycrystalline Cu foil.",
+          "attribution": "author_direct_finding"
+        }
+      ]
+    },
+    {
+      "subject_id": "e_bare_cu",
+      "relation_type": "achieves_value",
+      "object_id": "e_c2h4_fe",
+      "quantitative_value": "41.2%",
+      "conditions": ["comparable H-cell conditions (cited Chen et al., 2023 [12])"],
+      "attribution": "cited_prior_work",
+      "evidence_strength": "cited_indirect",
+      "evidence": [
+        {
+          "source_id": "paper_1_hcell",
+          "paragraph_id": "p1-intro-1",
+          "quote": "Previously reported studies by Chen et al. (2023) [12] showed that bare polycrystalline Cu foil yielded only 41.2% FE toward C2H4 under comparable H-cell conditions",
+          "attribution": "cited_prior_work"
+        }
+      ]
+    },
+    {
+      "subject_id": "e_roughness",
+      "relation_type": "causes_or_improves",
+      "object_id": "e_c2h4_fe",
+      "quantitative_value": "46.1% -> 68.4%",
+      "conditions": ["H-cell", "-0.95 V vs RHE", "0.1 M KHCO3"],
+      "attribution": "author_direct_finding",
+      "evidence_strength": "direct_quantitative",
+      "evidence": [
+        {
+          "source_id": "paper_1_hcell",
+          "paragraph_id": "p1-res-1",
+          "quote": "increasing Cu2O surface roughness significantly improves C2H4 Faradaic efficiency from 46.1% to 68.4%",
+          "attribution": "author_direct_finding"
+        }
+      ]
+    }
+  ],
+  "unreported_or_unverifiable": [
+    {
+      "category": "unreported_metric",
+      "affected_sources": ["paper_1_hcell"],
+      "description": "Long-term stability beyond 12 h and post-mortem copper dissolution rates were explicitly stated as not measured in paper_1_hcell (p1-disc-1)."
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "corpus_version": "synthetic-fixture-1.0",
+  "note": "Illustrative two-paper synthetic fixture mimicking the revised Harbor multi-paper corpus layout.",
+  "papers": [
+    {
+      "source_id": "paper_1_hcell",
+      "role": "primary",
+      "doi": "10.9999/demo.co2rr.2025.001",
+      "title": "Oxide-Derived Copper Electrodes for Aqueous CO2 Reduction to Ethylene in H-Cell Electrolyzers",
+      "authors": ["Lin Wei", "M. K. Patel"],
+      "license": "CC-BY-4.0",
+      "files": ["primary-material.json", "primary-material.md"]
+    },
+    {
+      "source_id": "paper_2_flowcell",
+      "role": "secondary",
+      "doi": "10.9999/demo.co2rr.2025.002",
+      "title": "High-Current Alkaline Flow-Cell CO2 Electrolysis on Thermally Oxidized Cu2O Gas-Diffusion Electrodes",
+      "authors": ["A. Rossi", "H. Tanaka"],
+      "license": "CC-BY-4.0",
+      "files": ["secondary-material.json", "secondary-publisher.xml"]
+    }
+  ]
+}

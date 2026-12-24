@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<article xmlns:xlink="http://www.w3.org/1999/xlink">
+  <front>
+    <article-meta>
+      <article-id pub-id-type="doi">10.9999/demo.co2rr.2025.002</article-id>
+      <title-group>
+        <article-title>High-Current Alkaline Flow-Cell CO2 Electrolysis on Thermally Oxidized Cu2O Gas-Diffusion Electrodes</article-title>
+      </title-group>
+      <contrib-group>
+        <contrib contrib-type="author"><name><surname>Rossi</surname><given-names>A.</given-names></name></contrib>
+        <contrib contrib-type="author"><name><surname>Tanaka</surname><given-names>H.</given-names></name></contrib>
+      </contrib-group>
+      <permissions>
+        <license><license-p>CC-BY-4.0</license-p></license>
+      </permissions>
+    </article-meta>
+  </front>
+  <body>
+    <abstract>
+      <p id="p2-abs-1">We evaluate carbon dioxide reduction reaction (CO<sub>2</sub>RR) in an alkaline Membrane Electrode Cell (MEC) flow reactor using thermally oxidized oxide-derived copper (OD-Cu) derived from Cu<sub>2</sub>O nanoparticles on carbon gas-diffusion layers.</p>
+    </abstract>
+    <sec>
+      <title>Methods</title>
+      <p id="p2-meth-1">Thermally oxidized OD-Cu electrodes were annealed at 400 °C in air and modeled by Density Functional Theory (DFT) with the RPBE functional; electrolysis was tested at 100 mA cm<sup>-2</sup> in 1.0 M KOH.</p>
+    </sec>
+    <sec>
+      <title>Results</title>
+      <p id="p2-res-1">At 100 mA cm<sup>-2</sup> in 1.0 M KOH alkaline flow-cell operation, increasing Cu<sub>2</sub>O surface roughness reduces C<sub>2</sub>H<sub>4</sub> Faradaic efficiency (FE) from 59.0% to 37.5% because flooding accelerates competing hydrogen evolution reaction (HER).</p>
+    </sec>
+    <sec>
+      <title>Discussion</title>
+      <p id="p2-disc-1">We hypothesize that subsurface oxygen in Cu<sub>2</sub>O may stabilize *OCCO coupling intermediates at moderate roughness, which remains to be verified by operando X-ray absorption spectroscopy.</p>
+    </sec>
+  </body>
+</article>

@@ -623,6 +623,163 @@ def test_20_precision_and_validation_adversarial(fails):
     shutil.rmtree(tmp, ignore_errors=True)
 
 
+def test_21_dedupe_toggle_false(fails):
+    tmp = tempfile.mkdtemp(prefix="lt-t21-")
+    case = simple_case([
+        rec("d1", "Study of catalysts", doi="10.5555/dup.1", source="crossref"),
+        rec("d2", "Study of catalysts", date="2026-01-11", doi="https://doi.org/10.5555/dup.1",
+            source="openalex"),
+    ], subscription={"topic": "study", "alerts": {"dedupe": False}})
+    cp = Path(tmp) / "case.json"
+    cp.write_text(json.dumps(case, ensure_ascii=False), encoding="utf-8")
+    rc, res, _o, err = run_tool(cp, tmp, "out1")
+    need(fails, rc == 0 and isinstance(res, dict), f"exit={rc} {err[:200]}")
+    if not isinstance(res, dict):
+        return
+    c = res["counts"]
+    need(fails, c["chains_total"] == 2, f"dedupe=false chains={c['chains_total']}")
+    need(fails, c["new_findings"] == 2, f"dedupe=false new={c['new_findings']}")
+    need(fails, c["duplicate_records"] == 0, f"dedupe=false dups={c['duplicate_records']}")
+    need(fails, c["notifications"] == 2, f"dedupe=false notif={c['notifications']}")
+    need(fails, res["result"]["coverage"]["rules"]["dedupe"] is False, "coverage.rules.dedupe 应为 false")
+    need(fails, any(u["code"] == "dedupe_disabled" for u in res["uncertainties"]),
+         "缺少 dedupe_disabled 不确定性提示")
+    rep = validate(res, case)
+    need(fails, rep["valid"], f"validate errors={rep['errors']}")
+    # 续接快照后依然幂等
+    case2 = copy.deepcopy(case)
+    case2["case_id"] = "case-test-run2"
+    case2["previous_snapshot"] = res["result"]["next_snapshot"]
+    cp2 = Path(tmp) / "case2.json"
+    cp2.write_text(json.dumps(case2, ensure_ascii=False), encoding="utf-8")
+    rc2, res2, _o2, err2 = run_tool(cp2, tmp, "out2")
+    need(fails, rc2 == 0 and isinstance(res2, dict), f"run2 exit={rc2} {err2[:200]}")
+    if isinstance(res2, dict):
+        need(fails, res2["counts"]["new_findings"] == 0 and res2["counts"]["notifications"] == 0,
+             f"run2 应幂等：{res2['counts']}")
+        rep2 = validate(res2, case2)
+        need(fails, rep2["valid"], f"run2 validate errors={rep2['errors']}")
+    shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_22_version_progression_and_same_chain_suppressed(fails):
+    tmp = tempfile.mkdtemp(prefix="lt-t22-")
+    # 场景1：arXiv v1 在快照中，窗口内来了 v2（同为 preprint 角色，但显式版本号升级）
+    case = simple_case([
+        rec("ax2", "Study preprint update", date="2026-01-12", arxiv="arXiv:2601.00099v2",
+            type="preprint", source="arxiv"),
+    ], previous_snapshot={"entries": [
+        {"key": "arxiv:2601.00099", "arxiv": "arXiv:2601.00099v1", "version": "preprint",
+         "date": "2026-01-02"}]})
+    cp = Path(tmp) / "case1.json"
+    cp.write_text(json.dumps(case, ensure_ascii=False), encoding="utf-8")
+    rc, res, _o, err = run_tool(cp, tmp, "out1")
+    need(fails, rc == 0 and isinstance(res, dict), f"v2 exit={rc} {err[:200]}")
+    if isinstance(res, dict):
+        need(fails, res["counts"]["version_updates"] == 1, f"v2 updates={res['counts']['version_updates']}")
+        need(fails, res["counts"]["notifications"] == 1, f"v2 notif={res['counts']['notifications']}")
+        rep = validate(res, case)
+        need(fails, rep["valid"], f"v2 validate errors={rep['errors']}")
+        # 用 next_snapshot 重跑同一批 v2 记录应幂等
+        case_idem = copy.deepcopy(case)
+        case_idem["previous_snapshot"] = res["result"]["next_snapshot"]
+        cp_i = Path(tmp) / "case1_idem.json"
+        cp_i.write_text(json.dumps(case_idem, ensure_ascii=False), encoding="utf-8")
+        rc_i, res_i, _oi, _ei = run_tool(cp_i, tmp, "out1_idem")
+        if isinstance(res_i, dict):
+            need(fails, res_i["counts"]["version_updates"] == 0 and res_i["counts"]["notifications"] == 0,
+                 f"v2 幂等失败：{res_i['counts']}")
+    # 场景2：窗口内同时存在已见 preprint 与新 published（触发 same_chain_version 抑制，strict 校验通过）
+    case_sc = simple_case([
+        rec("pre1", "Study chain", date="2026-01-05", doi="10.5555/sc.1", type="preprint", source="arxiv"),
+        rec("pub1", "Study chain", date="2026-01-20", doi="10.5555/sc.1", type="journal-article",
+            source="crossref"),
+    ], previous_snapshot={"entries": [{"key": "doi:10.5555/sc.1", "version": "preprint", "date": "2026-01-05"}]})
+    cp_sc = Path(tmp) / "case_sc.json"
+    cp_sc.write_text(json.dumps(case_sc, ensure_ascii=False), encoding="utf-8")
+    rc_sc, res_sc, _osc, err_sc = run_tool(cp_sc, tmp, "out_sc")
+    need(fails, rc_sc == 0 and isinstance(res_sc, dict), f"sc exit={rc_sc} {err_sc[:200]}")
+    if isinstance(res_sc, dict):
+        need(fails, res_sc["counts"]["version_updates"] == 1, f"sc updates={res_sc['counts']}")
+        need(fails, any(s["reason"] == "same_chain_version" for s in res_sc["result"]["suppressed"]),
+             f"缺少 same_chain_version：{res_sc['result']['suppressed']}")
+        rep_sc = validate(res_sc, case_sc)
+        need(fails, rep_sc["valid"], f"sc validate errors={rep_sc['errors']}")
+    shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_23_english_month_dates_and_inclusive_day_end(fails):
+    tmp = tempfile.mkdtemp(prefix="lt-t23-")
+    case = simple_case([
+        rec("en1", "Study Jan day", date="15 Jan 2026", doi="10.5555/en.1"),
+        rec("en2", "Study end day timestamp", date="2026-01-31T14:30:00Z", doi="10.5555/en.2"),
+        rec("en3", "Study month only", date="Jan 2026", doi="10.5555/en.3"),
+    ], window={"since": "2026-01-01", "until": "2026-01-31", "timezone": "UTC", "inclusive_end": True})
+    cp = Path(tmp) / "case.json"
+    cp.write_text(json.dumps(case, ensure_ascii=False), encoding="utf-8")
+    rc, res, _o, err = run_tool(cp, tmp)
+    need(fails, rc == 0 and isinstance(res, dict), f"exit={rc} {err[:200]}")
+    if not isinstance(res, dict):
+        return
+    need(fails, res["counts"]["new_findings"] == 3, f"counts={res['counts']}")
+    need(fails, any(u["code"] == "date_precision_month" for u in res["uncertainties"]),
+         "Jan 2026 应记 date_precision_month")
+    rep = validate(res, case)
+    need(fails, rep["valid"], f"validate errors={rep['errors']}")
+    shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_24_text_snapshot_material_and_case_contract(fails):
+    tmp = tempfile.mkdtemp(prefix="lt-t24-")
+    (Path(tmp) / "snapshot.txt").write_text("doi:10.5555/seen.1\n", encoding="utf-8")
+    case = simple_case([
+        rec("s1", "Study already seen", doi="10.5555/seen.1"),
+        rec("s2", "Study brand new", doi="10.5555/new.1"),
+    ], materials=[{"path": "snapshot.txt", "role": "snapshot"}],
+       output_contract="请输出 `Summary`、`newFindings` 与 `nextSnapshot`。")
+    cp = Path(tmp) / "case.json"
+    cp.write_text(json.dumps(case, ensure_ascii=False), encoding="utf-8")
+    rc, res, _o, err = run_tool(cp, tmp)
+    need(fails, rc == 0 and isinstance(res, dict), f"exit={rc} {err[:200]}")
+    if not isinstance(res, dict):
+        return
+    need(fails, res["counts"]["new_findings"] == 1, f"new={res['counts']['new_findings']}")
+    need(fails, isinstance(res.get("Summary"), str) and res.get("Summary") == res.get("summary"),
+         "大小写混合契约字段 Summary 未正确绑定到顶层")
+    need(fails, isinstance(res.get("newFindings"), list) and len(res["newFindings"]) == 1,
+         "camelCase 契约字段 newFindings 未绑定")
+    need(fails, isinstance(res.get("nextSnapshot"), dict), "camelCase 契约字段 nextSnapshot 未绑定")
+    need(fails, res["status"] == "answered", f"status={res['status']} gaps={res['gaps']} unc={res['uncertainties']}")
+    rep = validate(res, case)
+    need(fails, rep["valid"], f"validate errors={rep['errors']}")
+    shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_25_correction_claim_evidence_and_validator_dup_chain(fails):
+    tmp = tempfile.mkdtemp(prefix="lt-t25-")
+    case = simple_case([
+        rec("c1", "Correction to Study X", date="2026-01-12", doi="10.5555/corr.x",
+            type="correction", relations={"corrects": "10.5555/orig.x"}),
+    ], previous_snapshot={"entries": [{"key": "doi:10.5555/orig.x", "version": "published", "date": "2025-11-01"}]})
+    cp = Path(tmp) / "case.json"
+    cp.write_text(json.dumps(case, ensure_ascii=False), encoding="utf-8")
+    rc, res, _o, err = run_tool(cp, tmp)
+    need(fails, rc == 0 and isinstance(res, dict), f"exit={rc} {err[:200]}")
+    if not isinstance(res, dict):
+        return
+    c4 = next((c for c in res["claims"] if c["claim_id"] == "claim-4"), None)
+    need(fails, c4 is not None and c4["value"] == 1, f"claim-4={c4}")
+    need(fails, c4 and c4["evidence"][0].get("record_ids") == ["c1"],
+         f"claim-4 evidence 缺更正 record_id：{c4}")
+    rep = validate(res, case)
+    need(fails, rep["valid"], f"validate errors={rep['errors']}")
+    bad = copy.deepcopy(res)
+    bad["result"]["chains"].append(copy.deepcopy(bad["result"]["chains"][0]))
+    rep_bad = validate_output.validate_result(bad, case=case, strict=False)
+    need(fails, not rep_bad["valid"], "校验器未拒绝重复 chain_id")
+    shutil.rmtree(tmp, ignore_errors=True)
+
+
 TESTS = [
     ("T1  公开示例（EXAMPLE ONLY）端到端", test_01_public_example),
     ("T2  去重与标识符归一化（DOI/arXiv 变体）", test_02_dedupe_normalization),
@@ -644,6 +801,11 @@ TESTS = [
     ("T18 record_id 重复改名", test_18_duplicate_record_ids),
     ("T19 窗口日期非法", test_19_invalid_window_date),
     ("T20 年月精度与校验器对抗篡改", test_20_precision_and_validation_adversarial),
+    ("T21 rules.dedupe=false 开关与幂等续接", test_21_dedupe_toggle_false),
+    ("T22 版本号递增(v1->v2)与 same_chain_version 严格校验", test_22_version_progression_and_same_chain_suppressed),
+    ("T23 英文月份日期与 inclusive_end=true 日期终点", test_23_english_month_dates_and_inclusive_day_end),
+    ("T24 文本快照材料与大小写/camelCase 契约绑定", test_24_text_snapshot_material_and_case_contract),
+    ("T25 更正条目 claim-4 证据与重复 chain_id 拒绝", test_25_correction_claim_evidence_and_validator_dup_chain),
 ]
 
 

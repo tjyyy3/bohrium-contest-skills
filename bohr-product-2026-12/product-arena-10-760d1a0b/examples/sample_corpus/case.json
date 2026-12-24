@@ -1,0 +1,22 @@
+{
+  "case_id": "demo-co2rr-two-paper-fixture",
+  "title": "Oxide-Derived Copper Electrodes for Aqueous CO2 Reduction to Ethylene in H-Cell Electrolyzers",
+  "doi": "10.9999/demo.co2rr.2025.001",
+  "authors": ["Lin Wei", "M. K. Patel"],
+  "license": "CC-BY-4.0",
+  "task_summary": "Illustrative synthetic two-paper corpus fixture for offline testing of LitKG-Trace (NOT a formal competition case).",
+  "output_contract": {
+    "required_fields": [
+      "case_id",
+      "status",
+      "status_reason",
+      "sources",
+      "knowledge_graph",
+      "queries",
+      "uncertainty",
+      "change_records",
+      "validation_report",
+      "summary"
+    ]
+  }
+}

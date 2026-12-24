@@ -1,0 +1,178 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "LitKG-Trace Result Contract",
+  "description": "Output contract for evidence-grounded multi-paper scientific literature knowledge graph construction.",
+  "type": "object",
+  "required": [
+    "case_id",
+    "status",
+    "status_reason",
+    "sources",
+    "knowledge_graph",
+    "queries",
+    "uncertainty",
+    "change_records",
+    "validation_report"
+  ],
+  "properties": {
+    "case_id": {"type": "string", "minLength": 1},
+    "status": {
+      "type": "string",
+      "enum": ["success", "partial", "unverifiable", "refused", "failed"]
+    },
+    "status_reason": {"type": "string", "minLength": 1},
+    "manual_takeover_points": {
+      "type": "array",
+      "items": {"type": "string"}
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["source_id", "locator_system", "pdf_page_available"],
+        "properties": {
+          "source_id": {"type": "string", "minLength": 1},
+          "role": {"type": "string"},
+          "doi": {"type": ["string", "null"]},
+          "title": {"type": ["string", "null"]},
+          "authors": {"type": "array", "items": {"type": "string"}},
+          "license": {"type": ["string", "null"]},
+          "sha256": {"type": ["string", "null"]},
+          "locator_system": {"type": "string"},
+          "pdf_page_available": {"type": "boolean"},
+          "files": {"type": "array", "items": {"type": "string"}},
+          "paragraph_count": {"type": "integer", "minimum": 0}
+        }
+      }
+    },
+    "knowledge_graph": {
+      "type": "object",
+      "required": [
+        "nodes",
+        "edges",
+        "alignment_decisions",
+        "conflicts",
+        "unreported_or_unverifiable"
+      ],
+      "properties": {
+        "nodes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "node_id",
+              "canonical_name",
+              "entity_type",
+              "entity_scope",
+              "aliases",
+              "source_ids",
+              "evidence"
+            ],
+            "properties": {
+              "node_id": {"type": "string", "minLength": 1},
+              "canonical_name": {"type": "string", "minLength": 1},
+              "entity_type": {"type": "string"},
+              "entity_scope": {"type": "string", "enum": ["canonical_concept", "study_instance"]},
+              "study_source_id": {"type": ["string", "null"]},
+              "aliases": {"type": "array", "items": {"type": "string"}},
+              "source_ids": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+              "cross_paper_verified": {"type": "boolean"},
+              "evidence": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "required": ["source_id", "paragraph_id", "locator_type", "quote", "attribution", "evidence_verified"],
+                  "properties": {
+                    "source_id": {"type": "string", "minLength": 1},
+                    "paragraph_id": {"type": "string", "minLength": 1},
+                    "locator_type": {"type": "string"},
+                    "quote": {"type": "string", "minLength": 1},
+                    "surface_form": {"type": "string"},
+                    "attribution": {"type": "string"},
+                    "evidence_verified": {"type": "boolean"}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "edge_id",
+              "subject_id",
+              "relation_type",
+              "object_id",
+              "directed",
+              "conditions",
+              "attribution",
+              "evidence_strength",
+              "source_ids",
+              "evidence"
+            ],
+            "properties": {
+              "edge_id": {"type": "string", "minLength": 1},
+              "subject_id": {"type": "string", "minLength": 1},
+              "relation_type": {"type": "string"},
+              "object_id": {"type": "string", "minLength": 1},
+              "directed": {"type": "boolean"},
+              "conditions": {"type": "array", "items": {"type": "string"}},
+              "quantitative_value": {"type": ["string", "null"]},
+              "attribution": {"type": "string"},
+              "evidence_strength": {"type": "string"},
+              "source_ids": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+              "evidence": {"type": "array", "minItems": 1}
+            }
+          }
+        },
+        "alignment_decisions": {
+          "type": "object",
+          "required": ["merged", "not_merged"],
+          "properties": {
+            "merged": {"type": "array"},
+            "not_merged": {"type": "array"}
+          }
+        },
+        "conflicts": {"type": "array"},
+        "unreported_or_unverifiable": {"type": "array"}
+      }
+    },
+    "queries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "query_id",
+          "query_type",
+          "question",
+          "status",
+          "answer_summary",
+          "result_subgraph",
+          "supporting_evidence",
+          "undetermined_or_missing"
+        ]
+      }
+    },
+    "uncertainty": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["category", "description", "affected_sources"]
+      }
+    },
+    "change_records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["step", "timestamp_utc", "summary"]
+      }
+    },
+    "validation_report": {
+      "type": "object",
+      "required": ["passed", "error_count", "warning_count", "checks"]
+    }
+  }
+}

@@ -16,10 +16,10 @@ description: 对科研文本做引用与事实核验，逐条给出位置、原�
    - `compliance_issue`：引用不存在、已撤稿、编号/格式/署名等规范问题。
    - `suggestion`：改进性建议（不宣称原文错误）。
    - `unverifiable`：缺少可核验材料，标记待复核。
-4. **支持关系四分**：对每条结论及其引文，判定并记录为 `full`（完整支持）、`partial`（部分支持）、`none`（不支持）、`undeterminable`（无法判定），写入该结论相关 finding 的 `support_level` 与 `coverage.support_assessments`。完整支持的结论不产生问题条目，但仍计入 `coverage.support_summary`。"结论超出引文范围"的过度推断属于 `partial`，不能并入"不支持"。有来源完整支持时记 `full`，额外的部分支持来源不降级；支持与矛盾的来源并存时记 `undeterminable` 并标 `unverifiable`，不直接判 `factual_error`。
-5. **六类覆盖**：事实核验、引用支持、方法设计、统计报告、论证链、学术规范；不能只查引用存在，必须检查"引用是否支持结论""事实是否被来源支持"。通读文本审过的方法/统计/论证问题，在输入的 `dimension_reviews` 里逐类写明依据（`dimension` + `note`），才计入 `dimensions_checked`；claim 的类型标签本身不算检查过该类。
-6. **引用与事实分界**：引用存在 ≠ 引用支持结论；无数值来源时不做数值错误判定；相关不等于因果、未报告不等于未做。
-7. **输出**：`result.json` 保留 `output_contract` 全部字段并加 `case_id`，含 `findings`、`coverage`、`summary`、`evidence`、`status`、`uncertainties`。默认结构见下。题面输出表中的"审查报告"对应 `findings`，"依据与边界"对应 `evidence`、`coverage.scope_note` 与 `uncertainties`，"结果状态"对应 `status` 与 `coverage`（未检查的类别不出现在 `dimensions_checked` 中，并连同原因列入 `dimensions_not_checked`）。辅助脚本 `scripts\check_citations.py`。
+4. **支持关系四分**：对每条结论及其引文，判定并记录为 `full`（完整支持）、`partial`（部分支持）、`none`（不支持）、`undeterminable`（无法判定），写入该结论相关 finding 的 `support_level` 与 `coverage.support_assessments`。完整支持的结论不产生问题条目，但仍计入 `coverage.support_summary`。"结论超出引文范围"的过度推断属于 `partial`，不能并入"不支持"。有带原文摘录的来源完整支持时记 `full`，额外的部分支持来源不降级；支持/部分支持与矛盾的来源并存，或来源缺少原文摘录（`quote`）时，记 `undeterminable` 并标 `unverifiable`，不直接判 `factual_error`。
+5. **六类覆盖**：事实核验（`factual`）、引用支持（`citation_support`）、方法设计（`method`）、统计报告（`statistics`）、论证链（`argument`）、学术规范（`ethics`）；不能只查引用存在，必须检查"引用是否支持结论""事实是否被来源支持"，并检查摘要/正文/表格/图注数值一致性与预印本/更正/撤稿状态。通读文本审过的方法/统计/论证等维度，在输入的 `dimension_reviews` 里逐类写明依据（`dimension` + `note`），才计入 `dimensions_checked`；claim 的 `claim_type` 标签本身不算检查过该类；`n_reviewed=0` 时不得声称脚本已检查上述维度。
+6. **引用与事实分界**：引用存在 ≠ 引用支持结论；无数值或来源摘录时不做数值/事实错误判定；相关不等于因果、未报告不等于未做。
+7. **输出与运行时约定**：读取 `/input/case.json`、`task.md` 及实际论文材料（PDF 需用 `pdftotext`/Python 提取或 OCR，禁止凭标题/标签脑补），将最终 `result.json` 写入 `/app/output/result.json` 并保留 `output_contract` 全部字段与 `case_id`，含 `findings`、`coverage`、`summary`、`evidence`、`status`、`uncertainties`。题面输出表中的"审查报告"对应 `findings`，"依据与边界"对应 `evidence`、`coverage.scope_note` 与 `uncertainties`，"结果状态"对应 `status` 与 `coverage`（未检查的类别不出现在 `dimensions_checked` 中，并连同原因列入 `dimensions_not_checked`）。辅助脚本 `scripts/check_citations.py`，输出校验器 `validate_output.py`。
 
 ## 输出结构（result.json 默认）
 
@@ -47,16 +47,17 @@ description: 对科研文本做引用与事实核验，逐条给出位置、原�
 }
 ```
 
-## 诚实边界
+## 诚实边界与异常处理
 
-- 不编造原文、引用或来源片段；原文摘录与证据片段必须来自输入。
-- 无来源证实的数值/事实不得标 `factual_error`；缺材料标 `unverifiable` 并写入 `uncertainties`。
+- 不编造原文、引用或来源片段；`finding.quote` 必须原样出现在输入原文中且 `char_offset` 精确对应。
+- 无来源证实或来源缺少原文摘录（`quote`）时不得标 `factual_error`/`partial_support`；标 `unverifiable` 并写入 `uncertainties`。
 - 不把"引用存在"当作"引用支持"；检查支持关系，并区分完整支持、部分支持、不支持与无法判定。
 - 覆盖范围与未覆盖部分写清楚；不声称核验了未提供的材料。`dimensions_checked` 只列实际检查过的类别；某条 claim 的类型标签不等于检查过该类问题。
-- 没有来源材料时无法判断引用是否支持结论：相关条目标为 `unverifiable`，`status` 为 `partial`，不写 `success`。
+- 遇到仅摘要、扫描 PDF 无法解析、原文取不到、引文严重歧义或预印本/正式版/更正冲突时，明确标为 `unverifiable` 并在 `uncertainties` 说明原因；缺少来源材料时 `status` 为 `partial`，`n_reviewed=0` 时 `status` 为 `unable_to_determine`，不写 `success`。
 
 ## 自测
 
-```powershell
-python -B tests\run_self_tests.py
+```bash
+python -B -X utf8 tests/run_self_tests.py
+python -B -X utf8 validate_output.py /app/output/result.json --case /input/case.json
 ```

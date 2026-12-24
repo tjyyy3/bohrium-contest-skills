@@ -1,0 +1,29 @@
+{
+  "source_id": "paper_2_flowcell",
+  "doi": "10.9999/demo.co2rr.2025.002",
+  "title": "High-Current Alkaline Flow-Cell CO2 Electrolysis on Thermally Oxidized Cu2O Gas-Diffusion Electrodes",
+  "authors": ["A. Rossi", "H. Tanaka"],
+  "license": "CC-BY-4.0",
+  "paragraphs": [
+    {
+      "paragraph_id": "p2-abs-1",
+      "section": "Abstract",
+      "text": "We evaluate carbon dioxide reduction reaction (CO2RR) in an alkaline Membrane Electrode Cell (MEC) flow reactor using thermally oxidized oxide-derived copper (OD-Cu) derived from Cu2O nanoparticles on carbon gas-diffusion layers."
+    },
+    {
+      "paragraph_id": "p2-meth-1",
+      "section": "Methods",
+      "text": "Thermally oxidized OD-Cu electrodes were annealed at 400 °C in air and modeled by Density Functional Theory (DFT) with the RPBE functional; electrolysis was tested at 100 mA cm-2 in 1.0 M KOH."
+    },
+    {
+      "paragraph_id": "p2-res-1",
+      "section": "Results",
+      "text": "At 100 mA cm-2 in 1.0 M KOH alkaline flow-cell operation, increasing Cu2O surface roughness reduces C2H4 Faradaic efficiency (FE) from 59.0% to 37.5% because flooding accelerates competing hydrogen evolution reaction (HER)."
+    },
+    {
+      "paragraph_id": "p2-disc-1",
+      "section": "Discussion",
+      "text": "We hypothesize that subsurface oxygen in Cu2O may stabilize *OCCO coupling intermediates at moderate roughness, which remains to be verified by operando X-ray absorption spectroscopy."
+    }
+  ]
+}

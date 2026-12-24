@@ -18,6 +18,7 @@ KINDS = ("new_finding", "version_update", "retraction", "correction")
 ROLES = ("published", "preprint", "revision", "other", "erratum", "retraction", "correction")
 SUPPRESS_REASONS = (
     "window_missing", "seen_before", "duplicate_record", "duplicate_in_chain",
+    "same_chain_version",
     "not_in_window", "late_indexed_old", "after_window", "missing_date",
     "date_precision_insufficient", "not_relevant", "source_access_limited",
     "alert_limit", "version_update_disabled", "retraction_disabled",
@@ -160,6 +161,10 @@ def validate_result(result, case=None, input_dir=None, strict=False):
     counts = counts if isinstance(counts, dict) else {}
     if isinstance(res, dict):
         chk(res.get("counts") == counts, "result.counts 与顶层 counts 不一致")
+        if status != "input_error":
+            chk(res.get("window") == result.get("window"), "result.window 与顶层 window 不一致")
+            chk(res.get("subscription") == result.get("subscription"),
+                "result.subscription 与顶层 subscription 不一致")
     list_map = {
         "new_findings": ("new_findings", result_data.get("new_findings")),
         "version_updates": ("version_updates", result_data.get("version_updates")),
@@ -187,6 +192,8 @@ def validate_result(result, case=None, input_dir=None, strict=False):
             continue
         cid = ch.get("chain_id")
         chk(bool(cid), "chains 条目缺少 chain_id")
+        if cid:
+            chk(cid not in chain_records, f"chains 存在重复 chain_id：{cid}")
         for k in ("keys", "strong_keys", "record_ids", "roles", "records"):
             chk(isinstance(ch.get(k), list), f"chain {cid} 的 {k} 必须是列表")
         rids = ch.get("record_ids") if isinstance(ch.get("record_ids"), list) else []
@@ -200,6 +207,11 @@ def validate_result(result, case=None, input_dir=None, strict=False):
         chk(counts.get("records_usable") == len(all_chain_record_ids),
             f"counts.records_usable={counts.get('records_usable')} 与链内记录数 "
             f"{len(all_chain_record_ids)} 不一致")
+    if status != "input_error" and counts.get("records_total") is not None:
+        usable_n = counts.get("records_usable") or 0
+        restr_n = counts.get("records_restricted") or 0
+        chk(counts.get("records_total") == usable_n + restr_n,
+            f"counts.records_total={counts.get('records_total')} 与 usable({usable_n})+restricted({restr_n}) 不一致")
 
     # ---- 条目结构 / 链存在性 ----
     def check_items(name, kind):
@@ -365,6 +377,9 @@ def validate_result(result, case=None, input_dir=None, strict=False):
     if isinstance(ns, dict) and status != "input_error":
         chk(isinstance(ns.get("entries"), list) and len(ns.get("entries", [])) >= 0,
             "next_snapshot.entries 必须是列表")
+        if isinstance(ns.get("entries"), list) and "chain_count" in ns:
+            chk(ns.get("chain_count") == len(ns["entries"]),
+                f"next_snapshot.chain_count={ns.get('chain_count')} 与 entries 长度 {len(ns['entries'])} 不一致")
         chk(isinstance(ns.get("all_keys"), list), "next_snapshot.all_keys 必须是列表")
         chk(isinstance(ns.get("record_ids"), list), "next_snapshot.record_ids 必须是列表")
 

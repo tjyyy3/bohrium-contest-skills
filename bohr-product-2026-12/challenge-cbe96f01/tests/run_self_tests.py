@@ -147,7 +147,7 @@ def main():
               and any("statistics 缺少 note" in u for u in data["uncertainties"]) and any("methodology" in u for u in data["uncertainties"]),
               str((cov["dimensions_checked"], data["uncertainties"])))
         rc, so, se = run([VALID, os.path.join(td, "reviews_out.json")])
-        check("dimension_reviews_valid", rc == 0 and "0 errors" in so, so.strip().replace("\n", " | ")[:200])
+        check("dimension_reviews_valid", rc == 0 and "0 errors" in so and "dimension_review" in cov["checks_performed"], so.strip().replace("\n", " | ")[:200])
 
         # a fully supporting source is not downgraded by an extra partial source
         c = copy.deepcopy(cfg)
@@ -172,6 +172,53 @@ def main():
         rc, so, se = run([VALID, os.path.join(td, "fullcontra_out.json")])
         check("full_plus_contradict_valid", rc == 0 and "0 errors" in so, so.strip().replace("\n", " | ")[:200])
 
+        # partial and contradicting sources together: also needs review, not confirmed factual error
+        c = copy.deepcopy(cfg)
+        c["case_id"] = "PARTCONTRA-1"
+        c["sources"].append({"id": "S5", "quote": "材料在27度下有所提升", "claim_ids": ["C1"], "relation": "partial"})
+        rc, data, so, se = run_script(c, td, "partcontra")
+        a1 = [a for a in data["result"]["coverage"]["support_assessments"] if a["claim_id"] == "C1"][0]
+        f1 = [f for f in data["result"]["findings"] if f["claim_id"] == "C1"]
+        check("partial_plus_contradict_needs_review", rc == 0 and a1["support_level"] == "undeterminable"
+              and [f["judgement"] for f in f1] == ["unverifiable"] and set(f1[0]["evidence"].get("source_ids", [])) == {"S1", "S5"}, str((a1, f1)))
+        rc, so, se = run([VALID, os.path.join(td, "partcontra_out.json")])
+        check("partial_plus_contradict_valid", rc == 0 and "0 errors" in so, so.strip().replace("\n", " | ")[:200])
+
+        # unquoted sources must never trigger factual_error/partial_support/full
+        c = copy.deepcopy(cfg)
+        c["case_id"] = "UNQUOTED-1"
+        c["sources"] = [
+            {"id": "S_NOQ1", "quote": "", "claim_ids": ["C1"], "relation": "contradicts"},
+            {"id": "S_NOQ2", "quote": "   ", "claim_ids": ["C2"], "relation": "partial"},
+            {"id": "S_NOQ3", "quote": "", "claim_ids": ["C3"], "relation": "supports"},
+        ]
+        rc, data, so, se = run_script(c, td, "unquoted")
+        fs_u = data["result"]["findings"]
+        check("unquoted_sources_refused", rc == 0
+              and not any(f["judgement"] in ("factual_error", "partial_support") for f in fs_u)
+              and all(a["support_level"] in ("undeterminable", "none") for a in data["result"]["coverage"]["support_assessments"])
+              and sum(1 for u in data["uncertainties"] if "缺少原文摘录" in u) == 3,
+              str(([(f["claim_id"], f["judgement"]) for f in fs_u], data["uncertainties"])))
+        rc, so, se = run([VALID, os.path.join(td, "unquoted_out.json")])
+        check("unquoted_sources_valid", rc == 0 and "0 errors" in so, so.strip().replace("\n", " | ")[:200])
+
+        # uncited method claim without dimension_reviews gets honest unverifiable instead of silent pass
+        c = copy.deepcopy(cfg)
+        c["case_id"] = "UNCITED-METHOD-1"
+        c["claims"] = [{"id": "M1", "paragraph": 1, "sentence_index": 4, "sentence": "此外，样本量 n=12 足以覆盖主要变异（C4）", "cited_refs": [], "claim_type": "method"}]
+        rc, data, so, se = run_script(c, td, "uncited_method")
+        check("uncited_method_unverifiable", rc == 0 and [f["judgement"] for f in data["result"]["findings"]] == ["unverifiable"]
+              and data["result"]["coverage"]["support_assessments"][0]["support_level"] == "undeterminable",
+              str(data["result"]["findings"]))
+
+        # erratum / correction flag on reference detected
+        c = copy.deepcopy(cfg)
+        c["case_id"] = "ERRATUM-1"
+        c["references"][1]["erratum"] = {"date": "2022-05-01", "note": "table 2 p-value corrected"}
+        rc, data, so, se = run_script(c, td, "erratum")
+        c2_err = [f for f in data["result"]["findings"] if f["claim_id"] == "C2"]
+        check("erratum_ref_flagged", rc == 0 and any(f["judgement"] == "compliance_issue" and f["severity"] == "medium" and "erratum" in f["evidence"].get("detail", "") for f in c2_err), str(c2_err))
+
         # a factual claim without citation or source gets exactly one finding
         c = copy.deepcopy(cfg)
         c["case_id"] = "FACT-1"
@@ -192,12 +239,15 @@ def main():
         rc, data, so, se = run_script(c, td, "retracted")
         check("retracted_object_detected", rc == 0 and any(f["claim_id"] == "C3" and "retract" in f["evidence"].get("detail", "") for f in data["result"]["findings"]))
 
-        # empty claims -> unable, no findings
+        # empty claims -> unable, no findings, no fake dimensions checked
         c = copy.deepcopy(cfg)
         c["case_id"] = "EMPTY-1"
         c["claims"] = []
         rc, data, so, se = run_script(c, td, "empty")
-        check("empty_exit0_unable", rc == 0 and data["status"]["code"] == "unable_to_determine" and data["result"]["findings"] == [] and data["result"]["coverage"]["n_claims"] == 0)
+        check("empty_exit0_unable", rc == 0 and data["status"]["code"] == "unable_to_determine"
+              and data["result"]["findings"] == [] and data["result"]["coverage"]["n_claims"] == 0
+              and data["result"]["coverage"]["dimensions_checked"] == []
+              and len(data["result"]["coverage"]["dimensions_not_checked"]) == 6)
         rc, so, se = run([VALID, os.path.join(td, "empty_out.json")])
         check("empty_valid", rc == 0 and "VALID" in so, so.strip().splitlines()[-1])
 
@@ -276,6 +326,10 @@ def main():
         b = copy.deepcopy(good); b["result"]["coverage"]["dimensions_not_checked"] = [{"dimension": "ethics", "reason": "x"}]; adv.append(("not_checked_overlaps_checked", b))
         b = copy.deepcopy(good); b["result"]["coverage"]["dimension_reviews"] = [{"dimension": "method", "note": "n=12"}]; adv.append(("review_not_in_dimensions", b))
         b = copy.deepcopy(good); b["result"]["coverage"]["support_summary"]["full"] = 5; adv.append(("support_summary_mismatch", b))
+        b = copy.deepcopy(good); b["result"]["findings"][0]["location"]["char_offset"] = 5; adv.append(("char_offset_mismatch", b))
+        b = copy.deepcopy(good); b["result"]["findings"][0]["location"]["char_offset"] = -1; adv.append(("char_offset_minus1_in_text", b))
+        b = copy.deepcopy(good); b["result"]["findings"][3]["judgement"] = "unverifiable"; b["result"]["findings"][3]["support_level"] = "full"; adv.append(("unverifiable_full_support_level", b))
+        b = copy.deepcopy(good); b["result"]["findings"] = []; b["result"]["coverage"]["n_claims"] = 0; b["result"]["coverage"]["n_reviewed"] = 0; b["result"]["coverage"]["n_findings"] = 0; b["result"]["coverage"]["support_assessments"] = []; b["result"]["coverage"]["support_summary"] = {"full": 0, "partial": 0, "none": 0, "undeterminable": 0}; b["status"] = {"code": "unable_to_determine", "reason": "no claims"}; adv.append(("empty_claims_fake_dimensions", b))
         ok = True
         for name, obj in adv:
             p = os.path.join(td, "adv_" + name + ".json")
@@ -285,6 +339,16 @@ def main():
                 ok = False
                 print("  expected INVALID for", name, "got", rc, so.strip()[:200])
         check("validator_rejects_adversarial", ok)
+
+        # validator rejects fabricated source quote when case provides sources
+        b = copy.deepcopy(good)
+        for f in b["result"]["findings"]:
+            if f["judgement"] == "factual_error":
+                f["evidence"]["quote"] = "完全不存在于来源中的伪造摘录"
+        p = os.path.join(td, "adv_source_quote_fabricated.json")
+        write(p, b)
+        rc, so, se = run([VALID, p, "--case", os.path.join(ROOT, "examples", "minimal_config.json")])
+        check("validator_rejects_fabricated_source_quote", rc == 1 and "does not match source" in so, so.strip().replace("\n", " | ")[:200])
 
         # validator accepts empty findings with warning when claims > 0
         b = copy.deepcopy(good)

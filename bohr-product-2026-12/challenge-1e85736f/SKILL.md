@@ -65,7 +65,7 @@ python3 scripts/validate_output.py --result /app/output/result.json --input /inp
    「已提醒过的不重复提醒」；下一次运行同一批记录应得到 `new_findings=0`
    且 `notifications=0`（幂等）。
 7. **时间窗语义**：`since <= t < until`（`until` 右开；若输入显式 `inclusive_end=true`
-   则右闭）。带时区的日期先换算到窗口时区；仅有 `YYYY-MM` 的记录按当月首日判定并写明
+   则右闭，且 date-only 的 `until` 按当天结束判定）。带时区的日期先换算到窗口时区；支持常见英文月份日期（如 `15 Jan 2026`、`Jan 2026`）；仅有 `YYYY-MM` 的记录按当月首日判定并写明
    不确定性；仅有 `YYYY` 的记录不作为可判定日期，进入 `date_precision_insufficient`；
    `publication_date` 早于窗口但 `indexed_date`/首次上线在窗口内的旧文归为
    `late_indexed_old`，不当作新发现。
@@ -76,16 +76,16 @@ python3 scripts/validate_output.py --result /app/output/result.json --input /inp
    - 强标识符（DOI/arXiv/PMID/PMCID，忽略大小写、前缀、版本后缀）优先合并；
    - 仅标题+年份相同但强标识符不同的记录**不合并**，保留为疑似重复并写入
      `gaps`/`uncertainties` 待人工核对；
-   - 快照中已有的链再次出现不提醒；但预印本→正式发表等**角色进展**可作为
-     `version_update` 提醒（受 `alerts.include_version_updates` 和上限约束）；
+   - 快照中已有的链再次出现不提醒；但预印本→正式发表等**角色进展**，或显式版本号递增
+     （如 arXiv `v1 -> v2`）可作为 `version_update` 提醒（受 `alerts.include_version_updates` 和上限约束）；
    - 撤稿/更正记录在其目标已知时优先提醒，并抑制同链正文的普通提醒。
 9. **提醒规则**：支持 `max_per_window`（按优先级 `retraction > correction >
    new_finding > version_update`，同级按日期新→旧、链标识排序）、
    `include_retractions` / `include_corrections` / `include_version_updates`；
    被关闭或超限的候选写入 `result.suppressed`，并写明原因
    （`alert_limit`、`retraction_disabled`、`correction_disabled`、`version_update_disabled` 等）。
-   `rules.dedupe` 目前仅解析并回显到 `coverage.rules`；记录与版本链去重始终开启，
-   即使传入 `dedupe=false` 也不会关闭去重，不要把它当作可关闭的开关。
+   `alerts.dedupe=false`（或 `rules.dedupe=false`）时，关闭跨记录去重与版本链合并
+   （每条可用记录独立成链并在 `uncertainties` 记 `dedupe_disabled`）；默认 `dedupe=true`。
 10. **无法完成的输入**：不要猜测。输入 JSON 非法/顶层不是对象/缺少 `case_id` 时，
     按 `input_error` 输出清晰错误（退出码 2，不抛 traceback）；读取失败的材料写入
     `gaps` 的 `material_missing` / `material_unreadable` / `material_unparsed` 等，
@@ -150,9 +150,11 @@ python3 scripts/validate_output.py --result /app/output/result.json --input /inp
 python -B tests/run_self_tests.py
 ```
 
-- 20 组用例：公开自造示例 + 19 组对抗夹具（时区边界、右开区间、缺失日期/年精度、
-  延迟入库旧文、重复/冲突标识符、撤稿目标未知、上限与类型开关、快照幂等、契约三种形状、
-  非法 JSON/列表/缺 case_id、受限来源、材料 JSONL/JSON/CSV、record_id 重复、校验器篡改）。
+- 25 组用例：公开自造示例 + 24 组对抗夹具（时区边界、右开/右闭区间、英文月份日期、
+  缺失日期/年精度、延迟入库旧文、重复/冲突标识符、dedupe=false 开关、版本号 v1→v2 递增与
+  同链抑制、撤稿目标未知、上限与类型开关、快照幂等、契约三种形状与 camelCase/大小写绑定、
+  非法 JSON/列表/缺 case_id、受限来源、材料 JSONL/JSON/CSV/文本快照、record_id 重复、
+  校验器篡改与重复 chain_id）。
 - `examples/case-example.json` 与 `examples/example-result.json` 是**自造示例**
   （输出含 `note: EXAMPLE ONLY`），不是平台正式案例，也不代表真实数据库覆盖。
 - 没有公开正式案例材料时，不要声称在平台案例上取得了真实效果；如实说明缺口。

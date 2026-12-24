@@ -1,0 +1,17 @@
+{
+  "description": "Combined paragraph index referencing both independent papers by source_id.",
+  "paragraphs": [
+    {
+      "source_id": "paper_1_hcell",
+      "paragraph_id": "p1-abs-1",
+      "section": "Abstract",
+      "text": "Electrochemical carbon dioxide reduction reaction (CO2RR) on oxide-derived copper (OD-Cu) electrodes prepared by electrochemical anodization achieved a Faradaic efficiency (FE) of 68.4% toward ethylene (C2H4) at -0.95 V vs RHE in 0.1 M KHCO3 aqueous electrolyte."
+    },
+    {
+      "source_id": "paper_2_flowcell",
+      "paragraph_id": "p2-abs-1",
+      "section": "Abstract",
+      "text": "We evaluate carbon dioxide reduction reaction (CO2RR) in an alkaline Membrane Electrode Cell (MEC) flow reactor using thermally oxidized oxide-derived copper (OD-Cu) derived from Cu2O nanoparticles on carbon gas-diffusion layers."
+    }
+  ]
+}

@@ -1,0 +1,282 @@
+{
+  "extraction_stage": "paper_2_incremental_update",
+  "source_id": "paper_2_flowcell",
+  "entities": [
+    {
+      "temp_id": "p2_co2rr",
+      "canonical_name": "Carbon Dioxide Reduction Reaction",
+      "aliases": ["CO2RR", "carbon dioxide reduction reaction"],
+      "entity_type": "Task",
+      "entity_scope": "canonical_concept",
+      "merge_rationale": "Identical abstract electrochemical reaction task (CO2RR) verified in both paper_1_hcell (p1-abs-1) and paper_2_flowcell (p2-abs-1).",
+      "evidence": [
+        {
+          "source_id": "paper_2_flowcell",
+          "paragraph_id": "p2-abs-1",
+          "surface_form": "carbon dioxide reduction reaction (CO2RR)",
+          "quote": "We evaluate carbon dioxide reduction reaction (CO2RR) in an alkaline Membrane Electrode Cell (MEC) flow reactor",
+          "attribution": "author_direct_finding"
+        }
+      ]
+    },
+    {
+      "temp_id": "p2_odcu_concept",
+      "canonical_name": "Oxide-Derived Copper",
+      "aliases": ["OD-Cu", "oxide-derived copper"],
+      "entity_type": "Material",
+      "entity_scope": "canonical_concept",
+      "merge_rationale": "Shared abstract catalyst material class (OD-Cu); physical electrodes are kept as separate study_instance nodes.",
+      "evidence": [
+        {
+          "source_id": "paper_2_flowcell",
+          "paragraph_id": "p2-abs-1",
+          "surface_form": "oxide-derived copper (OD-Cu)",
+          "quote": "using thermally oxidized oxide-derived copper (OD-Cu) derived from Cu2O nanoparticles",
+          "attribution": "author_method_description"
+        }
+      ]
+    },
+    {
+      "temp_id": "p2_odcu_inst",
+      "canonical_name": "Thermally Oxidized OD-Cu GDE (paper_2_flowcell)",
+      "aliases": ["thermally oxidized OD-Cu electrodes"],
+      "entity_type": "Sample",
+      "entity_scope": "study_instance",
+      "study_source_id": "paper_2_flowcell",
+      "evidence": [
+        {
+          "source_id": "paper_2_flowcell",
+          "paragraph_id": "p2-meth-1",
+          "surface_form": "Thermally oxidized OD-Cu electrodes",
+          "quote": "Thermally oxidized OD-Cu electrodes were annealed at 400 °C in air",
+          "attribution": "author_method_description"
+        }
+      ]
+    },
+    {
+      "temp_id": "p2_c2h4_fe",
+      "canonical_name": "C2H4 Faradaic Efficiency",
+      "aliases": ["C2H4 Faradaic efficiency (FE)"],
+      "entity_type": "Metric",
+      "entity_scope": "canonical_concept",
+      "merge_rationale": "Same abstract selectivity metric (C2H4 Faradaic efficiency), while numerical outcomes remain separate condition-bound edges.",
+      "evidence": [
+        {
+          "source_id": "paper_2_flowcell",
+          "paragraph_id": "p2-res-1",
+          "surface_form": "C2H4 Faradaic efficiency (FE)",
+          "quote": "increasing Cu2O surface roughness reduces C2H4 Faradaic efficiency (FE) from 59.0% to 37.5%",
+          "attribution": "author_direct_finding"
+        }
+      ]
+    },
+    {
+      "temp_id": "p2_roughness",
+      "canonical_name": "Cu2O Surface Roughness",
+      "aliases": ["Cu2O surface roughness"],
+      "entity_type": "Condition",
+      "entity_scope": "canonical_concept",
+      "merge_rationale": "Shared physical surface parameter (verified Cu_2O subscript via secondary-publisher.xml p2-res-1).",
+      "evidence": [
+        {
+          "source_id": "paper_2_flowcell",
+          "paragraph_id": "p2-res-1",
+          "surface_form": "Cu2O surface roughness",
+          "quote": "increasing Cu2O surface roughness reduces C2H4 Faradaic efficiency (FE) from 59.0% to 37.5%",
+          "attribution": "author_direct_finding"
+        }
+      ]
+    },
+    {
+      "temp_id": "p2_dft_concept",
+      "canonical_name": "Density Functional Theory",
+      "aliases": ["DFT"],
+      "entity_type": "Method",
+      "entity_scope": "canonical_concept",
+      "merge_rationale": "Shared generic computational method family (DFT); PBE vs RPBE functional setups kept as separate study_instance nodes.",
+      "evidence": [
+        {
+          "source_id": "paper_2_flowcell",
+          "paragraph_id": "p2-meth-1",
+          "surface_form": "Density Functional Theory (DFT)",
+          "quote": "modeled by Density Functional Theory (DFT) with the RPBE functional",
+          "attribution": "author_method_description"
+        }
+      ]
+    },
+    {
+      "temp_id": "p2_dft_inst",
+      "canonical_name": "DFT (RPBE functional, paper_2_flowcell)",
+      "aliases": ["DFT with the RPBE functional"],
+      "entity_type": "Method",
+      "entity_scope": "study_instance",
+      "study_source_id": "paper_2_flowcell",
+      "evidence": [
+        {
+          "source_id": "paper_2_flowcell",
+          "paragraph_id": "p2-meth-1",
+          "surface_form": "Density Functional Theory (DFT) with the RPBE functional",
+          "quote": "modeled by Density Functional Theory (DFT) with the RPBE functional; electrolysis was tested at 100 mA cm-2 in 1.0 M KOH.",
+          "attribution": "author_method_description"
+        }
+      ]
+    },
+    {
+      "temp_id": "p2_mec_membrane",
+      "canonical_name": "Membrane Electrode Cell",
+      "aliases": ["MEC"],
+      "entity_type": "Method",
+      "entity_scope": "canonical_concept",
+      "do_not_merge_with": ["Microbial Electrolysis Cell"],
+      "evidence": [
+        {
+          "source_id": "paper_2_flowcell",
+          "paragraph_id": "p2-abs-1",
+          "surface_form": "Membrane Electrode Cell (MEC)",
+          "quote": "in an alkaline Membrane Electrode Cell (MEC) flow reactor",
+          "attribution": "author_method_description"
+        }
+      ]
+    },
+    {
+      "temp_id": "p2_subsurface_o",
+      "canonical_name": "Subsurface Oxygen in Cu2O",
+      "aliases": ["subsurface oxygen"],
+      "entity_type": "Mechanism",
+      "entity_scope": "canonical_concept",
+      "evidence": [
+        {
+          "source_id": "paper_2_flowcell",
+          "paragraph_id": "p2-disc-1",
+          "surface_form": "subsurface oxygen in Cu2O",
+          "quote": "We hypothesize that subsurface oxygen in Cu2O may stabilize *OCCO coupling intermediates at moderate roughness",
+          "attribution": "speculation_or_hypothesis"
+        }
+      ]
+    },
+    {
+      "temp_id": "p2_occo",
+      "canonical_name": "*OCCO Coupling Intermediates",
+      "aliases": ["*OCCO"],
+      "entity_type": "Mechanism",
+      "entity_scope": "canonical_concept",
+      "evidence": [
+        {
+          "source_id": "paper_2_flowcell",
+          "paragraph_id": "p2-disc-1",
+          "surface_form": "*OCCO coupling intermediates",
+          "quote": "may stabilize *OCCO coupling intermediates at moderate roughness, which remains to be verified by operando X-ray absorption spectroscopy.",
+          "attribution": "speculation_or_hypothesis"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "subject_id": "p2_odcu_inst",
+      "relation_type": "instantiates",
+      "object_id": "p2_odcu_concept",
+      "conditions": ["annealed at 400 °C in air on carbon gas-diffusion layers"],
+      "attribution": "author_method_description",
+      "evidence_strength": "direct_qualitative",
+      "evidence": [
+        {
+          "source_id": "paper_2_flowcell",
+          "paragraph_id": "p2-meth-1",
+          "quote": "Thermally oxidized OD-Cu electrodes were annealed at 400 °C in air",
+          "attribution": "author_method_description"
+        }
+      ]
+    },
+    {
+      "subject_id": "p2_dft_inst",
+      "relation_type": "instantiates",
+      "object_id": "p2_dft_concept",
+      "conditions": ["RPBE functional"],
+      "attribution": "author_method_description",
+      "evidence_strength": "direct_qualitative",
+      "evidence": [
+        {
+          "source_id": "paper_2_flowcell",
+          "paragraph_id": "p2-meth-1",
+          "quote": "modeled by Density Functional Theory (DFT) with the RPBE functional",
+          "attribution": "author_method_description"
+        }
+      ]
+    },
+    {
+      "subject_id": "p2_odcu_inst",
+      "relation_type": "evaluates_on",
+      "object_id": "p2_co2rr",
+      "conditions": ["alkaline MEC flow reactor", "100 mA cm-2", "1.0 M KOH"],
+      "attribution": "author_direct_finding",
+      "evidence_strength": "direct_qualitative",
+      "evidence": [
+        {
+          "source_id": "paper_2_flowcell",
+          "paragraph_id": "p2-abs-1",
+          "quote": "We evaluate carbon dioxide reduction reaction (CO2RR) in an alkaline Membrane Electrode Cell (MEC) flow reactor",
+          "attribution": "author_direct_finding"
+        }
+      ]
+    },
+    {
+      "subject_id": "p2_roughness",
+      "relation_type": "inhibits_or_reduces",
+      "object_id": "p2_c2h4_fe",
+      "quantitative_value": "59.0% -> 37.5%",
+      "conditions": ["alkaline flow-cell", "100 mA cm-2", "1.0 M KOH", "flooding accelerates HER"],
+      "attribution": "author_direct_finding",
+      "evidence_strength": "direct_quantitative",
+      "evidence": [
+        {
+          "source_id": "paper_2_flowcell",
+          "paragraph_id": "p2-res-1",
+          "quote": "At 100 mA cm-2 in 1.0 M KOH alkaline flow-cell operation, increasing Cu2O surface roughness reduces C2H4 Faradaic efficiency (FE) from 59.0% to 37.5%",
+          "attribution": "author_direct_finding"
+        }
+      ]
+    },
+    {
+      "subject_id": "p2_subsurface_o",
+      "relation_type": "causes_or_improves",
+      "object_id": "p2_occo",
+      "conditions": ["moderate roughness", "unverified hypothesis"],
+      "attribution": "speculation_or_hypothesis",
+      "evidence_strength": "tentative_hypothesis",
+      "evidence": [
+        {
+          "source_id": "paper_2_flowcell",
+          "paragraph_id": "p2-disc-1",
+          "quote": "We hypothesize that subsurface oxygen in Cu2O may stabilize *OCCO coupling intermediates at moderate roughness, which remains to be verified by operando X-ray absorption spectroscopy.",
+          "attribution": "speculation_or_hypothesis"
+        }
+      ]
+    }
+  ],
+  "not_merged": [
+    {
+      "decision": "not_merged_different_study_instance",
+      "term_a": "Anodized OD-Cu Electrode (paper_1_hcell)",
+      "term_b": "Thermally Oxidized OD-Cu GDE (paper_2_flowcell)",
+      "node_ids": ["p2_odcu_inst"],
+      "sources": ["paper_1_hcell", "paper_2_flowcell"],
+      "rationale": "Different synthesis routes (0.5 M NaOH anodization vs 400 °C air annealing on GDE) and electrolytes (0.1 M KHCO3 H-cell vs 1.0 M KOH flow-cell); cannot be merged as the same physical sample."
+    },
+    {
+      "decision": "not_merged_generic_term_guard",
+      "term_a": "DFT (PBE functional, paper_1_hcell)",
+      "term_b": "DFT (RPBE functional, paper_2_flowcell)",
+      "node_ids": ["p2_dft_inst"],
+      "sources": ["paper_1_hcell", "paper_2_flowcell"],
+      "rationale": "Shared generic term DFT links only at canonical_concept level; exchange-correlation functionals (PBE vs RPBE) differ across papers."
+    }
+  ],
+  "unreported_or_unverifiable": [
+    {
+      "category": "unverified_hypothesis",
+      "affected_sources": ["paper_2_flowcell"],
+      "description": "Subsurface oxygen stabilization of *OCCO intermediates is explicitly a hypothesis pending operando XAS verification (p2-disc-1)."
+    }
+  ]
+}

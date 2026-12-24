@@ -50,12 +50,16 @@ def validate(obj, case_obj=None):
         coverage = {}
     text = ""
     claim_sentences = set()
+    source_quotes = {}
     if case_obj and isinstance(case_obj, dict):
         if isinstance(case_obj.get("text"), str):
             text = case_obj.get("text") or ""
         for c in (case_obj.get("claims") or []):
             if isinstance(c, dict) and c.get("sentence"):
                 claim_sentences.add(str(c.get("sentence")).strip())
+        for s in (case_obj.get("sources") or []):
+            if isinstance(s, dict) and s.get("id") is not None:
+                source_quotes[str(s.get("id"))] = str(s.get("quote") or "").strip()
     seen_ids = set()
     for i, f in enumerate(findings):
         if not isinstance(f, dict):
@@ -70,6 +74,7 @@ def validate(obj, case_obj=None):
             seen_ids.add(str(fid))
         if not _s(f.get("quote")):
             errors.append("finding[%d].quote missing or empty" % i)
+            q = ""
         else:
             q = str(f.get("quote")).strip()
             if text and q not in text:
@@ -88,6 +93,15 @@ def validate(obj, case_obj=None):
                 errors.append("finding[%d].location.paragraph negative" % i)
             if isinstance(loc.get("sentence"), int) and loc["sentence"] < 0:
                 errors.append("finding[%d].location.sentence negative" % i)
+            off = loc.get("char_offset")
+            if isinstance(off, int) and not isinstance(off, bool):
+                if off < -1:
+                    errors.append("finding[%d].location.char_offset invalid: %d" % (i, off))
+                elif text and q and q in text:
+                    if off == -1:
+                        errors.append("finding[%d].location.char_offset is -1 although quote exists in text" % i)
+                    elif text[off:off + len(q)] != q:
+                        errors.append("finding[%d].location.char_offset=%d does not match quote in text" % (i, off))
         if f.get("judgement") not in JUDGEMENTS:
             errors.append("finding[%d].judgement invalid: %r" % (i, f.get("judgement")))
         if f.get("severity") not in SEVERITIES:
@@ -103,13 +117,21 @@ def validate(obj, case_obj=None):
         if f.get("judgement") in EVIDENCE_REQUIRED:
             if not _s(ev.get("source_id")) or not _s(ev.get("quote")):
                 errors.append("finding[%d] %s needs evidence.source_id and evidence.quote" % (i, f.get("judgement")))
-        if f.get("judgement") == "unverifiable" and not (_s(ev.get("detail")) or _s(ev.get("source_id"))):
+        if source_quotes and _s(ev.get("source_id")) and _s(ev.get("quote")):
+            sid = str(ev.get("source_id"))
+            if sid in source_quotes and source_quotes[sid]:
+                eq = str(ev.get("quote")).strip()
+                if eq not in source_quotes[sid] and source_quotes[sid] not in eq:
+                    errors.append("finding[%d].evidence.quote does not match source %s" % (i, sid))
+        if f.get("judgement") == "unverifiable" and not (_s(ev.get("detail")) or _s(ev.get("source_id")) or ev.get("source_ids")):
             errors.append("finding[%d] unverifiable needs evidence detail/source" % i)
         level = f.get("support_level")
         if level is not None and level not in SUPPORT_LEVELS:
             errors.append("finding[%d].support_level invalid: %r" % (i, level))
         if f.get("judgement") == "partial_support" and level != "partial":
             errors.append("finding[%d] partial_support must carry support_level=partial" % i)
+        if f.get("judgement") == "unverifiable" and level == "full":
+            errors.append("finding[%d] unverifiable cannot carry support_level=full" % i)
     for key in ("n_claims", "n_reviewed", "n_findings"):
         v = coverage.get(key)
         if not _count(v):
@@ -155,6 +177,10 @@ def validate(obj, case_obj=None):
                     errors.append("dimension_reviews[%d] needs a six-class dimension and a note" % i)
                 elif r["dimension"] not in dims:
                     errors.append("dimension_reviews[%d] names %s but it is not in dimensions_checked" % (i, r["dimension"]))
+        if _count(n_reviewed) and n_reviewed == 0 and dims:
+            reviewed_by_note = {r.get("dimension") for r in (reviews or []) if isinstance(r, dict) and _s(r.get("note"))}
+            if not set(dims).issubset(reviewed_by_note):
+                errors.append("coverage.dimensions_checked claims checked dimensions despite n_reviewed == 0")
     assessments = coverage.get("support_assessments")
     if assessments is not None and not isinstance(assessments, list):
         errors.append("coverage.support_assessments must be a list")

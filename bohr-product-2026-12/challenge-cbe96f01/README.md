@@ -12,14 +12,14 @@
 | `references/severity-rules.md` | 判定/严重度/支持关系/六类映射规则 |
 | `examples/minimal_config.json` | 合成示例：4 条 claim、3 条引用（含撤稿、缺失）、1 条矛盾来源 |
 | `examples/case.json`、`examples/expected_result.json` | 示例 case 与预期输出 |
-| `tests/run_self_tests.py` | 42 项自测（示例 + 对抗夹具） |
+| `tests/run_self_tests.py` | 49 项自测（示例 + 对抗夹具） |
 
 ## 快速开始
 
-```powershell
-python -B scripts\check_citations.py examples\minimal_config.json --out result.json
-python -B validate_output.py result.json --case examples\case.json
-python -B tests\run_self_tests.py
+```bash
+python -B -X utf8 scripts/check_citations.py examples/minimal_config.json --out result.json
+python -B -X utf8 validate_output.py result.json --case examples/case.json
+python -B -X utf8 tests/run_self_tests.py
 ```
 
 ## 输入

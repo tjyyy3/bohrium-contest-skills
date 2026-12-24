@@ -20,12 +20,13 @@
 
 - **入口明确**：`python3 scripts/lit_track.py track --input /input/case.json --outdir
   /app/output` 产出 `/app/output/result.json`；`validate_output.py` 可独立复核；
-  `tests/run_self_tests.py` 20 组本地自测（公开自造示例 + 19 组对抗夹具）全部通过。
+  `tests/run_self_tests.py` 25 组本地自测（公开自造示例 + 24 组对抗夹具）全部通过。
 - **判定有据**：窗口右开与边界时区换算、`YYYY-MM` 精度与仅 `YYYY` 的保守处理、
   延迟入库旧文识别；日期缺失/非法、窗口缺失/非法、材料缺失/不可解析、受限来源均
   写入 `gaps`/`uncertainties` 并降级状态。
 - **去重与版本链可解释**：DOI/arXiv/PMID/PMCID 归一化（大小写、前缀、版本后缀）；
-  同标题不同强标识符不强行合并并列为疑似重复；预印本→正式发表走 `version_update`；
+  支持 `alerts.dedupe=false` 显式关闭跨记录合并；同标题不同强标识符不强行合并并列为疑似重复；
+  预印本→正式发表及显式版本号递增（`v1 -> v2`）走 `version_update`；
   撤稿/更正优先提醒并抑制同链正文普通提醒；`next_snapshot` 续接后幂等（不重复提醒）。
 - **提醒规则透明**：`max_per_window` 按优先级截断，超限与关闭类型均写入
   `suppressed` 并带原因（`alert_limit`、`*_disabled`）。
@@ -40,14 +41,15 @@
 
 ## 三、好效果：证据与效果声明（如实）
 
-- **本地自测**：`python -B tests/run_self_tests.py` → `SUMMARY passed=20 failed=0`；
+- **本地自测**：`python -B -X utf8 tests/run_self_tests.py` → `SUMMARY passed=25 failed=0 total=25`；
   覆盖示例端到端（`answered`，7 记录→5 链→2 新发现+1 撤稿，3 条提醒，3 条抑制）、
-  时区边界、延迟入库、日期精度、撤稿/更正目标未知、上限与类型开关、快照幂等、
-  契约三形状/未绑定字段、非法输入、相关性证据、受限来源与材料缺口、同标题冲突、
-  空记录/缺窗口、材料文件、重复 record_id、窗口日期非法、校验器对抗篡改。
-- **示例产物校验**：`python -B scripts/validate_output.py --result
-  examples/example-result.json --input examples/case-example.json` →
-  `valid=true`，checks=326，errors=[]，warnings=[]。
+  时区边界、英文月份日期与右闭日期终点、延迟入库、日期精度、撤稿/更正目标未知与证据绑定、
+  上限与类型开关、`rules.dedupe=false` 开关、版本号 `v1→v2` 递增与同链抑制、快照幂等、
+  契约三形状与大小写/camelCase 绑定/未绑定字段、非法输入、相关性证据、受限来源与材料缺口、同标题冲突、
+  空记录/缺窗口、材料文件（含文本快照）、重复 record_id、窗口日期非法、校验器对抗篡改与重复 chain_id 拒绝。
+- **示例产物校验**：`python -B -X utf8 scripts/validate_output.py --result
+  examples/example-result.json --input examples/case-example.json --strict` →
+  `valid=true`，checks=335，errors=[]，warnings=[]。
 - **样例结果**（自造示例，EXAMPLE ONLY，非平台正式案例）：`case_id=example-track-001`；
   `status=answered`；`notifications=3`（1 撤稿 + 2 新发现）；`suppressed=3`
   （`late_indexed_old`、`not_relevant`、`superseded_by_retraction`）；
@@ -62,5 +64,5 @@
      `output_contract` 提取并保留；未出现于契约的字段不会凭空添加）。
   4. 版本/撤稿识别为规则法，依赖输入的 type/version/venue/relations 字段；输入缺字段
      时保守处理并标注不确定性。
-  5. `validate_output.py` 是本地自洽校验，不是平台 grader；`examples/` 与 20 组自测
+  5. `validate_output.py` 是本地自洽校验，不是平台 grader；`examples/` 与 25 组自测
      均为自造夹具（`EXAMPLE ONLY`）。

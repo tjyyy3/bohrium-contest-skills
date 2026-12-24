@@ -36,6 +36,7 @@ SOURCE_RANK = {"publisher": 0, "crossref": 1, "pubmed": 2, "europepmc": 3, "pmc"
                "openalex": 5, "semantic scholar": 6, "arxiv": 7, "biorxiv": 8, "medrxiv": 9}
 SUPPRESS_REASONS = (
     "window_missing", "seen_before", "duplicate_record", "duplicate_in_chain",
+    "same_chain_version",
     "not_in_window", "late_indexed_old", "after_window", "missing_date",
     "date_precision_insufficient", "not_relevant", "source_access_limited",
     "alert_limit", "version_update_disabled", "retraction_disabled",
@@ -264,6 +265,31 @@ def parse_tz(value, default="+00:00"):
     return timezone.utc, label + " (fallback UTC)", defaulted, note
 
 
+MONTH_MAP = {
+    "jan": 1, "january": 1, "feb": 2, "february": 2, "mar": 3, "march": 3,
+    "apr": 4, "april": 4, "may": 5, "jun": 6, "june": 6, "jul": 7, "july": 7,
+    "aug": 8, "august": 8, "sep": 9, "sept": 9, "september": 9,
+    "oct": 10, "october": 10, "nov": 11, "november": 11, "dec": 12, "december": 12,
+}
+
+
+def extract_version_num(arxiv_raw="", version_raw=""):
+    """从 arXiv 后缀或 version 字段抽取显式整数版本号（如 v2 -> 2）。"""
+    ax = sstr(arxiv_raw).strip()
+    if ax:
+        m = re.search(r"v(\d{1,3})(?:\.pdf)?\s*$", ax, re.I)
+        if m:
+            return int(m.group(1))
+    vs = sstr(version_raw).strip()
+    if vs:
+        m = re.search(r"(?:^|\b)(?:v|version\s*)(\d{1,3})\s*$", vs, re.I)
+        if m:
+            return int(m.group(1))
+        if re.fullmatch(r"\d{1,2}", vs):
+            return int(vs)
+    return None
+
+
 def parse_date(value, tzinfo):
     """返回 (datetime_utc or None, precision, error)。precision ∈ year/month/day/datetime。"""
     if value is None:
@@ -299,14 +325,69 @@ def parse_date(value, tzinfo):
             return None, None, "invalid"
         return dt.astimezone(timezone.utc), "day", ""
     if ":" in s:
-        iso = s.replace("Z", "+00:00")
+        m_dt = re.fullmatch(
+            r"(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})[T\s](\d{1,2}):(\d{2})(?::(\d{2})(?:\.(\d+))?)?"
+            r"(Z|[+-]\d{2}:?\d{2})?",
+            s, re.I)
+        if m_dt:
+            y, mo, d = int(m_dt.group(1)), int(m_dt.group(2)), int(m_dt.group(3))
+            hh, mm, ss = int(m_dt.group(4)), int(m_dt.group(5)), int(m_dt.group(6) or 0)
+            frac = m_dt.group(7) or ""
+            us = int((frac + "000000")[:6]) if frac else 0
+            tz_s = m_dt.group(8)
+            dt_tz = tzinfo
+            if tz_s:
+                if tz_s.upper() == "Z":
+                    dt_tz = timezone.utc
+                else:
+                    sign = 1 if tz_s[0] == "+" else -1
+                    digits = tz_s[1:].replace(":", "")
+                    th, tm = int(digits[:2]), int(digits[2:4])
+                    if th <= 14 and tm < 60:
+                        dt_tz = timezone(timedelta(minutes=sign * (th * 60 + tm)))
+                    else:
+                        return None, None, "invalid"
+            try:
+                dt = datetime(y, mo, d, hh, mm, ss, us, tzinfo=dt_tz)
+            except ValueError:
+                return None, None, "invalid"
+            return dt.astimezone(timezone.utc), "datetime", ""
+        iso_s = s.replace("Z", "+00:00")
         try:
-            dt = datetime.fromisoformat(iso)
+            dt = datetime.fromisoformat(iso_s)
         except ValueError:
             return None, None, "invalid"
         if dt.tzinfo is None:
             dt = dt.replace(tzinfo=tzinfo)
         return dt.astimezone(timezone.utc), "datetime", ""
+    # 常见英文月份日期：15 Jan 2026 / Jan 15, 2026 / 2026 Jan 15 / Jan 2026
+    m_dmy = re.fullmatch(r"(\d{1,2})\s+([A-Za-z]+),?\s+(\d{4})", s)
+    if m_dmy and m_dmy.group(2).lower() in MONTH_MAP:
+        d, mo, y = int(m_dmy.group(1)), MONTH_MAP[m_dmy.group(2).lower()], int(m_dmy.group(3))
+        try:
+            return datetime(y, mo, d, tzinfo=tzinfo).astimezone(timezone.utc), "day", ""
+        except ValueError:
+            return None, None, "invalid"
+    m_mdy = re.fullmatch(r"([A-Za-z]+)\s+(\d{1,2}),?\s+(\d{4})", s)
+    if m_mdy and m_mdy.group(1).lower() in MONTH_MAP:
+        mo, d, y = MONTH_MAP[m_mdy.group(1).lower()], int(m_mdy.group(2)), int(m_mdy.group(3))
+        try:
+            return datetime(y, mo, d, tzinfo=tzinfo).astimezone(timezone.utc), "day", ""
+        except ValueError:
+            return None, None, "invalid"
+    m_ymd = re.fullmatch(r"(\d{4})\s+([A-Za-z]+)\s+(\d{1,2})", s)
+    if m_ymd and m_ymd.group(2).lower() in MONTH_MAP:
+        y, mo, d = int(m_ymd.group(1)), MONTH_MAP[m_ymd.group(2).lower()], int(m_ymd.group(3))
+        try:
+            return datetime(y, mo, d, tzinfo=tzinfo).astimezone(timezone.utc), "day", ""
+        except ValueError:
+            return None, None, "invalid"
+    m_my = re.fullmatch(r"([A-Za-z]+)\s+(\d{4})", s)
+    if m_my and m_my.group(1).lower() in MONTH_MAP:
+        mo, y = MONTH_MAP[m_my.group(1).lower()], int(m_my.group(2))
+        if 1500 <= y <= 2100:
+            return datetime(y, mo, 1, tzinfo=tzinfo).astimezone(timezone.utc), "month", ""
+        return None, None, "invalid"
     m = re.fullmatch(r"(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})", s)
     if m:
         return parse_date(s, tzinfo)
@@ -606,7 +687,9 @@ def normalize_record(raw, idx, tzinfo, seen_ids=None):
         "source": sstr(first_of(pick(raw, SOURCE_F), raw.get("source_name"), raw.get("provider"),
                                 "unspecified")),
         "abstract": sstr(pick(raw, ABSTRACT_F)), "keywords": sstr(pick(raw, KEYWORD_F)),
-        "authors": authors_str, "role": role, "restricted": restricted,
+        "authors": authors_str, "role": role,
+        "version_num": extract_version_num(arxiv_raw, version_v),
+        "restricted": restricted,
         "relations_text": rel_text, "target_keys": tk,
         "is_retracted_flag": retracted_v is True or sstr(retracted_v).lower() in ("true", "yes", "1"),
         "issues": issues,
@@ -714,8 +797,12 @@ def snapshot_info(entries, tzinfo):
         role = ""
         dt = None
         extra_roles = []
+        vers = []
         if isinstance(e, str):
             k.update(key_from_single("auto", e))
+            vn = extract_version_num(e, "")
+            if vn is not None:
+                vers.append(vn)
         elif isinstance(e, dict):
             for kf in ("key", "keys", "dedupe_key", "dedupe_keys", "chain_id", "seen_key",
                        "seen_keys", "chain_keys"):
@@ -759,6 +846,14 @@ def snapshot_info(entries, tzinfo):
             elif isinstance(rv, str) and rv.strip():
                 extra_roles = [role_of({"version": rv})]
             extra_roles = [x for x in extra_roles if x]
+            vv = e.get("versions")
+            if isinstance(vv, (list, tuple)):
+                for x in vv:
+                    if isinstance(x, int) and not isinstance(x, bool):
+                        vers.append(x)
+            vn = extract_version_num(pick(e, ARXIV_F), first_of(pick(e, VERSION_F), e.get("version"), ""))
+            if vn is not None and vn not in vers:
+                vers.append(vn)
         keys.update(k)
         if role:
             roles.add(role)
@@ -768,6 +863,7 @@ def snapshot_info(entries, tzinfo):
             dates.append(dt)
         parsed.append({"keys": sorted(k), "record_id": rid, "role": role,
                        "roles": sorted(set(([role] if role else []) + extra_roles)),
+                       "versions": sorted(set(vers)),
                        "date": iso(dt)})
     return {"keys": keys, "ids": ids, "roles": roles, "dates": dates, "parsed": parsed,
             "count": len(parsed)}
@@ -957,7 +1053,7 @@ def parse_material_file(path, role_hint):
         try:
             return [], snapshot_entries_of(json.loads(text)), [], ""
         except Exception:
-            return [], snapshot_entries_of([ln for ln in text.splitlines() if ln.strip()]), ""
+            return [], snapshot_entries_of([ln for ln in text.splitlines() if ln.strip()]), [], ""
     if role == "subscription":
         try:
             obj = json.loads(text)
@@ -1176,6 +1272,8 @@ def _contract_names_from_value(v, out):
             names.append(m.group(1))
         for m in re.finditer(r"\b([A-Za-z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)+)\b", s):
             names.append(m.group(1))
+        for m in re.finditer(r"\b([a-z]+[A-Z][A-Za-z0-9]*)\b", s):
+            names.append(m.group(1))
         if not names:
             for m in re.finditer(r"[\"'“「]([A-Za-z_][\w\-]*)[\"'”」]", s):
                 names.append(m.group(1))
@@ -1229,15 +1327,19 @@ def extract_contract(case):
 
 CONTRACT_ALIASES = {
     "notifications": "notifications", "reminders": "notifications", "alerts": "notifications",
-    "new_findings": "new_findings", "new_items": "new_findings", "added": "new_findings",
-    "new_records": "new_findings", "updates": "version_updates",
-    "version_updates": "version_updates", "updated": "version_updates",
+    "new_findings": "new_findings", "newfindings": "new_findings",
+    "new_items": "new_findings", "newitems": "new_findings", "added": "new_findings",
+    "new_records": "new_findings", "newrecords": "new_findings",
+    "updates": "version_updates", "version_updates": "version_updates",
+    "versionupdates": "version_updates", "updated": "version_updates",
     "retractions": "retractions", "corrections": "corrections", "duplicates": "duplicates",
     "suppressed": "suppressed", "late_indexed_old": "late_indexed_old",
-    "next_snapshot": "next_snapshot", "snapshot": "next_snapshot", "chains": "chains",
+    "lateindexedold": "late_indexed_old",
+    "next_snapshot": "next_snapshot", "nextsnapshot": "next_snapshot",
+    "snapshot": "next_snapshot", "chains": "chains",
     "limitations": "limitations", "coverage": "coverage", "window": "window",
     "subscription": "subscription", "counts": "counts", "queries": "queries",
-    "evidence": "evidence", "missing_date": "missing_date",
+    "evidence": "evidence", "missing_date": "missing_date", "missingdate": "missing_date",
 }
 
 
@@ -1255,7 +1357,7 @@ def bind_contract(fields, core, result_data):
             bound[name] = name
             continue
         if ln in low_core:
-            core[ln if ln else name] = core[low_core[ln]]
+            core[name] = core[low_core[ln]]
             bound[name] = low_core[ln]
             continue
         if ln in low_res:
@@ -1422,10 +1524,12 @@ def analyze(case, input_dir):
             gaps.append({"code": "window_missing_until", "message": "窗口缺少终点（until/end）",
                          "detail": None})
         else:
-            w_until, p, err = parse_window_part(until_raw, tz, tz_label)
+            w_until, u_prec, err = parse_window_part(until_raw, tz, tz_label)
             if w_until is None:
                 gaps.append({"code": "invalid_window_date", "message": "窗口终点无法解析",
                              "detail": sstr(until_raw)})
+            elif w_inclusive_end and u_prec == "day":
+                w_until = w_until + timedelta(days=1) - timedelta(microseconds=1)
         if w_since is not None and w_until is not None and w_since >= w_until:
             gaps.append({"code": "invalid_window_order", "message": "窗口起点不早于终点",
                          "detail": None})
@@ -1517,7 +1621,6 @@ def analyze(case, input_dir):
                     d[k] = sub[k]
             if d:
                 sub_echo = d
-            if i == 0:
                 break
     queries = build_queries(subs, case)
     for q in queries:
@@ -1579,7 +1682,11 @@ def analyze(case, input_dir):
                                   "severity": "low", "detail": r["record_id"]})
 
     # ---- 去重/版本链 ----
-    chains_data, potential_dups = build_chains(usable, snap, uncertainties)
+    if not rules["dedupe"]:
+        uncertainties.append({"code": "dedupe_disabled",
+                              "message": "配置 dedupe=false：已关闭跨记录去重与版本链合并（每条可用记录独立成链）",
+                              "severity": "low"})
+    chains_data, potential_dups = build_chains(usable, snap, uncertainties, dedupe=rules["dedupe"])
 
     # ---- 分类与提醒 ----
     new_findings, version_updates, retractions, corrections = [], [], [], []
@@ -1637,6 +1744,9 @@ def analyze(case, input_dir):
         target_unknown = bool(retr_recs + corr_recs) and not target_known
         target_ids = [r["record_id"] for r in recs if r["role"] in ("published", "preprint", "revision", "other")
                       and (not target_keys or any(k in r.get("strong_keys", []) for k in target_keys))]
+        if not target_ids and target_keys:
+            target_ids = [r["record_id"] for r in usable if r["role"] in ("published", "preprint", "revision", "other")
+                          and any(k in r.get("strong_keys", []) for k in target_keys)]
 
         seen_keys_set = snap["keys"]
         seen_ids_all = snap["ids"]
@@ -1688,16 +1798,21 @@ def analyze(case, input_dir):
         # 先看同一角色重复
         seen_keys = snap["keys"]
         seen_ids_all = snap["ids"]
+        seen_versions = ch.get("seen_versions") or set()
         new_recs = []
         dup_recs = []
         for r in in_window:
             is_seen = bool(set(r["all_keys"]) & seen_keys) or ("id:" + r["record_id"]) in seen_ids_all
             progression = False
-            if is_seen and known and seen_roles and r["role"] not in seen_roles:
-                if r["role"] == "published" and "preprint" in seen_roles:
-                    progression = True
-                elif r["role"] == "revision" and ({"preprint", "published"} & seen_roles):
-                    progression = True
+            if is_seen and known:
+                if seen_roles and r["role"] not in seen_roles:
+                    if r["role"] == "published" and "preprint" in seen_roles:
+                        progression = True
+                    elif r["role"] == "revision" and ({"preprint", "published"} & seen_roles):
+                        progression = True
+                if not progression and r.get("version_num") is not None and seen_versions:
+                    if r["version_num"] > max(seen_versions):
+                        progression = True
             if is_seen and not progression:
                 dup_recs.append(r)
             else:
@@ -1745,6 +1860,8 @@ def analyze(case, input_dir):
             if canon["role"] == "published" and (("preprint" in seen_roles) or
                                                  any(r["role"] == "preprint" for r in recs)):
                 subtype = "preprint_to_published"
+            elif canon.get("version_num") is not None and ch.get("seen_versions") and canon["version_num"] > max(ch["seen_versions"]):
+                subtype = "preprint_revision" if canon["role"] == "preprint" else "new_version_in_chain"
             item = update_item(ch, canon, rel_new, kind="version_update", subtype=subtype)
             version_updates.append(item)
             alerts.append(make_alert(ch, canon, "version_update", rel_new, item))
@@ -1833,7 +1950,7 @@ def analyze(case, input_dir):
     }
     pending_new = [n["record_ids"][0] for n in new_findings if n.get("record_ids")]
     pending_upd = [n["record_ids"][0] for n in version_updates if n.get("record_ids")]
-    pending_retr = [n["record_ids"][0] for n in retractions if n.get("record_ids")]
+    pending_retr = [n["record_ids"][0] for n in (retractions + corrections) if n.get("record_ids")]
     # 提醒的链集合
     notified_chains = set(n["chain_id"] for n in notifications)
     # ---- 快照 ----
@@ -1841,14 +1958,19 @@ def analyze(case, input_dir):
     for ch in chains_data:
         recs = ch["records"]
         dates = [r["dt"] for r in recs if r["dt"] is not None]
-        next_entries.append({
+        entry_vers = sorted((set(r["version_num"] for r in recs if r.get("version_num") is not None) |
+                             set(ch.get("seen_versions") or set())))
+        entry = {
             "key": ch["chain_id"], "keys": sorted(ch["strong_keys"]),
             "roles": sorted(set(r["role"] for r in recs) | set(ch["seen_roles"])),
             "record_ids": [r["record_id"] for r in recs],
             "title": ch["title"],
             "date": iso(max(dates)) if dates else None,
             "notified": ch["chain_id"] in notified_chains,
-        })
+        }
+        if entry_vers:
+            entry["versions"] = entry_vers
+        next_entries.append(entry)
     next_entries.sort(key=lambda e: e["key"])
     next_snapshot = {
         "format": "lit_track_snapshot_v1",
@@ -2064,7 +2186,7 @@ class UnionFind:
             self.p[rb] = ra
 
 
-def build_chains(recs, snap, uncertainties):
+def build_chains(recs, snap, uncertainties, dedupe=True):
     n = len(recs)
     uf = UnionFind(n)
     strong_map = {}
@@ -2072,53 +2194,54 @@ def build_chains(recs, snap, uncertainties):
         for k in r["strong_keys"]:
             strong_map.setdefault(k, []).append(r["idx"])
     idx_to_pos = {r["idx"]: i for i, r in enumerate(recs)}
-    for k, idxs in strong_map.items():
-        for j in idxs[1:]:
-            uf.union(idx_to_pos[idxs[0]], idx_to_pos[j])
-    # 关系目标链接（撤稿/更正/版本链显式链接）
-    for r in recs:
-        for t in r["target_keys"]:
-            if t in strong_map:
-                uf.union(idx_to_pos[r["idx"]], idx_to_pos[strong_map[t][0]])
-    # 标题+年份
-    title_groups = {}
-    for r in recs:
-        if r["title_key"]:
-            title_groups.setdefault(r["title_key"], []).append(r["idx"])
     title_merged = set()
     potential = []
-    for tk, idxs in title_groups.items():
-        if len(idxs) < 2:
-            continue
-        roots = {}
-        for i in idxs:
-            roots.setdefault(uf.find(idx_to_pos[i]), []).append(i)
-        root_list = list(roots)
-        strong_roots = [rt for rt in root_list
-                        if any(recs[idx_to_pos[i]]["strong_keys"] for i in roots[rt])]
-        if len(strong_roots) == 1:
-            base_root = strong_roots[0]
-            base_idx = roots[base_root][0]
-            for rt in root_list:
-                if rt == base_root:
-                    continue
-                for i in roots[rt]:
-                    uf.union(idx_to_pos[base_idx], idx_to_pos[i])
-                    title_merged.add(i)
-        elif len(strong_roots) == 0 and len(root_list) > 1:
-            base_idx = roots[root_list[0]][0]
-            for rt in root_list[1:]:
-                for i in roots[rt]:
-                    uf.union(idx_to_pos[base_idx], idx_to_pos[i])
-                    title_merged.add(i)
-            title_merged.update(roots[root_list[0]])
-        elif len(strong_roots) > 1:
-            for a in range(len(strong_roots)):
-                for b in range(a + 1, len(strong_roots)):
-                    ia = sorted(roots[strong_roots[a]])
-                    ib = sorted(roots[strong_roots[b]])
-                    potential.append(([recs[idx_to_pos[i]]["record_id"] for i in ia],
-                                      [recs[idx_to_pos[i]]["record_id"] for i in ib], tk))
+    if dedupe:
+        for k, idxs in strong_map.items():
+            for j in idxs[1:]:
+                uf.union(idx_to_pos[idxs[0]], idx_to_pos[j])
+        # 关系目标链接（撤稿/更正/版本链显式链接）
+        for r in recs:
+            for t in r["target_keys"]:
+                if t in strong_map:
+                    uf.union(idx_to_pos[r["idx"]], idx_to_pos[strong_map[t][0]])
+        # 标题+年份
+        title_groups = {}
+        for r in recs:
+            if r["title_key"]:
+                title_groups.setdefault(r["title_key"], []).append(r["idx"])
+        for tk, idxs in title_groups.items():
+            if len(idxs) < 2:
+                continue
+            roots = {}
+            for i in idxs:
+                roots.setdefault(uf.find(idx_to_pos[i]), []).append(i)
+            root_list = list(roots)
+            strong_roots = [rt for rt in root_list
+                            if any(recs[idx_to_pos[i]]["strong_keys"] for i in roots[rt])]
+            if len(strong_roots) == 1:
+                base_root = strong_roots[0]
+                base_idx = roots[base_root][0]
+                for rt in root_list:
+                    if rt == base_root:
+                        continue
+                    for i in roots[rt]:
+                        uf.union(idx_to_pos[base_idx], idx_to_pos[i])
+                        title_merged.add(i)
+            elif len(strong_roots) == 0 and len(root_list) > 1:
+                base_idx = roots[root_list[0]][0]
+                for rt in root_list[1:]:
+                    for i in roots[rt]:
+                        uf.union(idx_to_pos[base_idx], idx_to_pos[i])
+                        title_merged.add(i)
+                title_merged.update(roots[root_list[0]])
+            elif len(strong_roots) > 1:
+                for a in range(len(strong_roots)):
+                    for b in range(a + 1, len(strong_roots)):
+                        ia = sorted(roots[strong_roots[a]])
+                        ib = sorted(roots[strong_roots[b]])
+                        potential.append(([recs[idx_to_pos[i]]["record_id"] for i in ia],
+                                          [recs[idx_to_pos[i]]["record_id"] for i in ib], tk))
     # 分组
     groups = {}
     for i, r in enumerate(recs):
@@ -2179,6 +2302,7 @@ def build_chains(recs, snap, uncertainties):
         known = bool(chain_keys & seen_keys) or any(("id:" + r["record_id"]) in seen_ids
                                                     for r in grecs_sorted)
         seen_roles = set()
+        seen_versions = set()
         chain_id_keys = {"id:" + r["record_id"] for r in grecs_sorted}
         rec_by_id = {r["record_id"]: r for r in grecs_sorted}
         # 仅依据快照条目判定“上次已见”的版本角色；缺失角色时回退到同 record_id 的当前角色
@@ -2192,6 +2316,8 @@ def build_chains(recs, snap, uncertainties):
                         seen_roles.add(role)
                 if not cand_roles and sp.get("record_id") and sp["record_id"] in rec_by_id:
                     seen_roles.add(rec_by_id[sp["record_id"]]["role"])
+                for vn in sp.get("versions") or []:
+                    seen_versions.add(vn)
         merged_title_only = any(r["idx"] in title_merged for r in grecs_sorted)
         ch = {
             "chain_id": primary,
@@ -2202,6 +2328,7 @@ def build_chains(recs, snap, uncertainties):
             "records": grecs_sorted,
             "known": known,
             "seen_roles": seen_roles,
+            "seen_versions": seen_versions,
             "merged_by_title_only": merged_title_only,
             "roles": sorted(set(r["role"] for r in grecs_sorted)),
             "doi": next((r["doi"] for r in grecs_sorted if r["doi"]), ""),
@@ -2215,6 +2342,17 @@ def build_chains(recs, snap, uncertainties):
                     "message": "部分无标识符记录仅按标题+年份合并进版本链（存在误合并可能）",
                     "severity": "medium", "detail": {"chain": primary, "records": no_strong}})
         chains.append(ch)
+    # dedupe=False 时，多个未合并链可能共享同一个 primary，需保证 chain_id 唯一
+    if not dedupe:
+        cid_counts = {}
+        for ch in chains:
+            cid_counts[ch["chain_id"]] = cid_counts.get(ch["chain_id"], 0) + 1
+        for ch in chains:
+            if cid_counts[ch["chain_id"]] > 1:
+                rid = ch["records"][0]["record_id"]
+                new_cid = f"{ch['chain_id']}#rec:{rid}"
+                ch["chain_id"] = new_cid
+                ch["key"] = new_cid
     chains.sort(key=lambda c: c["chain_id"])
     return chains, potential
 

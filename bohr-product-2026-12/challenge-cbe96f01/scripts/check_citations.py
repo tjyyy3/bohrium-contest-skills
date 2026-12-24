@@ -55,6 +55,17 @@ def _ref_retracted(ref):
     return "retract" in str(ref.get("reason") or "").lower()
 
 
+def _ref_erratum(ref):
+    if not isinstance(ref, dict):
+        return False
+    v = ref.get("erratum", ref.get("correction", ref.get("corrected")))
+    if isinstance(v, dict):
+        return bool(v.get("status") or v.get("date") or v.get("reason") or v.get("note") or v.get("detail"))
+    if v is True or v == 1 or str(v).strip().lower() in ("true", "yes", "y", "corrected", "erratum", "已更正"):
+        return True
+    return False
+
+
 def build(cfg, material_id="case.json"):
     if not isinstance(cfg, dict):
         raise ValueError("config must be a JSON object")
@@ -95,17 +106,21 @@ def build(cfg, material_id="case.json"):
     reviewed_dims = set(r["dimension"] for r in reviews)
 
     def add(claim, judgement, severity, typ, suggestion, ev, support_level):
+        sent_raw = claim.get("sentence") or ""
+        sent_clean = str(sent_raw).strip()
+        quote_val = sent_raw if (text and sent_raw in text) else sent_clean
         findings.append({
             "id": "F%d" % (len(findings) + 1),
             "claim_id": str(claim.get("id") or ""),
             "location": {"paragraph": claim.get("paragraph", 0), "sentence": claim.get("sentence_index", 0),
-                         "char_offset": _offset(text, claim.get("sentence") or "")},
-            "quote": claim.get("sentence") or "",
+                         "char_offset": _offset(text, quote_val)},
+            "quote": quote_val,
             "judgement": judgement, "severity": severity, "type": typ,
             "revision_suggestion": suggestion, "evidence": ev,
             "support_level": support_level,
         })
 
+    known_relations = {"supports", "contradicts", "background", "none", "unverifiable"} | set(PARTIAL_RELATIONS)
     for claim in claims:
         if not isinstance(claim, dict):
             continue
@@ -121,9 +136,19 @@ def build(cfg, material_id="case.json"):
             ctype = "citation_support"
         cited = [str(x) for x in (claim.get("cited_refs") or [])]
         claim_sources = [s for s in sources if cid in [str(x) for x in (s.get("claim_ids") or [])]]
-        contradict = [s for s in claim_sources if _relation(s) == "contradicts"]
-        support = [s for s in claim_sources if _relation(s) == "supports"]
-        partial = [s for s in claim_sources if _relation(s) in PARTIAL_RELATIONS]
+        for s in claim_sources:
+            rel = _relation(s)
+            if rel and rel not in known_relations:
+                uncertainties.append("%s: 来源 %s 的 relation=%r 未识别，未计入支持/矛盾统计" % (cid, s.get("id"), s.get("relation")))
+        raw_contradict = [s for s in claim_sources if _relation(s) == "contradicts"]
+        raw_support = [s for s in claim_sources if _relation(s) == "supports"]
+        raw_partial = [s for s in claim_sources if _relation(s) in PARTIAL_RELATIONS]
+        contradict = [s for s in raw_contradict if str(s.get("quote") or "").strip()]
+        support = [s for s in raw_support if str(s.get("quote") or "").strip()]
+        partial = [s for s in raw_partial if str(s.get("quote") or "").strip()]
+        unquoted = [s for s in (raw_contradict + raw_support + raw_partial) if not str(s.get("quote") or "").strip()]
+        for s in unquoted:
+            uncertainties.append("%s: 来源 %s（relation=%s）缺少原文摘录（quote），不作为直接判定依据" % (cid, s.get("id"), _relation(s)))
         for r in cited:
             if r not in refs:
                 add(claim, "compliance_issue", "high", "citation_support",
@@ -133,9 +158,13 @@ def build(cfg, material_id="case.json"):
                 add(claim, "compliance_issue", "high", "ethics",
                     "移除已撤稿文献 %s 并核对结论是否仍成立" % r,
                     {"source_id": r, "detail": "reference %s marked retracted" % r}, "none")
-        # A contradicting snippet is a factual error only when no source fully
-        # supports the claim; supporting and contradicting sources together need review.
-        if contradict and not support:
+            elif _ref_erratum(refs[r]):
+                add(claim, "compliance_issue", "medium", "factual",
+                    "核对引用文献 %s 的更正/勘误记录，确认正文数值与结论未受影响" % r,
+                    {"source_id": r, "detail": "reference %s has erratum/correction notice" % r}, "none")
+        # A contradicting snippet is a factual error only when no supporting or
+        # partial source coexists; conflicting sources together require review.
+        if contradict and not support and not partial:
             level = "none"
             for s in contradict:
                 add(claim, "factual_error", "high", ctype,
@@ -144,10 +173,16 @@ def build(cfg, material_id="case.json"):
                      "detail": "source contradicts claim"}, "none")
         elif contradict:
             level = "undeterminable"
+            detail_parts = []
+            if support:
+                detail_parts.append("supporting sources %s" % _ids(support))
+            if partial:
+                detail_parts.append("partial sources %s" % _ids(partial))
+            detail_parts.append("contradicting sources %s" % _ids(contradict))
             add(claim, "unverifiable", "medium", ctype,
-                "来源相互矛盾：逐条核对支持片段与矛盾片段，修正表述或引用后再下结论",
-                {"detail": "supporting sources %s; contradicting sources %s" % (_ids(support), _ids(contradict)),
-                 "source_ids": _ids(support) + _ids(contradict)}, "undeterminable")
+                "来源相互矛盾：逐条核对支持/部分支持片段与矛盾片段，修正表述或引用后再下结论",
+                {"detail": "; ".join(detail_parts),
+                 "source_ids": _ids(support) + _ids(partial) + _ids(contradict)}, "undeterminable")
         # four-way support classification for the claim and its citations
         elif support:
             # one fully supporting source settles the claim; extra partial sources do not downgrade it
@@ -155,11 +190,20 @@ def build(cfg, material_id="case.json"):
         elif partial:
             level = "partial"
             first = partial[0]
+            extra_note = ""
+            if len(partial) > 1:
+                extra_note = " | quotes: " + "; ".join("%s=%s" % (s.get("id"), str(s.get("quote") or "")) for s in partial)
             add(claim, "partial_support", "medium", ctype,
                 "结论超出来源支持的范围：把结论收窄到来源 %s 支持的部分，或为其余部分补充直接来源" % first.get("id"),
                 {"source_id": str(first.get("id")), "quote": str(first.get("quote") or ""),
-                 "detail": "partially supporting source(s): %s" % ", ".join(str(s.get("id")) for s in partial)},
+                 "detail": "partially supporting source(s): %s%s" % (", ".join(str(s.get("id")) for s in partial), extra_note)},
                 "partial")
+        elif unquoted:
+            level = "undeterminable"
+            add(claim, "unverifiable", "low", ctype,
+                "待复核：关联来源缺少原文摘录（quote），补充来源片段后再核验",
+                {"detail": "linked source(s) %s lack verbatim quote" % _ids(unquoted),
+                 "source_ids": _ids(unquoted)}, "undeterminable")
         elif cited:
             if has_sources:
                 level = "none"
@@ -185,7 +229,11 @@ def build(cfg, material_id="case.json"):
                     "为该结论补充直接来源或引用；若无法补充，删除或改为限定表述",
                     {"detail": "no cited_refs provided for claim type %s" % ctype}, "none")
         else:
-            level = "undeterminable" if not has_sources else "none"
+            level = "undeterminable"
+            if ctype not in reviewed_dims:
+                add(claim, "unverifiable", "low", ctype,
+                    "待复核：未提供引用、关联来源或 %s 类审读记录，无法核验该句" % ctype,
+                    {"detail": "no cited_refs, linked sources, or dimension_reviews for %s claim" % ctype}, "undeterminable")
         support_counts[level] += 1
         assessments.append({"claim_id": cid, "support_level": level, "cited_refs": cited,
                             "source_ids": [str(s.get("id")) for s in claim_sources],
@@ -201,13 +249,13 @@ def build(cfg, material_id="case.json"):
     # the Agent's recorded reviews; claim_type labels alone never count as a review.
     dims = set(reviewed_dims)
     basis = {}
-    if has_sources:
+    if reviewed > 0 and has_sources:
         dims.add("factual")
         basis["factual"] = "来源片段与 claim 逐条比对（支持 / 部分支持 / 矛盾）"
-    if has_refs or has_sources:
+    if reviewed > 0 and (has_refs or has_sources):
         dims.add("citation_support")
         basis["citation_support"] = "；".join(x for x in (("引用存在性" if has_refs else ""), ("来源支持关系" if has_sources else "")) if x)
-    if retraction_info:
+    if reviewed > 0 and retraction_info:
         dims.add("ethics")
         basis["ethics"] = "仅撤稿标记"
     for d in sorted(reviewed_dims):
@@ -215,6 +263,8 @@ def build(cfg, material_id="case.json"):
     dimensions = [d for d in TYPES if d in dims]
 
     def _why_not(d):
+        if reviewed == 0:
+            return "未提供可核验的 claims（n_reviewed=0），无法执行逐条核验"
         if d in ("method", "statistics", "argument"):
             return "脚本不审查该类问题，本次运行也没有 Agent 的审读记录（dimension_reviews）"
         if d == "factual":
@@ -225,12 +275,14 @@ def build(cfg, material_id="case.json"):
 
     not_checked = [{"dimension": d, "reason": _why_not(d)} for d in TYPES if d not in dims]
     checks = ["claim_structure"]
-    if has_refs:
+    if reviewed > 0 and has_refs:
         checks.append("citation_exists")
-    if retraction_info:
+    if reviewed > 0 and retraction_info:
         checks.append("retraction_status")
-    if has_sources:
+    if reviewed > 0 and has_sources:
         checks.append("source_support")
+    if reviews:
+        checks.append("dimension_review")
     checks.append("evidence_coverage")
     coverage = {
         "n_claims": len([c for c in claims if isinstance(c, dict)]),
@@ -249,8 +301,8 @@ def build(cfg, material_id="case.json"):
         "text_characters": len(text),
         "text_version": str(cfg.get("version") or "unspecified"),
     }
-    if not claims:
-        status = {"code": "unable_to_determine", "reason": "no claims provided to verify"}
+    if not claims or reviewed == 0:
+        status = {"code": "unable_to_determine", "reason": "no reviewable claims provided to verify"}
         summary = "未提供可核验的 claims，无法给出逐条判定。"
     elif not has_refs and not has_sources:
         status = {"code": "partial", "reason": "no reference list or source material; only checked claim citation structure"}
@@ -286,7 +338,10 @@ def build(cfg, material_id="case.json"):
 def _offset(text, sent):
     if not text or not sent:
         return -1
-    return text.find(sent)
+    idx = text.find(sent)
+    if idx < 0 and sent.strip():
+        idx = text.find(sent.strip())
+    return idx
 
 
 def main(argv=None):
