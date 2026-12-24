@@ -16,58 +16,22 @@
   },
   "default_hierarchy": "by_topic_type",
   "doc_type_folders": {
-    "journal_article": "Journal_Articles",
-    "conference_paper": "Conference_Papers",
-    "preprint": "Preprints",
-    "thesis": "Theses",
-    "supplementary": "Supplementary_Materials",
-    "dataset": "Datasets",
-    "bibliography": "Bibliographies",
-    "admin_note": "Admin_And_Version_Notes",
-    "report_or_note": "Reports_And_Notes",
-    "slides": "Slides",
-    "corrupted_file": "Quarantine_Corrupted",
-    "encrypted_pdf": "Quarantine_Encrypted",
-    "scanned_pdf_no_text": "Quarantine_OCR_Needed",
-    "unreadable": "Quarantine_Unreadable",
-    "other": "Other_Materials"
+    "journal_article": "Journal_Articles", "conference_paper": "Conference_Papers", "preprint": "Preprints",
+    "thesis": "Theses", "supplementary": "Supplementary_Materials", "dataset": "Datasets",
+    "bibliography": "Bibliographies", "admin_note": "Admin_And_Version_Notes", "report_or_note": "Reports_And_Notes",
+    "slides": "Slides", "corrupted_file": "Quarantine_Corrupted", "encrypted_pdf": "Quarantine_Encrypted",
+    "scanned_pdf_no_text": "Quarantine_OCR_Needed", "unreadable": "Quarantine_Unreadable", "other": "Other_Materials"
   },
   "stage_suffixes": {
-    "published_vor": "",
-    "accepted_manuscript": "_AM",
-    "revised_manuscript": "_Rev",
-    "preprint": "_Preprint",
-    "working_draft": "_Draft",
-    "supplementary": "_SI",
-    "erratum_corrigendum": "_Erratum",
-    "dataset": "_Data",
-    "admin_note": "_AdminNote",
-    "bibliography": "_Bib",
-    "unknown": ""
+    "published_vor": "", "accepted_manuscript": "_AM", "revised_manuscript": "_Rev", "preprint": "_Preprint",
+    "working_draft": "_Draft", "supplementary": "_SI", "erratum_corrigendum": "_Erratum",
+    "dataset": "_Data", "admin_note": "_AdminNote", "bibliography": "_Bib", "unknown": ""
   },
-  "fallbacks": {
-    "missing_author": "UnknownAuthor",
-    "missing_year": "Undated",
-    "missing_title": "Untitled",
-    "missing_venue": "NoVenue",
-    "missing_doi": "NoDOI"
-  },
+  "fallbacks": {"missing_author": "UnknownAuthor", "missing_year": "Undated", "missing_title": "Untitled", "missing_venue": "NoVenue", "missing_doi": "NoDOI"},
   "sanitization": {
-    "max_filename_chars": 110,
-    "max_title_slug_chars": 60,
-    "max_author_chars": 24,
-    "allow_cjk": true,
-    "replacement_char": "_",
+    "max_filename_chars": 110, "max_title_slug_chars": 60, "max_author_chars": 24, "allow_cjk": true, "replacement_char": "_",
     "forbidden_chars_regex": "[<>:\"/\\\\|?*\\x00-\\x1f]",
-    "windows_reserved_names": [
-      "CON", "PRN", "AUX", "NUL",
-      "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9",
-      "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9"
-    ]
+    "windows_reserved_names": ["CON", "PRN", "AUX", "NUL", "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9", "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9"]
   },
-  "collision_policy": {
-    "never_overwrite": true,
-    "append_version_tag_first": true,
-    "fallback_hash_len": 6
-  }
+  "collision_policy": {"never_overwrite": true, "append_version_tag_first": true, "fallback_hash_len": 6}
 }

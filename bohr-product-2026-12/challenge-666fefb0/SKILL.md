@@ -7,188 +7,105 @@ description: Automatically inspect, classify, tag, normalize filenames, deduplic
 
 ## 1. Scope & Non-Goals
 
-This Skill turns heterogeneous scientific material folders (journal articles, conference papers, preprints, theses, supplementary materials, tabular/JSON datasets, BibTeX/RIS bibliographies, administrative version notes, Office documents, and degraded/scanned/encrypted files) into an **actually organized, searchable, provenance-backed, and fully reversible** research library.
+Turns mixed scientific folders (journal/conference PDFs, preprints, theses, supplementary materials, CSV/TSV/JSON datasets, BibTeX/RIS bibliographies, Office/ODF docs, admin version notes, and corrupted/encrypted/scanned files) into an **organized, searchable, provenance-backed, and reversible** library.
 
-**In scope:**
-1. **Multi-facet Document Classification & Directory Organization** — content-grounded classification across configurable domains, multi-label secondary facets, boundary-ambiguity flagging, out-of-scope quarantine, and real directory materialization.
-2. **Controlled Tag Generation** — normalized, synonym-merged, parent-linked faceted tags (`topic`, `method`, `research_object`, `material_or_data`, `document_type`, `version_stage`) with per-facet caps and verbatim evidence quotes.
-3. **Deterministic Safe Auto-Naming** — configurable templates (`author_year_title`, `year_author_title`, `venue_year_author_title`, `doi_or_fallback`) with CJK/multilingual sanitization, length truncation, explicit missing-field degradation (`UnknownAuthor`, `Undated`, `Untitled`), and zero-overwrite collision avoidance.
-4. **Deduplication & Version Lineage Resolution** — 4-tier linking (exact SHA-256 -> DOI/arXiv base ID -> title+author similarity -> administrative version notes) that cleanly separates **exact duplicates**, **preprints**, **revised/accepted manuscripts**, **published Versions of Record (VoR)**, **supplementary materials**, **datasets**, and **unrelated same-filename collisions**.
-5. **Reversible, Idempotent Batch Execution & Audit** — `dry-run` / `copy` / `move` modes, `--resume` recovery, `operation_log.jsonl`, `rollback_manifest.json`, `before_after_diff.json`, `rollback_plan.py`, searchable `query_index.py`, and strict `validate_output.py`.
+- **In scope:** Multi-facet classification & real directory materialization; controlled synonym-merged tagging; safe CJK/multilingual naming; 4-tier deduplication & version lineage (`published_vor` vs. `revised_manuscript` vs. `preprint` vs. `exact_duplicate` vs. `linked_companion` vs. unrelated same-filename collision); reversible `copy`/`move`/rollback; provenance-grounded catalog queries.
+- **Out of scope:** Single-paper deep reading, full-text translation, manuscript writing/polishing, and online literature discovery.
 
-**Out of scope:** Single-paper deep reading or critique, full-text translation, manuscript writing/polishing, and external literature discovery/search.
+## 2. Hard Invariants
 
----
+1. **Act on real files:** Materialize `/app/output/organized_library/` plus `result.json`, `catalog.json`, `catalog.csv`, `INDEX.md`, `conflicts_and_versions.md`, `operation_log.jsonl`, `rollback_manifest.json`, and `before_after_diff.json`.
+2. **Never guess from filenames or fabricate metadata:** Extract strictly from file bytes/content. Every populated core field (`title`, `authors`, `year`, `venue_or_journal`, `doi`) MUST carry `metadata_provenance` (`source_file`, `method`, `locator`, `quote`); absent fields MUST remain `null` and appear in `missing_fields`.
+3. **Never overwrite or delete:** Archive exact duplicates (`Exact_Duplicates/`) and superseded versions (`Superseded_Versions/`) non-destructively under `90_Archive_Duplicates_And_Old_Versions/`. Keep supplementary materials and datasets as `keep_linked_companion`.
+4. **Cover all 6 audit elements on 100% of input files:** `file_type`, `metadata`+`metadata_provenance`+`missing_fields`, `directory_placement`+`classification`+`tags`, `deduplication`, `version_lineage`, and `permissions_and_provenance`.
+5. **Honest status reporting:** Corrupted/spoofed files, encrypted PDFs, image-only scanned PDFs, mojibake, ambiguous boundaries, out-of-scope files, and permission errors go into `failures_and_recovery` & `uncertainty` without falsely degrading clean runs to `partial`.
 
-## 2. Hard Invariants (Anti-Failure Guardrails)
+## 3. Mandatory 2-Command Harbor Workflow
 
-Every execution MUST obey five non-negotiable rules:
+Run inside Harbor (`/skills/weekly-skill`, `/input/case.json`, `/input/task.md`, `/app/work`, `/app/output`). Python 3.10+ stdlib only (auto-uses preinstalled `pdfinfo`/`pdftotext`/`pymupdf`/`pypdf`/`tesseract`). Always invoke with `python3 -B -X utf8`.
 
-1. **Act, don't just advise:** Materialize the actual organized directory tree (or staged output under `/app/output/organized_library/`) together with machine-readable (`result.json`, `catalog.json`, `catalog.csv`) and human-readable (`INDEX.md`, `conflicts_and_versions.md`) deliverables.
-2. **Read actual files; never guess from filenames or fabricate metadata:** Classify and extract metadata from real file bytes/text/PDF/Office/BibTeX/notes. Never invent missing authors, years, venues, or DOIs. Every populated core field (`title`, `authors`, `year`, `venue_or_journal`, `doi`) MUST carry a `metadata_provenance` anchor (`source_file`, `method`, `locator`, `quote`); every absent field MUST be `null` and listed in `missing_fields`.
-3. **Never silently overwrite or destructively delete:** Exact duplicates and superseded versions (e.g., an earlier arXiv preprint when the published VoR is present) are **non-destructively archived** under `90_Archive_Duplicates_And_Old_Versions/` with full SHA-256 lineage. Supplementary materials and datasets are preserved as `keep_linked_companion` — NEVER archived as duplicates of the main paper.
-4. **Cover all 6 required audit elements for 100% of input files:**
-   - `file_type` (extension, magic bytes, spoofing/corruption/encryption/OCR state, semantic document type)
-   - `metadata` + `metadata_provenance` + `missing_fields`
-   - `directory_placement` + `classification` + `tags`
-   - `deduplication` (`sha256`, `size_bytes`, exact cluster, duplicate status)
-   - `version_lineage` (`version_stage`, `version_tag`, `work_group_id`, retention decision, conflict rationale)
-   - `permissions_and_provenance` (original relative path, POSIX mode, readable/writable/symlink, mtime, origin hint, access errors)
-5. **Honest failure & uncertainty reporting:** Corrupted files, encrypted PDFs, image-only scanned PDFs without text layer, mojibake/non-UTF-8 encodings, ambiguous boundaries, out-of-scope documents, and permission errors are explicitly recorded in `failures_and_recovery` and `uncertainty` with actionable recovery commands — NEVER reported as cleanly completed.
+### Step 0 — Read Contract Briefly
+Read `/input/case.json` and `/input/task.md` once to note `case_id`, any custom taxonomy/naming rules, `output_contract` fields, and any search/audit questions.
 
----
-
-## 3. Repository Layout & Dependencies
-
-```text
-<SKILL_ROOT>/
-├── SKILL.md                          # Primary Agent instructions (this file)
-├── SUBMISSION.md                     # Competition summary (好任务 / 好作品 / 好效果)
-├── GITHUB_URL.txt                    # Public repository link
-├── config/
-│   ├── taxonomy.json                 # Multi-facet domain taxonomy, weights, controlled tag vocabulary
-│   ├── naming_rules.json             # Filename templates, hierarchy presets, sanitization & degradation
-│   └── output_schema.json            # Output contract & anti-hallucination schema rules
-├── references/
-│   ├── methodology.md                # Full scoring, confidence calibration, dedup & edge-case spec
-│   └── runtime_checklist.md          # Harbor execution checklist (64 requests / 900s budget)
-├── scripts/
-│   ├── text_extractors.py            # Magic bytes, encoding/mojibake, PDF/Office/Bib/RIS/CSV/JSON/MD/admin notes
-│   ├── classifier_engine.py          # Scoring, tagging, 4-tier dedup/version graph, safe naming, renderers
-│   ├── inventory_extract.py          # Step 1 CLI: scan input directory -> inventory.json
-│   ├── classify_organize.py          # Step 2 CLI: generate result.json, catalog.*, INDEX.md, conflicts_and_versions.md
-│   ├── apply_plan.py                 # Step 3 CLI: dry-run/copy/move execution + operation_log.jsonl + rollback_manifest.json
-│   ├── rollback_plan.py              # Rollback CLI: reverse copy/move & verify SHA-256
-│   ├── query_index.py                # Search/audit CLI over catalog & extracted text with line provenance
-│   └── validate_output.py            # Step 4 CLI: contract, conservation, anti-hallucination, hash & idempotency audit
-├── examples/
-│   ├── sample_library/               # Minimal 6-file illustrative demo library (not formal test cases)
-│   └── sample_output_result.json     # Illustrative output sample (marked example_only=true)
-└── tests/
-    └── run_self_tests.py             # Exhaustive offline test suite (normal + multi-label + edge + rollback + hygiene)
-```
-
-- **Dependencies:** Python 3.10+ standard library ONLY (100% offline-capable).
-- **Optional environment accelerators (auto-detected if preinstalled):** `pdftotext`, `pdfinfo`, `pypdf`, `fitz` (PyMuPDF) for richer PDF extraction; `pdftoppm` + `tesseract` when `--enable-ocr` is explicitly enabled on image-only scanned PDFs. Always run Python with `python -B -X utf8` to guarantee UTF-8 I/O and avoid bytecode pollution.
-
----
-
-## 4. End-to-End Execution Workflow
-
-Assume `SKILL_ROOT=/skills/weekly-skill` (or local path to this Skill directory), `INPUT_DIR` is the source material folder, `WORK_DIR=/app/work`, and `OUT_DIR=/app/output`.
-
-### Step 0 — Inspect Case Contract & Real Environment
-1. Read `/input/case.json`, `/input/task.md` (if present), and `environment/resources.yaml` (if present).
-2. Identify:
-   - exact `case_id` and any custom `output_contract` fields required in `/app/output/result.json`,
-   - exact input file root directory,
-   - any case-specific directory hierarchy, naming template, taxonomy customization, or audit/search questions.
-3. Never hardcode assumptions that conflict with `task.md` or `case.json`; customize via `--taxonomy`, `--naming-config`, `--template`, `--hierarchy`, or `--overrides`.
-
-### Step 1 — Inventory & Evidence-Anchored Extraction
+### Command 1 — Schema-Agnostic Intake, Classification, Deduplication & Safe Materialization
 ```bash
-python -B -X utf8 "$SKILL_ROOT/scripts/inventory_extract.py" \
-  --input-dir "$INPUT_DIR" \
-  --out "$WORK_DIR/inventory.json"
+python3 -B -X utf8 /skills/weekly-skill/scripts/run_pipeline.py \
+  --case-json /input/case.json \
+  --task-md /input/task.md \
+  --work-dir /app/work \
+  --out-dir /app/output \
+  --mode copy
 ```
-Add `--enable-ocr` if the case contains scanned image-only PDFs and `pdftoppm` + `tesseract` are available. Inspect `inventory.json` warnings, `admin_directives`, `extension_mismatch_warning`, `is_encrypted`, `ocr_needed`, and `encoding_warnings`.
+- **Auto-discovery:** Finds the real source directory from any `/input/case.json` shape (`input_dir`, `materials_dir`, `library_dir`, `files`, `/input/materials`, or `/input/` excluding control files). Pass `--input-dir <DIR>` only if explicitly overriding.
+- **Options:** `--enable-ocr` for scanned image-only PDFs (`ocr_needed: true`); `--mode move` only if the task requires in-place moves; `--template <key>` / `--hierarchy <key>` for custom layouts.
+- **Outputs:** `/app/work/inventory.json` (plus `question_evidence.json` if `case.json` has questions) and `/app/output/{result.json, catalog.json, catalog.csv, INDEX.md, conflicts_and_versions.md, tags_summary.json, uncertainty_and_recovery.json, operation_log.jsonl, rollback_manifest.json, before_after_diff.json, organized_library/}`.
 
-### Step 2 — Classify, Tag, Deduplicate, Resolve Versions & Draft Plan
+### Optional Refinement Pass (Admin Notes, Custom Categories, or Case Q&A)
+Inspect `/app/output/INDEX.md`, `conflicts_and_versions.md`, `uncertainty_and_recovery.json`, and admin/alias notes. If verified evidence adds metadata, alias links, custom topics, or case Q&A answers:
+1. Query the index/full text with line provenance if needed:
+   ```bash
+   python3 -B -X utf8 /skills/weekly-skill/scripts/run_pipeline.py --query \
+     --result /app/output/result.json --inventory /app/work/inventory.json --only-uncertain
+   ```
+   *(Filters: `--category`, `--tag`, `--stage`, `--duplicate-status`, `--work-group`, `--missing-field`, `--only-uncertain`, `--text`.)*
+2. Write `/app/work/overrides.json` (every override MUST cite `provenance_source` & `provenance_quote`):
+   ```json
+   {
+     "files": {
+       "incoming/doc_A.pdf": {
+         "metadata": {"title": "Verified Title", "year": 2024},
+         "version_stage": "revised_manuscript",
+         "primary_category": "materials_chemistry",
+         "provenance_source": "admin/version_notes.txt",
+         "provenance_quote": "Line 4: doc_A.pdf is the R2 revision of ..."
+       }
+     },
+     "work_group_links": [
+       {"files": ["doc_A.pdf", "paper_vor.pdf"], "reason": "alias_of", "provenance_source": "admin/version_notes.txt"}
+     ],
+     "extra_topics": [],
+     "extra_result_fields": {}
+   }
+   ```
+3. Re-run **Command 1** with `--overrides /app/work/overrides.json` (in `--mode copy`, staging refreshes cleanly without self-collision). Roll back any `copy`/`move` with SHA-256 verification via:
+   ```bash
+   python3 -B -X utf8 /skills/weekly-skill/scripts/run_pipeline.py --rollback /app/output/rollback_manifest.json
+   ```
+
+### Command 2 — Deterministic Post-Audit, Dynamic Contract Validation & Final Write (Mandatory)
 ```bash
-python -B -X utf8 "$SKILL_ROOT/scripts/classify_organize.py" \
-  --inventory "$WORK_DIR/inventory.json" \
-  --out-dir "$OUT_DIR" \
-  --template author_year_title \
-  --hierarchy by_topic_type \
-  --case-json /input/case.json
+python3 -B -X utf8 /skills/weekly-skill/scripts/audit_validate.py \
+  --result /app/output/result.json \
+  --case-json /input/case.json \
+  --organized-dir /app/output/organized_library \
+  --write-final /app/output/result.json
 ```
-*(Omit `--case-json` when running locally outside Harbor.)*
+*(Add `--extra-fields /app/work/extra_fields.json` when merging verified custom `output_contract` answers.)*
+Exit code `0` confirms: 100% file conservation, 6 rubric sections per record, zero hallucinated metadata, zero target collisions, 100% on-disk SHA-256 match, zero `NaN`/placeholders, and `case_id` + dynamic `output_contract` compliance.
 
-**Reconciling Administrative Notes & Custom Case Rules:**
-If `admin_directives_detected` in `result.json` (or manual inspection of `README`/`version_notes`/alias files) reveals verified provenance—for example, "file `doc_A.pdf` is actually the 2024 camera-ready revision of paper X"—record those verified facts in `$WORK_DIR/overrides.json` with explicit `provenance_source` and `provenance_quote`, and re-run Step 2 with `--overrides "$WORK_DIR/overrides.json"`:
-```json
-{
-  "files": {
-    "incoming/doc_A.pdf": {
-      "metadata": {"title": "Exact Title From Note", "year": 2024},
-      "version_stage": "revised_manuscript",
-      "version_tag": "R2",
-      "provenance_source": "admin/version_notes.txt",
-      "provenance_quote": "Line 4: doc_A.pdf is the R2 revised manuscript of ..."
-    }
-  }
-}
-```
+## 4. Edge-Case Handling Matrix
 
-### Step 3 — Materialize Organized Library (Safe & Reversible)
-Preview first or execute non-destructive staging (`--mode copy` by default; use `--mode move` only if the task explicitly requires in-place reorganization):
-```bash
-python -B -X utf8 "$SKILL_ROOT/scripts/apply_plan.py" \
-  --plan "$OUT_DIR/result.json" \
-  --source-dir "$INPUT_DIR" \
-  --target-dir "$OUT_DIR/organized_library" \
-  --mode copy \
-  --evidence-dir "$OUT_DIR"
-```
-This writes `operation_log.jsonl`, `rollback_manifest.json`, `before_after_diff.json`, verifies SHA-256 before and after every file operation, and updates `operation_evidence` inside `result.json`.
+| Condition | Detection | Disposition & Status |
+|---|---|---|
+| Empty / truncated PDF, bad JSON, spoofed `.pdf` | Magic bytes, `%PDF-`/`%%EOF`, JSON parse | `99_Needs_Review/Quarantine/Quarantine_Corrupted/` (`quarantined_corrupted`) |
+| Password-encrypted PDF | `/Encrypt` or `pdfinfo`/`pypdf` | `99_Needs_Review/Quarantine/Quarantine_Encrypted/` (`quarantined_encrypted`) |
+| Scanned image-only PDF | `page_count > 0` and text `< 25` chars | Optional `--enable-ocr`; else `Quarantine_OCR_Needed/` (`quarantined_ocr_needed`) |
+| GBK / UTF-16 / Chinese mojibake | Codec fallback (`utf-8`..`latin-1`) | Decodes cleanly + attaches `encoding_warnings` |
+| Misleading filename vs. content | Filename weight `0.35`, cannot win alone | Classified by content; flags `filename_content_conflict=true` |
+| Cross-disciplinary / ambiguous | Secondary `>= 0.55`; margin `<= 0.18` | Primary + secondary facets; confidence reduced (`needs_review_ambiguous`) |
+| Out-of-scope / unclassifiable | Top content score `< 2.0` | `99_Needs_Review/Unclassified/` (`needs_review_unclassified`) |
+| Same filename across folders | Basename + SHA-256 + work-group check | Exact dup vs. version vs. distinct works; collision-free paths |
+| Permission denied | `stat()` / `read_bytes()` `OSError` | Skipped safely (`failed_permission`); `partial` with `--resume` |
 
-To roll back an applied run at any time (and verify restored SHA-256 hashes):
-```bash
-python -B -X utf8 "$SKILL_ROOT/scripts/rollback_plan.py" \
-  --manifest "$OUT_DIR/rollback_manifest.json"
-```
+## 5. Output Deliverables & Package Resources
 
-### Step 4 — Search / Audit & Case-Specific Q&A
-If the task asks factual audit or search questions over the library (e.g., "which files are duplicates?", "which file is the official version of work X?", "which files lack DOI?"), query the structured index directly instead of relying on memory:
-```bash
-python -B -X utf8 "$SKILL_ROOT/scripts/query_index.py" \
-  --result "$OUT_DIR/result.json" \
-  --inventory "$WORK_DIR/inventory.json" \
-  --only-uncertain
-```
-Supported filters: `--category`, `--tag`, `--stage`, `--duplicate-status`, `--work-group`, `--missing-field`, `--only-uncertain`, `--text`.
+| Artifact / Resource | Purpose |
+|---|---|
+| `/app/output/result.json` | Contract-verified master JSON (6-element `catalog`, `work_groups`, `operation_evidence`, `failures_and_recovery`, `uncertainty`, `change_records`, custom `output_contract` keys) |
+| `/app/output/organized_library/` | Materialized, collision-free, SHA-256-verified directory hierarchy |
+| `/app/output/{catalog.json, catalog.csv, INDEX.md, conflicts_and_versions.md}` | Machine- & human-readable catalogs and version-conflict audit |
+| `/app/output/{operation_log.jsonl, rollback_manifest.json, before_after_diff.json}` | Reversible transaction log & SHA-256 rollback manifest |
+| `config/{taxonomy.json, naming_rules.json, output_schema.json}` | Reusable taxonomy, naming templates, and contract schema |
+| `references/methodology.md` & `examples/minimal_demo.md` | Full specification and minimal illustrative 2-command demo |
 
-### Step 5 — Strict Independent Validation (Mandatory Before Finishing)
-```bash
-python -B -X utf8 "$SKILL_ROOT/scripts/validate_output.py" \
-  --result "$OUT_DIR/result.json" \
-  --input-dir "$INPUT_DIR" \
-  --organized-dir "$OUT_DIR/organized_library" \
-  --case-json /input/case.json
-```
-Exit code `0` confirms:
-- 100% file conservation (`input_files == catalog_files`),
-- all 6 rubric sections present on every record,
-- zero hallucinated metadata (every populated core field has provenance; every null core field is listed in `missing_fields`),
-- zero target-path collisions / overwrites,
-- every materialized file's on-disk SHA-256 matches its source SHA-256,
-- zero `NaN`/`Infinity`/placeholder tokens, and full `case_id` + `output_contract` compliance.
-
----
-
-## 5. Exception & Edge-Case Handling Matrix
-
-| Condition | Detection Mechanism | Disposition | Honest Status & Recovery |
-|---|---|---|---|
-| **Corrupted / truncated PDF or malformed JSON / 0-byte file** | Magic bytes, missing `%PDF-`/`%%EOF`, parse error, `size == 0` | Routed to `99_Needs_Review/Quarantine/Quarantine_Corrupted/` | `quarantined_corrupted`; never guesses metadata |
-| **Spoofed extension** (e.g., HTML error page or plain text named `.pdf`) | Magic-byte vs. extension check | Flagged `extension_mismatch_warning`, quarantined | `quarantined_corrupted`; reports actual detected format |
-| **Password-encrypted PDF** | `/Encrypt` dictionary or `pdfinfo`/`pypdf` encryption signal | Routed to `99_Needs_Review/Quarantine/Quarantine_Encrypted/` | `quarantined_encrypted`; advises authorized decryption (`qpdf`) |
-| **Image-only scanned PDF (no text layer)** | `page_count > 0` and extracted text `< 25` chars | Optional OCR with `--enable-ocr`; else `Quarantine_OCR_Needed/` | `quarantined_ocr_needed`; flags `ocr_needed=true` |
-| **GBK / UTF-16 / Chinese mojibake** | Ordered codec fallback (`utf-8` -> `gb18030` -> `gbk` -> `cp1252` -> `latin-1`) + mojibake detector | Decodes cleanly when possible; attaches `encoding_warnings` | Preserves encoding diagnostics in `file_type` & `uncertainty` |
-| **Misleading filename vs. content** | Filename hint capped at `0.35` weight & blocked from winning without content evidence | Classified strictly by actual body/metadata; sets `filename_content_conflict=true` | Logged in `classification.rationale` and `uncertainty` |
-| **Boundary-ambiguous / Cross-disciplinary** | Top-2 margin ratio `<= 0.18` or secondary ratio `>= 0.55` | Primary + up to 2 secondary labels; calibrated confidence reduced | `needs_review_ambiguous` when margin is tight |
-| **Out-of-scope / Unclassifiable** | Top content-grounded score `< 2.0` | Routed to `99_Needs_Review/Unclassified/` | `needs_review_unclassified`; never forces a fake domain |
-| **Same filename across folders** | Basename collision check + SHA-256 + work-group check | Distinguishes exact duplicate vs. version vs. distinct works; appends hash/stage suffix | Recorded explicitly in `conflict_resolutions` & `conflicts_and_versions.md` |
-| **Permission denied / unreadable file** | `stat()` / `read_bytes()` `OSError` handler | Skipped safely during `apply_plan.py`; never crashes batch | `failed_permission` in `failures_and_recovery` + `--resume` guidance |
-
----
-
-## 6. Reference Documents & Self-Verification
-
-- Detailed algorithm specification: [references/methodology.md](references/methodology.md)
-- Harbor runtime execution checklist: [references/runtime_checklist.md](references/runtime_checklist.md)
-- Illustrative minimal demo: `examples/sample_library/` and `examples/sample_output_result.json`
-- Run the complete offline test suite anytime with:
-  ```bash
-  python -B -X utf8 "$SKILL_ROOT/tests/run_self_tests.py"
-  ```
+- **Offline self-test suite:** `python3 -B -X utf8 /skills/weekly-skill/tests/run_self_tests.py`
