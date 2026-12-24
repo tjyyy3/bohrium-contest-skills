@@ -1,0 +1,163 @@
+{
+  "is_example": true,
+  "example_notice": "Illustrative output of scripts/parse_document.py parse. Not produced from any official competition case.",
+  "schema_version": "1.0.0",
+  "source_file": "/input/sample_paper.pdf",
+  "status": "completed",
+  "triage": {
+    "ok": true,
+    "backend": "pymupdf",
+    "total_pages": 2,
+    "pages": [
+      {
+        "page": 1,
+        "pdf_page_label": "1",
+        "page_class": "native_text",
+        "non_ws_chars": 1820,
+        "image_coverage": 0.08,
+        "garble_ratio": 0.0,
+        "source_method": "pymupdf_blocks"
+      },
+      {
+        "page": 2,
+        "pdf_page_label": "2",
+        "page_class": "native_text",
+        "non_ws_chars": 1410,
+        "image_coverage": 0.0,
+        "garble_ratio": 0.0,
+        "source_method": "pymupdf_blocks"
+      }
+    ]
+  },
+  "metadata": {
+    "title": "Layout-Aware Structural Parsing of Multi-Column Scientific Papers",
+    "title_provenance": { "page": 1, "printed_page": "1", "bbox": [54.0, 62.0, 558.0, 84.0] },
+    "authors": "A. Researcher, B. Scientist",
+    "affiliations": [
+      { "text": "Department of Computational Science, Example University", "page": 1, "bbox": [54.0, 102.0, 420.0, 114.0] }
+    ],
+    "abstract": "Accurate structural parsing of two-column academic PDFs prevents cross-column interleaving and preserves table and equation provenance.",
+    "abstract_provenance": { "page": 1, "printed_page": "1", "bbox": [54.0, 130.0, 558.0, 168.0] },
+    "doi": "not_reported",
+    "arxiv_id": "not_reported"
+  },
+  "sections": [
+    {
+      "section_id": "sec_01",
+      "parent_id": null,
+      "level": 1,
+      "number": "1",
+      "title": "Introduction",
+      "label": "1 Introduction",
+      "section_path": "1 Introduction",
+      "page_start": 1,
+      "page_end": 1,
+      "bbox": [54.0, 188.0, 220.0, 202.0]
+    },
+    {
+      "section_id": "sec_02",
+      "parent_id": "sec_01",
+      "level": 2,
+      "number": "1.1",
+      "title": "Formulation",
+      "label": "1.1 Formulation",
+      "section_path": "1 Introduction > 1.1 Formulation",
+      "page_start": 1,
+      "page_end": 2,
+      "bbox": [316.0, 188.0, 460.0, 202.0]
+    }
+  ],
+  "body_blocks": [
+    {
+      "block_id": "p1_b5",
+      "role": "body_paragraph",
+      "section_path": "1 Introduction",
+      "page": 1,
+      "printed_page": "1",
+      "column_index": 1,
+      "bbox": [54.0, 210.0, 286.0, 290.0],
+      "text": "Scientific PDFs commonly use double-column layouts where naive text extraction interleaves adjacent lines across columns [1].",
+      "stitched_continuation": true,
+      "provenance_spans": [
+        { "page": 1, "printed_page": "1", "bbox": [54.0, 210.0, 286.0, 290.0], "column_index": 1, "source_method": "pymupdf_blocks", "confidence": 1.0 },
+        { "page": 1, "printed_page": "1", "bbox": [316.0, 210.0, 558.0, 244.0], "column_index": 2, "source_method": "pymupdf_blocks", "confidence": 1.0 }
+      ]
+    }
+  ],
+  "tables": [
+    {
+      "table_id": "table_01",
+      "label": "Table 1",
+      "caption": "Table 1: Cross-page benchmark comparison across parser configurations.",
+      "pages": [1, 2],
+      "page": 1,
+      "bbox": [54.0, 560.0, 558.0, 690.0],
+      "merged_cross_page": true,
+      "image_only": false,
+      "markdown": "| Method | F1 | Latency (s) |\n| --- | --- | --- |\n| Baseline | 0.72 | 1.4 |\n| Layout-Aware | 0.94 | 0.8 |",
+      "html": "<table>\n  <thead>\n    <tr>\n      <th>Method</th>\n      <th>F1</th>\n      <th>Latency (s)</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>Baseline</td>\n      <td>0.72</td>\n      <td>1.4</td>\n    </tr>\n    <tr>\n      <td>Layout-Aware</td>\n      <td>0.94</td>\n      <td>0.8</td>\n    </tr>\n  </tbody>\n</table>"
+    }
+  ],
+  "equations": [
+    {
+      "equation_id": "eq_01",
+      "equation_number": "(1)",
+      "raw_text": "ΔE = αx2 + βy1 (1)",
+      "normalized_text": "ΔE = αx^{2} + βy_{1} (1)",
+      "has_super_or_subscript": true,
+      "symbol_inventory": { "greek_letters": ["Δ", "α", "β"], "math_operators": ["+", "="] },
+      "fidelity_status": "clean",
+      "page": 1,
+      "bbox": [324.0, 296.0, 540.0, 316.0],
+      "section_path": "1 Introduction > 1.1 Formulation"
+    }
+  ],
+  "figures": [
+    {
+      "figure_id": "fig_01",
+      "label": "Fig. 1",
+      "caption": "Fig. 1: Overview of horizontal zone partitioning (a) and vertical gutter detection (b).",
+      "subpanel_labels": ["a", "b"],
+      "page": 1,
+      "caption_bbox": [316.0, 440.0, 558.0, 466.0],
+      "image_bbox": [316.0, 340.0, 558.0, 434.0],
+      "section_path": "1 Introduction > 1.1 Formulation"
+    }
+  ],
+  "footnotes": [
+    {
+      "footnote_id": "fn_p1_b11",
+      "text": "* Corresponding author: example@university.edu",
+      "page": 1,
+      "bbox": [54.0, 718.0, 280.0, 730.0]
+    }
+  ],
+  "headers_footers": [
+    {
+      "id": "hf_p1_b0",
+      "role": "running_header",
+      "text": "Journal of Example Science | Vol. 12 (2026)",
+      "page": 1,
+      "bbox": [54.0, 24.0, 320.0, 34.0]
+    }
+  ],
+  "references": [
+    {
+      "ref_id": "ref_1",
+      "number": "1",
+      "raw_text": "[1] J. Doe and A. Smith. Reading order analysis for academic PDFs. J. Doc. Anal., 2024.",
+      "year": "2024",
+      "doi": "not_reported",
+      "page": 2,
+      "bbox": [54.0, 520.0, 558.0, 540.0]
+    }
+  ],
+  "uncertainty": [],
+  "provenance_summary": {
+    "total_extracted_elements": 5,
+    "page_anchored_count": 5,
+    "page_anchor_rate": 1.0,
+    "bbox_anchored_count": 5,
+    "bbox_anchor_rate": 1.0
+  }
+}

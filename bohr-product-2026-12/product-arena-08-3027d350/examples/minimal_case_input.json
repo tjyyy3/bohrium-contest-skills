@@ -1,0 +1,23 @@
+{
+  "is_example": true,
+  "example_notice": "Minimal illustrative Harbor case input demonstrating the expected interface. Not an official evaluation case.",
+  "case_id": "example-pdf-parse-001",
+  "title": "Illustrative Two-Column Academic PDF Parsing Request",
+  "input_files": [
+    "/input/sample_paper.pdf"
+  ],
+  "task_prompt": "Parse the attached two-column research PDF into reading-order sections, tables (Markdown + HTML + structured cells), display equations with symbol fidelity, figure captions, footnotes, and references, keeping exact page and bounding-box provenance for every extracted element and explicitly flagging any garbled or unreadable regions.",
+  "output_contract": {
+    "required_fields": [
+      "metadata",
+      "sections",
+      "body_blocks",
+      "tables",
+      "equations",
+      "figures",
+      "footnotes",
+      "headers_footers",
+      "references"
+    ]
+  }
+}

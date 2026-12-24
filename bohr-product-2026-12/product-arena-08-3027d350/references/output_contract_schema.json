@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Research PDF Parsing Skill Output & Harbor Result Schema",
+  "description": "Reference schema for both parsed_document.json (full structured parser artifact) and Harbor /app/output/result.json envelope.",
+  "definitions": {
+    "provenance_span": {
+      "type": "object",
+      "required": ["page", "source_method"],
+      "properties": {
+        "page": { "type": "integer", "minimum": 1, "description": "1-indexed physical PDF page number." },
+        "printed_page": { "type": ["string", "null"], "description": "Printed page label if distinct or detected (e.g. 'ii', '142')." },
+        "bbox": {
+          "type": ["array", "null"],
+          "items": { "type": "number" },
+          "minItems": 4,
+          "maxItems": 4,
+          "description": "[x0, y0, x1, y1] in PDF points (top-left origin)."
+        },
+        "bbox_norm": {
+          "type": ["array", "null"],
+          "items": { "type": "number" },
+          "minItems": 4,
+          "maxItems": 4,
+          "description": "Normalized [x0/W, y0/H, x1/W, y1/H] in [0, 1]."
+        },
+        "column_index": { "type": "integer", "minimum": 0, "description": "0=full-width spanning; 1..N=left-to-right column." },
+        "source_method": { "type": "string" },
+        "confidence": { "type": "number", "minimum": 0.0, "maximum": 1.0 }
+      }
+    },
+    "uncertainty_item": {
+      "type": "object",
+      "required": ["code", "severity", "message", "page"],
+      "properties": {
+        "code": {
+          "type": "string",
+          "enum": [
+            "encrypted_pdf",
+            "scanned_no_text_layer",
+            "ocr_unavailable",
+            "ocr_low_confidence",
+            "cid_garbled_font",
+            "math_glyph_loss",
+            "image_only_table",
+            "cross_column_ambiguity",
+            "page_number_mismatch",
+            "degraded_backend_no_bbox",
+            "missing_section_or_field",
+            "invalid_or_empty_input",
+            "partial_page_range"
+          ]
+        },
+        "severity": { "type": "string", "enum": ["info", "warning", "error"] },
+        "page": { "type": ["integer", "null"] },
+        "bbox": { "type": ["array", "null"] },
+        "region_id": { "type": ["string", "null"] },
+        "message": { "type": "string" },
+        "human_takeover": { "type": "string" },
+        "crop_path": { "type": ["string", "null"] }
+      }
+    }
+  },
+  "type": "object",
+  "required": [
+    "schema_version",
+    "source_file",
+    "status",
+    "triage",
+    "metadata",
+    "sections",
+    "body_blocks",
+    "tables",
+    "equations",
+    "figures",
+    "footnotes",
+    "headers_footers",
+    "references",
+    "uncertainty",
+    "provenance_summary"
+  ],
+  "properties": {
+    "schema_version": { "type": "string" },
+    "source_file": { "type": "string" },
+    "status": {
+      "type": "string",
+      "enum": ["completed", "partial", "cannot_determine", "refused", "failed"]
+    },
+    "triage": { "type": "object" },
+    "metadata": { "type": "object" },
+    "sections": { "type": "array" },
+    "body_blocks": { "type": "array" },
+    "tables": { "type": "array" },
+    "equations": { "type": "array" },
+    "figures": { "type": "array" },
+    "footnotes": { "type": "array" },
+    "headers_footers": { "type": "array" },
+    "references": { "type": "array" },
+    "citations": { "type": "array" },
+    "uncertainty": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/uncertainty_item" }
+    },
+    "provenance_summary": { "type": "object" }
+  }
+}
