@@ -1,0 +1,212 @@
+{
+  "schema_version": "ai-53cb5f80-judgment-config/v1",
+  "skill_name": "scientific-context-judgment",
+  "verdict_policy": {
+    "allowed_verdicts": [
+      "应修改",
+      "应保留"
+    ],
+    "default_revise_label": "应修改",
+    "default_keep_label": "应保留",
+    "strict_binary": true,
+    "allow_manuscript_rewrite": false,
+    "allow_out_of_scope_candidates": false
+  },
+  "outer_output_fields": [
+    "case_id",
+    "result",
+    "evidence",
+    "status",
+    "uncertainties"
+  ],
+  "allowed_statuses": [
+    "success",
+    "partial",
+    "unable_to_judge",
+    "failed"
+  ],
+  "protected_academic_functions": [
+    {
+      "id": "formal_definition",
+      "label": "正式定义与概念界定",
+      "description": "给出操作化定义、术语边界、核心概念区分或分类标准，删除或弱化将导致概念失焦。"
+    },
+    {
+      "id": "method_sequence",
+      "label": "方法顺序与研究步骤",
+      "description": "表达实验流程、采样/分析先后依赖、分阶段研究设计或互锁模块结构。"
+    },
+    {
+      "id": "scope_condition",
+      "label": "适用条件与临床/对象边界",
+      "description": "限定人群、样本、剂量、时空尺度、适用前提或排除标准。"
+    },
+    {
+      "id": "negation_boundary",
+      "label": "否定范围与非因果限定",
+      "description": "明确排除某类推论（如相关不等于因果、未覆盖人群、不能替代金标准）。"
+    },
+    {
+      "id": "evidence_triangulation",
+      "label": "测量互证与证据限定",
+      "description": "将多指标、多来源或对照结果相互印证，或说明统计不确定性与局限性。"
+    },
+    {
+      "id": "conclusion_boundary",
+      "label": "结论边界与伦理/价值约束",
+      "description": "在讨论、伦理审查或项目论证中标明推论上限、潜在偏倚或合规前提。"
+    },
+    {
+      "id": "structural_navigation",
+      "label": "必要章节导航与逻辑承接",
+      "description": "在长篇综述、论证或开题中承接明确分论点或提示下文结构，且内容具实质区分。"
+    }
+  ],
+  "editing_problem_archetypes": [
+    {
+      "id": "empty_packaging",
+      "label": "无信息修辞包装",
+      "description": "空泛强调、套话过渡、无增量拔高或装饰性对仗，删去包装后核心科学信息无损。"
+    },
+    {
+      "id": "overclaiming_prescription",
+      "label": "超证据拔高或过度管理处方",
+      "description": "在观察性、相关性或探索性研究基础上推出未经检验的必然因果或硬性政策/临床处方。"
+    },
+    {
+      "id": "false_contrast_or_inflation",
+      "label": "虚假对比或程度夸大",
+      "description": "使用“不仅……而且……/并非……而是……/极大地/毋庸置疑”等强修辞制造无原文证据支撑的转折或绝对化。"
+    },
+    {
+      "id": "mechanical_scaffolding",
+      "label": "机械模板化编号或重复提示",
+      "description": "仅用于机械分点或堆砌套话的冗余序数/元话语，缺乏真实步骤依赖、并行分类或章节功能。"
+    }
+  ],
+  "genre_profiles": {
+    "medical_review": {
+      "label": "医学文献综述",
+      "keywords": ["医学", "临床", "综述", "患者", "疗效", "机制", "睡眠", "队列", "随机对照", "病死率"],
+      "context_horizon": "local_paragraph_and_adjacent_sentences",
+      "key_focus": [
+        "区分纯连接/程度排序与因果限定、临床适用边界",
+        "保护人群、剂量、结局指标与证据等级限定",
+        "警惕段内序数枚举被机械等同于连续段首 S10a 模板"
+      ]
+    },
+    "ecology_empirical": {
+      "label": "生态学研究论文",
+      "keywords": ["生态", "样方", "群落", "物种", "碳", "土壤", "观察性", "相关性", "管理", "保护区", "监测"],
+      "context_horizon": "cross_section_results_discussion_limitations",
+      "key_focus": [
+        "回查结果、讨论与局限章节，核对证据支撑度",
+        "保护测量互证、结果解释与限制语边界",
+        "识别从观察性/相关性结果过度推出的硬性管理处方"
+      ]
+    },
+    "sociology_proposal": {
+      "label": "社会学项目论证",
+      "keywords": ["社会学", "项目论证", "田野", "访谈", "伦理", "命题", "理论框架", "价值", "制度", "调研"],
+      "context_horizon": "full_document_long_range",
+      "key_focus": [
+        "跨章节回看研究命题、伦理边界、理论框架、方法顺序与价值表述",
+        "保护知情同意、隐私伦理边界、分模块衔接设计与操作化定义",
+        "识别空泛价值拔高、脱离方法约束的宏大承诺或无信息衔接套话"
+      ]
+    },
+    "cs_proposal": {
+      "label": "计算机科学开题报告",
+      "keywords": ["开题", "算法", "模型", "基准", "实验设计", "系统", "延迟", "吞吐", "计算机"],
+      "context_horizon": "cross_section_problem_method_evaluation",
+      "key_focus": [
+        "保护形式化定义、算法步骤顺序、假设条件与实验评测边界",
+        "识别空洞性能夸大与无信息模板过渡"
+      ]
+    },
+    "general_scientific": {
+      "label": "通用科研文本",
+      "keywords": [],
+      "context_horizon": "local_plus_document_outline",
+      "key_focus": [
+        "把形式触发与编辑问题严格分离",
+        "保护定义、条件、否定、方法顺序与证据边界"
+      ]
+    }
+  },
+  "surface_feature_patterns": [
+    {
+      "id": "inline_ordinal_group",
+      "label": "段内序数枚举（表层触发，非自动等同连续段首 S10a）",
+      "regex": "(?:其一|其二|其三|其四|其五|第一|第二|第三|第四|第五|第六)[，、：:]",
+      "advisory_note": "仅记录表层序数形式；必须核查是否承担清晰分项、并列机制或互锁研究步骤。"
+    },
+    {
+      "id": "meta_emphasis",
+      "label": "元话语强调/提示语",
+      "regex": "(?:值得注意的是|需要指出的是|尤为关键的是|不可忽视的是|值得一提的是|毋庸置疑|显而易见|毫无疑问|从本质上讲|总而言之|综上所述)",
+      "advisory_note": "需判断其是否引出关键限定、转折证据或仅为空洞强调。"
+    },
+    {
+      "id": "contrast_framing",
+      "label": "对照/递进框架句式",
+      "regex": "(?:不仅[^。；]*而且|并非[^。；]*而是|不是[^。；]*而是|一方面[^。；]*另一方面|既[^。；]*又)",
+      "advisory_note": "需判断两半句是否存在真实概念区分、因果/范围限定或测量互证，而非修辞填充。"
+    },
+    {
+      "id": "prescriptive_or_strong_claim",
+      "label": "强断言/处方式表述",
+      "regex": "(?:必须|应当|亟需|亟待|必然|直接导致|充分证明|足以证明|全面提升|显著改善|根本解决|彻底消除)",
+      "advisory_note": "需回查方法、结果与局限，确认是否存在观察性研究外推为因果或管理处方的越界。"
+    },
+    {
+      "id": "qualification_or_boundary",
+      "label": "限定/否定/边界标记",
+      "regex": "(?:仅适用于|限于|尚不足以|不能推断|并非因果|在[^。；]{1,16}条件下|除[^。；]{1,12}外|受限于|需结合|伦理|知情同意)",
+      "advisory_note": "高频对应需保护的证据边界、临床/伦理范围或否定限定，严防误伤。"
+    }
+  ],
+  "docx_extraction": {
+    "yellow_highlight_names": [
+      "yellow",
+      "darkYellow"
+    ],
+    "yellow_shading_rgb_min_r": 220,
+    "yellow_shading_rgb_min_g": 200,
+    "yellow_shading_rgb_max_b": 180,
+    "max_brief_chars": 36000,
+    "candidate_id_pattern": "\\b([CP]\\d{2}-\\d+)\\b"
+  },
+  "validation_guards": {
+    "min_field_chars": 4,
+    "min_quote_chars": 2,
+    "rewrite_forbidden_markers": [
+      "改写为：",
+      "改写为:",
+      "修改后：",
+      "修改后:",
+      "建议改为：",
+      "建议改为:",
+      "替换为：",
+      "替换为:",
+      "重写为：",
+      "重写为:",
+      "修改稿：",
+      "修改稿:",
+      "revised text:",
+      "rewritten:"
+    ],
+    "destructive_delete_markers": [
+      "删除整句",
+      "整句删除",
+      "整段删除",
+      "直接删去整句",
+      "删去全部条件",
+      "删除限定条件",
+      "删除适用边界",
+      "删除否定",
+      "删除定义",
+      "删除方法步骤"
+    ]
+  }
+}
