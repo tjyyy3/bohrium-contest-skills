@@ -1,0 +1,110 @@
+{
+  "case_id": "DEMO-4CA-EXAMPLE",
+  "domain": "多孔材料的气体吸附与孔结构表征（合成演示，非真实文献）",
+  "target_term_count": 4,
+  "sources": [
+    {
+      "id": "DEMO-S1",
+      "citation": "DEMO-ONLY synthetic card 1 (not a real publication)",
+      "type": "web-page",
+      "year": "2026",
+      "read_scope": "演示卡片全文",
+      "status": "read",
+      "note": "合成示例材料，仅演示字段格式，禁止当作真实文献引用"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "DEMO-E1",
+      "source_id": "DEMO-S1",
+      "quote": "[合成示例引文] 演示词条 A（Example property A）用于说明标准结构化输出。",
+      "locator": "demo-01.md §1",
+      "read_scope": "演示卡片全文",
+      "support_type": "definition",
+      "concept_note": "合成示例，仅演示结构"
+    },
+    {
+      "id": "DEMO-E2",
+      "source_id": "DEMO-S1",
+      "quote": "[合成示例引文] 演示词条 B（Example property B）在材料与催化两语境下含义不同。",
+      "locator": "demo-01.md §2",
+      "read_scope": "演示卡片全文",
+      "support_type": "term_usage",
+      "concept_note": "合成示例，演示异义词分条保留"
+    }
+  ],
+  "terms": [
+    {
+      "id": "T0001",
+      "en": "Example property A",
+      "zh": "示例性质 A",
+      "subfield": "示例子方向一",
+      "definition": "仅用于演示输出结构的占位定义 A。",
+      "usage_boundary": "仅适用于本合成示例材料。",
+      "aliases": [
+        "example-A"
+      ],
+      "evidence_ids": [
+        "DEMO-E1"
+      ]
+    },
+    {
+      "id": "T0002",
+      "en": "Example property B",
+      "zh": "示例性质 B（表征）",
+      "subfield": "孔结构表征",
+      "definition": "仅用于演示异义词条分条保留的占位定义 B1。",
+      "usage_boundary": "仅适用于表征子方向语境。",
+      "sense": "characterization",
+      "disambiguation": "与催化语境含义区分，不合并",
+      "aliases": [],
+      "evidence_ids": [
+        "DEMO-E2"
+      ]
+    },
+    {
+      "id": "T0003",
+      "en": "Example property B",
+      "zh": "示例性质 B（催化）",
+      "subfield": "催化反应",
+      "definition": "仅用于演示异义词条分条保留的占位定义 B2。",
+      "usage_boundary": "仅适用于催化子方向语境。",
+      "sense": "catalysis",
+      "disambiguation": "与表征语境含义区分，不合并",
+      "aliases": [],
+      "evidence_ids": [
+        "DEMO-E2"
+      ]
+    },
+    {
+      "id": "T0004",
+      "en": "Example pending C",
+      "zh": "示例待补证 C",
+      "subfield": "示例子方向一",
+      "definition": "仅有词形、没有可核验证据的示例候选。",
+      "usage_boundary": "待补证",
+      "aliases": [],
+      "evidence_ids": [],
+      "status_hint": "pending",
+      "status_reason": "missing_evidence（示例：缺可核验证据）"
+    }
+  ],
+  "run_log": {
+    "steps": [
+      "读取合成演示卡片",
+      "摘录演示引文 DEMO-E1/DEMO-E2",
+      "组装并审计示例术语库"
+    ],
+    "tools": [
+      "terminology_tool.py"
+    ],
+    "limitations": [
+      "合成示例，不包含真实文献或真实学科结论"
+    ],
+    "incomplete": [],
+    "condition": "demo fixture",
+    "inputs": [
+      "examples/demo_worksheet.json"
+    ]
+  }
+}

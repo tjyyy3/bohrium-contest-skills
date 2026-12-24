@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0",
+  "library_version": "1.0.0",
+  "case_id": "SEED-LIBRARY",
+  "domain": "多孔材料的气体吸附与孔结构表征",
+  "generated_at": "2026-12-24T04:21:21Z",
+  "model": "DeepSeek-V4.1-Flash",
+  "mode": "skill",
+  "tool": "terminology_tool.py 1.1.0",
+  "python": "3.12.2",
+  "condition": "离线种子库：只整理候选词形，未取得可核验的官方来源卡片与逐字引文",
+  "actor": "agent",
+  "started_at": "2026-12-24T04:21:21Z",
+  "finished_at": "2026-12-24T04:21:21Z",
+  "network_used": false,
+  "human_changes": [],
+  "inputs": [
+    "4ca-library-worksheet.json (local seed worksheet, not shipped with the package)"
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "note": "读取题面与官方输出契约（terms/pending/sources/evidence/changes/run-log/summary）"
+    },
+    {
+      "step": 2,
+      "note": "检查公开材料包：C01/C02/C03 的 materials（来源卡片、旧术语表、证据、变更请求）未随下载提供"
+    },
+    {
+      "step": 3,
+      "note": "将 6 个候选词形保留为 pending，写明 blocked 原因；不编造引文与定位"
+    },
+    {
+      "step": 4,
+      "note": "用 terminology_tool.py 按官方字段生成并审计 library/"
+    }
+  ],
+  "steps_count": 4,
+  "tools_used": [
+    "terminology_tool.py"
+  ],
+  "outputs": [
+    "terms.json",
+    "pending.json",
+    "sources.json",
+    "evidence.json",
+    "changes.json",
+    "run-log.json",
+    "summary.md"
+  ],
+  "limitations": [
+    "官方公开材料包缺失：source-cards、existing-library.json、existing-evidence.json、sources.json、change-requests.json 无法获得",
+    "没有任何逐字引文与定位，因此 0 条 collected、6 条 pending；pending 原因均为缺少可核验原文证据",
+    "未在任何真实词条上验证学科定义与边界判断"
+  ],
+  "incomplete": [
+    "待公开材料补齐后：为 6 个候选补证并转为 collected，或写明概念错配/结构未确认等原因"
+  ],
+  "warnings": [],
+  "issues": []
+}

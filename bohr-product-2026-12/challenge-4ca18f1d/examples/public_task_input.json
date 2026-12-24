@@ -1,0 +1,30 @@
+{
+  "schema_version": "writing25-input@1.0",
+  "case_id": "PUBLIC-SEED-4CA18F1D",
+  "title": "公开种子任务｜多孔材料气体吸附与孔结构表征术语库",
+  "mode": "audit",
+  "visibility": "public",
+  "domain": "材料科学",
+  "subfield": "多孔材料的气体吸附与孔结构表征",
+  "skill_type": "domain_or_general",
+  "scope": [
+    "孔尺度与孔径分布",
+    "孔容与表面积",
+    "吸附表征曲线"
+  ],
+  "target_term_count": 6,
+  "quantity_policy": "目标为范围控制，不得为凑数编造；允许不足并说明原因。",
+  "network_policy": "offline_materials_only",
+  "existing_library": "../library/terms.json",
+  "pending_file": "../library/pending.json",
+  "source_index": "../library/sources.json",
+  "evidence_file": "../library/evidence.json",
+  "output_directory": "outputs/PUBLIC-SEED",
+  "run_profile": {
+    "kind": "offline_seed_package",
+    "network": false,
+    "max_agent_steps": 64,
+    "max_wall_minutes": 15,
+    "model": "DeepSeek-V4.1-Flash"
+  }
+}

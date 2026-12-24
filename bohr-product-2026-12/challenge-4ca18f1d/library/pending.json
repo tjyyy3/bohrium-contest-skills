@@ -1,0 +1,91 @@
+{
+  "case_id": "SEED-LIBRARY",
+  "domain": "多孔材料的气体吸附与孔结构表征",
+  "updated_at": "2026-12-24T04:21:21Z",
+  "terms": [
+    {
+      "term_id": "P0001",
+      "zh": "BET 比表面积",
+      "en": "BET specific surface area",
+      "subfield": "比表面积与孔容",
+      "definition": "（草案，待文献核验）以 BET 方程由氮气/氩气吸附等温线计算的比表面积指标。",
+      "usage_boundary": "（草案）需在相对压力适用区间内取点，微孔材料需谨慎。",
+      "aliases": [
+        "BET surface area"
+      ],
+      "evidence_ids": [],
+      "status": "pending",
+      "status_reason": "missing_evidence：官方公开材料包缺少来源卡片与证据文件，无法取得原文逐字引文与定位；保留为 pending，补齐材料后再补证收录。"
+    },
+    {
+      "term_id": "P0002",
+      "zh": "孔径分布",
+      "en": "pore size distribution",
+      "subfield": "孔结构表征",
+      "definition": "（草案，待文献核验）按孔径区间给出的孔容或表面积分布。",
+      "usage_boundary": "（草案）数值依赖所采用模型（如 BJH、NLDFT）与吸附质。",
+      "aliases": [
+        "PSD"
+      ],
+      "evidence_ids": [],
+      "status": "pending",
+      "status_reason": "missing_evidence：官方公开材料包缺少来源卡片与证据文件，无法取得原文逐字引文与定位；保留为 pending，补齐材料后再补证收录。"
+    },
+    {
+      "term_id": "P0003",
+      "zh": "微孔孔容",
+      "en": "micropore volume",
+      "subfield": "孔容",
+      "definition": "（草案，待文献核验）孔径小于 2 nm 的孔所贡献的孔容。",
+      "usage_boundary": "（草案）常用 t-plot、DR 等方法估算，方法间不可直接互换。",
+      "aliases": [
+        "micropore capacity"
+      ],
+      "evidence_ids": [],
+      "status": "pending",
+      "status_reason": "missing_evidence：官方公开材料包缺少来源卡片与证据文件，无法取得原文逐字引文与定位；保留为 pending，补齐材料后再补证收录。"
+    },
+    {
+      "term_id": "P0004",
+      "zh": "滞后环",
+      "en": "hysteresis loop",
+      "subfield": "吸附等温线",
+      "definition": "（草案，待文献核验）吸附支与脱附支不重合形成的环。",
+      "usage_boundary": "（草案）其形状与介孔/孔网络结构相关，需结合等温线类型解读。",
+      "aliases": [
+        "adsorption hysteresis"
+      ],
+      "evidence_ids": [],
+      "status": "pending",
+      "status_reason": "missing_evidence：官方公开材料包缺少来源卡片与证据文件，无法取得原文逐字引文与定位；保留为 pending，补齐材料后再补证收录。"
+    },
+    {
+      "term_id": "P0005",
+      "zh": "非局域密度泛函理论",
+      "en": "NLDFT",
+      "subfield": "孔结构表征",
+      "definition": "（草案，待文献核验）用于由吸附等温线反演孔径分布的理论方法。",
+      "usage_boundary": "（草案）缩写含义与模型参数需按所选软件核验。",
+      "aliases": [
+        "non-local density functional theory"
+      ],
+      "evidence_ids": [],
+      "status": "pending",
+      "status_reason": "missing_evidence：官方公开材料包缺少来源卡片与证据文件，无法取得原文逐字引文与定位；保留为 pending，补齐材料后再补证收录。"
+    },
+    {
+      "term_id": "P0006",
+      "zh": "物理吸附等温线",
+      "en": "physisorption isotherm",
+      "subfield": "吸附等温线",
+      "definition": "（草案，待文献核验）在恒定温度下物理吸附量与相对压力的关系曲线。",
+      "usage_boundary": "（草案）需注明吸附质、温度与预处理条件。",
+      "aliases": [
+        "gas adsorption isotherm"
+      ],
+      "evidence_ids": [],
+      "status": "pending",
+      "status_reason": "missing_evidence：官方公开材料包缺少来源卡片与证据文件，无法取得原文逐字引文与定位；保留为 pending，补齐材料后再补证收录。"
+    }
+  ]
+}
