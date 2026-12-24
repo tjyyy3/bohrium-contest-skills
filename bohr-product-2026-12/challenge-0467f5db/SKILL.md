@@ -19,12 +19,13 @@ description: 以可核对的参考集为分母，核对检索结果命中、计�
 
 ## 流程
 ### 1. 冻结参考集
-- 去重（标识符相同，或归一化标题+年份相同）；保留首个，重复项记入 `duplicates`。
-- 记录 `frozen_version`、来源（综述/指南/专家清单/检索导出）、纳入理由；不可用条目（撤稿/无法获取全文/权限）记入 `reference_set.excluded`，在 `hit_matrix` 标 `unavailable`，并注明是否计入分母（默认不计入，分母=eligible）。
+- 去重（DOI/PMID/PMCID/arXiv 任一标识符相同，或归一化标题+年份相同且无冲突 DOI/PMID）；保留首个，重复项记入 `duplicates`。
+- 记录 `frozen_version`、来源（综述/指南/专家清单/检索导出）、纳入理由；不可用条目（`eligible=false`、`retracted`/`is_retracted`、撤稿/withdrawn/无法获取全文/权限不足）记入 `reference_set.excluded`，在 `hit_matrix` 标 `unavailable`，并注明是否计入分母（默认不计入，分母=eligible；`not_available_metadata_only` 保留在分母）。
 - 分母 `denominator` 只由 eligible 条目构成。
 
 ### 2. 命中判定
-- 规则顺序：① DOI/PMID 等标识符精确匹配；② 归一化标题精确匹配（小写、去标点/变音、压缩空白）；③ 标题 token Jaccard ≥ 0.85 且年份相差 ≤1 且有作者姓氏重叠 → 命中；若标题高度相似但**作者或年份明显冲突**→ 记为 `ambiguous` 待人工裁决，不得静默判命中或未命中。
+- 规则顺序：① DOI 精确（去 `doi:`/`https://doi.org/` 与 `%2F`）；② PMID 精确；③ PMCID 精确（`PMC\d+`）；④ arXiv ID 精确（含 `10.48550/arXiv.*` 与版本号归一）；⑤ 归一化标题精确匹配（去除 HTML/JATS 标签与实体、NFKD 去变音、小写、压缩空白）；⑥ 标题 token Jaccard ≥ 0.85（英文词元 + 中文 2-gram）且年份相差 ≤1 且有作者姓氏/机构名重叠 → 命中；若短标题或近似标题但**作者或年份明显冲突**→ 记为 `ambiguous` 待人工裁决，不得静默判命中或未命中。
+- 支持 Crossref（`DOI`/`title[]`/`author[].family`/`issued.date-parts`/`<jats:p>`）、EuropePMC（`pmid`/`pmcid`/`authorString`/`authorList.author[].lastName`/`collectiveName`/`pubYear`/`abstractText`/`keywordList`）与常见中文/英文题录格式。
 - 每条命中写 `hit_matrix`：reference_id、status（matched/unmatched/unavailable/ambiguous）、matched_record_id、match_method、query_id、round、all_matches（该条目的全部命中记录）与 evidence（记录 id/查询/轮次/来源定位）。
 - 阈值为默认值；可在配置/输出中写明改动。
 
@@ -34,10 +35,10 @@ description: 以可核对的参考集为分母，核对检索结果命中、计�
 
 ### 4. 漏检分类（逐条）
 对每条 unmatched/ambiguous eligible 条目给出**一个主分类 + 证据**，可选 `secondary_classifications`：
-- `query_term_gap`：查询式未覆盖同义/缩写/拼写变体（忽略布尔运算符 `AND/OR/NOT` 与常见虚词后，比较查询式 token 与标题 token 交集）；
-- `field_restriction`：字段限制过窄（全部查询仅检索 `title`，而条目标记 `venue_field` 为 `abstract`/`keywords` 或查询词元实际命中条目 `abstract`/`keywords` 而未出现在 `title`）；
+- `query_term_gap`：查询式未覆盖同义/缩写/拼写变体（清除 `[ti]`/`TI:` 等字段语法、忽略布尔运算符 `AND/OR/NOT` 与常见虚词后，比较查询式词元与标题词元交集，中文按 2-gram）；
+- `field_restriction`：字段限制过窄（全部查询仅检索 `title`/`ti`，而条目标记 `venue_field` 为 `abstract`/`keywords` 或查询词元实际命中条目 `abstract`/`abstractText`/`keywords`/`keywordList` 而未出现在 `title`）；
 - `time_window_cut`：时间窗截断（证据：条目年份 vs 全部查询时间窗）；
-- `source_not_indexed`：来源库未收录/未查询（大小写归一化比较 `indexed_by`/`sources` 与已查来源）；
+- `source_not_indexed`：来源库未收录/未查询（大小写与空格/别名归一化比较 `indexed_by`/`sources` 与已查来源，如 `Europe PMC` = `EuropePMC`）；
 - `identifier_anomaly`：参考条目标识异常（DOI 缺失/格式非法/冲突）；
 - `inconclusive`：信息不足或存在待裁决 `ambiguous` 候选冲突，需复核（写明缺什么或冲突记录）。
 证据必须落到该条目的查询 id、查询式、字段、时间窗、来源、年份或冲突记录，不得只写泛泛原因。
@@ -54,15 +55,21 @@ description: 以可核对的参考集为分母，核对检索结果命中、计�
 - 所有记录保留来源定位；冲突/权限/超时/空结果明确记入 `limits`。
 
 ## 输出（按 `output_contract` 交付）
-- 写 `result.json`，保留 `output_contract` 全部字段并加 `case_id`。默认结构：
+- 写 `/app/output/result.json`，保留 `output_contract` 全部字段（含 JSON Schema `properties`/`required` 要求的顶层字段）并加 `case_id`；所有数值必须有限（禁止 `NaN`/`Infinity`）。默认结构：
   `{"case_id","result":{"research_question","reference_set":{...},"matching_rule":{...},"coverage":{...},"per_query":[...],"hit_matrix":[...],"missed_classification":[...],"supplementary":[...],"coverage_after_supplementary":{...},"residual_omissions":[...],"candidates":[...],"limits":[...]},"evidence":[...],"status":{"code":"success|partial|unable_to_determine|refused|failed","reason":""},"uncertainties":[...]}`。
-- `status`：完成闭环=success；缺参考集/缺查询元数据/存在未裁决歧义=partial；无法判断=unable_to_determine。
+- `status`：完成闭环=success；缺查询元数据/来源超时或报错/零命中/存在未裁决歧义或 `inconclusive`=partial；缺参考集或完全缺少检索记录=unable_to_determine。
 - 不得编造未读取的记录、查询命中或补检结果；缺失字段写空并说明，不填假值。
 
-## 辅助脚本（可选，可核验）
-- `scripts/coverage.py <config.json> --out <analysis.json>`：按上述规则计算命中矩阵、覆盖率、漏检分类与补检边际收益；输出含每条证据。所有参数来自输入/config，不联网。
-- `scripts/assemble_result.py --case case.json --analysis analysis.json --out result.json`：合并为带 `case_id/evidence/status/uncertainties` 的结果；不自动补造证据。
-- `validate_output.py result.json [--case case.json]`：本地结构校验（覆盖率算术、漏检证据、状态）；以官方 `output_contract` 为准。
+## 执行步骤（必跑确定性脚本，与工作目录无关）
+在 Harbor 运行时（Skill 挂载于 `/skills/weekly-skill`，工作目录 `/app/work`，输入 `/input/`，输出 `/app/output/result.json`）：
+1. 读取 `/input/case.json`、`/input/task.md` 及 `/input/` 下所有真实材料文件（如 Crossref/EuropePMC/出版商响应、参考图谱、查询日志、增量导入状态），整理为 `/app/work/config.json`（保留真实 `reference_set`/`queries`/`records`/`limits` 及查询级 `status`/`error`，不得编造）。
+2. 依次运行计算、组装与校验（全绝对路径，CWD 无关；本地调试时将 `/skills/weekly-skill` 换为 Skill 根目录）：
+   ```bash
+   python3 -B -X utf8 /skills/weekly-skill/scripts/coverage.py /app/work/config.json --out /app/work/analysis.json
+   python3 -B -X utf8 /skills/weekly-skill/scripts/assemble_result.py --case /input/case.json --analysis /app/work/analysis.json --out /app/output/result.json
+   python3 -B -X utf8 /skills/weekly-skill/validate_output.py /app/output/result.json --case /input/case.json
+   ```
+3. 若 `/input/case.json` 的 `output_contract` 要求额外非默认顶层字段，基于已核验输入整理 `/app/work/extra.json` 后重跑 `assemble_result.py ... --extra /app/work/extra.json` 并再次通过 `validate_output.py` 校验（0 errors）。
 
 ## 失败与限制
 - 查询记录缺少字段/时间窗/来源：标 `partial`，漏检分类最多到 `inconclusive` 并说明需要什么元数据。

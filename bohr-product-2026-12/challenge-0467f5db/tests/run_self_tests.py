@@ -8,6 +8,8 @@ import subprocess
 import sys
 import tempfile
 
+sys.dont_write_bytecode = True
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 COVERAGE = os.path.join(ROOT, "scripts", "coverage.py")
 ASSEMBLE = os.path.join(ROOT, "scripts", "assemble_result.py")
@@ -21,9 +23,9 @@ def check(name, cond, detail=""):
     print(("PASS " if cond else "FAIL ") + name + ((" | " + detail) if detail else ""))
 
 
-def run(args):
+def run(args, cwd=None):
     env = dict(os.environ, PYTHONIOENCODING="utf-8")
-    p = subprocess.run([PY, "-B"] + args, cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
+    p = subprocess.run([PY, "-B", "-X", "utf8"] + args, cwd=(cwd or ROOT), capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
     return p.returncode, p.stdout, p.stderr
 
 
@@ -317,6 +319,177 @@ def main():
                 all_bad2 = False
                 print("  expected INVALID for", name, "got", rc, so.strip()[:200])
         check("validate_rejects_extra_adversarial", all_bad2)
+
+        # 13. missing ref set (EMPTY-1) validates cleanly instead of false hit_matrix error
+        rc, so, se = run([VALID, os.path.join(td, "res_noref.json"), "--case", os.path.join(td, "case.json")])
+        check("missing_ref_validates_cleanly", rc == 0 and "VALID" in so, so.strip())
+
+        # 14. EuropePMC authorString, authorList, dotted initials, hyphenated surname, corporate authors (no false collision)
+        cfg = {
+            "case_id": "EPMC-AUTH",
+            "reference_set": {"items": [
+                {"id": "R1", "title": "Large Scale Clinical Evaluation of Biomarker Panels", "authors": ["Lee, K.", "Chen, W."], "year": 2021},
+                {"id": "R2", "title": "Precision Oncology Molecular Profiling Benchmark Study", "authors": ["Garcia-Lopez, M."], "year": 2022},
+                {"id": "R3", "title": "Global Pandemic Vaccine Effectiveness Multicenter Trial", "authors": [{"collectiveName": "WHO Study Group"}], "year": 2022},
+                {"id": "R4", "title": "Neural Architecture Search for Medical Imaging Segmentation", "authors": ["van Berg, J. A."], "year": 2020},
+            ]},
+            "queries": [{"id": "Q1", "expression": "clinical oncology vaccine neural", "field": "all", "time_window": "2019-2024", "source": "EuropePMC", "round": 1}],
+            "records": [
+                {"id": "REC1", "title": "Large Scale Clinical Evaluation of Biomarker Panels Study", "authorString": "Smith J, Lee K, Chen W.", "pubYear": "2021", "source": "EuropePMC", "query_id": "Q1"},
+                {"id": "REC2", "title": "Precision Oncology Molecular Profiling Benchmark Study Review", "authorList": {"author": [{"lastName": "Garcia-Lopez", "firstName": "Maria"}]}, "firstPublicationDate": "2022-04-10", "source": "EuropePMC", "query_id": "Q1"},
+                {"id": "REC3", "title": "Global Pandemic Vaccine Effectiveness Multicenter Trial Report", "authorList": {"author": [{"collectiveName": "Cancer Study Group"}]}, "pubYear": "2022", "source": "EuropePMC", "query_id": "Q1"},
+                {"id": "REC4", "title": "Neural Architecture Search for Medical Imaging Segmentation Survey", "authors": ["van Berg J. A."], "year": 2020, "source": "EuropePMC", "query_id": "Q1"},
+            ],
+        }
+        rc, data, so, se = cov(cfg, td, "epmc_auth")
+        check("epmc_authorstring_and_authorlist_match", rc == 0
+              and row_of(data, "R1")["status"] == "matched"
+              and row_of(data, "R2")["status"] == "matched"
+              and row_of(data, "R4")["status"] == "matched", str([row_of(data, x)["status"] for x in ("R1", "R2", "R4")]))
+        check("corporate_author_conflict_ambiguous", row_of(data, "R3")["status"] == "ambiguous", str(row_of(data, "R3")))
+
+        # 15. PMCID + arXiv (including 10.48550/arXiv DOI) + HTML/JATS stripping in Crossref titles/abstracts
+        cfg = {
+            "case_id": "IDS-JATS",
+            "reference_set": {"items": [
+                {"id": "R_PMC", "pmcid": "PMC7654321", "title": "Completely Different Record Title", "year": 2021},
+                {"id": "R_ARX", "doi": "10.48550/arXiv.2103.00020", "title": "Preprint Title Alpha", "year": 2021},
+                {"id": "R_JATS", "title": "In vitro evaluation of CO2 capture & storage", "authors": ["Smith, J."], "year": 2022},
+                {"id": "R_ABS", "title": "Catalyst Surface Characterization", "abstract": "<jats:p>Using transformer models for adsorption.</jats:p>", "year": 2022},
+            ]},
+            "queries": [{"id": "Q1", "expression": "TI:(transformer AND catalyst)", "field": "title", "time_window": "2020-2024", "source": "Crossref", "round": 1}],
+            "records": [
+                {"pmcid": "https://europepmc.org/article/pmc/pmc7654321/", "title": "Other Printed Title", "query_id": "Q1", "source": "EuropePMC"},
+                {"arxiv_id": "arXiv:2103.00020v2", "title": "Updated Preprint Version", "query_id": "Q1", "source": "arXiv"},
+                {"title": ["<i>In vitro</i> evaluation of CO<sub>2</sub> capture &amp; storage"], "author": [{"family": "Smith", "given": "Jane"}], "issued": {"date-parts": [[2022]]}, "query_id": "Q1", "source": "Crossref"},
+            ],
+        }
+        rc, data, so, se = cov(cfg, td, "ids_jats")
+        check("pmcid_arxiv_jats_match", rc == 0
+              and row_of(data, "R_PMC")["match_method"] == "pmcid"
+              and row_of(data, "R_ARX")["match_method"] == "arxiv"
+              and row_of(data, "R_JATS")["match_method"] == "title_exact", str(data["hit_matrix"][:3]))
+        mc = {m["reference_id"]: m for m in data["missed_classification"]}
+        check("jats_abstract_and_query_syntax_field_restriction", mc["R_ABS"]["classification"] == "field_restriction" and "Q1" in mc["R_ABS"]["evidence"], str(mc["R_ABS"]))
+
+        # 16. Crossref records missing synthetic 'id' must NOT falsely downgrade a clean 100%-matched run to partial
+        cfg_clean = {
+            "case_id": "CLEAN-NOID",
+            "reference_set": {"items": [
+                {"id": "R1", "doi": "doi: https://doi.org/10.1000/clean%2F1", "title": "Clean Paper One", "year": 2021},
+            ]},
+            "queries": [{"id": "Q1", "expression": "clean paper", "field": "title", "time_window": "2020-2023", "source": "Crossref", "round": 1}],
+            "records": [
+                {"DOI": "10.1000/clean/1", "title": ["Clean Paper One"], "issued": {"date-parts": [[2021]]}, "source": "Crossref", "query_id": "Q1"},
+            ],
+        }
+        rc, data, so, se = cov(cfg_clean, td, "clean_noid")
+        write(os.path.join(td, "clean_case.json"), {"case_id": "CLEAN-NOID"})
+        rc2, _, _ = run([ASSEMBLE, "--case", os.path.join(td, "clean_case.json"), "--analysis", os.path.join(td, "clean_noid_out.json"), "--out", os.path.join(td, "clean_res.json")])
+        clean_res = json.load(open(os.path.join(td, "clean_res.json"), encoding="utf-8"))
+        check("clean_crossref_not_false_partial", rc == 0 and rc2 == 0 and clean_res["status"]["code"] == "success", str(clean_res["status"]))
+
+        # 17. Chinese titles & queries: CJK bigram fuzzy match, no false query_term_gap, Chinese field_restriction
+        cfg_zh = {
+            "case_id": "ZH-1",
+            "reference_set": {"items": [
+                {"id": "Z1", "title": "基于深度学习的分子性质预测研究综述", "authors": ["张伟"], "year": 2022},
+                {"id": "Z2", "title": "深度学习在分子性质中的应用进展", "authors": ["李明"], "year": 2022},
+                {"id": "Z3", "title": "新型催化剂表面结构分析", "abstract": "本文结合深度学习模型开展预测。", "authors": ["王芳"], "year": 2022},
+                {"id": "Z4", "title": "传统金属冶炼工艺探讨", "authors": ["赵强"], "year": 2022},
+                {"id": "Z5", "title": "已撤稿中文论文示例", "authors": ["钱七"], "year": 2022, "reason": "已撤稿"},
+            ]},
+            "queries": [{"id": "Q1", "expression": "深度学习 AND 分子性质", "field": "title", "time_window": "2020-2024", "source": "CNKI", "round": 1}],
+            "records": [
+                {"id": "ZR1", "title": "基于深度学习的分子性质预测研究", "authors": "张伟、李明", "year": 2022, "source": "CNKI", "query_id": "Q1"},
+            ],
+        }
+        rc, data, so, se = cov(cfg_zh, td, "zh")
+        mc = {m["reference_id"]: m["classification"] for m in data["missed_classification"]}
+        check("chinese_cjk_fuzzy_and_classification", rc == 0
+              and row_of(data, "Z1")["status"] == "matched"
+              and row_of(data, "Z5")["status"] == "unavailable"
+              and mc.get("Z2") == "inconclusive"
+              and mc.get("Z3") == "field_restriction"
+              and mc.get("Z4") == "query_term_gap", str((row_of(data, "Z1")["status"], row_of(data, "Z5")["status"], mc)))
+
+        # 18. Reference dedup across DOI+title vs title-only copy + distinct DOI conflict -> ambiguous + source alias normalization + query timeout triggers partial
+        cfg_edge = {
+            "case_id": "EDGE-1",
+            "reference_set": {"items": [
+                {"id": "R1", "doi": "10.1000/dup1", "title": "Shared Title Study", "year": 2021},
+                {"id": "R1_COPY", "title": "Shared Title Study", "year": 2021},
+                {"id": "R2", "doi": "10.1000/diff2", "title": "Shared Title Study", "year": 2021},
+                {"id": "R3_ALIAS", "title": "Shared Alias Paper", "year": 2021, "indexed_by": ["Europe PMC"]},
+            ]},
+            "queries": [
+                {"id": "Q1", "expression": "shared title", "field": "all", "time_window": "2020-2023", "source": "EuropePMC", "round": "R1", "status": "timeout"},
+            ],
+            "records": [
+                {"id": "REC1", "doi": "10.1000/dup1", "title": "Shared Title Study", "year": 2021, "source": "EuropePMC", "query_id": "Q1"},
+            ],
+        }
+        rc, data, so, se = cov(cfg_edge, td, "edge")
+        mc = {m["reference_id"]: m for m in data["missed_classification"]}
+        check("dedup_doi_plus_title_and_distinct_doi", rc == 0
+              and data["reference_set"]["n_items"] == 3
+              and len(data["reference_set"]["duplicates"]) == 1
+              and data["reference_set"]["duplicates"][0]["id"] == "R1_COPY"
+              and row_of(data, "R2")["status"] == "ambiguous"
+              and mc["R2"]["classification"] == "inconclusive"
+              and "DOI 冲突" in mc["R2"]["evidence"]
+              and mc["R3_ALIAS"]["classification"] == "inconclusive", str((data["reference_set"], mc)))
+        write(os.path.join(td, "edge_case.json"), {"case_id": "EDGE-1"})
+        rc2, _, _ = run([ASSEMBLE, "--case", os.path.join(td, "edge_case.json"), "--analysis", os.path.join(td, "edge_out.json"), "--out", os.path.join(td, "edge_res.json")])
+        edge_res = json.load(open(os.path.join(td, "edge_res.json"), encoding="utf-8"))
+        check("query_timeout_triggers_partial", rc2 == 0 and edge_res["status"]["code"] == "partial" and any("timeout" in x for x in data["limits"]), str(edge_res["status"]))
+
+        # 19. Dynamic JSON Schema output_contract mirroring + 0 spurious warnings + CWD-independent execution from temp dir
+        schema_case = {
+            "case_id": "DEMO-COV-1",
+            "output_contract": {
+                "type": "object",
+                "required": ["case_id", "coverage", "hit_matrix", "missed_classification", "supplementary"],
+                "properties": {
+                    "case_id": {"type": "string"},
+                    "coverage": {"type": "object"},
+                    "hit_matrix": {"type": "array"},
+                    "missed_classification": {"type": "array"},
+                    "supplementary": {"type": "array"},
+                },
+            },
+        }
+        schema_case_p = os.path.join(td, "schema_case.json")
+        write(schema_case_p, schema_case)
+        work_dir = os.path.join(td, "harbor_work")
+        os.makedirs(work_dir, exist_ok=True)
+        cwd_an = os.path.join(work_dir, "analysis.json")
+        cwd_res = os.path.join(work_dir, "result.json")
+        rc1, _, se1 = run([COVERAGE, os.path.join(ROOT, "examples", "minimal_config.json"), "--out", cwd_an], cwd=work_dir)
+        rc2, _, se2 = run([ASSEMBLE, "--case", schema_case_p, "--analysis", cwd_an, "--out", cwd_res], cwd=work_dir)
+        rc3, so3, se3 = run([VALID, cwd_res, "--case", schema_case_p], cwd=work_dir)
+        sres = json.load(open(cwd_res, encoding="utf-8"))
+        check("json_schema_contract_and_cwd_independent", rc1 == 0 and rc2 == 0 and rc3 == 0
+              and "VALID (0 errors, 0 warnings)" in so3
+              and "coverage" in sres and "hit_matrix" in sres, str((rc1, rc2, rc3, so3.strip())))
+
+        # 20. Validator rejects NaN/Infinity, boolean coverage, and hit_matrix eligible count != denominator
+        nan_p = os.path.join(td, "nan.json")
+        with open(nan_p, "w", encoding="utf-8") as f:
+            f.write('{"case_id":"DEMO-COV-1","result":{"coverage":{"denominator":1,"numerator":1,"coverage":NaN,"omission_rate":0.0},"hit_matrix":[{"reference_id":"R1","status":"matched","matched_record_id":"REC1","match_method":"doi"}],"missed_classification":[],"supplementary":[]},"evidence":[{"material_id":"x","supports":"y"}],"status":{"code":"success","reason":""},"uncertainties":[]}\n')
+        rc_nan, so_nan, se_nan = run([VALID, nan_p, "--case", casep])
+        bad_bool = copy.deepcopy(res)
+        bad_bool["result"]["coverage"] = {"denominator": 3, "numerator": 3, "coverage": True, "omission_rate": False}
+        bad_bool_p = os.path.join(td, "bad_bool.json")
+        write(bad_bool_p, bad_bool)
+        rc_bool, _, _ = run([VALID, bad_bool_p, "--case", casep])
+        bad_elig = copy.deepcopy(res)
+        bad_elig["result"]["hit_matrix"].append({"reference_id": "R_EXTRA", "status": "unmatched", "matched_record_id": None, "match_method": None, "evidence": "x"})
+        bad_elig["result"]["missed_classification"].append({"reference_id": "R_EXTRA", "classification": "query_term_gap", "evidence": "Q1"})
+        bad_elig_p = os.path.join(td, "bad_elig.json")
+        write(bad_elig_p, bad_elig)
+        rc_elig, _, _ = run([VALID, bad_elig_p, "--case", casep])
+        check("validator_rejects_nan_bool_and_elig_mismatch", rc_nan == 1 and rc_bool == 1 and rc_elig == 1, str((rc_nan, rc_bool, rc_elig)))
 
     total = len(PASS) + len(FAIL)
     print("\nSELF-TESTS: %d/%d passed" % (len(PASS), total))

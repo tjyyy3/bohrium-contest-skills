@@ -11,7 +11,10 @@ unknown/missing contract fields are warnings only.
 """
 import argparse
 import json
+import math
 import sys
+
+sys.dont_write_bytecode = True
 
 try:
     sys.stdout.reconfigure(encoding="utf-8")
@@ -23,32 +26,78 @@ STATUS_CODES = {"success", "partial", "unable_to_determine", "refused", "failed"
 ALLOWED_CLASS = {"query_term_gap", "field_restriction", "time_window_cut", "source_not_indexed", "identifier_anomaly", "inconclusive"}
 HIT_STATUS = {"matched", "unmatched", "unavailable", "ambiguous"}
 CONTRACT_KEYS = ("output_contract", "output_contract_fields", "required_fields", "required_output_fields")
+SCHEMA_META_KEYS = {"$schema", "$id", "type", "title", "description", "properties", "required", "additionalProperties", "definitions", "$defs"}
+
+
+def _reject_nonfinite(tok):
+    raise ValueError("non-finite JSON constant not allowed: %s" % tok)
 
 
 def load(path):
     with open(path, "r", encoding="utf-8-sig") as f:
-        return json.load(f)
+        return json.load(f, parse_constant=_reject_nonfinite)
+
+
+def _extract_contract_names(obj):
+    out = []
+    if isinstance(obj, list):
+        for item in obj:
+            if isinstance(item, str) and item.strip():
+                out.append(item.strip())
+            elif isinstance(item, dict):
+                n = item.get("name") or item.get("field") or item.get("key")
+                if isinstance(n, str) and n.strip():
+                    out.append(n.strip())
+        return out
+    if not isinstance(obj, dict):
+        return out
+    if isinstance(obj.get("properties"), dict) or isinstance(obj.get("required"), list):
+        if isinstance(obj.get("required"), list):
+            out.extend(str(x).strip() for x in obj["required"] if isinstance(x, str) and x.strip())
+        if isinstance(obj.get("properties"), dict):
+            out.extend(str(k).strip() for k in obj["properties"].keys() if str(k).strip())
+        return out
+    for wrap in ("schema", "fields", "required_fields", "output_fields", "top_level_fields"):
+        if wrap in obj and isinstance(obj[wrap], (dict, list)):
+            out.extend(_extract_contract_names(obj[wrap]))
+    if out:
+        return out
+    for k in obj.keys():
+        sk = str(k).strip()
+        if sk and sk not in SCHEMA_META_KEYS:
+            out.append(sk)
+    return out
 
 
 def contract_fields(case):
     out = []
     for key in CONTRACT_KEYS:
-        oc = case.get(key)
-        if isinstance(oc, dict):
-            out.extend(str(k) for k in oc.keys())
-        elif isinstance(oc, list):
-            for item in oc:
-                if isinstance(item, str):
-                    out.append(item)
-                elif isinstance(item, dict):
-                    n = item.get("name") or item.get("field") or item.get("key")
-                    if n:
-                        out.append(str(n))
+        if key in case:
+            out.extend(_extract_contract_names(case.get(key)))
     return list(dict.fromkeys(out))
 
 
 def _count(v):
     return isinstance(v, int) and not isinstance(v, bool) and v >= 0
+
+
+def _num(v):
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
+
+
+def _has_field(field, result, res):
+    if field in result or field in res:
+        return True
+    if "." in field:
+        parts = field.split(".")
+        cur = result
+        for p in parts:
+            if isinstance(cur, dict) and p in cur:
+                cur = cur[p]
+            else:
+                return False
+        return True
+    return False
 
 
 def main(argv=None):
@@ -58,6 +107,9 @@ def main(argv=None):
     args = ap.parse_args(argv)
     try:
         result = load(args.result)
+    except ValueError as exc:
+        print("ERROR: %s" % exc, file=sys.stderr)
+        return 1
     except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
         print("ERROR: %s" % exc, file=sys.stderr)
         return 2
@@ -65,7 +117,7 @@ def main(argv=None):
     if args.case:
         try:
             case = load(args.case)
-        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError, ValueError) as exc:
             print("ERROR: %s" % exc, file=sys.stderr)
             return 2
     errors, warnings = [], []
@@ -114,9 +166,9 @@ def main(argv=None):
                 pass
             else:
                 expect = num / den
-                if not isinstance(c, (int, float)) or abs(float(c) - expect) > 1e-6:
+                if not _num(c) or abs(float(c) - expect) > 1e-6:
                     errors.append("coverage value %r inconsistent with numerator/denominator (%s/%s)" % (c, num, den))
-                if not isinstance(om, (int, float)) or abs(float(om) - (1 - expect)) > 1e-6:
+                if not _num(om) or abs(float(om) - (1 - expect)) > 1e-6:
                     errors.append("omission_rate %r inconsistent with coverage %r" % (om, c))
 
     def check_block(label):
@@ -134,13 +186,19 @@ def main(argv=None):
         if n is not None and den is not None and n > den:
             errors.append("result.%s.numerator exceeds denominator (%s > %s)" % (label, n, den))
         c = blk.get("coverage")
-        if den == 0 and c is not None:
-            errors.append("result.%s.coverage must be null when denominator is 0" % label)
+        om = blk.get("omission_rate")
+        if den == 0:
+            if c is not None or om is not None:
+                errors.append("result.%s.coverage/omission_rate must be null when denominator is 0" % label)
         elif den and n is not None:
             if c is None and cov_val is None and retrieval_missing and n == 0:
-                pass
-            elif not isinstance(c, (int, float)) or abs(float(c) - n / den) > 1e-6:
-                errors.append("result.%s.coverage %r inconsistent with numerator/denominator (%s/%s)" % (label, c, n, den))
+                if om is not None:
+                    errors.append("result.%s.omission_rate must be null when coverage is null" % label)
+            else:
+                if not _num(c) or abs(float(c) - n / den) > 1e-6:
+                    errors.append("result.%s.coverage %r inconsistent with numerator/denominator (%s/%s)" % (label, c, n, den))
+                if "omission_rate" in blk and (not _num(om) or abs(float(om) - (1 - n / den)) > 1e-6):
+                    errors.append("result.%s.omission_rate %r inconsistent with coverage %r" % (label, om, c))
         return n
 
     base_n = check_block("coverage_before_supplementary")
@@ -151,10 +209,17 @@ def main(argv=None):
     if isinstance(ref_blk, dict) and den is not None and _count(ref_blk.get("n_eligible")) and ref_blk["n_eligible"] != den:
         errors.append("reference_set.n_eligible (%s) does not match coverage.denominator (%s)" % (ref_blk["n_eligible"], den))
     hm = res.get("hit_matrix")
-    if not isinstance(hm, list) or not hm:
+    empty_ref_ok = (
+        den == 0
+        and status_code == "unable_to_determine"
+        and isinstance(ref_blk, dict)
+        and ref_blk.get("n_items") == 0
+    )
+    if not isinstance(hm, list) or (not hm and not empty_ref_ok):
         errors.append("result.hit_matrix must be a non-empty list (one row per reference item)")
         hm = hm if isinstance(hm, list) else []
     matched_rows = 0
+    eligible_rows = 0
     statuses = {}
     has_ambiguous = False
     for i, h in enumerate(hm):
@@ -169,6 +234,8 @@ def main(argv=None):
         statuses[rid] = h.get("status")
         if h.get("status") not in HIT_STATUS:
             errors.append("hit_matrix[%d].status %r not allowed" % (i, h.get("status")))
+        if h.get("status") in {"matched", "unmatched", "ambiguous"}:
+            eligible_rows += 1
         if h.get("status") == "ambiguous":
             has_ambiguous = True
         if h.get("status") == "matched":
@@ -179,6 +246,8 @@ def main(argv=None):
             errors.append("hit_matrix[%d] non-matched row must not carry a matched_record_id" % i)
     if den is not None and num is not None and matched_rows != num:
         errors.append("hit_matrix has %d matched rows but coverage.numerator is %d" % (matched_rows, num))
+    if den is not None and (hm or not empty_ref_ok) and eligible_rows != den:
+        errors.append("hit_matrix has %d eligible rows but coverage.denominator is %d" % (eligible_rows, den))
     mc = res.get("missed_classification")
     if not isinstance(mc, list):
         errors.append("result.missed_classification must be a list")
@@ -228,7 +297,7 @@ def main(argv=None):
         if isinstance(new_ids, list) and len(new_ids) != k:
             errors.append("supplementary[%d].newly_covered_ids length (%d) != newly_covered (%d)" % (i, len(new_ids), k))
         gain = s.get("marginal_gain")
-        if gain is not None and (not isinstance(gain, (int, float)) or not den or abs(float(gain) - k / den) > 1e-6):
+        if gain is not None and (not _num(gain) or not den or abs(float(gain) - k / den) > 1e-6):
             errors.append("supplementary[%d].marginal_gain %r inconsistent with newly_covered/denominator (%s/%s)" % (i, gain, k, den))
         got = s.get("covered_reference_items")
         if _count(got) and k > got:
@@ -236,7 +305,7 @@ def main(argv=None):
         if running_n is not None and den:
             running_n += k
             ca = s.get("coverage_after")
-            if ca is not None and (not isinstance(ca, (int, float)) or abs(float(ca) - running_n / den) > 1e-6):
+            if ca is not None and (not _num(ca) or abs(float(ca) - running_n / den) > 1e-6):
                 errors.append("supplementary[%d].coverage_after %r inconsistent with cumulative numerator %s/%s" % (i, ca, running_n, den))
     if total_new and base_n is not None and den is not None and base_n + total_new > den:
         errors.append("supplementary newly_covered total (%s) exceeds the omissions left after the baseline (%s)" % (total_new, den - base_n))
@@ -269,7 +338,7 @@ def main(argv=None):
         errors.append("uncertainties must be a list")
     if case is not None:
         for field in contract_fields(case):
-            if field not in result and field not in res:
+            if not _has_field(field, result, res):
                 warnings.append("output_contract field not present: %s (official contract is authoritative)" % field)
     for w in warnings:
         print("WARNING:", w)

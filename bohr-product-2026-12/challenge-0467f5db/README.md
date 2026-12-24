@@ -13,7 +13,7 @@
 | `references/method.md` | 口径与分类规则说明 |
 | `examples/minimal_config.json` | 合成示例输入（4 条参考项、3 条查询、4 条记录） |
 | `examples/case.json`、`examples/expected_result.json` | 示例 case 与预期输出 |
-| `tests/run_self_tests.py` | 43 项自测（示例 + 对抗夹具） |
+| `tests/run_self_tests.py` | 54 项自测（示例 + Crossref/EuropePMC/中文/Schema 对抗夹具） |
 
 ## 快速开始
 
@@ -42,6 +42,6 @@ python -B tests\run_self_tests.py
 - 未命中仅说明"当前检索未覆盖"，不代表文献不相关。
 - 漏检原因无完整记录或存在近似标题作者/年份冲突（`ambiguous`）时归 `inconclusive`，并进入 `uncertainties`。
 - 补检收益按新增覆盖数/分母计算；新增覆盖只统计此前各轮查询都未返回的条目，与记录列表顺序无关；空转查询如实给 0。
-- 匹配支持 DOI、PMID（`pmid` 或 `identifiers.pmid`）精确匹配；作者支持 `Smith, J.`、`John Smith` 与 Crossref `{"family","given"}` 结构；年份取前四位数字（如 `2018a` 视为 2018）。
+- 匹配支持 DOI、PMID、PMCID、arXiv（含 `10.48550/arXiv.*`）精确匹配，清除 HTML/JATS 标签并支持中文 2-gram 近似匹配；作者支持 `Smith, J.`、`John Smith`、Crossref `{"family","given"}`、EuropePMC `authorString`/`authorList` 与机构作者；标题相同但有效 DOI/PMID 或作者/年份冲突时标 `ambiguous` 人工裁决；年份取前四位数字（如 `2018a` 视为 2018）。
 - 撤稿/不可用条目从分母剔除并写明原因，不计作命中。
 - 示例数据为合成数据，非真实文献结论。
