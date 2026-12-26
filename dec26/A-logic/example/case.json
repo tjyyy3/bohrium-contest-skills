@@ -1,0 +1,26 @@
+{
+  "case_id": "synthetic-shifts",
+  "task": "合成演示。核对摘要与方法、结果和结论的论证，区别目的、引述、假设与作者断言。说明一项保留意见及其边界。",
+  "materials": [
+    {
+      "path": "draft.md",
+      "role": "稿件节选"
+    }
+  ],
+  "output_contract": {
+    "required_fields": [
+      "case_id",
+      "status",
+      "review.issues",
+      "review.keep",
+      "sources",
+      "uncertainties",
+      "change_records"
+    ],
+    "review": {
+      "issues": "逐条给出类型、严重度、主张和依据的原文定位、判断、影响与最小改法",
+      "keep": "保留的结论及理由"
+    },
+    "status": "complete 或 partial，说明节选边界"
+  }
+}
