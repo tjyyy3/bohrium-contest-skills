@@ -1,0 +1,12 @@
+{
+  "basis": "admin.md L1–3, marks.tsv header",
+  "aliases": {"P-A": "papers/v1/pilot.txt", "P-B": "papers/v2/pilot.txt"},
+  "versions": [["P-A", "P-B", "admin.md L2, internal index only"]],
+  "legend": {"yellow": "recheck"},
+  "fields": {
+    "marks.tsv": {
+      "id":"卡号","source":"卷源","page":"页次","quote":"选段",
+      "comment":"想法","kind":"标法","color":"墨色","tags":"主题","date":"日期"
+    }
+  }
+}
