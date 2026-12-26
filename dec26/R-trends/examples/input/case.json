@@ -1,0 +1,16 @@
+{
+  "case_id": "demo-tiles",
+  "question": "给定虚构涂层研究中，循环测试占比如何变化？低温条件下有无直接测试？",
+  "output_contract": {
+    "required_fields": [
+      "synthesis",
+      "evidence_matrix",
+      "uncertainty",
+      "status",
+      "sources",
+      "changes"
+    ]
+  },
+  "material": "studies.jsonl",
+  "notice": "仅供演示的合成材料，不对应真实论文。"
+}

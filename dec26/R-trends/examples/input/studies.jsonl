@@ -1,0 +1,10 @@
+{"record_id": "A", "title": "小片轮转试验", "print_year": 2019, "abstract": "小片往复法在室温干态重复载荷 10 次，表面完整。仅测室温，未测低温。"}
+{"record_id": "B", "title": "膜片外观调查", "year": 2019, "abstract": "室温单次目视检查发现少量裂纹。未施加重复载荷。"}
+{"record_id": "C", "title": "重复载荷表面变化", "print_year": 2021, "online_year": 2020, "abstract": "采用循环法在室温干态重复载荷 10 次，表面完整。低温性能未检验。"}
+{"record_id": "P", "title": "重复载荷表面变化（早期稿）", "preprint_year": 2020, "abstract": "循环法，室温干态，重复载荷 10 次。与后刊版 C 为同一批试件。"}
+{"record_id": "D", "title": "循环法测厚", "year": 2021, "abstract": "循环法指对静止膜片重复成像求平均厚度，实测均值 8 微米。试件没有受力。"}
+{"record_id": "E", "title": "冷室试验甲", "year": 2022, "abstract": "在 −5 °C 干态下用循环法重复载荷 10 次，见裂纹。未测湿态。"}
+{"record_id": "F", "title": "冷室试验乙", "year": 2022, "abstract": "在 −5 °C 干态下用往复法重复载荷 10 次，未见裂纹。湿态尚未验证。"}
+{"record_id": "G", "title": "补充观察", "year": 2022, "abstract": "报告室温薄片试验后颜色变浅，摘要没有说明加载过程。"}
+{"record_id": "U", "title": "日期缺失的附记", "abstract": "单次目视检查仅覆盖室温试样，可见轻微划痕。未记录测试日期。"}
+{"record_id": "X", "title": "工具使用手册", "year": 2020, "abstract": "设备可自动执行循环法。没有试样观测。"}
