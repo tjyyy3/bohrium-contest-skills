@@ -1,0 +1,30 @@
+{
+  "case_id": "demo-seed",
+  "task": "请先复核正文末句的证据强度，说明有无数字错误，再审查五面。只使用所附稿件和批次表。",
+  "sources": [
+    "note.md",
+    "batches.csv"
+  ],
+  "output_contract": {
+    "required": [
+      "case_id",
+      "verdict",
+      "review",
+      "open_items"
+    ],
+    "properties": {
+      "case_id": {
+        "type": "string"
+      },
+      "verdict": {
+        "type": "string"
+      },
+      "review": {
+        "type": "array"
+      },
+      "open_items": {
+        "type": "array"
+      }
+    }
+  }
+}
