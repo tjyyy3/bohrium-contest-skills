@@ -1,0 +1,96 @@
+{
+  "case_id": "demo-tiles",
+  "notice": "All records and observations are invented for this software example.",
+  "question": "Does Shield lower heat loss versus bare dry tiles at 20 C on day 7?",
+  "cards": [
+    {
+      "ref": "a",
+      "caption": "Shield film on tiles",
+      "summary": "Shield vs bare. Heat loss at 7 days.",
+      "full_text": "Series Cedar, dry tiles, 20 C. Shield vs bare in that order. Random split, 8 per arm. Paired meter checks. All plates reported. Heat loss 6 vs 10 W at day 7.",
+      "edition": "paper-A"
+    },
+    {
+      "ref": "b",
+      "caption": "Shield film on tiles",
+      "summary": "Shield vs bare. Heat loss at 7 days.",
+      "full_text": "Series Cedar, dry tiles, 20 C. Shield vs bare in that order. Random split, 8 per arm. Paired meter checks. All plates reported. Heat loss 6 vs 10 W at day 7.",
+      "edition": "paper-A"
+    },
+    {
+      "ref": "c",
+      "caption": "Tile coating follow-up",
+      "summary": "Shield vs bare, heat loss.",
+      "full_text": "Series Cedar, dry tiles, 20 C. Shield vs bare in that order. Same random split. Paired meter checks. All plates reported. Reanalysis confirms 4 W less heat loss at day 7.",
+      "edition": "paper-C"
+    },
+    {
+      "ref": "d",
+      "caption": "Tile coating test",
+      "summary": "Coating vs bare. Heat loss.",
+      "full_text": "Series Fir, dry tiles, 20 C. Shield vs bare in that order. Convenience allocation. Meter calibrated. All 10 reported. Heat loss 12 vs 10 W at day 7.",
+      "edition": "paper-D"
+    },
+    {
+      "ref": "e",
+      "caption": "Wet tile study",
+      "summary": "Coating vs bare. Thermal leakage.",
+      "full_text": "Series Elm, wet tiles, 20 C. Shield vs bare in that order. Random allocation. Meter calibrated. Only 5 of 9 reported. Heat loss 4 vs 7 W at day 7.",
+      "edition": "paper-E"
+    },
+    {
+      "ref": "f",
+      "caption": "Coating in glass",
+      "summary": "Glass, not tiles. Heat loss measured.",
+      "full_text": "Glass only.",
+      "edition": "paper-F"
+    },
+    {
+      "ref": "g",
+      "caption": "Tile coating comparison",
+      "summary": "Heat loss listed as an aim.",
+      "full_text": "Shield vs bare on dry tiles at 20 C. Only color recorded.",
+      "edition": "paper-G"
+    },
+    {
+      "ref": "h",
+      "caption": "Tile coating comparison, pending",
+      "summary": "Heat loss vs bare. No file supplied.",
+      "full_text": "",
+      "edition": "paper-H"
+    },
+    {
+      "ref": "i",
+      "caption": "Shield on tiles",
+      "summary": "Shield vs bare. Heat loss.",
+      "full_text": "Series Oak, dry tiles, 20 C. Shield vs bare in that order. Random allocation. Meter calibrated. All 12 reported. Heat loss difference unclear at day 7; interval spans both directions.",
+      "edition": "paper-I"
+    }
+  ],
+  "output_contract": {
+    "required": [
+      "case_id",
+      "finding",
+      "ledger",
+      "limits",
+      "status"
+    ],
+    "properties": {
+      "finding": {
+        "type": "string"
+      },
+      "ledger": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "id"
+          ]
+        }
+      },
+      "limits": {
+        "type": "array"
+      }
+    }
+  }
+}

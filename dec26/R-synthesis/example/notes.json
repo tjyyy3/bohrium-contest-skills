@@ -1,0 +1,263 @@
+{
+  "a": {
+    "t": [
+      "in",
+      "ALL",
+      "Plausible tile intervention, advance to material review.",
+      "Shield vs bare"
+    ],
+    "f": [
+      "in",
+      "ALL",
+      "Tile comparison at 20 C; day-7 heat loss in report.",
+      "Shield vs bare in that order."
+    ],
+    "study": [
+      "Cedar",
+      "Series Cedar"
+    ],
+    "qa": {
+      "design": [
+        "ok",
+        "Split randomized.",
+        "Random split, 8 per arm."
+      ],
+      "measure": [
+        "ok",
+        "Checks reported.",
+        "Paired meter checks."
+      ],
+      "report": [
+        "ok",
+        "Complete reporting stated.",
+        "All plates reported."
+      ]
+    },
+    "facts": [
+      [
+        "loss",
+        "dry",
+        "+",
+        "6 vs 10 W, n=8 per arm",
+        "Heat loss 6 vs 10 W at day 7."
+      ]
+    ]
+  },
+  "b": {
+    "duplicate": [
+      "a",
+      "Same edition paper-A and identical report text."
+    ]
+  },
+  "c": {
+    "t": [
+      "in",
+      "ALL",
+      "Plausible tile intervention, advance to material review.",
+      "Tile coating"
+    ],
+    "f": [
+      "in",
+      "ALL",
+      "Tile comparison at 20 C; day-7 heat loss in report.",
+      "Shield vs bare in that order."
+    ],
+    "study": [
+      "Cedar",
+      "Series Cedar"
+    ],
+    "qa": {
+      "design": [
+        "ok",
+        "Original split reused.",
+        "Same random split."
+      ],
+      "measure": [
+        "ok",
+        "Checks reported.",
+        "Paired meter checks."
+      ],
+      "report": [
+        "ok",
+        "Complete reporting stated.",
+        "All plates reported."
+      ]
+    },
+    "facts": [
+      [
+        "loss",
+        "dry",
+        "+",
+        "4 W less; reanalysis of Cedar, no new sample",
+        "Reanalysis confirms 4 W less heat loss at day 7."
+      ]
+    ]
+  },
+  "d": {
+    "t": [
+      "in",
+      "ALL",
+      "Plausible tile intervention, advance to material review.",
+      "Tile coating"
+    ],
+    "f": [
+      "in",
+      "ALL",
+      "Tile comparison at 20 C; day-7 heat loss in report.",
+      "Shield vs bare in that order."
+    ],
+    "study": [
+      "Fir",
+      "Series Fir"
+    ],
+    "qa": {
+      "design": [
+        "risk",
+        "Allocation could confound differences.",
+        "Convenience allocation."
+      ],
+      "measure": [
+        "ok",
+        "Calibration reported.",
+        "Meter calibrated."
+      ],
+      "report": [
+        "ok",
+        "All plates reported.",
+        "All 10 reported."
+      ]
+    },
+    "facts": [
+      [
+        "loss",
+        "dry",
+        "-",
+        "12 vs 10 W, n=10 overall",
+        "Heat loss 12 vs 10 W at day 7."
+      ]
+    ]
+  },
+  "e": {
+    "t": [
+      "in",
+      "ALL",
+      "Plausible tile intervention, advance to material review.",
+      "Wet tile"
+    ],
+    "f": [
+      "in",
+      "ALL",
+      "Tile comparison at 20 C; day-7 heat loss in report.",
+      "Shield vs bare in that order."
+    ],
+    "study": [
+      "Elm",
+      "Series Elm"
+    ],
+    "qa": {
+      "design": [
+        "ok",
+        "Random allocation stated.",
+        "Random allocation."
+      ],
+      "measure": [
+        "ok",
+        "Calibration reported.",
+        "Meter calibrated."
+      ],
+      "report": [
+        "risk",
+        "Four observations missing.",
+        "Only 5 of 9 reported."
+      ]
+    },
+    "facts": [
+      [
+        "loss",
+        "wet",
+        "+",
+        "4 vs 7 W, 5/9 reported",
+        "Heat loss 4 vs 7 W at day 7."
+      ]
+    ]
+  },
+  "f": {
+    "t": [
+      "out",
+      "P",
+      "Not a tile experiment.",
+      "Glass, not tiles."
+    ]
+  },
+  "g": {
+    "t": [
+      "in",
+      "ALL",
+      "Candidate title and stated aim.",
+      "Heat loss listed as an aim."
+    ],
+    "f": [
+      "out",
+      "O",
+      "Color only, no heat loss outcome.",
+      "Only color recorded."
+    ]
+  },
+  "h": {
+    "t": [
+      "in",
+      "ALL",
+      "Candidate with relevant outcome.",
+      "Heat loss vs bare."
+    ],
+    "f": [
+      "wait",
+      "O",
+      "Missing report; request material before deciding."
+    ]
+  },
+  "i": {
+    "t": [
+      "in",
+      "ALL",
+      "Plausible tile intervention, advance to material review.",
+      "Shield on tiles"
+    ],
+    "f": [
+      "in",
+      "ALL",
+      "Tile comparison at 20 C; day-7 heat loss in report.",
+      "Shield vs bare in that order."
+    ],
+    "study": [
+      "Oak",
+      "Series Oak"
+    ],
+    "qa": {
+      "design": [
+        "ok",
+        "Random allocation stated.",
+        "Random allocation."
+      ],
+      "measure": [
+        "ok",
+        "Calibration reported.",
+        "Meter calibrated."
+      ],
+      "report": [
+        "ok",
+        "All plates reported.",
+        "All 12 reported."
+      ]
+    },
+    "facts": [
+      [
+        "loss",
+        "dry",
+        "?",
+        "Indeterminate direction, n=12 overall",
+        "Heat loss difference unclear at day 7; interval spans both directions."
+      ]
+    ]
+  }
+}

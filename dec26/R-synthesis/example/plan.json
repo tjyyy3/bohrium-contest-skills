@@ -1,0 +1,59 @@
+{
+  "version": "v1",
+  "reviewer": "demo-reader",
+  "question": "Does Shield lower heat loss versus bare dry tiles at 20 C on day 7?",
+  "scope": "Only these fictional records, all years and languages; retain wet trials separately. Search misses still screened.",
+  "basis": "full",
+  "search": {
+    "title|abstract": [
+      [
+        "shield",
+        "coating"
+      ],
+      [
+        "heat loss",
+        "thermal leakage"
+      ]
+    ]
+  },
+  "rules": {
+    "P": "Include tile experiments only, exclude glass.",
+    "C": "Require Shield versus bare at 20 C.",
+    "O": "Require heat loss on day 7. Missing reports wait."
+  },
+  "domains": {
+    "design": "Was allocation random?",
+    "measure": "Was the meter checked?",
+    "report": "Are all assigned plates reported?"
+  },
+  "strata": {
+    "dry": "Dry tiles, Shield vs bare, 20 C, heat loss in W at day 7",
+    "wet": "As dry except wet substrate"
+  },
+  "claims": {
+    "loss": [
+      "Shield reduces day-7 heat loss",
+      "dry"
+    ]
+  },
+  "screening": "Title/abstract: advance plausible candidates unless a rule clearly fails. Material: require all rules; unresolved items wait. First decisive failure in rule order wins.",
+  "concepts": {
+    "intervention": [
+      "Shield",
+      "coating"
+    ],
+    "outcome": [
+      "heat loss",
+      "thermal leakage"
+    ],
+    "screen_only": [
+      "tiles",
+      "bare",
+      "20 C",
+      "day 7"
+    ]
+  },
+  "search_note": "Broad intervention AND outcome for this local corpus. Manual screen for population, comparator, time and units. No external search.",
+  "independence": "A named experimental series is one unit. Same edition and content denotes a duplicate. Count reanalysis only once.",
+  "direction": "+ and - are observed lower and higher heat loss respectively, not significance. ? denotes uninformative direction."
+}
