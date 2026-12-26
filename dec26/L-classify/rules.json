@@ -1,0 +1,154 @@
+{
+  "version": "1.0",
+  "folder": "{role}/{year}",
+  "name": "{author}-{year}-{title}",
+  "fields": {
+    "path": "path|relative path|file path|source path|filename|file|文件名|路径|原路径|相对路径|文件路径|原文件|文件|source file|relative file|file name|original path|original file|original filename|原文件名|原始路径|材料路径",
+    "sha256": "sha256|sha-256|hash|摘要哈希",
+    "id": "id|doc_id|document id|record id|item id|material id|编号|资料编号|文件编号|文献编号|docid|file id|reference id|material key|item key|library id|paper id|文档编号|条目编号|资料id|文件id|文献id|条目id",
+    "title": "title|paper title|article title|document title|题名|标题|论文题目|题目|篇名|ti|t1",
+    "author": "author|authors|creator|first author|作者|著者|第一作者|研究生|au|a1|author list|作者列表|撰写人",
+    "year": "year|publication year|publication date|published|date|年份|年度|发表年份|发表时间|出版年|出版日期|学位年度|答辩日期|py|y1|发表日期|出版年份|published date",
+    "journal": "journal|journal title|journal name|期刊|刊名|期刊名称|期刊名|jo|jf|t2|期刊刊名|发表期刊|journal_name",
+    "venue": "venue|booktitle|conference|container-title|source title|会议|出处|出版物|会议名称",
+    "doi": "doi|document doi|paper doi|本篇doi|数字对象标识符|do",
+    "parent_doi": "parent doi|related doi|source doi|关联doi|主文doi|对应论文doi|is supplement to|main doi|supplement to doi|article doi of parent",
+    "parent_title": "supplement to|parent title|关联标题|主文标题|补充对象",
+    "version": "version|document version|revision|publication status|版本|版本说明|发表状态|版本号|状态版本|version type|version label",
+    "type": "type|publication type|document type|doc type|material type|kind|role|文献类型|资料类型|文件类型|类型|类别|ty|record type|item type|resource type|文献类别|材料类型",
+    "keywords": "keywords|tags|key words|subjects|关键词|关键字|标签|kw",
+    "abstract": "abstract|summary|摘要|简介|ab",
+    "alias": "alias|aliases|alternate name|old name|别名|历史文件名|原名|file alias|alternate names|alternate filenames|别称|别名列表|旧文件名",
+    "source": "origin|source|url|来源|下载来源|原始来源",
+    "access": "access|permission|permissions|rights|license|权限|许可|使用限制|access rights|access level|授权状态|可见范围|访问权限"
+  },
+  "topics": [
+    {
+      "tag": "method/remote-sensing",
+      "aliases": [
+        "remote sensing",
+        "satellite imagery",
+        "遥感",
+        "卫星影像"
+      ]
+    },
+    {
+      "tag": "object/algae",
+      "aliases": [
+        "algae",
+        "algal",
+        "藻类",
+        "海藻"
+      ]
+    },
+    {
+      "tag": "method/machine-learning",
+      "aliases": [
+        "machine learning",
+        "深度学习",
+        "机器学习",
+        "deep learning"
+      ]
+    },
+    {
+      "tag": "method/microscopy",
+      "aliases": [
+        "microscopy",
+        "显微镜",
+        "显微成像"
+      ]
+    },
+    {
+      "tag": "method/spectroscopy",
+      "aliases": [
+        "spectroscopy",
+        "光谱学",
+        "光谱分析"
+      ]
+    },
+    {
+      "tag": "material/graphene",
+      "aliases": [
+        "graphene",
+        "石墨烯"
+      ]
+    },
+    {
+      "tag": "material/perovskite",
+      "aliases": [
+        "perovskite",
+        "钙钛矿"
+      ]
+    },
+    {
+      "tag": "object/galaxies",
+      "aliases": [
+        "galaxies",
+        "galaxy",
+        "星系"
+      ]
+    }
+  ],
+  "max_tags": 6,
+  "roles": {
+    "article": "articles",
+    "preprint": "preprints",
+    "revision": "revisions",
+    "conference": "proceedings",
+    "supplement": "supplements",
+    "thesis": "theses",
+    "dataset": "data",
+    "note": "notes",
+    "unknown": "review"
+  },
+  "role_aliases": {
+    "article": [
+      "Journal Article",
+      "JOUR",
+      "期刊文章",
+      "正式发表版",
+      "期刊正式版",
+      "published",
+      "published article",
+      "正式发表论文"
+    ],
+    "preprint": [
+      "posted content",
+      "预印稿",
+      "pre-print",
+      "预印版本"
+    ],
+    "revision": [
+      "修订稿",
+      "AAM",
+      "revised version",
+      "修回稿"
+    ],
+    "conference": [
+      "CONF",
+      "CPAPER",
+      "会议文献"
+    ],
+    "supplement": [
+      "supporting data",
+      "附加材料",
+      "supplementary file",
+      "supplemental material",
+      "附件数据"
+    ],
+    "thesis": [
+      "THES",
+      "dissertation"
+    ],
+    "dataset": [
+      "DATA",
+      "数据文件"
+    ],
+    "note": [
+      "GENERIC NOTE",
+      "行政说明"
+    ]
+  },
+  "exclusive_tags": [],
+  "hash_suffix": "always"
+}
