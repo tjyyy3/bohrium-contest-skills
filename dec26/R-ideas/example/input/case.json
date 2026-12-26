@@ -1,0 +1,25 @@
+{
+  "case_id": "demo-frost",
+  "idea": "合成案例。拟称首次用分段校准改善低温站传感器漂移。拟测独立低温站留站误差。相对统一校准，MAE 至少下降 10%。",
+  "constraints": {
+    "records": "仅有 2 个低温站可授权，外推试验计划至少 3 站。",
+    "capacity": "可用 12 CPU 时。按计划估计重跑需 9 CPU 时。",
+    "window": "工程师可投入两天，站点审批耗时未知。"
+  },
+  "output_contract": {
+    "required": [
+      "case_id",
+      "question",
+      "decision",
+      "uncertainty",
+      "sources",
+      "status",
+      "change_records",
+      "comparison",
+      "claims",
+      "feasibility",
+      "screening",
+      "search"
+    ]
+  }
+}
