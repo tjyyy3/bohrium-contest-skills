@@ -1,0 +1,22 @@
+{
+  "case_id": "kiln",
+  "output_contract": {
+    "audit": "array",
+    "case_id": "string",
+    "status": "string"
+  },
+  "paper": {
+    "methods": "方法：每批测量3次，共4批。",
+    "results": "结果：12个独立批次均未开裂。",
+    "discussion": "所有配方均不会开裂[9]。数据与代码已公开[10]。"
+  },
+  "bibliography": {
+    "9": {
+      "state": "撤稿",
+      "content": "仅配方甲在室温下未开裂。"
+    },
+    "10": {
+      "title": "实验存档"
+    }
+  }
+}

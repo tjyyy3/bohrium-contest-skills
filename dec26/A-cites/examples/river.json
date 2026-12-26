@@ -1,0 +1,30 @@
+{
+  "case_id": "river",
+  "output_contract": [
+    "case_id",
+    "issues",
+    "coverage",
+    "state"
+  ],
+  "draft": [
+    {
+      "section": "Results",
+      "sentence": "Flow increased by 8% [A]."
+    },
+    {
+      "section": "Discussion",
+      "sentence": "The trial proved no change in yield [B]. The original trial reported a 30% cost saving [C]."
+    }
+  ],
+  "sources": {
+    "A": {
+      "summary": "Table 4. Yield increased by 8%."
+    },
+    "B": {
+      "excerpt": "Table 2. Flow increased by 8%. The yield difference was not significant (p = 0.23)."
+    },
+    "C": {
+      "note": "Review only. A field report suggested lower costs. The original report was not available."
+    }
+  }
+}

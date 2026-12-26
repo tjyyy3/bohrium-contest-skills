@@ -1,0 +1,114 @@
+{
+  "case_id": "local-probe",
+  "manuscript": [
+    "The active sensor reduced bias by 4 mm [1].",
+    "North plots had lower soil moisture in June [2].",
+    "Baseline salinity was 2.4 g/L [3].",
+    "总能耗在冬季降低了12%[4]。",
+    "试验田大豆每公顷增产30千克[5]。",
+    "The shift was significant (p = 0.02) [6].",
+    "There was no difference in dry mass [7].",
+    "All sensors were calibrated [8].",
+    "昆虫活动减少20%[9]。",
+    "The median wait was 12 days [10].",
+    "Pond samples contained 5 mg of salt [11].",
+    "良率由90%增至95%[12]。",
+    "The method generalizes to islands [13].",
+    "未经处理的组出现色差[14]。"
+  ],
+  "sources": {
+    "1": {
+      "body": [
+        "Methods used four sites.",
+        "The active sensor reduced bias by 4 mm."
+      ],
+      "title": "Local probe 1"
+    },
+    "2": {
+      "body": [
+        "North plots had lower soil moisture in June.",
+        "There was no effect in July."
+      ],
+      "title": "Local probe 2"
+    },
+    "3": {
+      "body": [
+        "We recorded baseline salinity for both sites.",
+        "Table 2. Baseline salinity was 2.4 g/L."
+      ],
+      "title": "Local probe 3"
+    },
+    "4": {
+      "body": [
+        "夏季总能耗降低了12%。",
+        "冬季总能耗增加了3%。"
+      ],
+      "title": "Local probe 4"
+    },
+    "5": {
+      "body": [
+        "豆科作物按地块分层。",
+        "试验田大豆每公顷增产30千克。"
+      ],
+      "title": "Local probe 5"
+    },
+    "6": {
+      "body": [
+        "The shift was not significant (p = 0.20).",
+        "Methods used a two-sided test."
+      ],
+      "title": "Local probe 6"
+    },
+    "7": {
+      "body": [
+        "There was no difference in fresh mass.",
+        "Dry mass was higher in shade."
+      ],
+      "title": "Local probe 7"
+    },
+    "8": {
+      "body": [
+        "Only the main sensor was calibrated.",
+        "Calibration details appear in the supplement."
+      ],
+      "title": "Local probe 8"
+    },
+    "9": {
+      "body": [
+        "第2周的活动记录。",
+        "昆虫活动减少20%。",
+        "温度上升约2度。"
+      ],
+      "title": "Local probe 9"
+    },
+    "10": {
+      "body": [
+        "The mean wait was 12 days.",
+        "The median wait was 8 days."
+      ],
+      "title": "Local probe 10"
+    },
+    "11": {
+      "body": [
+        "Water temperature was 12 °C.",
+        "Pond samples contained 5 mg of salt."
+      ],
+      "title": "Local probe 11"
+    },
+    "12": {
+      "body": [
+        "图2列出生产批次。",
+        "良率由90%增至95%。"
+      ],
+      "title": "Local probe 12"
+    },
+    "13": {
+      "body": [],
+      "title": "Local probe 13"
+    },
+    "14": {
+      "body": [],
+      "title": "Local probe 14"
+    }
+  }
+}
