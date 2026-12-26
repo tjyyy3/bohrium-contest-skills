@@ -1,0 +1,26 @@
+{
+  "case_id": "demo-ice",
+  "request": "仅整理 inbox。保留每个来源。核实哪个版本声称使用 SKY-13，报告两份 paper.md 的关系、材料缺口与未定项。",
+  "documents": [
+    {
+      "file": "inbox/a/paper.md",
+      "id": "D1",
+      "alias": "ice-draft",
+      "管理标记": "final（仅为内部流转标签）"
+    },
+    {
+      "file": "inbox/b/paper.md",
+      "id": "D2",
+      "alias": "ice-release"
+    },
+    {
+      "file": "inbox/missing.pdf",
+      "id": "D3"
+    }
+  ],
+  "output_contract": {
+    "holdings": "来源与去向",
+    "answer": "版本、定位、依据",
+    "open_items": "缺件、冲突、未判"
+  }
+}
