@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="330" height="378" viewBox="0 0 330 378">
+  <rect width="330" height="378" fill="#FFFFFF"/>
+  <text id="heading" x="26" y="46" font-size="20" font-family="serif">B  ·  Reference arm</text>
+  <g id="lampSlot"><rect x="30" y="90" width="82" height="66" fill="#E0B76C"/></g>
+  <text id="lampLabel" x="155" y="130" font-size="16" font-family="serif">White light</text>
+  <g id="propagation" fill="#44637A">
+    <path d="M81 185V219" stroke="#44637A" stroke-width="2"/>
+    <path d="M76 217H86L81 226Z"/>
+  </g>
+  <g id="detectorSlot"><circle cx="80" cy="294" r="42" fill="#A95754"/></g>
+  <text id="sensorLabel" x="155" y="296" font-size="18" font-family="monospace">Detector</text>
+  <g id="dimension" fill="none" stroke="#44637A" stroke-width="2">
+    <path d="M155 208H264M155 201V215M264 201V215"/>
+  </g>
+  <text id="distance" x="155" y="193" font-size="15" font-family="serif">d = 50 mm</text>
+</svg>

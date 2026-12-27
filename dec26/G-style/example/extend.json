@@ -1,0 +1,45 @@
+{
+  "case_id": "optics-add",
+  "recipe": "optics.json",
+  "style_file": "",
+  "figure_specs": [
+    {
+      "figure_id": "calibration",
+      "layout": {
+        "orientation": "right-to-left"
+      },
+      "title": "C  ·  Calibration order",
+      "connect": true,
+      "stages": [
+        {
+          "stage_id": "one",
+          "role": "detection",
+          "text": "Detector"
+        },
+        {
+          "stage_id": "two",
+          "role": "selection",
+          "text": "Bandpass filter"
+        },
+        {
+          "stage_id": "three",
+          "role": "illumination",
+          "text": "White light"
+        }
+      ]
+    }
+  ],
+  "output_contract": {
+    "fields": {
+      "case_id": "string",
+      "drawings": "array",
+      "previews": "array",
+      "configuration": "string"
+    }
+  },
+  "result": {
+    "drawings": "@svg",
+    "previews": "@png",
+    "configuration": "@recipe"
+  }
+}

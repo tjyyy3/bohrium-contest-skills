@@ -1,0 +1,169 @@
+{
+  "case_id": "optics-pair",
+  "figure_count": 2,
+  "style": {
+    "font": [
+      "DejaVu Sans",
+      "Liberation Sans",
+      "Arial"
+    ],
+    "palette": {
+      "glass": "#288B85"
+    },
+    "icon": 110,
+    "scale": 2
+  },
+  "assets": {
+    "lamp": {
+      "file": "lamp.svg",
+      "origin": "authored"
+    },
+    "window": {
+      "file": "filter.svg",
+      "origin": "authored",
+      "paint": {
+        "glass": {
+          "fill": "$glass"
+        }
+      }
+    },
+    "meter": {
+      "file": "detector.svg",
+      "origin": "authored"
+    }
+  },
+  "mapping": {
+    "illumination": "lamp",
+    "selection": "window",
+    "detection": "meter"
+  },
+  "figures": [
+    {
+      "id": "path",
+      "direction": "lr",
+      "title": "A  ·  Measurement arm",
+      "count": 3,
+      "counts": {
+        "lamp": 1,
+        "window": 1,
+        "meter": 1
+      },
+      "nodes": [
+        {
+          "id": "L",
+          "role": "illumination",
+          "label": "White light",
+          "detail": "1.2 mW"
+        },
+        {
+          "id": "F",
+          "role": "selection",
+          "label": "Bandpass filter",
+          "detail": "530 ± 10 nm"
+        },
+        {
+          "id": "D",
+          "role": "detection",
+          "label": "Detector",
+          "detail": "0.5 s gate"
+        }
+      ],
+      "edges": [
+        {
+          "from": "L",
+          "to": "F"
+        },
+        {
+          "from": "F",
+          "to": "D"
+        }
+      ]
+    },
+    {
+      "id": "reference",
+      "source": "original.svg",
+      "direction": "tb",
+      "count": 2,
+      "counts": {
+        "window": 0
+      },
+      "normalize_text": true,
+      "paint": {
+        "heading": {
+          "font-size": 22
+        },
+        "distance": {
+          "fill": "$muted",
+          "font-size": 14
+        }
+      },
+      "protect": [
+        "propagation",
+        "dimension"
+      ],
+      "nodes": [
+        {
+          "id": "S",
+          "role": "illumination",
+          "label": "White light",
+          "label_id": "lampLabel",
+          "target": "lampSlot",
+          "box": [
+            26,
+            68,
+            110,
+            110
+          ]
+        },
+        {
+          "id": "P",
+          "role": "detection",
+          "label": "Detector",
+          "label_id": "sensorLabel",
+          "target": "detectorSlot",
+          "box": [
+            26,
+            235,
+            110,
+            110
+          ]
+        }
+      ]
+    }
+  ],
+  "output_contract": {
+    "required_fields": [
+      {
+        "name": "case_id",
+        "type": "string"
+      },
+      {
+        "name": "pages",
+        "type": "array"
+      },
+      {
+        "name": "asset_map",
+        "type": "string"
+      },
+      {
+        "name": "style",
+        "type": "string"
+      }
+    ]
+  },
+  "result": {
+    "pages": "@figures",
+    "asset_map": "@recipe",
+    "style": "@style"
+  },
+  "asset_counts": {
+    "lamp": 2,
+    "meter": 2,
+    "window": 1
+  },
+  "role_counts": {
+    "illumination": 2,
+    "selection": 1,
+    "detection": 2
+  }
+}
