@@ -1,0 +1,53 @@
+{
+  "status": {
+    "$get": "status"
+  },
+  "verdict": "Do not assume a 22 C benefit. X improved by 1.1 ms in fixed order (r1, repeated in r3); Y worsened by 1.4 ms (r4); Z spans both directions (r5). Restricting to passing units removes the only observed room benefit. Cold X worsened (r2), a different condition. The model (r6) cannot resolve the conflict.",
+  "strongest_challenge": {
+    "basis": {
+      "$cite": [
+        "r4",
+        1
+      ]
+    },
+    "reading": "Y directly tests the room comparison with balanced random order, a calibrated reference and complete retention. Its interval is entirely adverse. One rack is insufficient to generalize."
+  },
+  "next_check": {
+    "design": "Prospective pilot at 22 C. Use the four available clocks in two randomly assigned AB and two BA sequences (Zero and stock). Keep the reference and load fixed. Compare within-clock mean absolute error, Zero minus stock. Report all four differences and order strata.",
+    "cost": "Existing equipment only, offline. Allow 8 min setup and reference check, two 12 min parallel runs separated by 4 min reset, 4 min to inspect traces. Total 40 min.",
+    "stop": "Stop if no calibrated reference, reset fails, temperature deviates by over 1 C, or a pair is lost. Advance only if both order groups average at most -0.5 ms, a proposed pilot threshold. Otherwise withhold the benefit claim."
+  },
+  "audit": {
+    "protocol": {
+      "$get": "protocol"
+    },
+    "search": {
+      "$get": "search"
+    },
+    "flow": {
+      "$get": "flow"
+    },
+    "screened": {
+      "$get": "matrix"
+    },
+    "by_condition": {
+      "$get": "comparisons"
+    },
+    "snapshot": {
+      "$get": "lock"
+    }
+  },
+  "unknown": [
+    "r7 may change the conclusion. Request its full text.",
+    "Rack differences and order effects are unresolved. No general claim about other workloads or temperatures."
+  ],
+  "problems": {
+    "$get": "issues"
+  },
+  "scope": {
+    "$get": "limits"
+  },
+  "history": {
+    "$get": "changes"
+  }
+}

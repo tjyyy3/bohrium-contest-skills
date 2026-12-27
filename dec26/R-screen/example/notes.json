@@ -1,0 +1,196 @@
+{
+  "r1": {
+    "t": "M.abstract",
+    "f": {
+      "P": "F:L1",
+      "C": "F:L1",
+      "O": "F:L3"
+    },
+    "study": [
+      "X",
+      "F:L1"
+    ],
+    "q": [
+      [
+        "-",
+        "F:L2",
+        "Fixed order confounds intervention with time."
+      ],
+      "+F:L2",
+      "+F:L2"
+    ],
+    "e": [
+      [
+        "room",
+        "F:L3",
+        "pair"
+      ]
+    ]
+  },
+  "r2": {
+    "t": "M.abstract",
+    "f": {
+      "P": "F:L1",
+      "C": "F:L1",
+      "O": "F:L4"
+    },
+    "study": [
+      "X",
+      "F:L1"
+    ],
+    "q": [
+      [
+        "-",
+        "F:L2",
+        "Fixed order confounds intervention with time."
+      ],
+      "+F:L2",
+      "+F:L2"
+    ],
+    "e": [
+      [
+        "cold",
+        "F:L4",
+        "pair"
+      ]
+    ]
+  },
+  "r3": {
+    "t": "M.abstract",
+    "f": {
+      "P": "F:L1",
+      "C": "F:L1",
+      "O": "F:L3"
+    },
+    "study": [
+      "X",
+      "F:L1"
+    ],
+    "q": [
+      [
+        "-",
+        "F:L2",
+        "Fixed order confounds intervention with time."
+      ],
+      "+F:L2",
+      "+F:L2"
+    ],
+    "e": [
+      [
+        "room",
+        "F:L3",
+        "pair"
+      ]
+    ]
+  },
+  "r4": {
+    "t": "M.abstract",
+    "f": {
+      "P": "F:L1",
+      "C": "F:L1",
+      "O": "F:L3"
+    },
+    "study": [
+      "Y",
+      "F:L1"
+    ],
+    "q": [
+      "+F:L2",
+      "+F:L2",
+      "+F:L2"
+    ],
+    "e": [
+      [
+        "room",
+        "F:L3",
+        "pair"
+      ]
+    ]
+  },
+  "r5": {
+    "t": "M.abstract",
+    "f": {
+      "P": "F:L1",
+      "C": "F:L1",
+      "O": "F:L3"
+    },
+    "study": [
+      "Z",
+      "F:L1"
+    ],
+    "q": [
+      "+F:L2",
+      "+F:L2",
+      "+F:L2"
+    ],
+    "e": [
+      [
+        "room",
+        "F:L3",
+        "?",
+        "Interval permits benefit and harm."
+      ]
+    ]
+  },
+  "r6": {
+    "t": "M.title",
+    "f": {
+      "P": "F:L2",
+      "C": "F:L1",
+      "O": "F:L1"
+    },
+    "q": [
+      [
+        "?",
+        "F:L2",
+        "No empirical order."
+      ],
+      [
+        "-",
+        "F:L2",
+        "Uncalibrated model."
+      ],
+      [
+        "?",
+        "F:L2",
+        "No empirical sample."
+      ]
+    ],
+    "e": [
+      [
+        "room",
+        "F:L1",
+        "~",
+        "Mechanism prediction only."
+      ]
+    ]
+  },
+  "r7": {
+    "t": "M.abstract",
+    "f": [
+      "?O",
+      "Obtain full report before deciding."
+    ]
+  },
+  "r8": {
+    "t": [
+      "-P",
+      "M.title",
+      "Lens optics only."
+    ]
+  },
+  "r9": {
+    "t": "M.title",
+    "f": [
+      "-O",
+      "*",
+      "Only energy was measured."
+    ]
+  },
+  "r10": {
+    "dup": [
+      "r4",
+      "Same report Y, segment and full text in mirror."
+    ]
+  }
+}

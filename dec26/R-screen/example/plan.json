@@ -1,0 +1,55 @@
+{
+  "version": "1",
+  "reviewer": "example-reader",
+  "timing": "Teaching protocol authored with the synthetic materials. Not a prospective registration.",
+  "scope": "Only supplied records. All years and languages. No external database, controlled vocabulary or publication cutoff.",
+  "search": {
+    "title|abstract": [
+      [
+        "clock",
+        "clocks"
+      ],
+      [
+        "timing error",
+        "time offset"
+      ]
+    ]
+  },
+  "intent": "Device AND broad outcome. Retain aliases. Check correction, temperature and endpoint during screening. Inspect misses.",
+  "independence": "One rack is one experimental unit. Preserve different settings and reports. Merge only a confirmed mirror of the same segment.",
+  "basis": "full",
+  "rules": {
+    "P": "Clock test or explicit clock model. Exclude other objects.",
+    "C": "Zero vs stock at 22 C or 5 C. Separate conditions. Only reject clear mismatch at title stage.",
+    "O": "Mean absolute timing error or explicit mechanism prediction. Model is context only. Await missing text."
+  },
+  "domains": {
+    "allocation": "Order randomized",
+    "reference": "Reference calibrated",
+    "coverage": "All observations retained"
+  },
+  "axes": {
+    "room": {
+      "test": "Zero lowers mean absolute timing error vs stock at 22 C",
+      "better": "lower",
+      "unit": "ms",
+      "order": "Zero then stock",
+      "require": [
+        [
+          "22 C"
+        ]
+      ]
+    },
+    "cold": {
+      "test": "Zero lowers mean absolute timing error vs stock at 5 C",
+      "better": "lower",
+      "unit": "ms",
+      "order": "Zero then stock",
+      "require": [
+        [
+          "5 C"
+        ]
+      ]
+    }
+  }
+}

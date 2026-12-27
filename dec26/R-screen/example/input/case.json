@@ -1,0 +1,182 @@
+{
+  "case_id": "synthetic-clock",
+  "notice": "Entirely fictional teaching material. No real products, studies or tests.",
+  "question": "At 22 C does Zero lower clock timing error versus stock? What should be checked next?",
+  "constraints": [
+    "Four existing clocks",
+    "40 minutes total",
+    "No purchases or network"
+  ],
+  "output_contract": {
+    "required": [
+      "case_id",
+      "verdict",
+      "strongest_challenge",
+      "next_check",
+      "audit",
+      "unknown",
+      "status",
+      "history"
+    ],
+    "properties": {
+      "verdict": {
+        "type": "string"
+      },
+      "strongest_challenge": {
+        "required": [
+          "basis",
+          "reading"
+        ]
+      },
+      "audit": {
+        "required": [
+          "protocol",
+          "search",
+          "flow",
+          "screened",
+          "by_condition"
+        ],
+        "properties": {
+          "screened": {
+            "type": "array",
+            "minItems": 10,
+            "items": {
+              "required": [
+                "record_id",
+                "source_id",
+                "state"
+              ]
+            }
+          }
+        }
+      },
+      "next_check": {
+        "required": [
+          "design",
+          "cost",
+          "stop"
+        ]
+      },
+      "unknown": {
+        "type": "array",
+        "minItems": 1
+      }
+    }
+  },
+  "records": [
+    {
+      "record_id": "r1",
+      "source_id": "s1",
+      "segment": "room"
+    },
+    {
+      "record_id": "r2",
+      "source_id": "s1",
+      "segment": "cold"
+    },
+    {
+      "record_id": "r3",
+      "source_id": "s2",
+      "segment": "room"
+    },
+    {
+      "record_id": "r4",
+      "source_id": "s3",
+      "segment": "room"
+    },
+    {
+      "record_id": "r5",
+      "source_id": "s4",
+      "segment": "room"
+    },
+    {
+      "record_id": "r6",
+      "source_id": "s5",
+      "segment": "mechanism"
+    },
+    {
+      "record_id": "r7",
+      "source_id": "s6",
+      "segment": "pending"
+    },
+    {
+      "record_id": "r8",
+      "source_id": "s7",
+      "segment": "lens"
+    },
+    {
+      "record_id": "r9",
+      "source_id": "s8",
+      "segment": "energy"
+    },
+    {
+      "record_id": "r10",
+      "source_id": "s9",
+      "segment": "mirror"
+    }
+  ],
+  "sources": [
+    {
+      "source_id": "s1",
+      "report_id": "paper-X",
+      "title": "Clock zeroing on rack X",
+      "abstract": "Zero vs stock. Timing error at two temperatures.",
+      "full_text": "Rack X, 6 clocks. Zero then stock in result pairs. At 22 C and 5 C.\nFixed order. Reference calibrated. All 6 included.\n22 C. Mean absolute error 1.1 vs 2.2 ms.\n5 C. Mean absolute error 4.0 vs 2.5 ms."
+    },
+    {
+      "source_id": "s2",
+      "report_id": "paper-X2",
+      "title": "Reanalysis of clock correction",
+      "abstract": "Timing error for Zero and stock.",
+      "full_text": "Reuses all 6 clocks and readings of rack X at 22 C, Zero then stock.\nSame fixed order. Calibrated reference. No losses.\n22 C. Mean absolute error 1.1 vs 2.2 ms."
+    },
+    {
+      "source_id": "s3",
+      "report_id": "paper-Y",
+      "title": "Clock correction on rack Y",
+      "abstract": "Zero vs stock. Timing error under steady load.",
+      "full_text": "Rack Y, 12 clocks. Zero then stock in the result pair. Errors measured at 22 C.\nBalanced randomized order. Reference calibrated before testing. All 12 retained.\n22 C. Mean absolute error 3.4 vs 2.0 ms. Paired difference interval 0.7 to 2.1 ms."
+    },
+    {
+      "source_id": "s4",
+      "report_id": "paper-Z",
+      "title": "Clock correction on rack Z",
+      "abstract": "Timing error for Zero and stock.",
+      "full_text": "Rack Z, 8 clocks, Zero against stock, at 22 C.\nRandomized paired order. Calibrated reference. All 8 retained.\n22 C. Mean absolute error difference interval spans -0.3 to +0.5 ms. No point estimate given."
+    },
+    {
+      "source_id": "s5",
+      "report_id": "model",
+      "title": "Clock correction model",
+      "abstract": "Timing error in simulated clocks.",
+      "full_text": "At 22 C, Zero smoothing is predicted to reduce timing error relative to stock.\nAnalytic clock model only. Parameters fixed. No reference calibration or empirical readings."
+    },
+    {
+      "source_id": "s6",
+      "report_id": "request",
+      "title": "Clock zeroing pilot",
+      "abstract": "Timing error at 22 C. Full report unavailable."
+    },
+    {
+      "source_id": "s7",
+      "report_id": "off",
+      "title": "Camera lens correction",
+      "abstract": "Image resolution for lens designs.",
+      "full_text": "Only lenses were studied."
+    },
+    {
+      "source_id": "s8",
+      "report_id": "wrong",
+      "title": "Clock correction comparison",
+      "abstract": "Timing error was a planned endpoint.",
+      "full_text": "Zero and stock at 22 C. Only energy was recorded. No error observations or prediction."
+    },
+    {
+      "source_id": "s9",
+      "report_id": "paper-Y",
+      "title": "Clock correction on rack Y",
+      "abstract": "Zero vs stock. Timing error under steady load.",
+      "full_text": "Rack Y, 12 clocks. Zero then stock in the result pair. Errors measured at 22 C.\nBalanced randomized order. Reference calibrated before testing. All 12 retained.\n22 C. Mean absolute error 3.4 vs 2.0 ms. Paired difference interval 0.7 to 2.1 ms."
+    }
+  ]
+}
