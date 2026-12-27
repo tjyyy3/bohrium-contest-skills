@@ -1,0 +1,13 @@
+{
+  "case_id": "cart-interval",
+  "output_contract": {
+    "required_fields": [
+      "answer",
+      "formulas",
+      "variables",
+      "argument",
+      "checks",
+      "missing_information"
+    ]
+  }
+}

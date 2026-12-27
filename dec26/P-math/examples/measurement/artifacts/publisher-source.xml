@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<article><body><sec id="motion"><title>小车位置序列（合成）</title>
+<p id="def">沿标尺正方向记录位置 x，单位 cm。样本编号 j 为 0 到 N 的整数，x 的下标是样本编号。N 是最后编号。</p>
+<p id="time">区间 i 从样本 i−1 到 i，i 是 1 到 N 的整数。τ 的下标为区间编号，表示正的间隔时长，单位 ms。v 的下标相同，表示该区间的有向平均速度，单位 m/s。</p>
+<disp-formula id="vel"><label>(1)</label><math xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+  <msub><mi>v</mi><mi>i</mi></msub><mo>=</mo>
+  <mfrac><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><msub><mi>x</mi><mrow><mi>i</mi><mo>−</mo><mn>1</mn></mrow></msub></mrow>
+  <msub><mi>τ</mi><mi>i</mi></msub></mfrac>
+</mrow></math></disp-formula>
+<p id="example">本次 N = 4。按式 <xref ref-type="disp-formula" rid="vel">(1)</xref>，在 i = 2 时，前一位置 12 cm，当前位置 9 cm，间隔 15 ms；记录的平均速度是 −2 m/s。</p>
+<p id="scope">采样时刻之间的运动未记录。</p>
+</sec></body></article>

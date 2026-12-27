@@ -1,0 +1,25 @@
+{
+  "case_id": "display-only",
+  "output_contract": {
+    "type": "object",
+    "properties": {
+      "observations": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "metric",
+            "condition",
+            "source"
+          ]
+        }
+      },
+      "recalculation": {
+        "type": "string"
+      },
+      "gaps": {
+        "type": "array"
+      }
+    }
+  }
+}

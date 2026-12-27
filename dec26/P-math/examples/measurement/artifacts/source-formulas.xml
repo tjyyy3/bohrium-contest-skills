@@ -1,0 +1,5 @@
+<catalog><formula source-id="vel"><math xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+  <msub><mi>v</mi><mi>i</mi></msub><mo>=</mo>
+  <mfrac><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><msub><mi>x</mi><mrow><mi>i</mi><mo>−</mo><mn>1</mn></mrow></msub></mrow>
+  <msub><mi>τ</mi><mi>i</mi></msub></mfrac>
+</mrow></math></formula></catalog>
