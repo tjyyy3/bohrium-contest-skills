@@ -1,0 +1,3 @@
+offset	零点偏移	P1-P5	P2.S2 将其定义为零输入读数，P3 单位 mV
+lateral offset	横向偏移量	P6	表 1 的安装几何量，单位 mm
+fixture creep	夹具蠕变	P7	仅为可能解释，不能写成已证实原因

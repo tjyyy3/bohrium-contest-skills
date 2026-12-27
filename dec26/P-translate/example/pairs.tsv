@@ -1,0 +1,24 @@
+swapped	Channels A and B read 4 mV and 7 mV, respectively.	A、B 两个通道的读数分别为 4 mV 和 7 mV。	A、B 两个通道的读数分别为 7 mV 和 4 mV。
+unit	The input was 2 mV at 5 Hz.	在 5 Hz 下，输入为 2 mV。	在 5 mV 下，输入为 2 Hz。
+p	The difference was not significant (p > 0.05).	差异无统计学显著性（p > 0.05）。	差异无统计学显著性（p < 0.05）。
+neg	A did not drift. B did.	A 未发生漂移。B 出现了漂移。	A 发生了漂移。B 未出现漂移。
+null	There was no significant difference between the probes.	探头间的差异无统计学显著性。	探头间没有差异。
+cause	Drift was associated with humidity.	漂移与湿度有关。	漂移由湿度引起。
+ci	The 95% CI was [−0.4, 1.2] mV.	95% 置信区间为 [−0.4, 1.2] mV。	95% 置信区间为 [0.4, 1.2] mV。
+idx	We report R² and T₀ at equilibrium.	我们报告平衡时的 R² 和 T₀。	我们报告平衡时的 R₂ 和 T₀。
+ref	See Fig. 3 and Table 4 [8–10].	见图 3 和表 4 [8–10]。	见图 4 和表 3 [8–10]。
+formula	We define $V_i = V_0 - I_i R$ (Eq. 2).	定义 $V_i = V_0 - I_i R$（式 2）。	定义 $V_i = V_0 + I_i R$（式 2）。
+extra	The reference sensor remained stable.	参比传感器保持稳定。	参比传感器保持稳定，误差为 2%。
+hedge	This could reduce bias.	这可能减小偏差。	这必定减小偏差。
+version	The coefficient changed in v1.2.	该系数在 v1.2 中发生了变化。	该系数在 v2.1 中发生了变化。
+respect	A preceded B. The latter failed.	A 先于 B。后者发生故障。	A 先于 B。前者发生故障。
+direction	The residual decreased after filtering.	滤波后残差减小。	滤波后残差增大。
+scope	Only the outer probe was calibrated.	仅对外侧探头进行了校准。	对外侧探头进行了校准。
+cit	A was modeled [3]. B was measured [4].	对 A 进行了建模 [3]。对 B 进行了测量 [4]。	对 A 进行了建模 [4]。对 B 进行了测量 [3]。
+blind	The reference sensor was below the array.	参比传感器位于阵列下方。	参比传感器位于阵列上方。
+actor	A, but not B, drifted.	A 出现了漂移，B 则没有。	B 出现了漂移，A 则没有。
+boundary	Convergence is guaranteed only if τ < 0.2.	仅当 τ < 0.2 时，才能保证收敛。	如果 τ < 0.2，就能保证收敛。
+mixed	The solver reduced the residual by 3 mV.	求解器使残差降低了 3 mV。	求解器使残差降至 3 mV。
+ci-unit	95% CI [−1, 3] mV	95% 置信区间 [−1, 3] mV	95% 置信区间 [−1, 3] V
+versioned	In v2, $a-b$ replaces $b-a$.	在 v2 中，$a-b$ 取代了 $b-a$。	在 v2 中，$b-a$ 取代了 $a-b$。
+location	The probe was placed near the inlet.	探头置于入口附近。	探头置于出口附近。

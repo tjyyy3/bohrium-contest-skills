@@ -1,0 +1,16 @@
+Offset after a temperature cycle
+
+We tested a coated sensor (A) and an uncoated sensor (B). Here, offset means the reading at zero input [4].
+
+Only the latter was recalibrated after cooling. Its offset fell from 7 mV to 4 mV at 20 °C (Fig. 2a).
+
+This drop was not statistically significant (paired difference, −3 mV; 95% CI [−7, 1] mV; p = 0.12). It does not establish equivalence.
+
+Figure 2a. Offset after cooling. The revised legend (v2) uses $V_i - V_0$; an earlier legend (v1) used $V_0 - V_i$.
+
+Table 1. Mounting geometry
+Sensor | Lateral offset (mm)
+A | 2
+B | 3
+
+The shift may reflect fixture creep. No tolerance was reported.
