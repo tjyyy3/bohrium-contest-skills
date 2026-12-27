@@ -1,0 +1,60 @@
+{
+  "case_id": "film-demo",
+  "source": "film.csv",
+  "fields": {
+    "read_id": {
+      "kind": "id",
+      "meaning": "读取事件，重复导出保留原编号"
+    },
+    "coupon": {
+      "kind": "id",
+      "meaning": "独立试片"
+    },
+    "gauge": {
+      "kind": "category",
+      "allowed": [
+        "ref",
+        "scan"
+      ]
+    },
+    "film_um": {
+      "kind": "number",
+      "unit": "µm",
+      "missing": [
+        "ND"
+      ],
+      "min": 0,
+      "meaning": "膜厚读数，ND 表示未取得读数"
+    },
+    "series": {
+      "kind": "category",
+      "meaning": "材料配方代码"
+    },
+    "day": {
+      "kind": "date",
+      "format": "%Y-%m-%d"
+    }
+  },
+  "record_id": [
+    "read_id"
+  ],
+  "unit_id": [
+    "coupon"
+  ],
+  "duplicates": "drop_exact",
+  "replicates": "mean",
+  "design": "paired",
+  "method": "sign",
+  "value": "film_um",
+  "group": "gauge",
+  "levels": [
+    "ref",
+    "scan"
+  ],
+  "provenance": "合成示例。读取事件号唯一，同号全字段完全相同为导出副本。不同读数号为等权技术复测。",
+  "independence": "示例设定每片独立制备，片内同位置以两种方式测量。配方仅为标签，无共享批次效应。外推仅在同类独立同分布抽样假设下成立。",
+  "rationale": "描述仪器相对偏移。均值差用于核算，典型偏移取配对差中位数。允许偏态和整微米取整，用保守双侧符号法。缺测上限 20% 仅为本演示的复核规则。",
+  "max_loss": 0.2,
+  "alpha": 0.05,
+  "practical_limit": 2
+}
