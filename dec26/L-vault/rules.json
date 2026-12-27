@@ -1,0 +1,8 @@
+{
+  "columns": {
+    "short_name": "aliases",
+    "collection": "project"
+  },
+  "layout": "{format}/{name}",
+  "dedupe": true
+}
