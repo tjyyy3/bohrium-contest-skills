@@ -1,0 +1,723 @@
+{
+  "case_id": "example-lab",
+  "pick": [
+    "study.json",
+    "revision.md",
+    "table.csv"
+  ],
+  "metadata": {
+    "S2": {
+      "title": [
+        "S2.1",
+        "Glass strip readings | synthetic exercise"
+      ],
+      "authors": [
+        "S2.2",
+        "Fictional Lab A and Fictional Lab B"
+      ],
+      "year": [
+        "S2.3",
+        "2025"
+      ],
+      "version": [
+        "S2.4",
+        "v2"
+      ]
+    }
+  },
+  "claims": [
+    {
+      "id": "c01",
+      "statement": "For film A at 25 °C versus bare glass, coating L reduced drift by 2.5 mV.",
+      "subject": "coating L",
+      "predicate": "decreases",
+      "object": "drift",
+      "conditions": {
+        "sample": "film A",
+        "temperature": "25 °C",
+        "comparator": "bare glass"
+      },
+      "quantities": [
+        {
+          "kind": "decrease",
+          "value": "2.5",
+          "unit": "mV"
+        }
+      ],
+      "evidence": [
+        [
+          "S1.8",
+          "coating L reduced drift by 2.5 mV"
+        ],
+        [
+          "S1.8",
+          "For film A at 25 °C versus bare glass",
+          "context"
+        ]
+      ],
+      "mode": "direct",
+      "confidence": "high",
+      "basis": "首个并列分句指明方向和幅度，共用条件在句首。"
+    },
+    {
+      "id": "c02",
+      "statement": "For film A at 25 °C versus bare glass, coating L increased recovery time by 4 s.",
+      "subject": "coating L",
+      "predicate": "increases",
+      "object": "recovery time",
+      "conditions": {
+        "sample": "film A",
+        "temperature": "25 °C",
+        "comparator": "bare glass"
+      },
+      "quantities": [
+        {
+          "kind": "increase",
+          "value": "4",
+          "unit": "s"
+        }
+      ],
+      "evidence": [
+        [
+          "S1.8",
+          "increased recovery time by 4 s"
+        ],
+        [
+          "S1.8",
+          "coating L",
+          "context"
+        ],
+        [
+          "S1.8",
+          "For film A at 25 °C versus bare glass",
+          "context"
+        ]
+      ],
+      "mode": "direct",
+      "confidence": "high",
+      "basis": "第二分句继承主体和比较组。4 s 是增量。"
+    },
+    {
+      "id": "c03",
+      "statement": "For film A at 50 °C versus bare glass, coating L increased drift by 0.8 mV.",
+      "subject": "coating L",
+      "predicate": "increases",
+      "object": "drift",
+      "conditions": {
+        "sample": "film A",
+        "temperature": "50 °C",
+        "comparator": "bare glass"
+      },
+      "quantities": [
+        {
+          "kind": "increase",
+          "value": "0.8",
+          "unit": "mV"
+        }
+      ],
+      "evidence": [
+        [
+          "S1.9",
+          "For film A at 50 °C versus bare glass, coating L increased drift by 0.8 mV."
+        ]
+      ],
+      "mode": "direct",
+      "confidence": "high",
+      "basis": "50 °C 明示，不能用作 25 °C 的复核。"
+    },
+    {
+      "id": "c04",
+      "statement": "On day 7, L and bare glass showed no significant difference in offset (p = 0.31).",
+      "subject": "L",
+      "predicate": "no_significant_difference",
+      "object": "offset",
+      "conditions": {
+        "time": "day 7",
+        "comparator": "bare glass"
+      },
+      "quantities": [
+        {
+          "kind": "p",
+          "value": "0.31",
+          "unitless": true
+        }
+      ],
+      "evidence": [
+        [
+          "S1.10",
+          "On day 7, L and bare glass showed no significant difference in offset (p = 0.31)."
+        ]
+      ],
+      "mode": "direct",
+      "confidence": "high",
+      "basis": "仅报告未达显著性和 p 值，未给等效检验。"
+    },
+    {
+      "id": "c05",
+      "statement": "On film A, roughness was negatively correlated with drift (r = −0.42).",
+      "subject": "roughness",
+      "predicate": "negative_association",
+      "object": "drift",
+      "conditions": {
+        "sample": "film A"
+      },
+      "quantities": [
+        {
+          "kind": "r",
+          "value": "−0.42",
+          "unitless": true
+        }
+      ],
+      "evidence": [
+        [
+          "S1.11",
+          "On film A, roughness was negatively correlated with drift (r = −0.42)."
+        ]
+      ],
+      "mode": "direct",
+      "confidence": "high",
+      "basis": "负相关由文字及 r 的符号共同支持。"
+    },
+    {
+      "id": "c06",
+      "statement": "For film A, porosity may cause lag.",
+      "subject": "porosity",
+      "predicate": "causes",
+      "object": "lag",
+      "conditions": {
+        "sample": "film A"
+      },
+      "evidence": [
+        [
+          "S1.12",
+          "For film A, porosity may cause lag."
+        ]
+      ],
+      "mode": "hypothesis",
+      "confidence": "low",
+      "basis": "原文 may 限定了因果假说，未证明机理。"
+    },
+    {
+      "id": "c07",
+      "statement": "On film B, Lee et al. reported that coating L reduced noise by 7%.",
+      "subject": "coating L",
+      "predicate": "decreases",
+      "object": "noise",
+      "conditions": {
+        "sample": "film B"
+      },
+      "quantities": [
+        {
+          "kind": "decrease",
+          "value": "7",
+          "unit": "%"
+        }
+      ],
+      "evidence": [
+        [
+          "S1.13",
+          "On film B, Lee et al. reported that coating L reduced noise by 7%."
+        ]
+      ],
+      "mode": "cited",
+      "confidence": "medium",
+      "basis": "Lee et al. 为文中转述，未提供被引原文。"
+    },
+    {
+      "id": "c08",
+      "statement": "The test bench used sensor K for run IV.",
+      "subject": "test bench",
+      "predicate": "uses",
+      "object": "sensor K",
+      "conditions": {
+        "run": "run IV"
+      },
+      "evidence": [
+        [
+          "S1.14",
+          "The test bench used sensor K for run IV."
+        ]
+      ],
+      "mode": "direct",
+      "confidence": "high",
+      "basis": "方法句同时标明设备与运行编号。"
+    },
+    {
+      "id": "c09",
+      "statement": "In cycle II the probe did not detect bubbles above 3 µm.",
+      "subject": "probe",
+      "predicate": "not_detected",
+      "object": "bubbles",
+      "conditions": {
+        "cycle": "cycle II",
+        "threshold": "above 3 µm"
+      },
+      "quantities": [
+        {
+          "kind": "size threshold",
+          "value": "3",
+          "unit": "µm"
+        }
+      ],
+      "evidence": [
+        [
+          "S1.15",
+          "In cycle II the probe did not detect bubbles above 3 µm."
+        ]
+      ],
+      "mode": "direct",
+      "confidence": "high",
+      "basis": "否定仅适用于这一检测范围。"
+    },
+    {
+      "id": "c10",
+      "statement": "In cycle III the probe detected bubbles above 3 µm.",
+      "subject": "probe",
+      "predicate": "detects",
+      "object": "bubbles",
+      "conditions": {
+        "cycle": "cycle III",
+        "threshold": "above 3 µm"
+      },
+      "quantities": [
+        {
+          "kind": "size threshold",
+          "value": "3",
+          "unit": "µm"
+        }
+      ],
+      "evidence": [
+        [
+          "S1.16",
+          "In cycle III the probe detected bubbles above 3 µm."
+        ]
+      ],
+      "mode": "direct",
+      "confidence": "high",
+      "basis": "检出发生在另一周期。"
+    },
+    {
+      "id": "c11",
+      "statement": "在湿态下，薄膜甲的电压漂移为−1.20 mV。",
+      "subject": "薄膜甲",
+      "predicate": "has_value",
+      "object": "电压漂移",
+      "conditions": {
+        "状态": "湿态"
+      },
+      "quantities": [
+        {
+          "kind": "读数",
+          "value": "−1.20",
+          "unit": "mV"
+        }
+      ],
+      "evidence": [
+        [
+          "S1.17",
+          "在湿态下，薄膜甲的电压漂移为−1.20 mV。"
+        ]
+      ],
+      "mode": "direct",
+      "confidence": "high",
+      "basis": "一句中明确列出状态、对象、带符号读数和单位。"
+    },
+    {
+      "id": "c12",
+      "statement": "在湿态下，薄膜甲的响应时间为12 ms。",
+      "subject": "薄膜甲",
+      "predicate": "has_value",
+      "object": "响应时间",
+      "conditions": {
+        "状态": "湿态"
+      },
+      "quantities": [
+        {
+          "kind": "读数",
+          "value": "12",
+          "unit": "ms"
+        }
+      ],
+      "evidence": [
+        [
+          "S1.18",
+          "在湿态下，薄膜甲的响应时间为12 ms。"
+        ]
+      ],
+      "mode": "direct",
+      "confidence": "high",
+      "basis": "给出响应时间的绝对值。"
+    },
+    {
+      "id": "c13",
+      "statement": "在干态下，涂层乙未增加漏电流。",
+      "subject": "涂层乙",
+      "predicate": "does_not_increase",
+      "object": "漏电流",
+      "conditions": {
+        "状态": "干态"
+      },
+      "evidence": [
+        [
+          "S1.19",
+          "在干态下，涂层乙未增加漏电流。"
+        ]
+      ],
+      "mode": "direct",
+      "confidence": "high",
+      "basis": "否定增加，无法据此区分降低与不变。"
+    },
+    {
+      "id": "c14",
+      "statement": "Under load, layer C reduced lag by 8 ms.",
+      "subject": "layer C",
+      "predicate": "decreases",
+      "object": "lag",
+      "conditions": {
+        "load": "Under load"
+      },
+      "quantities": [
+        {
+          "kind": "decrease",
+          "value": "8",
+          "unit": "ms"
+        }
+      ],
+      "evidence": [
+        [
+          "S1.20",
+          "Under load, lag was reduced by layer C by 8 ms."
+        ]
+      ],
+      "mode": "direct",
+      "confidence": "high",
+      "basis": "被动句中的 by layer C 指出施动者。",
+      "mapping": "将被动语态还原，lag 是受影响的指标。"
+    },
+    {
+      "id": "c15",
+      "statement": "On dry film A, the dashed line marks the baseline.",
+      "subject": "dashed line",
+      "predicate": "other",
+      "object": "baseline",
+      "conditions": {
+        "sample": "dry film A"
+      },
+      "evidence": [
+        [
+          "S1.21",
+          "the dashed line marks the baseline"
+        ],
+        [
+          "S1.21",
+          "Figure 2B. On dry film A",
+          "caption"
+        ]
+      ],
+      "mode": "table",
+      "confidence": "high",
+      "basis": "图注仅解释线型，图像和纵坐标数值未提供。",
+      "anchors": {
+        "predicate": "marks"
+      },
+      "mapping": "marks 表示图例标识，无数值推断。"
+    },
+    {
+      "id": "c16",
+      "statement": "For film A at 25 °C versus bare glass, coating L increased drift by 1.3 mV.",
+      "subject": "coating L",
+      "predicate": "increases",
+      "object": "drift",
+      "conditions": {
+        "sample": "film A",
+        "temperature": "25 °C",
+        "comparator": "bare glass"
+      },
+      "quantities": [
+        {
+          "kind": "increase",
+          "value": "1.3",
+          "unit": "mV"
+        }
+      ],
+      "evidence": [
+        [
+          "S2.6",
+          "For film A at 25 °C versus bare glass, coating L increased drift by 1.3 mV."
+        ]
+      ],
+      "mode": "direct",
+      "confidence": "high",
+      "basis": "v2 明示方向，与 v1 不同，未说明差异原因。"
+    },
+    {
+      "id": "c17",
+      "statement": "For the held-out set, humidity predicted lag.",
+      "subject": "humidity",
+      "predicate": "predicts",
+      "object": "lag",
+      "conditions": {
+        "sample": "held-out set"
+      },
+      "evidence": [
+        [
+          "S2.7",
+          "For the held-out set, humidity predicted lag."
+        ]
+      ],
+      "mode": "direct",
+      "confidence": "high",
+      "basis": "仅保留留出集中的预测方向。"
+    },
+    {
+      "id": "c18",
+      "statement": "Film A (dry): Offset was −3.0 mV.",
+      "subject": "A",
+      "predicate": "has_value",
+      "object": "Offset",
+      "conditions": {
+        "state": "dry"
+      },
+      "quantities": [
+        {
+          "kind": "reading",
+          "value": "−3.0",
+          "unit": "mV"
+        }
+      ],
+      "evidence": [
+        [
+          "S3.7",
+          "−3.0"
+        ],
+        [
+          "S3.3",
+          "Offset (mV)",
+          "header"
+        ],
+        [
+          "S3.5",
+          "A",
+          "context"
+        ],
+        [
+          "S3.6",
+          "dry",
+          "context"
+        ],
+        [
+          "S3.1",
+          "Film",
+          "header"
+        ],
+        [
+          "S3.2",
+          "State",
+          "header"
+        ]
+      ],
+      "mode": "table",
+      "confidence": "high",
+      "basis": "数值来自指定行，单位取自同列表头，样品和状态来自同行。"
+    },
+    {
+      "id": "c19",
+      "statement": "Film A (dry): Recovery was 12 ms.",
+      "subject": "A",
+      "predicate": "has_value",
+      "object": "Recovery",
+      "conditions": {
+        "state": "dry"
+      },
+      "quantities": [
+        {
+          "kind": "reading",
+          "value": "12",
+          "unit": "ms"
+        }
+      ],
+      "evidence": [
+        [
+          "S3.8",
+          "12"
+        ],
+        [
+          "S3.4",
+          "Recovery (ms)",
+          "header"
+        ],
+        [
+          "S3.5",
+          "A",
+          "context"
+        ],
+        [
+          "S3.6",
+          "dry",
+          "context"
+        ],
+        [
+          "S3.1",
+          "Film",
+          "header"
+        ],
+        [
+          "S3.2",
+          "State",
+          "header"
+        ]
+      ],
+      "mode": "table",
+      "confidence": "high",
+      "basis": "数值来自指定行，单位取自同列表头，样品和状态来自同行。"
+    },
+    {
+      "id": "c20",
+      "statement": "Film B (wet): Offset was 4.5 mV.",
+      "subject": "B",
+      "predicate": "has_value",
+      "object": "Offset",
+      "conditions": {
+        "state": "wet"
+      },
+      "quantities": [
+        {
+          "kind": "reading",
+          "value": "4.5",
+          "unit": "mV"
+        }
+      ],
+      "evidence": [
+        [
+          "S3.11",
+          "4.5"
+        ],
+        [
+          "S3.3",
+          "Offset (mV)",
+          "header"
+        ],
+        [
+          "S3.9",
+          "B",
+          "context"
+        ],
+        [
+          "S3.10",
+          "wet",
+          "context"
+        ],
+        [
+          "S3.1",
+          "Film",
+          "header"
+        ],
+        [
+          "S3.2",
+          "State",
+          "header"
+        ]
+      ],
+      "mode": "table",
+      "confidence": "high",
+      "basis": "数值来自指定行，单位取自同列表头，样品和状态来自同行。"
+    }
+  ],
+  "answers": [
+    {
+      "question_id": "Q1",
+      "answer": "v1 报告降低 2.5 mV，v2 报告增加 1.3 mV。缺少改动依据，不能合并。",
+      "claims": [
+        "c01",
+        "c16"
+      ],
+      "state": "conflict"
+    },
+    {
+      "question_id": "Q2",
+      "answer": "不能。50 °C 下增加 0.8 mV，温度不同。",
+      "claims": [
+        "c03"
+      ],
+      "state": "answered"
+    },
+    {
+      "question_id": "Q3",
+      "answer": "未见显著差异（p = 0.31），不能据此认定等效。",
+      "claims": [
+        "c04"
+      ],
+      "state": "answered"
+    },
+    {
+      "question_id": "Q4",
+      "answer": "粗糙度与漂移负相关。孔隙率可能导致延迟，属假说。湿度在留出集预测延迟。",
+      "claims": [
+        "c05",
+        "c06",
+        "c17"
+      ],
+      "state": "answered"
+    },
+    {
+      "question_id": "Q5",
+      "answer": "降噪 7% 是对 Lee 等的转述。",
+      "claims": [
+        "c07"
+      ],
+      "state": "answered"
+    },
+    {
+      "question_id": "Q6",
+      "answer": "只讨论大于 3 µm 的气泡。周期 II 未检出，周期 III 检出。",
+      "claims": [
+        "c09",
+        "c10"
+      ],
+      "state": "answered"
+    },
+    {
+      "question_id": "Q7",
+      "answer": "干态 A 偏移 −3.0 mV，恢复时间 12 ms。湿态 B 偏移 4.5 mV。",
+      "claims": [
+        "c18",
+        "c19",
+        "c20"
+      ],
+      "state": "answered"
+    },
+    {
+      "question_id": "Q8",
+      "answer": "虚线表示基线。没有纵坐标读数。",
+      "claims": [
+        "c15"
+      ],
+      "state": "partial"
+    },
+    {
+      "question_id": "Q9",
+      "answer": "两版均未提供可确认的 DOI。",
+      "claims": [],
+      "state": "unknown"
+    }
+  ],
+  "uncertainty": [
+    {
+      "kind": "insufficient",
+      "location": "Q8",
+      "reason": "S1 的 Figure 2B 仅有文字图注。",
+      "action": "补充原图和坐标刻度。"
+    },
+    {
+      "kind": "not_reported",
+      "location": "Q9",
+      "reason": "S1 的元数据及 S2 页首均不含 DOI。",
+      "action": "核对两版的原始书目信息。"
+    }
+  ],
+  "fields": {
+    "reading": {
+      "$use": "/by_id/c18/assertion/quantities/0"
+    }
+  }
+}

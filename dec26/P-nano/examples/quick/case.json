@@ -1,0 +1,20 @@
+{
+  "case_id": "example-one",
+  "example": true,
+  "document": {
+    "title": "合成读数卡",
+    "authors": [
+      "虚构小组"
+    ],
+    "year": 2025,
+    "version": "练习版",
+    "body": "在湿态下，薄膜甲的电压漂移为−1.20 mV。"
+  },
+  "output_contract": {
+    "fields": [
+      "reading",
+      "sources",
+      "uncertainty"
+    ]
+  }
+}

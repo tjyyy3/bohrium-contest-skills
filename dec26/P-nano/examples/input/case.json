@@ -1,0 +1,71 @@
+{
+  "case_id": "example-lab",
+  "example": true,
+  "questions": [
+    {
+      "id": "Q1",
+      "text": "25 °C 漂移方向能否统一？"
+    },
+    {
+      "id": "Q2",
+      "text": "50 °C 的结果能解决上述差异吗？"
+    },
+    {
+      "id": "Q3",
+      "text": "第 7 天可以断言两组等效吗？"
+    },
+    {
+      "id": "Q4",
+      "text": "相关性、机理假说、预测分别是什么？"
+    },
+    {
+      "id": "Q5",
+      "text": "降噪是否为本文直接测量？"
+    },
+    {
+      "id": "Q6",
+      "text": "第 II、III 周期气泡检测有何边界？"
+    },
+    {
+      "id": "Q7",
+      "text": "表格中干态 A 的偏移与恢复时间、湿态 B 的偏移是多少？"
+    },
+    {
+      "id": "Q8",
+      "text": "图 2B 虚线含义是什么？仅凭材料能读出其纵坐标吗？"
+    },
+    {
+      "id": "Q9",
+      "text": "v1 和 v2 的 DOI 是什么？"
+    }
+  ],
+  "output_contract": {
+    "required_fields": [
+      "case_id",
+      "answers",
+      "nanopublications",
+      "sources",
+      "status",
+      "uncertainty",
+      "change_records",
+      "reading"
+    ],
+    "fields": {
+      "reading": {
+        "type": "object",
+        "properties": {
+          "unit": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "value",
+          "unit"
+        ]
+      }
+    }
+  }
+}

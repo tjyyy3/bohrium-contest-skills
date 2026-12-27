@@ -1,0 +1,27 @@
+{
+  "title": "Glass strip readings | synthetic exercise",
+  "authors": [
+    "Fictional Lab A",
+    "Fictional Lab B"
+  ],
+  "year": 2025,
+  "version": "v1",
+  "source_id": "sim-note",
+  "dataset": "synthetic-strip",
+  "passages": [
+    "For film A at 25 °C versus bare glass, coating L reduced drift by 2.5 mV and increased recovery time by 4 s.",
+    "For film A at 50 °C versus bare glass, coating L increased drift by 0.8 mV.",
+    "On day 7, L and bare glass showed no significant difference in offset (p = 0.31).",
+    "On film A, roughness was negatively correlated with drift (r = −0.42).",
+    "For film A, porosity may cause lag.",
+    "On film B, Lee et al. reported that coating L reduced noise by 7%.",
+    "The test bench used sensor K for run IV.",
+    "In cycle II the probe did not detect bubbles above 3 µm.",
+    "In cycle III the probe detected bubbles above 3 µm.",
+    "在湿态下，薄膜甲的电压漂移为−1.20 mV。",
+    "在湿态下，薄膜甲的响应时间为12 ms。",
+    "在干态下，涂层乙未增加漏电流。",
+    "Under load, lag was reduced by layer C by 8 ms.",
+    "Figure 2B. On dry film A, the dashed line marks the baseline."
+  ]
+}

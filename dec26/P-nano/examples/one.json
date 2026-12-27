@@ -1,0 +1,36 @@
+{
+  "case_id": "example-one",
+  "claims": [
+    {
+      "id": "a",
+      "statement": "在湿态下，薄膜甲的电压漂移为−1.20 mV。",
+      "subject": "薄膜甲",
+      "predicate": "has_value",
+      "object": "电压漂移",
+      "conditions": {
+        "状态": "湿态"
+      },
+      "quantities": [
+        {
+          "kind": "读数",
+          "value": "−1.20",
+          "unit": "mV"
+        }
+      ],
+      "evidence": [
+        [
+          "S1.5",
+          "在湿态下，薄膜甲的电压漂移为−1.20 mV。"
+        ]
+      ],
+      "mode": "direct",
+      "confidence": "high",
+      "basis": "一句中明确列出状态、对象、带符号读数和单位。"
+    }
+  ],
+  "fields": {
+    "reading": {
+      "$use": "/by_id/a/assertion/quantities/0"
+    }
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "increases": {
+    "meaning": "主体使指标升高。仅有组间差异时用 higher_than。",
+    "cue": "increas(?:e[ds]?|ing)|rais(?:e[ds]?|ing)|boost(?:ed|s)?|提高|升高|增加",
+    "opposes": "decreases"
+  },
+  "decreases": {
+    "meaning": "主体使指标降低。",
+    "cue": "decreas(?:e[ds]?|ing)|reduc(?:e[ds]?|ing)|lower(?:ed|s)|降低|减少|下降",
+    "opposes": "increases"
+  },
+  "higher_than": {
+    "meaning": "相对比较对象更高。保留比较对象和终点。",
+    "cue": "higher|greater|exceed(?:s|ed)?|高于|更高",
+    "opposes": "lower_than"
+  },
+  "lower_than": {
+    "meaning": "相对比较对象更低。",
+    "cue": "lower|smaller|below|低于|更低",
+    "opposes": "higher_than"
+  },
+  "has_value": {
+    "meaning": "对象是测量的变量，数值及单位另存。",
+    "cue": "measur|was|were|reached|recorded|yielded|为|达到|测得|=|:"
+  },
+  "associated_with": {
+    "meaning": "无方向关联，不推出干预或因果。",
+    "cue": "associat|correlat|关联|相关"
+  },
+  "positive_association": {
+    "meaning": "正相关。",
+    "cue": "positiv|正相关",
+    "opposes": "negative_association"
+  },
+  "negative_association": {
+    "meaning": "负相关。",
+    "cue": "negativ|负相关",
+    "opposes": "positive_association"
+  },
+  "causes": {
+    "meaning": "有直接因果用语或明确标注因果假说，陈述限于证据设计。",
+    "cue": "caus|led to|leads? to|导致|引起"
+  },
+  "predicts": {
+    "meaning": "有方向预测，保留验证集和时间窗。",
+    "cue": "predict|预测"
+  },
+  "no_significant_difference": {
+    "meaning": "未检出显著差异，不表示等效或效应为零。",
+    "cue": "not significant|no significant|did not differ significantly|not differ significantly|无显著|未达显著|不显著|未见显著"
+  },
+  "not_detected": {
+    "meaning": "指定方法和条件下未检出。",
+    "cue": "not detect|not observed|no detectable|未检出|未观察到|未检测到",
+    "opposes": "detects"
+  },
+  "detects": {
+    "meaning": "该方法或样本中检出指定对象。",
+    "cue": "detect|observed|检出|检测到|观察到",
+    "opposes": "not_detected"
+  },
+  "does_not_increase": {
+    "meaning": "在给定范围内明确否定升高，不等同于下降。",
+    "cue": "not increas|no increase|未增加|没有提高",
+    "opposes": "increases"
+  },
+  "does_not_decrease": {
+    "meaning": "在给定范围内明确否定降低。",
+    "cue": "not decreas|not reduc|no decrease|未降低|没有减少",
+    "opposes": "decreases"
+  },
+  "uses": {
+    "meaning": "实验或算法使用某方法、数据或设备。",
+    "cue": "using|used|uses|采用|使用"
+  },
+  "contains": {
+    "meaning": "整体包含成分，保留整体到成分方向。",
+    "cue": "contain|include|含有|包含"
+  },
+  "other": {
+    "meaning": "词表之外，写原文谓词锚点和映射理由。",
+    "cue": ""
+  }
+}
