@@ -1,0 +1,5 @@
+# Standard-library ingestion and descriptive analysis need no extra packages.
+# Matplotlib renders figures, NumPy fits optional OLS, SciPy supplies optional tests.
+numpy>=1.24
+scipy>=1.11
+matplotlib>=3.7

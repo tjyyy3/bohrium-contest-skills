@@ -1,0 +1,65 @@
+{
+  "source": "telemetry.db::samples",
+  "basis": "task.md identifies the shift and estimand. dictionary.md specifies retransmissions, keys, range and units.",
+  "documents": [
+    "dictionary.md"
+  ],
+  "mirror": {
+    "source": "readings.csv",
+    "map": {
+      "meter": "id",
+      "tick": "time_index",
+      "p_mW": "value"
+    }
+  },
+  "key": [
+    "meter",
+    "tick"
+  ],
+  "duplicates": "exact",
+  "join": {
+    "source": "telemetry.db::registry",
+    "on": {
+      "meter": "asset"
+    },
+    "add": {
+      "arm": "mode"
+    }
+  },
+  "unit": [
+    "meter"
+  ],
+  "group": "arm",
+  "levels": [
+    "A",
+    "B"
+  ],
+  "numbers": {
+    "p_mW": {
+      "missing": [
+        "NA"
+      ],
+      "scale": 0.001,
+      "min": 0,
+      "max": 20,
+      "unit": "W",
+      "as": "power_W"
+    }
+  },
+  "compare": [
+    "power_W"
+  ],
+  "bindings": {
+    "effects": "contrasts"
+  },
+  "queries": [
+    {
+      "source": "telemetry.db",
+      "purpose": "Identify retransmitted event keys before cleaning.",
+      "sql": "SELECT meter, tick, COUNT(*) AS copies FROM samples GROUP BY meter, tick HAVING COUNT(*) > ? ORDER BY meter, tick",
+      "params": [
+        1
+      ]
+    }
+  ]
+}
