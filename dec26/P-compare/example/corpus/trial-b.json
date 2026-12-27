@@ -1,0 +1,18 @@
+{
+  "source_document_id": "B",
+  "study_id": "batch-B",
+  "paragraphs": [
+    {
+      "paragraph_id": "B:m",
+      "text": "In synthetic rinse water we tested mixing Y for removal of dye Iris Blue. Each jar was prepared independently."
+    },
+    {
+      "paragraph_id": "B:run",
+      "text": "Dataset: Rinse-1\nMaterial: carbon Q\nDose: 1 g/L\nBudget: 60 min\nMetric: mass removed\nUnits: %\nDenominator: initial dye mass"
+    },
+    {
+      "paragraph_id": "B:t2",
+      "text": "Table 2. Six jars, mean removal 85% (95% interval 80–90%). No industrial effluent was tested."
+    }
+  ]
+}

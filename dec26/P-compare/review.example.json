@@ -1,0 +1,127 @@
+{
+  "input_id": "06173ee004b9cbf5740d90e0df1d104dab34a0774dc182c0999d719394d12fd7",
+  "scope": "Rinse-1 合成水，以独立制备的罐为观测单位，初始染料质量为分母。仅比较 60 min 的均值。",
+  "vary": ["method"],
+  "roles": {"conditions": "dose"},
+  "where": {"budget": "60 min", "pollutant": "Iris Blue", "observation_unit": "jar", "denominator": "initial dye mass"},
+  "difference": true,
+  "limits": "仅描述点估计。区间有重叠，未做组间检验；无法推断方法优越性、独立重复研究数或工业废水效果。",
+  "documents": {
+    "A-pre": {
+      "reviewed": true,
+      "exclude": "同属 batch-A。A.09 明确更正预印本数值及重复数，旧版仅存档。",
+      "cells": {
+        "result": ["A.1", "94%"],
+        "conclusion": "A.1",
+        "limitations": "A.2",
+        "observation_unit": ["A.2", "repeat measurements"]
+      }
+    },
+    "A": {
+      "reviewed": true,
+      "cells": {"conclusion": "A.09", "limitations": "A.10"},
+      "pick": {
+        "A.01": {"task": "removal", "medium": "synthetic rinse water", "pollutant": "Iris Blue", "observation_unit": "jar"},
+        "A.09": {"study_object": "Four jars", "statistic": "mean", "result": "81%"}
+      }
+    },
+    "B": {
+      "reviewed": true,
+      "cells": {"conclusion": "B:t2", "limitations": "B:t2"},
+      "pick": {
+        "B:m": {"task": "removal", "medium": "synthetic rinse water", "pollutant": "Iris Blue", "observation_unit": "jar", "method": "mixing Y"},
+        "B:t2": {"study_object": "Six jars", "statistic": "mean", "result": "85%"}
+      }
+    },
+    "C": {
+      "arms": {
+        "t1r1": {
+          "conclusion": ["C.t", "| 60 min | 74% |"]
+        },
+        "t1r2": {
+          "conclusion": ["C.t", "| 120 min | 96% |"]
+        }
+      },
+      "reviewed": true,
+      "cells": {
+        "statistic": ["C.t", "mean"],
+        "limitations": "C.1"
+      },
+      "pick": {
+        "C.1": {"task": "removal", "study_object": "three per arm", "medium": "synthetic rinse water", "pollutant": "Iris Blue", "observation_unit": "jar", "method": "mixing Z"}
+      }
+    },
+    "D": {
+      "reviewed": true,
+      "cells": {"conclusion": "D.1", "limitations": "D.1"},
+      "pick": {
+        "D.1": {
+          "task": "removal",
+          "study_object": "12 readings from one jar",
+          "medium": "synthetic rinse water",
+          "pollutant": "Iris Blue",
+          "observation_unit": "readings",
+          "statistic": "mean",
+          "method": "mixing W",
+          "result": "92%"
+        }
+      }
+    },
+    "E": {
+      "reviewed": true,
+      "cells": {
+        "conclusion": "E.1",
+        "limitations": "E.7",
+        "budget": {
+          "state": "unreported",
+          "refs": ["E.7"],
+          "why": "原文说明未记录反应时间。"
+        }
+      },
+      "pick": {
+        "E.1": {
+          "task": "removal",
+          "study_object": "five independent jars",
+          "medium": "synthetic rinse water",
+          "pollutant": "Ash Red",
+          "observation_unit": "jar",
+          "statistic": "mean",
+          "method": "mixing V",
+          "result": "99%"
+        }
+      }
+    }
+  },
+  "findings": [
+    {
+      "relation": "conditional_order",
+      "text": "在 Iris Blue、carbon Q、1 g/L 和 60 min 的共同条件下，Y 为 85%，X 为 81%，Z 为 74%。Y 的点估计比 X 高 4 个百分点。",
+      "basis": {
+        "d2/all": ["method", "result", "conclusion"],
+        "d3/all": ["method", "result", "conclusion"],
+        "d4/t1r1": ["method", "budget", "result"]
+      },
+      "limits": "仅上述样本。两份区间报告不能代替方法之间的差异检验。"
+    },
+    {
+      "relation": "different_design",
+      "text": "99% 对应另一染料且时间缺失。96% 延长到 120 min。92% 使用过滤后质量，12 次读数只来自一个罐。",
+      "basis": {
+        "d6/all": ["pollutant", "result", "budget"],
+        "d4/t1r2": ["budget", "result"],
+        "d5/all": ["denominator", "study_object", "result"]
+      },
+      "limits": "不把不同分母、时点或染料当作反例，不能据此归因。"
+    },
+    {
+      "relation": "revision",
+      "text": "旧版的 94% 已由同一研究更正，不能作为另一次重复。",
+      "basis": {
+        "d1/all": ["result", "limitations"],
+        "d2/all": ["conclusion"]
+      },
+      "limits": "更正关系由原文明确说明。"
+    }
+  ],
+  "changes": ["按更正说明隔离预印本。表 1 保留两个时长。按原文核对总体、分母及统计量。"]
+}

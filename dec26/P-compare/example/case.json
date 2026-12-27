@@ -1,0 +1,20 @@
+{
+  "case_id": "rinse-synthetic",
+  "output_contract": {
+    "result_json_fields": [
+      "case_id",
+      "status",
+      "field_definitions",
+      "comparison_matrix",
+      "comparability_pairs",
+      "evidence",
+      "synthesis",
+      "unreported_conditions",
+      "noncomparable_conditions",
+      "sources",
+      "uncertainty",
+      "changes"
+    ]
+  },
+  "note": "原创合成演示。所有研究、试验、染料名和数值均为虚构。"
+}

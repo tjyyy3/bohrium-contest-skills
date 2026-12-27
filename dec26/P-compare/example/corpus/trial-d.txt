@@ -1,0 +1,10 @@
+source_document_id: D
+study_id: batch-D
+[D.1] Measured removal of dye Iris Blue in synthetic rinse water used mixing W. The mean was 92% across 12 readings from one jar. This is a technical repeat study only.
+[D.2] Dataset: Rinse-1
+Material: carbon Q
+[D.3] Dose: 1 g/L
+[D.4] Budget: 60 min
+[D.5] Metric: mass removed
+[D.6] Units: %
+[D.7] Denominator: post-filter dye mass

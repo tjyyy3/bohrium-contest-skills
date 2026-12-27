@@ -1,0 +1,64 @@
+{
+  "task": "合成示例 · 在可对齐的 60 min 条件下比较搅拌方法的去除百分数；哪些表面更高的值不能纳入？",
+  "fields": [
+    "task",
+    "study_object",
+    "data_source",
+    "method",
+    "material",
+    "pollutant",
+    {
+      "name": "medium",
+      "definition": "实验用水类别，不从数据集名称推断。"
+    },
+    {
+      "name": "dose",
+      "definition": "单位体积材料量，连同单位记录。"
+    },
+    "budget",
+    "metric",
+    "units",
+    "observation_unit",
+    "denominator",
+    "statistic",
+    "result",
+    "conclusion",
+    "limitations"
+  ],
+  "comparability_dimensions": [
+    "task",
+    "metric",
+    "units",
+    "material",
+    "pollutant",
+    "budget",
+    "medium",
+    "dose"
+  ],
+  "documents": [
+    {
+      "source_document_id": "A-pre",
+      "path": "corpus/trial-a.md"
+    },
+    {
+      "source_document_id": "A",
+      "path": "corpus/trial-a2.md"
+    },
+    {
+      "source_document_id": "B",
+      "path": "corpus/trial-b.json"
+    },
+    {
+      "source_document_id": "C",
+      "path": "corpus/trial-c.md"
+    },
+    {
+      "source_document_id": "D",
+      "path": "corpus/trial-d.txt"
+    },
+    {
+      "source_document_id": "E",
+      "path": "corpus/trial-e.md"
+    }
+  ]
+}
