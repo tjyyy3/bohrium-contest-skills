@@ -1,0 +1,52 @@
+{
+  "case_id": "toy-clocks",
+  "scope": "合成例。两篇中门控规则、测量条件和作者是否实际观测到延迟变化。",
+  "nodes": {
+    "gate": ["method", "L:p1", "Pulse Gate", "PG"],
+    "other": ["method", "R:p1", "pulse gate"],
+    "grid": ["method", "R:p1", "Phase Grid", "PG"],
+    "mean": ["metric", "L:p2", "delay"],
+    "p95": ["metric", "R:p2", "delay"],
+    "unspecified": ["metric", "R:p3", "delay"],
+    "trace": ["data", "L:p1", "trace T"],
+    "sim": ["setting", "R:p1", "simulation S"],
+    "noise": ["outcome", "L:p4", "noise", {"anchor": "reduce noise"}]
+  },
+  "align": [
+    ["gate", "other", "merge", "同为每隔一个时钟滴答丢弃一个的规则，仅归一概念，T 的台架记录与 S 的仿真条件分开保留。"],
+    ["gate", "grid", "distinct", "L 的 PG 为 Pulse Gate，R 的 PG 为 Phase Grid，后者按相位分组。"],
+    ["mean", "p95", "distinct", "同名 delay，前者对接受的单个滴答取均值，后者按批次取第 95 百分位。"],
+    ["p95", "unspecified", "uncertain", "R 的推测句没有说明统计口径，不能直接沿用前段定义。"],
+    ["mean", "unspecified", "uncertain", "R 的推测没有给出口径，不能套用 L 的均值。"]
+  ],
+  "edges": {
+    "e1": ["L:p1", "gate", "applied_to", "trace", "used", "direct+"],
+    "e2": ["L:p2", "gate", "reduces", "mean", "reduced", "direct+", {"condition": "trace T at 2 Hz", "definition": "mean time per accepted tick", "value": "from 9 ms to 6 ms"}],
+    "e3": ["L:p3", "gate", "reduces", "mean", "did not reduce", "direct-", {"condition": ["2 Hz", "trace T", "same run"], "definition": "mean time per accepted tick"}],
+    "e4": ["L:p4", "gate", "reduces", "noise", "may reduce", "review?"],
+    "e5": ["R:p1", "other", "operates_in", "sim", "drops", "direct+"],
+    "e6": ["R:p2", "other", "reduces", "p95", "reduced", "direct+", {"condition": "S at 5 Hz", "definition": "95th percentile per batch", "value": "from 14 ms to 8 ms"}],
+    "e7": ["R:p3", "grid", "reduces", "unspecified", "may reduce", "hypothesis?", {"condition": "in S"}]
+  },
+  "compare": [
+    ["e2", "e3", "conflict", "同一记录、频率、口径和运行的结果与核查互斥，保留两条，不能确认净效果。"],
+    ["e2", "e6", "different_scope", "台架单滴答均值和仿真批次分位数来自不同频率，不能合算或直接排名。"]
+  ],
+  "limits": [
+    ["not_measured", "L 明说未测噪声，综述推测不提供实测值。", ["L:p4", "did not measure"]],
+    ["not_reported", "R 未进行两方法的比较，无法判定谁更优。", ["R:p3", "No comparison"]],
+    ["unresolved", "L 内部结论冲突，需核对原记录。", ["L:p2", "reduced"], ["L:p3", "did not reduce"]]
+  ],
+  "queries": [
+    {"question": "同一门控规则跨篇有哪些直接的延迟报告，包括否定？", "subject": "gate", "predicate": "reduces", "kind": "direct", "cross": true},
+    {"question": "PG 在两篇分别指什么，关联到哪些陈述？", "term": "PG"},
+    {"question": "同名 delay 对应哪些口径？", "term": "delay"},
+    {"question": "R 中缩写为 PG 的方法是否有直接观测边？", "term": "PG", "source": "R", "kind": "direct"},
+    {"question": "有 Phase Grid 优于 Pulse Gate 的直接证据吗？", "subject": "grid", "predicate": "outperforms", "object": "gate", "kind": "direct"}
+  ],
+  "answer": "e2（L:p2）与 e3（L:p3）相反，L 的净效果未定。e6（R:p2）报告仿真批次分位数，不能与 L 的单滴答均值直接比较。R:p1 中 PG 指另一方法，e7（R:p3）仅为推测。",
+  "fields": {
+    "answer": "$answer",
+    "conflicts": "$conflicts"
+  }
+}

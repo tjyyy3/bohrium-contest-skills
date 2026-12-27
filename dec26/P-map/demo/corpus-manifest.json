@@ -1,0 +1,18 @@
+{
+  "sources": [
+    {
+      "source_id": "L",
+      "title": "Bench clock (synthetic)",
+      "authors": [
+        "Team L"
+      ]
+    },
+    {
+      "source_id": "R",
+      "title": "Virtual clock (synthetic)",
+      "authors": [
+        "Team R"
+      ]
+    }
+  ]
+}

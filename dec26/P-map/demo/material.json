@@ -1,0 +1,50 @@
+{
+  "title": "Bench clock (synthetic)",
+  "authors": [
+    "Team L"
+  ],
+  "paragraphs": [
+    {
+      "source_id": "L",
+      "paragraph_id": "p1",
+      "section": "Methods",
+      "text": "We used Pulse Gate (PG), a rule that drops every second tick, on bench trace T."
+    },
+    {
+      "source_id": "L",
+      "paragraph_id": "p2",
+      "section": "Results",
+      "text": "On trace T at 2 Hz, PG reduced delay (mean time per accepted tick) from 9 ms to 6 ms."
+    },
+    {
+      "source_id": "L",
+      "paragraph_id": "p3",
+      "section": "Audit",
+      "text": "At 2 Hz on trace T, PG did not reduce delay (mean time per accepted tick) in the same run."
+    },
+    {
+      "source_id": "L",
+      "paragraph_id": "p4",
+      "section": "Discussion",
+      "text": "A review suggests that PG may reduce noise. We did not measure noise."
+    },
+    {
+      "source_id": "R",
+      "paragraph_id": "p1",
+      "section": "Methods",
+      "text": "In simulation S, pulse gate drops every second tick. Phase Grid (PG) groups ticks by phase."
+    },
+    {
+      "source_id": "R",
+      "paragraph_id": "p2",
+      "section": "Results",
+      "text": "In S at 5 Hz, pulse gate reduced delay (95th percentile per batch) from 14 ms to 8 ms."
+    },
+    {
+      "source_id": "R",
+      "paragraph_id": "p3",
+      "section": "Discussion",
+      "text": "Phase Grid may reduce delay in S. No comparison with pulse gate was performed."
+    }
+  ]
+}
