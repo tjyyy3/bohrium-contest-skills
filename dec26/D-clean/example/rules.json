@@ -1,0 +1,22 @@
+{
+  "tables": [
+    {"file": "alpha.csv", "rename": {"编号": "tag", "批": "lot", "平行": "rep", "项目": "assay", "读数": "value", "单位": "unit", "备注": "note"}},
+    {"file": "beta.tsv"}
+  ],
+  "key": ["tag", "lot", "rep", "assay"],
+  "normalize": {"tag": "strip upper"},
+  "duplicates": "first_equal",
+  "measures": {
+    "value": {
+      "unit_column": "unit",
+      "by": "assay",
+      "missing": {"-999": "not_measured", "ND": "not_detected"},
+      "rules": {
+        "Cu": {"target": "mg/L", "units": {"µg/L": "0.001", "g/L": "1000"}, "min": "0", "max": "10"},
+        "Temp": {"target": "°C", "units": {"°F": ["5/9", "-160/9"]}, "min": "0", "max": "50"}
+      }
+    }
+  },
+  "basis": {"tag": "task.md §1", "value": "task.md §2", "unit": "task.md §2"},
+  "evidence": ["task.md"]
+}

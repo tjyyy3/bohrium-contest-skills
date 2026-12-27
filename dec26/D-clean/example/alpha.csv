@@ -1,0 +1,11 @@
+编号,批,平行,项目,读数,单位,备注
+ a01 ,B1,01,Cu,500,µg/L,control
+A01,B1,02,Cu,500,µg/L,control
+A01,B2,01,Cu,500,µg/L,control
+0007,B1,01,Cu,0,mg/L,zero
+0010,B1,01,Cu,-999,mg/L,no run
+0011,B1,01,Cu,<0.2,mg/L,limit
+0012,B1,01,Cu,25,mg/L,check
+0013,B1,01,Temp,68,°F,room
+0014,B1,01,Cu,,mg/L,empty
+0015,B1,01,Cu,1.20,mg/L,one

@@ -1,0 +1,6 @@
+{
+  "case_id": "bench-pair",
+  "output_contract": {
+    "result_json_fields": ["case_id", "cleaned_data", "data_quality_report", "missing_values", "outliers", "duplicates", "unit_conversion", "format_conversion", "cleaning_log", "rules", "validation", "status", "limitations", "sources", "uncertainty", "files"]
+  }
+}
