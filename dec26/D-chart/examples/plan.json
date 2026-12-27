@@ -1,0 +1,75 @@
+{
+  "case_id": "probe-demo",
+  "source": "sensors.csv",
+  "source_note": "Synthetic bench readings, two chambers, 3 probes each",
+  "analysis_unit": "Probe within chamber. Repeated reads are technical replicates.",
+  "id": "probe",
+  "replicates": "mean",
+  "key": [
+    "probe",
+    "hour",
+    "read"
+  ],
+  "missing": [
+    "NA"
+  ],
+  "fields": {
+    "signal_mV": {
+      "label": "Signal",
+      "unit": "V",
+      "factor": 0.001,
+      "range": [
+        0,
+        2
+      ]
+    },
+    "hour": {
+      "label": "Elapsed time",
+      "unit": "h"
+    },
+    "chamber": {
+      "label": "Chamber"
+    },
+    "temp_C": {
+      "label": "Temperature",
+      "unit": "°C"
+    }
+  },
+  "style": {
+    "width_mm": 112,
+    "height_mm": 77,
+    "dpi": 320
+  },
+  "figures": [
+    {
+      "id": "signal",
+      "question": "How does the mean probe signal change over time in each chamber?",
+      "kind": "trend",
+      "x": "hour",
+      "y": "signal_mV",
+      "group": "chamber",
+      "error": "sd",
+      "max_gap": 1,
+      "title": "Probe response over time"
+    },
+    {
+      "id": "change",
+      "question": "How large is the change from each probe’s own initial reading at hour four?",
+      "kind": "compare",
+      "x": "chamber",
+      "y": "signal_mV",
+      "order": [
+        "Air",
+        "Mist"
+      ],
+      "error": "sd",
+      "relative": {
+        "by": "hour",
+        "at": "0",
+        "end": "4",
+        "mode": "percent"
+      },
+      "title": "Change after four hours"
+    }
+  ]
+}
