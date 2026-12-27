@@ -1,0 +1,180 @@
+{
+  "material_version": "1.0.0",
+  "collection": "maintenance_only",
+  "sources": [
+    {
+      "source_id": "S08",
+      "work_id": "doi:10.15541/jim20170236",
+      "label": "不同孔结构丝光沸石的升降压记录",
+      "citation": "代光等，《无机材料学报》2018，33(4)，397–402。",
+      "doi": "10.15541/jim20170236",
+      "source_type": "research_article",
+      "edition": "2018 年卷期版，期刊 HTML",
+      "url": "https://www.jim.org.cn/article/2018/1000-324X/1000-324X-33-4-397.shtml",
+      "rights_id": "JIM-ATTR",
+      "accessed_utc": "2026-12-27T07:41:52+00:00",
+      "language": [
+        "en",
+        "zh"
+      ],
+      "reading_scope": "英文摘要中带量纲的比较、§1.2 氮气分析、图 2 及其前一讨论段。未从图形推算孔型。",
+      "context_note": "样品在 77.35 K 下进行氮气测试。方法段交代计算 DFT 分布的支路。图 2 将 C-MOR(0) 与其他样品对照，后者低压段和后段的特征分别讨论。摘要中的两个极值有各自的限定语。",
+      "excerpts": [
+        {
+          "excerpt_id": "S08.01",
+          "language": "en",
+          "quote": "largest external surface area and mesoporous volume",
+          "locator": "Abstract，同时给出 191 m²/g 与 0.17 cm³/g 的句子"
+        },
+        {
+          "excerpt_id": "S08.02",
+          "language": "zh",
+          "quote": "吸附支",
+          "locator": "§1.2 首段末句，DFT 的输入"
+        },
+        {
+          "excerpt_id": "S08.03",
+          "language": "zh",
+          "quote": "吸附和脱附线不重合, 出现明显的滞后环",
+          "locator": "图 2 前，C-MOR(n) 中 n 为 1、2、3 时的曲线讨论"
+        }
+      ]
+    },
+    {
+      "source_id": "S09",
+      "work_id": "doi:10.15541/jim20180034",
+      "label": "商业与处理后 ZSM-5 的分项测量",
+      "citation": "王有和等，《无机材料学报》2018，33(11)，1193–1200。",
+      "doi": "10.15541/jim20180034",
+      "source_type": "research_article",
+      "edition": "2018 年卷期版，期刊 HTML",
+      "url": "https://www.jim.org.cn/article/2018/1000-324X/1000-324X-33-11-1193.shtml",
+      "rights_id": "JIM-ATTR",
+      "accessed_utc": "2026-12-27T07:46:55+00:00",
+      "language": [
+        "zh",
+        "en"
+      ],
+      "reading_scope": "摘要的孔结构比较，§1.3 的探针说明，§2.2 的表 1 脚注和图 2 对照段、图题。未核图外实验。",
+      "context_note": "作者用氮气比较商业样、碱处理样和复合处理样。表 1 脚注 e 的取点为相对压力 0.99，f、g 用了不同的方法。图 2 的变化针对特定样品和区间。",
+      "excerpts": [
+        {
+          "excerpt_id": "S09.01",
+          "language": "zh",
+          "quote": "介孔比表面积、介孔孔容",
+          "locator": "中文摘要，与商业样对照的句子"
+        },
+        {
+          "excerpt_id": "S09.02",
+          "language": "en",
+          "quote": "mesopore surface area",
+          "locator": "Abstract，与商业 ZSM-5 对照的句子"
+        },
+        {
+          "excerpt_id": "S09.03",
+          "language": "en",
+          "quote": "mesopore volume",
+          "locator": "Abstract，同一对照句"
+        },
+        {
+          "excerpt_id": "S09.04",
+          "language": "zh",
+          "quote": "明显的H4型滞后回环",
+          "locator": "§2.2 首段，首次描述碱处理样在 0.42 以上的曲线处"
+        },
+        {
+          "excerpt_id": "S09.05",
+          "language": "en",
+          "quote": "Total pore volume",
+          "locator": "§2.2 Table 1 脚注 e"
+        },
+        {
+          "excerpt_id": "S09.06",
+          "language": "en",
+          "quote": "t-plot micropore volume",
+          "locator": "§2.2 Table 1 脚注 f"
+        },
+        {
+          "excerpt_id": "S09.07",
+          "language": "en",
+          "quote": "BJH adsorption branch",
+          "locator": "§2.2 Fig. 2 英文图题，面板 b"
+        }
+      ]
+    },
+    {
+      "source_id": "S10",
+      "work_id": "doi:10.3390/ma17174401",
+      "label": "Y 系列样品的体积分组与高压端观察",
+      "citation": "A. Ruggiu et al. Materials 2024, 17(17), 4401.",
+      "doi": "10.3390/ma17174401",
+      "source_type": "research_article",
+      "edition": "2024-09-06 期刊版，出版社 HTML",
+      "url": "https://www.mdpi.com/1996-1944/17/17/4401",
+      "rights_id": "CC-BY-4.0",
+      "accessed_utc": "2026-12-27T07:41:16+00:00",
+      "language": [
+        "en"
+      ],
+      "reading_scope": "§2.3 氮气测试段、§3.1 Fig. 2 前的分组句与 Table 3 的关系、图题及相邻讨论。未外推至其他探针。",
+      "context_note": "测试在 −196 °C 下进行，文中既用 DFT 比较累积曲线，也用 αs 法对多个区间定量。φ 的分段照录原关系号。图 2a 用两类符号区别方向，Y_C2 段描述处理 2 h 后的高压端形状。",
+      "excerpts": [
+        {
+          "excerpt_id": "S10.01",
+          "language": "en",
+          "quote": "supermicropores, 0.7 nm ≤ φ ≤ 2 nm",
+          "locator": "§3.1 Fig. 2 前段末，说明 Table 3 的第 2 个括号区间"
+        },
+        {
+          "excerpt_id": "S10.02",
+          "language": "en",
+          "quote": "mesopores (φ > 2 nm)",
+          "locator": "§3.1 Fig. 2 前段末，说明 Table 3 的最后一个区间"
+        },
+        {
+          "excerpt_id": "S10.03",
+          "language": "en",
+          "quote": "N2 physisorption isotherms",
+          "locator": "§3.1 Fig. 2 图题，面板 a"
+        },
+        {
+          "excerpt_id": "S10.04",
+          "language": "en",
+          "quote": "hysteresis loop at high pressure",
+          "locator": "§3.1 Fig. 2 后 Y_C2 段首句"
+        }
+      ]
+    },
+    {
+      "source_id": "S11",
+      "work_id": "doi:10.15541/jim20170236",
+      "label": "丝光沸石图 2 的面板名",
+      "citation": "代光等，《无机材料学报》2018，33(4)，397–402。",
+      "doi": "10.15541/jim20170236",
+      "source_type": "research_article",
+      "edition": "2018 年卷期版，期刊 DOI 详情页",
+      "url": "https://www.jim.org.cn/CN/10.15541/jim20170236",
+      "rights_id": "JIM-ATTR",
+      "accessed_utc": "2026-12-27T07:38:33+00:00",
+      "language": [
+        "en"
+      ],
+      "reading_scope": "期刊详情页的题录、中文摘要及图 2 双语图题。未由缩略图抄取数值。",
+      "context_note": "C-MOR 系列在一个图号下并列展示两类结果，英文图题紧跟在中文图题之后。此卡仅录英文图题中的原字。",
+      "excerpts": [
+        {
+          "excerpt_id": "S11.01",
+          "language": "en",
+          "quote": "N2 adsorption/desorption isotherms",
+          "locator": "详情页 Fig. 2 英文图题，面板 a"
+        },
+        {
+          "excerpt_id": "S11.02",
+          "language": "en",
+          "quote": "DFT pore size distribution",
+          "locator": "详情页 Fig. 2 英文图题，面板 b"
+        }
+      ]
+    }
+  ]
+}

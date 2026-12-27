@@ -1,0 +1,147 @@
+{
+  "mode": "build",
+  "case_id": "C02",
+  "scope": "多孔材料的气体吸附与孔结构表征",
+  "execution": "agent_editor",
+  "agent": "Codex (GPT-6，会话未提供更细构建号)，仅当前执行者，未调用外部模型",
+  "model": "Codex (GPT-6，会话未提供更细构建号)，仅当前执行者，未调用外部模型",
+  "tools": [
+    "termwork.py 1.0",
+    "Python 3.12.2 standard library"
+  ],
+  "code_sha256": {
+    "materials.py": "0f363b3bf60f763cbc18b7ef7cebff0dd57c5b4cb7a5259333d0b5d9cf71c01b",
+    "library.py": "8c84c60424819040ad5de00e7623c497827b1562a20fb96f81b9daa53f13d2c9",
+    "termwork.py": "1d30c3d19e5fb28384c5bba4f72db777006bab931c731c8d562835e57c97df16"
+  },
+  "network": false,
+  "network_note": "仅本地输入。网址只作题录。",
+  "start_utc": "2026-12-27T10:24:42.842+00:00",
+  "input_sha256": {
+    "input.json": "8e92c928cdcf9edccd75051a470ab34e0746c0ef18e58ece87bb4b7a23b9ca9c",
+    "../../common/task-instruction.txt": "201d44fc99935a28f8622ed0b8fa1ab77d8413d68d43068ad7a11b7d05323bf6",
+    "../../common/output-requirements.md": "8e930a05b6cf32e47efbfda7a82bcc4986f01b858f5d63df9220d8883c910e27",
+    "brief.json": "134af5211953dae757c7a63dd80121616eae6fe2eb4b773e0e981f1a89a25db8",
+    "../../materials/sources.json": "565347a33accb88939a1df36d4eb73edf781389c399fda5a65d46b7d6f1b9d9e"
+  },
+  "basis": "2d078a92e8cc933a4c899cee63df2011c51550b585f52958e7043b1085b32007",
+  "material_version": "1.0.0",
+  "entry_count": 7,
+  "distinct_work_count": 7,
+  "read_excerpt_ids": [
+    "S01.01",
+    "S01.02",
+    "S01.03",
+    "S01.04",
+    "S01.05",
+    "S01.06",
+    "S02.01",
+    "S02.02",
+    "S02.03",
+    "S02.04",
+    "S02.05",
+    "S02.06",
+    "S02.07",
+    "S02.08",
+    "S03.01",
+    "S03.02",
+    "S03.03",
+    "S03.04",
+    "S03.05",
+    "S03.06",
+    "S04.01",
+    "S04.02",
+    "S04.03",
+    "S04.04",
+    "S05.01",
+    "S05.02",
+    "S05.03",
+    "S05.04",
+    "S05.05",
+    "S06.01",
+    "S06.02",
+    "S06.03",
+    "S07.01",
+    "S07.02",
+    "S07.03",
+    "S07.04",
+    "S07.05"
+  ],
+  "human_revision": [],
+  "decision_input_sha256": "7d0d9959391da656759444f98dda88c5e3cb5d9d9c47e035398072ae8dd2fadf",
+  "issues": [],
+  "limitations": [
+    "范围仅为无机多孔固体的氮气图表。量纲、几何与操作背景来自卡片说明，原文支持以逐条摘录为限。",
+    "待补证中的一条是词形问题，另一条是散页。两者均不增加独立概念数。",
+    "S05.05 复现分布曲线用法，S07.02 仅交代特定温度下的氮气吸附。两者读过，未另立证据或由此推断双向测试。"
+  ],
+  "agent_steps": 8,
+  "steps": [
+    {
+      "step": 1,
+      "command": "start",
+      "at_utc": "2026-12-27T10:24:42.842+00:00",
+      "result": "read"
+    },
+    {
+      "step": 2,
+      "command": "view",
+      "at_utc": "2026-12-27T10:24:43.272+00:00",
+      "section": "rules",
+      "result": "read"
+    },
+    {
+      "step": 3,
+      "command": "view",
+      "at_utc": "2026-12-27T10:25:13.054+00:00",
+      "section": "cards",
+      "result": "read"
+    },
+    {
+      "step": 4,
+      "command": "view",
+      "at_utc": "2026-12-27T10:25:13.652+00:00",
+      "section": "sources",
+      "result": "read"
+    },
+    {
+      "step": 5,
+      "command": "view",
+      "at_utc": "2026-12-27T10:25:14.424+00:00",
+      "section": "suggest",
+      "result": "read"
+    },
+    {
+      "step": 6,
+      "command": "check",
+      "at_utc": "2026-12-27T10:27:49.450+00:00",
+      "decision_sha256": "0ee45b1393e77da582f7d6a7e7fec415a16b191039bdc1ac2e189d04c8c675d1",
+      "result": "validated"
+    },
+    {
+      "step": 7,
+      "command": "check",
+      "at_utc": "2026-12-27T10:28:47.107+00:00",
+      "decision_sha256": "7d0d9959391da656759444f98dda88c5e3cb5d9d9c47e035398072ae8dd2fadf",
+      "result": "validated"
+    },
+    {
+      "step": 8,
+      "command": "finish",
+      "at_utc": "2026-12-27T10:29:39.203+00:00",
+      "decision_sha256": "7d0d9959391da656759444f98dda88c5e3cb5d9d9c47e035398072ae8dd2fadf",
+      "result": "validated"
+    }
+  ],
+  "step_definition": "一次当案工具调用计一步，起草和修订判断随相应预检或交稿调用记录。外层进程排队时间不计。独立验收不计入。",
+  "budget": {
+    "max_agent_steps": 40,
+    "max_wall_minutes": 20
+  },
+  "completed": true,
+  "status": "complete",
+  "editorial_intervention": "无人工改动。原始输出保存在 raw/snapshot.json。",
+  "end_utc": "2026-12-27T10:29:39.228+00:00",
+  "elapsed_seconds": 296.386,
+  "clock_basis": "自本案首次命令进入工具起，至交稿内容生成。末尾持久化和独立校验不计入。"
+}

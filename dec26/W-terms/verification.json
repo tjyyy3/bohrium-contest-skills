@@ -1,0 +1,182 @@
+{
+  "scope": "本地离线验收。重放使用既有编辑判断。只比较六件内容，实时时间与调用方式不要求一致。快照恢复比较全部七件。未作基础模型对照。",
+  "started_utc": "2026-12-27T10:54:57+00:00",
+  "finished_utc": "2026-12-27T10:55:08+00:00",
+  "python": "3.12.2",
+  "freeze_commit": "c5f9877ae775af8f83de8e5fe05690d1ad277a41",
+  "frozen_input_sha256": {
+    "LICENSES.md": "2f894fcbe6bc575524a918fab7e7bb930a7f2960686b72e3df1befab7604ba03",
+    "README.md": "f0274dcd048a6a6697b9971ecc09c0c5d82c1302c163319ec452ab14b4b722b7",
+    "SHA256SUMS.txt": "9488ff4a71ddcfffd2d01be3a5641af222abf40c6dbaea320657951c9600c184",
+    "common/output-requirements.md": "8e930a05b6cf32e47efbfda7a82bcc4986f01b858f5d63df9220d8883c910e27",
+    "common/task-instruction.txt": "201d44fc99935a28f8622ed0b8fa1ab77d8413d68d43068ad7a11b7d05323bf6",
+    "materials/sources.json": "565347a33accb88939a1df36d4eb73edf781389c399fda5a65d46b7d6f1b9d9e",
+    "cases/C01/input.json": "7a4429dd44b914008ec776368ddb4e65a9818906d40a34aae408855f26f53575",
+    "cases/C02/brief.json": "134af5211953dae757c7a63dd80121616eae6fe2eb4b773e0e981f1a89a25db8",
+    "cases/C02/input.json": "8e92c928cdcf9edccd75051a470ab34e0746c0ef18e58ece87bb4b7a23b9ca9c",
+    "cases/C03/change-requests.json": "a28a9ae656eedc836720c22f83a2799c0fdd5c41c1be422a9c92afff65e96c86",
+    "cases/C03/input.json": "e4e69d728a4179aac47d7e7e7697a117c4396ec4b3f1c74d7e4b1c057f6c62b9",
+    "cases/C03/supplement.json": "691b0fab93187b9790d4890be57923bf483ee01ffcd9b1e12793697b1c51a6db"
+  },
+  "tested_script_sha256": {
+    "accept.py": "3821d0e054ef880a7f4cc7d598ceec2782be18933af6e4eceaaedc9f458ad05f",
+    "desk.py": "92ab42da90740198743c0841dffb8c78e99bd5541798a76714a0a4b78e29fdb2",
+    "library.py": "8c84c60424819040ad5de00e7623c497827b1562a20fb96f81b9daa53f13d2c9",
+    "materials.py": "0f363b3bf60f763cbc18b7ef7cebff0dd57c5b4cb7a5259333d0b5d9cf71c01b",
+    "termwork.py": "1d30c3d19e5fb28384c5bba4f72db777006bab931c731c8d562835e57c97df16"
+  },
+  "matched_search_queries": 4,
+  "replay_network_probe": "tested CLI subprocesses reject Python socket, http.client and urllib.Request audit events",
+  "cases": [
+    {
+      "case_id": "C02",
+      "version": "1.0.0",
+      "collected": 6,
+      "pending": 2,
+      "entries": 7,
+      "distinct_works": 7,
+      "excerpt_pool": 37,
+      "evidence_links": 41,
+      "quoted_excerpts": 35,
+      "support_types": {
+        "bilingual_mapping": 20,
+        "definition": 3,
+        "term_usage": 18
+      },
+      "reviewed_ids": 0,
+      "responses": 7,
+      "changes": {},
+      "snapshot_sha256": "ec3eea34a596628571b273b70f2b5d8a45292b40d172e2698775ac0fc8b79eb2",
+      "original_file_sha256": {
+        "terms.json": "da1ea4c7309747e6ae38cc42e3ec1a62e1aef6e4ca8de6003de50fdb02eceacc",
+        "pending.json": "d94d6ce8175f29e00b4472044c3942994ca98ce776e9b3d832b67fc8b4e0bfeb",
+        "sources.json": "783ff8f17ce7cc26d696f912f1d499159533b9c2a8d5406a2386e0f484eeb331",
+        "evidence.json": "a48d9f7a4ee3664abe9138c29ba1a74e57fe0b4fd958e1da62832c5247d8de61",
+        "changes.json": "13ccb4f5a6471a41050d93c4fe4fe7dcd3af2bdfd69e31113bef3ad6ba834e1d",
+        "summary.md": "51bc21b05ae1ad2218018624d4b79733c44607a2e7d3dfe2434979adb425950a",
+        "run-log.json": "7980f26119c543beb1c5b382d5a483a22d1480296759960119fb090bd9e24af5"
+      },
+      "decision_sha256": "7d0d9959391da656759444f98dda88c5e3cb5d9d9c47e035398072ae8dd2fadf",
+      "reading_page": {
+        "article_count": 8,
+        "internal_targets": 144,
+        "quoted_passages": 37
+      },
+      "restored_identical": 7,
+      "replayed_identical": 6
+    },
+    {
+      "case_id": "C01",
+      "version": "1.0.1-audit",
+      "collected": 6,
+      "pending": 2,
+      "entries": 7,
+      "distinct_works": 7,
+      "excerpt_pool": 37,
+      "evidence_links": 36,
+      "quoted_excerpts": 30,
+      "support_types": {
+        "bilingual_mapping": 20,
+        "definition": 3,
+        "term_usage": 13
+      },
+      "reviewed_ids": 8,
+      "responses": 4,
+      "changes": {
+        "revise": 4
+      },
+      "snapshot_sha256": "92b8e567137b708529d074dc7823e3ae6db6087ae486a73fe22135e4b78bdb87",
+      "original_file_sha256": {
+        "terms.json": "73c7a91493ecdf69d27709cd74ae53aeeae15b5b388c60baa649c80ce59a38ed",
+        "pending.json": "be64a7d4707beeee0b5be78a9271b75efbe495d544edd7c0955870dac5eb161b",
+        "sources.json": "783ff8f17ce7cc26d696f912f1d499159533b9c2a8d5406a2386e0f484eeb331",
+        "evidence.json": "f3b627996bb18160921ee80da065893c466765c00ad67365ffc3aae1243a4c8e",
+        "changes.json": "6f6b8d421a4db21d396e6f634b93f1f8bd042ae9ca6e07bcd996ea81f75c0f0a",
+        "summary.md": "0afaf51ea96b7cc3983a183c69a8c35110781228a6083937daff0e631cb95192",
+        "run-log.json": "7d369b585ce3b7f69eb287de9f9dd7bb9cb0a522cf55c7d85f95d05b11277118"
+      },
+      "decision_sha256": "0ee2e5bb2f4cb3b3a6edf81f379c807d092d46d84100c5436084d64d00921ce6",
+      "reading_page": {
+        "article_count": 8,
+        "internal_targets": 159,
+        "quoted_passages": 37
+      },
+      "restored_identical": 7,
+      "replayed_identical": 6
+    },
+    {
+      "case_id": "C03",
+      "version": "1.1.0",
+      "collected": 7,
+      "pending": 2,
+      "entries": 11,
+      "distinct_works": 10,
+      "excerpt_pool": 53,
+      "evidence_links": 53,
+      "quoted_excerpts": 46,
+      "support_types": {
+        "bilingual_mapping": 26,
+        "definition": 3,
+        "term_usage": 24
+      },
+      "reviewed_ids": 0,
+      "responses": 6,
+      "changes": {
+        "revise": 7,
+        "add": 1,
+        "correct": 1,
+        "merge": 1
+      },
+      "snapshot_sha256": "30028db5325c283ac4ccac874683867dfb5c3d9b4910a4c475f82d31d22cbb4d",
+      "original_file_sha256": {
+        "terms.json": "6d0f29c860ac67bf1e38e24c9f1229e819cb8076ec116ab2a965a9e9f5eab847",
+        "pending.json": "7963f0904818711edad74c584288c24f0e2e8a6e9de2a08f7351d72ab3e55175",
+        "sources.json": "85bc7cb4b02a4562ec0d66853e9ae82f5ce08a821611fb745d4f557aa0d357f1",
+        "evidence.json": "47ab9f26f102874c546b7274449508dfcbfbf1d792fd4320c750814b17353c66",
+        "changes.json": "c5a261ccb0cac7e290da647ac66c350d56ef83498b1b2758b95d2b56e36a738d",
+        "summary.md": "91520b1b63cd40f35fe58d6472b645884532861bf672cedf0c0e3832738ca1d8",
+        "run-log.json": "8b2a936347b0e6edb36c7af41cc23785acc9633addb964e6501c36b8e7004168"
+      },
+      "decision_sha256": "053364d3af27fdede0a3112b1001676786db3809b08808711425ddaa80db6d48",
+      "reading_page": {
+        "article_count": 9,
+        "internal_targets": 188,
+        "quoted_passages": 53
+      },
+      "restored_identical": 7,
+      "replayed_identical": 6
+    }
+  ],
+  "failure_probes": {
+    "rejected": {
+      "tamper_quote": "invalid",
+      "tamper_locator": "invalid",
+      "tamper_language": "invalid",
+      "tamper_source_id": "invalid",
+      "tamper_work_id": "invalid",
+      "tamper_excerpt_id": "invalid",
+      "tamper_term_id": "invalid",
+      "broken_reverse_link": "invalid",
+      "lost_head_anchor": "invalid",
+      "stale_action": "invalid",
+      "unanswered_question": "invalid",
+      "one_language_mapping": "invalid",
+      "count_same_doi_twice": "invalid",
+      "invalid_utf8": "access_failed",
+      "duplicate_json_key": "invalid",
+      "remote_input": "invalid",
+      "out_of_tree": "invalid",
+      "overwrite_original": "invalid"
+    },
+    "budget_unit_checks": {
+      "time": true,
+      "steps": true
+    },
+    "missing_parent": {
+      "diagnosed": 4,
+      "result": "partial",
+      "terms": 0
+    }
+  },
+  "result": "pass"
+}

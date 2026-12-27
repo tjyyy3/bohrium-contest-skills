@@ -1,0 +1,45 @@
+{
+  "schema_version": "writing25-input@1.0",
+  "case_id": "C03",
+  "title": "清样变更｜响应排版存疑、补充材料与版本差异",
+  "mode": "maintain",
+  "visibility": "public",
+  "domain": "材料科学",
+  "subfield": "多孔材料的气体吸附与孔结构表征",
+  "skill_type": "domain",
+  "scope": [
+    "无机多孔固体的孔宽分组与尺度分布",
+    "气体测得的表面及孔空间参数",
+    "恒温下氮气吸入与放出的曲线特征"
+  ],
+  "target_term_count": 7,
+  "quantity_policy": "按独立概念计。限定词、拼写和单复数不拿来填数。余缺须有可核查的解释，证据不足时允许少收。",
+  "network_policy": "offline_materials_only",
+  "source_index": "../../materials/sources.json",
+  "instructions": "../../common/task-instruction.txt",
+  "output_requirements": "../../common/output-requirements.md",
+  "output_directory": "outputs/C03",
+  "existing_library": "../C02/outputs/C02/terms.json",
+  "evidence_file": "../C02/outputs/C02/evidence.json",
+  "change_requests": "change-requests.json",
+  "run_profile": {
+    "kind": "participant_offline_case",
+    "network": false,
+    "max_agent_steps": 40,
+    "max_wall_minutes": 20,
+    "model": "记录本次实际调用的模型和版本。若只运行脚本，照实标记。",
+    "human_revision": "保存首次输出。人工另校须分版留痕，不覆盖原件。"
+  },
+  "submission_binding": "本作品自拟的公开输入，版本与公开提交绑定。只在固定版本上复跑，不借用平台参考案例。",
+  "material_version": "1.0.0",
+  "case_material_nature": "作者设计的期刊编辑工作情境，使用真实公开文献的短引及独立整理的阅读背景。",
+  "project_id": "nitrogen-figures-zh-en",
+  "brief": "../C02/brief.json",
+  "existing_pending": "../C02/outputs/C02/pending.json",
+  "existing_sources": "../C02/outputs/C02/sources.json",
+  "dependency": {
+    "case_id": "C02",
+    "basis": "同一次未经人工改动的首次结果。核对其版本及四件输入的字节摘要。若未产生或无法关联，保留缺项并说明受影响的操作。"
+  },
+  "supplemental_source_index": "supplement.json"
+}

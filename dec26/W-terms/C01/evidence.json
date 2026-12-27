@@ -1,0 +1,516 @@
+{
+  "evidence": [
+    {
+      "evidence_id": "NG-001@S03.01",
+      "term_id": "NG-001",
+      "source_id": "S03",
+      "work_id": "doi:10.15541/jim20170141",
+      "excerpt_id": "S03.01",
+      "language": "zh",
+      "quote": "微孔-介孔孔道体系",
+      "locator": "中文摘要第 1 句",
+      "support_type": "bilingual_mapping",
+      "concept_note": "同一篇 Beta 沸石摘要首句，两个复合结构都按先小后大的顺序列出两类孔。此处取第一项，非整套孔道。",
+      "related_excerpt_ids": [
+        "S03.02"
+      ]
+    },
+    {
+      "evidence_id": "NG-001@S03.02",
+      "term_id": "NG-001",
+      "source_id": "S03",
+      "work_id": "doi:10.15541/jim20170141",
+      "excerpt_id": "S03.02",
+      "language": "en",
+      "quote": "complex micropore-mesopore structures",
+      "locator": "Abstract，第 1 句",
+      "support_type": "bilingual_mapping",
+      "concept_note": "同一篇 Beta 沸石摘要首句，两个复合结构都按先小后大的顺序列出两类孔。此处取第一项，非整套孔道。",
+      "related_excerpt_ids": [
+        "S03.01"
+      ]
+    },
+    {
+      "evidence_id": "NG-001@S02.01",
+      "term_id": "NG-001",
+      "source_id": "S02",
+      "work_id": "doi:10.15541/jim20170340",
+      "excerpt_id": "S02.01",
+      "language": "zh",
+      "quote": "微介孔比例",
+      "locator": "中文摘要，讨论调变 CTAB 用量的句末",
+      "support_type": "bilingual_mapping",
+      "concept_note": "CTAB 调变语境中，压缩的中文比例名称在英文中展开为两项，前一项确认名词词干。",
+      "related_excerpt_ids": [
+        "S02.02"
+      ]
+    },
+    {
+      "evidence_id": "NG-001@S02.02",
+      "term_id": "NG-001",
+      "source_id": "S02",
+      "work_id": "doi:10.15541/jim20170340",
+      "excerpt_id": "S02.02",
+      "language": "en",
+      "quote": "ratio of micropore and mesopore",
+      "locator": "Abstract，讨论 CTAB 调控效果的句中",
+      "support_type": "bilingual_mapping",
+      "concept_note": "CTAB 调变语境中，压缩的中文比例名称在英文中展开为两项，前一项确认名词词干。",
+      "related_excerpt_ids": [
+        "S02.01"
+      ]
+    },
+    {
+      "evidence_id": "NG-001@S04.03",
+      "term_id": "NG-001",
+      "source_id": "S04",
+      "work_id": "nist:sp960-17:2006",
+      "excerpt_id": "S04.03",
+      "language": "en",
+      "quote": "Micropores: widths < 2 nm",
+      "locator": "§2.3.2 续，印刷页 11 / PDF 页 23，页首列表第 1 项",
+      "support_type": "definition",
+      "concept_note": "指南按宽度给出该组上限，关系号为严格小于。",
+      "related_excerpt_ids": []
+    },
+    {
+      "evidence_id": "NG-001@S07.03",
+      "term_id": "NG-001",
+      "source_id": "S07",
+      "work_id": "doi:10.15541/jim20180361",
+      "excerpt_id": "S07.03",
+      "language": "en",
+      "quote": "micropores only",
+      "locator": "§2，Fig. 8 讨论，YH-5.18 曲线所在句",
+      "support_type": "term_usage",
+      "concept_note": "YH-5.18 的讨论用复数指孔，only 限定该样品的表述，不属于术语。",
+      "related_excerpt_ids": []
+    },
+    {
+      "evidence_id": "NG-002@S03.01",
+      "term_id": "NG-002",
+      "source_id": "S03",
+      "work_id": "doi:10.15541/jim20170141",
+      "excerpt_id": "S03.01",
+      "language": "zh",
+      "quote": "微孔-介孔孔道体系",
+      "locator": "中文摘要第 1 句",
+      "support_type": "bilingual_mapping",
+      "concept_note": "双语摘要首句后半组相互对应，不能把整个复合词缩成这一项。",
+      "related_excerpt_ids": [
+        "S03.02"
+      ]
+    },
+    {
+      "evidence_id": "NG-002@S03.02",
+      "term_id": "NG-002",
+      "source_id": "S03",
+      "work_id": "doi:10.15541/jim20170141",
+      "excerpt_id": "S03.02",
+      "language": "en",
+      "quote": "complex micropore-mesopore structures",
+      "locator": "Abstract，第 1 句",
+      "support_type": "bilingual_mapping",
+      "concept_note": "双语摘要首句后半组相互对应，不能把整个复合词缩成这一项。",
+      "related_excerpt_ids": [
+        "S03.01"
+      ]
+    },
+    {
+      "evidence_id": "NG-002@S02.01",
+      "term_id": "NG-002",
+      "source_id": "S02",
+      "work_id": "doi:10.15541/jim20170340",
+      "excerpt_id": "S02.01",
+      "language": "zh",
+      "quote": "微介孔比例",
+      "locator": "中文摘要，讨论调变 CTAB 用量的句末",
+      "support_type": "bilingual_mapping",
+      "concept_note": "调变 CTAB 用量的比例在英文中列出两类孔。取后项，保留与前项的区别。",
+      "related_excerpt_ids": [
+        "S02.02"
+      ]
+    },
+    {
+      "evidence_id": "NG-002@S02.02",
+      "term_id": "NG-002",
+      "source_id": "S02",
+      "work_id": "doi:10.15541/jim20170340",
+      "excerpt_id": "S02.02",
+      "language": "en",
+      "quote": "ratio of micropore and mesopore",
+      "locator": "Abstract，讨论 CTAB 调控效果的句中",
+      "support_type": "bilingual_mapping",
+      "concept_note": "调变 CTAB 用量的比例在英文中列出两类孔。取后项，保留与前项的区别。",
+      "related_excerpt_ids": [
+        "S02.01"
+      ]
+    },
+    {
+      "evidence_id": "NG-002@S04.04",
+      "term_id": "NG-002",
+      "source_id": "S04",
+      "work_id": "nist:sp960-17:2006",
+      "excerpt_id": "S04.04",
+      "language": "en",
+      "quote": "Mesopores: 2 nm < widths < 50 nm",
+      "locator": "§2.3.2 续，印刷页 11 / PDF 页 23，页首列表第 2 项",
+      "support_type": "definition",
+      "concept_note": "同一宽度列表的第二档。未将任一小于号改写为含等号。",
+      "related_excerpt_ids": []
+    },
+    {
+      "evidence_id": "NG-002@S07.04",
+      "term_id": "NG-002",
+      "source_id": "S07",
+      "work_id": "doi:10.15541/jim20180361",
+      "excerpt_id": "S07.04",
+      "language": "en",
+      "quote": "presence of mesopores",
+      "locator": "§2，Fig. 8 讨论，列举 YS 系列的句子",
+      "support_type": "term_usage",
+      "concept_note": "YS 系列样品的讨论提供复数用法，未单独给出两端取舍。",
+      "related_excerpt_ids": []
+    },
+    {
+      "evidence_id": "NG-003@S02.07",
+      "term_id": "NG-003",
+      "source_id": "S02",
+      "work_id": "doi:10.15541/jim20170340",
+      "excerpt_id": "S02.07",
+      "language": "zh",
+      "quote": "孔径分布图",
+      "locator": "§2.4 图 5 中文图题末尾",
+      "support_type": "bilingual_mapping",
+      "concept_note": "同一个 CTAB 系列的图 5 中英文题，中文多出图形载体字样。",
+      "related_excerpt_ids": [
+        "S02.08"
+      ]
+    },
+    {
+      "evidence_id": "NG-003@S02.08",
+      "term_id": "NG-003",
+      "source_id": "S02",
+      "work_id": "doi:10.15541/jim20170340",
+      "excerpt_id": "S02.08",
+      "language": "en",
+      "quote": "Pore size distribution",
+      "locator": "§2.4 Fig. 5 英文图题开头",
+      "support_type": "bilingual_mapping",
+      "concept_note": "同一个 CTAB 系列的图 5 中英文题，中文多出图形载体字样。",
+      "related_excerpt_ids": [
+        "S02.07"
+      ]
+    },
+    {
+      "evidence_id": "NG-003@S06.03",
+      "term_id": "NG-003",
+      "source_id": "S06",
+      "work_id": "doi:10.3390/molecules25112563",
+      "excerpt_id": "S06.03",
+      "language": "en",
+      "quote": "pore size distributions determined from the adsorption branch",
+      "locator": "Fig. 6 图题，DFT 全称之后",
+      "support_type": "term_usage",
+      "concept_note": "图 6 明示取自吸附分支，复数对应多组结果。DFT 信息由卡片的图题定位和语境限定。",
+      "related_excerpt_ids": []
+    },
+    {
+      "evidence_id": "NG-003@S07.05",
+      "term_id": "NG-003",
+      "source_id": "S07",
+      "work_id": "doi:10.15541/jim20180361",
+      "excerpt_id": "S07.05",
+      "language": "en",
+      "quote": "BJH pore size distribution",
+      "locator": "§2，Fig. 8 讨论，段末对照 YH-5.18 处",
+      "support_type": "term_usage",
+      "concept_note": "Y 型沸石的图 8 讨论把 BJH 加在分布名称之前。这是方法限定。",
+      "related_excerpt_ids": []
+    },
+    {
+      "evidence_id": "NG-004@S01.01",
+      "term_id": "NG-004",
+      "source_id": "S01",
+      "work_id": "doi:10.15541/jim20150521",
+      "excerpt_id": "S01.01",
+      "language": "zh",
+      "quote": "比表面积增大, 孔容增大",
+      "locator": "中文摘要第 3 句，模板用量变化处",
+      "support_type": "bilingual_mapping",
+      "concept_note": "F127 添加量改变时，同一组样品的中英摘要都先谈面积再谈体积，与表 2 单位顺序相符。",
+      "related_excerpt_ids": [
+        "S01.02"
+      ]
+    },
+    {
+      "evidence_id": "NG-004@S01.02",
+      "term_id": "NG-004",
+      "source_id": "S01",
+      "work_id": "doi:10.15541/jim20150521",
+      "excerpt_id": "S01.02",
+      "language": "en",
+      "quote": "specific surface area and pore volume",
+      "locator": "Abstract，第 3 句，F127 用量变化处",
+      "support_type": "bilingual_mapping",
+      "concept_note": "F127 添加量改变时，同一组样品的中英摘要都先谈面积再谈体积，与表 2 单位顺序相符。",
+      "related_excerpt_ids": [
+        "S01.01"
+      ]
+    },
+    {
+      "evidence_id": "NG-004@S04.02",
+      "term_id": "NG-004",
+      "source_id": "S04",
+      "work_id": "nist:sp960-17:2006",
+      "excerpt_id": "S04.02",
+      "language": "en",
+      "quote": "the area of solid surface per unit mass",
+      "locator": "§2.3.1，印刷页 10 / PDF 页 22，开头定义句",
+      "support_type": "definition",
+      "concept_note": "定义句直接给出固体面积对质量的归一关系。可探测范围另据卡片背景限定。",
+      "related_excerpt_ids": []
+    },
+    {
+      "evidence_id": "NG-004@S06.01",
+      "term_id": "NG-004",
+      "source_id": "S06",
+      "work_id": "doi:10.3390/molecules25112563",
+      "excerpt_id": "S06.01",
+      "language": "en",
+      "quote": "Specific surface area determined by using BET",
+      "locator": "Table 2 脚注 a，方法全称之前",
+      "support_type": "term_usage",
+      "concept_note": "表 2 脚注 a 说明 BET 是得到此量的方法。",
+      "related_excerpt_ids": []
+    },
+    {
+      "evidence_id": "NG-004@S02.03",
+      "term_id": "NG-004",
+      "source_id": "S02",
+      "work_id": "doi:10.15541/jim20170340",
+      "excerpt_id": "S02.03",
+      "language": "en",
+      "quote": "specific surface area",
+      "locator": "Abstract，0.05 g 组，432.02 之前",
+      "support_type": "term_usage",
+      "concept_note": "独立分子筛研究中 0.05 g 组的面积读数之前出现该英文词组。",
+      "related_excerpt_ids": []
+    },
+    {
+      "evidence_id": "NG-005@S01.01",
+      "term_id": "NG-005",
+      "source_id": "S01",
+      "work_id": "doi:10.15541/jim20150521",
+      "excerpt_id": "S01.01",
+      "language": "zh",
+      "quote": "比表面积增大, 孔容增大",
+      "locator": "中文摘要第 3 句，模板用量变化处",
+      "support_type": "bilingual_mapping",
+      "concept_note": "F127 对照的两个摘要中，面积之后的体积项相同，卡片所述表 2 采用质量归一的单位。",
+      "related_excerpt_ids": [
+        "S01.02"
+      ]
+    },
+    {
+      "evidence_id": "NG-005@S01.02",
+      "term_id": "NG-005",
+      "source_id": "S01",
+      "work_id": "doi:10.15541/jim20150521",
+      "excerpt_id": "S01.02",
+      "language": "en",
+      "quote": "specific surface area and pore volume",
+      "locator": "Abstract，第 3 句，F127 用量变化处",
+      "support_type": "bilingual_mapping",
+      "concept_note": "F127 对照的两个摘要中，面积之后的体积项相同，卡片所述表 2 采用质量归一的单位。",
+      "related_excerpt_ids": [
+        "S01.01"
+      ]
+    },
+    {
+      "evidence_id": "NG-005@S05.02",
+      "term_id": "NG-005",
+      "source_id": "S05",
+      "work_id": "doi:10.15541/jim20180146",
+      "excerpt_id": "S05.02",
+      "language": "zh",
+      "quote": "介孔度和孔体积明显提升",
+      "locator": "中文摘要，常规与多级孔 ZSM-5 比较句末",
+      "support_type": "bilingual_mapping",
+      "concept_note": "载铂材料比较句中的第二项与前面的孔结构特征并列，核实另一中文写法。",
+      "related_excerpt_ids": [
+        "S05.03"
+      ]
+    },
+    {
+      "evidence_id": "NG-005@S05.03",
+      "term_id": "NG-005",
+      "source_id": "S05",
+      "work_id": "doi:10.15541/jim20180146",
+      "excerpt_id": "S05.03",
+      "language": "en",
+      "quote": "mesoporosity and pore volume",
+      "locator": "Abstract，比较引入次级孔结构后性质变化的句中",
+      "support_type": "bilingual_mapping",
+      "concept_note": "载铂材料比较句中的第二项与前面的孔结构特征并列，核实另一中文写法。",
+      "related_excerpt_ids": [
+        "S05.02"
+      ]
+    },
+    {
+      "evidence_id": "NG-005@S02.05",
+      "term_id": "NG-005",
+      "source_id": "S02",
+      "work_id": "doi:10.15541/jim20170340",
+      "excerpt_id": "S02.05",
+      "language": "zh",
+      "quote": "总孔容",
+      "locator": "§1.3 首段，说明 0.95 相对压力的句中",
+      "support_type": "term_usage",
+      "concept_note": "同一分子筛研究以两种中文写法指总项，Vtot 只在该符号表内有据。按卡片背景，此处的取压为 0.95。",
+      "related_excerpt_ids": [
+        "S02.06"
+      ]
+    },
+    {
+      "evidence_id": "NG-005@S02.06",
+      "term_id": "NG-005",
+      "source_id": "S02",
+      "work_id": "doi:10.15541/jim20170340",
+      "excerpt_id": "S02.06",
+      "language": "zh",
+      "quote": "Vtot为总孔体积",
+      "locator": "§1.3 层次结构因子公式下的符号说明",
+      "support_type": "term_usage",
+      "concept_note": "同一分子筛研究以两种中文写法指总项，Vtot 只在该符号表内有据。按卡片背景，此处的取压为 0.95。",
+      "related_excerpt_ids": [
+        "S02.05"
+      ]
+    },
+    {
+      "evidence_id": "NG-005@S06.02",
+      "term_id": "NG-005",
+      "source_id": "S06",
+      "work_id": "doi:10.3390/molecules25112563",
+      "excerpt_id": "S06.02",
+      "language": "en",
+      "quote": "Total pore volume",
+      "locator": "Table 2 脚注 c，报告取压处",
+      "support_type": "term_usage",
+      "concept_note": "表 2 脚注 c 明说总项，卡片交代取压为 0.99。这两个研究的取点不能互相套用。",
+      "related_excerpt_ids": []
+    },
+    {
+      "evidence_id": "NG-006@S01.03",
+      "term_id": "NG-006",
+      "source_id": "S01",
+      "work_id": "doi:10.15541/jim20150521",
+      "excerpt_id": "S01.03",
+      "language": "zh",
+      "quote": "氮气吸/脱附等温线",
+      "locator": "§2.1 图 4 中文图题，插图说明之前",
+      "support_type": "bilingual_mapping",
+      "concept_note": "图 4 主图两种语言均以斜线并列方向，明确为氮气。",
+      "related_excerpt_ids": [
+        "S01.04"
+      ]
+    },
+    {
+      "evidence_id": "NG-006@S01.04",
+      "term_id": "NG-006",
+      "source_id": "S01",
+      "work_id": "doi:10.15541/jim20150521",
+      "excerpt_id": "S01.04",
+      "language": "en",
+      "quote": "N2 adsorption/desorption isotherms",
+      "locator": "§2.1 Fig. 4，英文图题开头",
+      "support_type": "bilingual_mapping",
+      "concept_note": "图 4 主图两种语言均以斜线并列方向，明确为氮气。",
+      "related_excerpt_ids": [
+        "S01.03"
+      ]
+    },
+    {
+      "evidence_id": "NG-006@S03.04",
+      "term_id": "NG-006",
+      "source_id": "S03",
+      "work_id": "doi:10.15541/jim20170141",
+      "excerpt_id": "S03.04",
+      "language": "zh",
+      "quote": "N2吸附-脱附曲线",
+      "locator": "§2.6 图 2 中文图题，面板 a",
+      "support_type": "bilingual_mapping",
+      "concept_note": "Beta 沸石图 2a 的两种题名同指一个面板。中文用曲线简称，英文标明等温条件。",
+      "related_excerpt_ids": [
+        "S03.05"
+      ]
+    },
+    {
+      "evidence_id": "NG-006@S03.05",
+      "term_id": "NG-006",
+      "source_id": "S03",
+      "work_id": "doi:10.15541/jim20170141",
+      "excerpt_id": "S03.05",
+      "language": "en",
+      "quote": "N2 adsorption-desorption isotherms",
+      "locator": "§2.6 Fig. 2 英文图题，面板 a",
+      "support_type": "bilingual_mapping",
+      "concept_note": "Beta 沸石图 2a 的两种题名同指一个面板。中文用曲线简称，英文标明等温条件。",
+      "related_excerpt_ids": [
+        "S03.04"
+      ]
+    },
+    {
+      "evidence_id": "NG-006@S04.01",
+      "term_id": "NG-006",
+      "source_id": "S04",
+      "work_id": "nist:sp960-17:2006",
+      "excerpt_id": "S04.01",
+      "language": "en",
+      "quote": "adsorption isotherm",
+      "locator": "§2.1.1，印刷页 5 / PDF 页 17，恒温关系句末",
+      "support_type": "term_usage",
+      "concept_note": "该词组只命名吸附等温关系，恒温、气相平衡压力的解释据本卡背景，不能单独证明有双支。",
+      "related_excerpt_ids": []
+    },
+    {
+      "evidence_id": "NQ-002@S03.03",
+      "term_id": "NQ-002",
+      "source_id": "S03",
+      "work_id": "doi:10.15541/jim20170141",
+      "excerpt_id": "S03.03",
+      "language": "zh",
+      "quote": "中孔结构",
+      "locator": "§2.6 图 2 讨论首段末句，Beta-r-48-s",
+      "support_type": "term_usage",
+      "concept_note": "证明讨论段使用这种写法，不足以证明跨文献等义。",
+      "related_excerpt_ids": []
+    },
+    {
+      "evidence_id": "NG-003@S01.05",
+      "term_id": "NG-003",
+      "source_id": "S01",
+      "work_id": "doi:10.15541/jim20150521",
+      "excerpt_id": "S01.05",
+      "language": "en",
+      "quote": "pore size distribution curves (inset)",
+      "locator": "§2.1 Fig. 4，英文图题内括号处",
+      "support_type": "term_usage",
+      "concept_note": "图 4 英文题明确把分布曲线放在插图，须与同图的双向等温线分辨。",
+      "related_excerpt_ids": []
+    },
+    {
+      "evidence_id": "NG-003@S03.06",
+      "term_id": "NG-003",
+      "source_id": "S03",
+      "work_id": "doi:10.15541/jim20170141",
+      "excerpt_id": "S03.06",
+      "language": "en",
+      "quote": "DFT pore size distributions",
+      "locator": "§2.6 Fig. 2 英文图题，面板 b 的名词组起始处",
+      "support_type": "term_usage",
+      "concept_note": "面板 b 的分布名称有 DFT 限定。所给短引没有说明数据支路，不能断言整篇未写。",
+      "related_excerpt_ids": []
+    }
+  ]
+}

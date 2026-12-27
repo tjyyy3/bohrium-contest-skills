@@ -1,0 +1,38 @@
+{
+  "library_version": "1.0.0",
+  "terms": [
+    {
+      "term_id": "NQ-001",
+      "subfield": "多孔材料的气体吸附与孔结构表征",
+      "aliases": [],
+      "topic_id": "F01",
+      "status": "pending",
+      "zh": "体积栏？",
+      "en": "PV",
+      "incoming_text": "PV / cm³·g⁻¹",
+      "definition": "仅见原笺缩写和单位。中文为页边批注，英文全称与含义均未核定。",
+      "usage_boundary": "不可跨报告替换词头。单位只能说明与按质量折算的体积相容，不能确定统计范围或缩写所指。",
+      "status_reason": "缺少该报告自身的列名定义、样品与分析条件，没有可与该列直接关联的文献。",
+      "need": "请原作者提供同次导出含列名和单位的表头、字段释义及相应取压或孔段说明。",
+      "issue": "missing",
+      "evidence_ids": []
+    },
+    {
+      "term_id": "NQ-002",
+      "subfield": "多孔材料的气体吸附与孔结构表征",
+      "aliases": [],
+      "topic_id": "B2",
+      "status": "pending",
+      "zh": "中孔",
+      "en": "缺证（该句未附对应英文）",
+      "definition": "待核的中文用法。尚不能从节选判定可否逐处替换 NG-002。",
+      "usage_boundary": "只保留作 Beta 沸石原文检索线索，未列为通用别名。",
+      "status_reason": "同篇摘要有双语并列结构，讨论段换了一种中文字形。现有短引没有明确的同义声明或同位置英文。",
+      "need": "补该讨论位置的原作者双语对照，或给出明确关联两种用法和宽度口径的术语规范。",
+      "issue": "missing",
+      "evidence_ids": [
+        "NQ-002@S03.03"
+      ]
+    }
+  ]
+}

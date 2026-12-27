@@ -1,0 +1,183 @@
+{
+  "mode": "maintain",
+  "case_id": "C03",
+  "scope": "多孔材料的气体吸附与孔结构表征",
+  "execution": "agent_editor",
+  "agent": "Codex (GPT-6，会话未提供更细构建号)，仅当前执行者，未调用外部模型",
+  "model": "Codex (GPT-6，会话未提供更细构建号)，仅当前执行者，未调用外部模型",
+  "tools": [
+    "termwork.py 1.0",
+    "Python 3.12.2 standard library"
+  ],
+  "code_sha256": {
+    "materials.py": "0f363b3bf60f763cbc18b7ef7cebff0dd57c5b4cb7a5259333d0b5d9cf71c01b",
+    "library.py": "8c84c60424819040ad5de00e7623c497827b1562a20fb96f81b9daa53f13d2c9",
+    "termwork.py": "1d30c3d19e5fb28384c5bba4f72db777006bab931c731c8d562835e57c97df16"
+  },
+  "network": false,
+  "network_note": "仅本地输入。网址只作题录。",
+  "start_utc": "2026-12-27T10:34:22.358+00:00",
+  "input_sha256": {
+    "input.json": "e4e69d728a4179aac47d7e7e7697a117c4396ec4b3f1c74d7e4b1c057f6c62b9",
+    "../../common/task-instruction.txt": "201d44fc99935a28f8622ed0b8fa1ab77d8413d68d43068ad7a11b7d05323bf6",
+    "../../common/output-requirements.md": "8e930a05b6cf32e47efbfda7a82bcc4986f01b858f5d63df9220d8883c910e27",
+    "../C02/brief.json": "134af5211953dae757c7a63dd80121616eae6fe2eb4b773e0e981f1a89a25db8",
+    "change-requests.json": "a28a9ae656eedc836720c22f83a2799c0fdd5c41c1be422a9c92afff65e96c86",
+    "../../materials/sources.json": "565347a33accb88939a1df36d4eb73edf781389c399fda5a65d46b7d6f1b9d9e",
+    "supplement.json": "691b0fab93187b9790d4890be57923bf483ee01ffcd9b1e12793697b1c51a6db",
+    "../C02/outputs/C02/terms.json": "da1ea4c7309747e6ae38cc42e3ec1a62e1aef6e4ca8de6003de50fdb02eceacc",
+    "../C02/outputs/C02/pending.json": "d94d6ce8175f29e00b4472044c3942994ca98ce776e9b3d832b67fc8b4e0bfeb",
+    "../C02/outputs/C02/sources.json": "783ff8f17ce7cc26d696f912f1d499159533b9c2a8d5406a2386e0f484eeb331",
+    "../C02/outputs/C02/evidence.json": "a48d9f7a4ee3664abe9138c29ba1a74e57fe0b4fd958e1da62832c5247d8de61"
+  },
+  "basis": "f4a9b341ced1f450e6b4f7193376ebfc6abc9e0c4eef69d544c9449ced93c7f6",
+  "material_version": "1.0.0",
+  "entry_count": 11,
+  "distinct_work_count": 10,
+  "read_excerpt_ids": [
+    "S01.01",
+    "S01.02",
+    "S01.03",
+    "S01.04",
+    "S01.05",
+    "S01.06",
+    "S02.01",
+    "S02.02",
+    "S02.03",
+    "S02.04",
+    "S02.05",
+    "S02.06",
+    "S02.07",
+    "S02.08",
+    "S03.01",
+    "S03.02",
+    "S03.03",
+    "S03.04",
+    "S03.05",
+    "S03.06",
+    "S04.01",
+    "S04.02",
+    "S04.03",
+    "S04.04",
+    "S05.01",
+    "S05.02",
+    "S05.03",
+    "S05.04",
+    "S05.05",
+    "S06.01",
+    "S06.02",
+    "S06.03",
+    "S07.01",
+    "S07.02",
+    "S07.03",
+    "S07.04",
+    "S07.05",
+    "S08.01",
+    "S08.02",
+    "S08.03",
+    "S09.01",
+    "S09.02",
+    "S09.03",
+    "S09.04",
+    "S09.05",
+    "S09.06",
+    "S09.07",
+    "S10.01",
+    "S10.02",
+    "S10.03",
+    "S10.04",
+    "S11.01",
+    "S11.02"
+  ],
+  "human_revision": [],
+  "decision_input_sha256": "053364d3af27fdede0a3112b1001676786db3809b08808711425ddaa80db6d48",
+  "issues": [],
+  "limitations": [
+    "本次按 C02 原版独立维护。未从作者处取得仪器字段，未读取卡片以外的原图、原始数据或全文。",
+    "计量稿中由摘录位置或卡片背景给出的取压、几何与温度仅作限定。跨文献对读弱于同一图题的直接双语对照。",
+    "单一均值、晶粒大小、泛称体积和未交代双支的简写仅作排除对照，原字可查 S01.06、S07.01、S02.04、S05.01 和 S05.04。"
+  ],
+  "agent_steps": 10,
+  "steps": [
+    {
+      "step": 1,
+      "command": "start",
+      "at_utc": "2026-12-27T10:34:22.358+00:00",
+      "result": "read"
+    },
+    {
+      "step": 2,
+      "command": "view",
+      "at_utc": "2026-12-27T10:34:22.679+00:00",
+      "section": "extra",
+      "result": "read"
+    },
+    {
+      "step": 3,
+      "command": "view",
+      "at_utc": "2026-12-27T10:34:23.046+00:00",
+      "section": "sources",
+      "result": "read"
+    },
+    {
+      "step": 4,
+      "command": "view",
+      "at_utc": "2026-12-27T10:34:55.464+00:00",
+      "section": "prior",
+      "result": "read"
+    },
+    {
+      "step": 5,
+      "command": "view",
+      "at_utc": "2026-12-27T10:34:55.940+00:00",
+      "section": "links",
+      "result": "read"
+    },
+    {
+      "step": 6,
+      "command": "view",
+      "at_utc": "2026-12-27T10:34:56.441+00:00",
+      "section": "base",
+      "result": "read"
+    },
+    {
+      "step": 7,
+      "command": "view",
+      "at_utc": "2026-12-27T10:34:56.958+00:00",
+      "section": "suggest",
+      "result": "read"
+    },
+    {
+      "step": 8,
+      "command": "check",
+      "at_utc": "2026-12-27T10:36:34.938+00:00",
+      "decision_sha256": "81150ae8af8a52aa8627c9234bf2b03da8bb05097c1f553b5bf8c95e991920c8",
+      "result": "validated"
+    },
+    {
+      "step": 9,
+      "command": "check",
+      "at_utc": "2026-12-27T10:37:47.808+00:00",
+      "decision_sha256": "053364d3af27fdede0a3112b1001676786db3809b08808711425ddaa80db6d48",
+      "result": "validated"
+    },
+    {
+      "step": 10,
+      "command": "finish",
+      "at_utc": "2026-12-27T10:37:48.324+00:00",
+      "decision_sha256": "053364d3af27fdede0a3112b1001676786db3809b08808711425ddaa80db6d48",
+      "result": "validated"
+    }
+  ],
+  "step_definition": "一次当案工具调用计一步，起草和修订判断随相应预检或交稿调用记录。外层进程排队时间不计。独立验收不计入。",
+  "budget": {
+    "max_agent_steps": 40,
+    "max_wall_minutes": 20
+  },
+  "completed": true,
+  "status": "complete",
+  "editorial_intervention": "无人工改动。原始输出保存在 raw/snapshot.json。",
+  "end_utc": "2026-12-27T10:37:48.374+00:00",
+  "elapsed_seconds": 206.015,
+  "clock_basis": "自本案首次命令进入工具起，至交稿内容生成。末尾持久化和独立校验不计入。"
+}
