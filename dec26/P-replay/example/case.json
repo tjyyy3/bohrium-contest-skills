@@ -1,0 +1,6 @@
+{
+  "case_id": "S-04", "revision": 2, "snapshot": "R2",
+  "table": {"metric": "MAE", "mae": 4.5, "unit": "mV", "rows": 4, "devices": 2},
+  "rules": {"limit": 0.05},
+  "output_contract": {"required_fields": ["case_id", "status", "comparisons", "sources", "uncertainty", "changes"]}
+}

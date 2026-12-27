@@ -1,0 +1,5 @@
+device,reported_mV,reference_mV
+north,100,100
+north,108,108
+north,112,112
+south,109,100

@@ -1,0 +1,17 @@
+{
+  "files": ["readings.csv"],
+  "runs": {"A": "grouped.py", "B": "pooled.py"},
+  "basis": "合成示例 · task.md ¶2 表 1 · S-04 r2 · R2 全部行，无变换。设备等权，绝对误差闭区间。B 为按读数等权的单因素对照。",
+  "match": {
+    "count": {"ref": "case.json#/table/rows", "read": {"A": "/n", "B": "/observations"}},
+    "/devices": "case.json#/table/devices",
+    "/metric": "case.json#/table/metric"
+  },
+  "metrics": {
+    "设备等权 MAE": {
+      "ref": "case.json#/table/mae", "unit": "case.json#/table/unit",
+      "abs": "case.json#/rules/limit", "read": {"A": "/mae", "B": "/summary/loss"},
+      "control": ["B"]
+    }
+  }
+}
